@@ -182,7 +182,7 @@
     "release_emblem.svg": "a3e71d2ae0f424123b6ad4f3b75c665fbbdace9140fe8157a16c8cd163d7b3e0",
     "requirements.lock.txt": "a7b8dfdfcde98a946513df92c35d3e85af556478fed77ed7b4988434931e63fe",
     "tests/smoke.py": "517821bb03825eedd0fa6b3c8df51606853f1624c32e062cd0f898d9f616ca65",
-    "tests/test_backend_wiring.py": "9e0e381119e3cf518238fa6c9824476753abe760abf78bc690376da0164d0ab6",
+    "tests/test_backend_wiring.py": "e32a30c9ae6953ad1d7d7c39f3f54105b03ce473b8c740b89dfe86cacd575c68",
     "tests/test_dirty_upgrade.py": "9a36c909b805f12f1f374e01d1c623eccd625a2e68225beb15c9589be55837a5",
     "tests/test_v10_integration.py": "3e3467333163c7b6f0cc112e5aac97dab9d40a88971dfe00e25020208bb8e587",
     "tests/test_v9_integration.py": "59b1a68f28a981f8f956f9de67b98514121b98438eea2e4d9fb1397d94dfc7c0",

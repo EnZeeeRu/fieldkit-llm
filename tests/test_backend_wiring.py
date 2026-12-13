@@ -190,15 +190,45 @@ def check_ota_strongbox_and_myof_sync() -> None:
         assert not drift, f"MYOF/avs/* drifted from root avs/*: {drift}"
 
 
+
+def check_wmw_socket_contract() -> int:
+    """
+    Layer 1 Fork-Protection Lock:
+    Verifies EVERY route in `avs.wmw_socket.CANONICAL_ENDPOINTS` (26 endpoints) is registered
+    with its exact HTTP method across `assistant_server.py` + `avs/routers/*.py`, and that
+    `build_wmw_plug_manifest()` exposes the required 3-Pillar + 5-Cartridge contract keys.
+    """
+    registered = set()
+    for pf in [ROOT / "assistant_server.py"] + sorted((ROOT / "avs/routers").glob("*.py")):
+        for line in pf.read_text(encoding="utf-8").splitlines():
+            m = re.match(r'\s*@(?:app|router)\.(get|post|put|delete|patch)\(\s*["\']([^"\']+)["\']', line)
+            if m:
+                registered.add((m.group(1).upper(), m.group(2)))
+
+    missing = []
+    for pin_name, spec in avs_wmw_socket.CANONICAL_ENDPOINTS.items():
+        method, path = spec.split(" ", 1)
+        if (method.upper(), path) not in registered:
+            missing.append(f"{pin_name}: {spec}")
+    assert not missing, f"BREAKING FORK CONTRACT — Missing WMW Socket endpoints: {missing}"
+
+    plug = avs_wmw_socket.build_wmw_plug_manifest(ROOT, runtime_tier="full_avs")
+    for req_k in ("ok", "socket_version", "runtime_tier", "modules", "pillars", "cartridges", "capabilities", "endpoints", "stream_events", "theme_tokens", "github"):
+        assert req_k in plug, f"BREAKING FORK CONTRACT — Missing /api/wmw/plug key: '{req_k}'"
+    assert len(plug["pillars"]) == 3 and len(plug["cartridges"]) == 5
+    return len(avs_wmw_socket.CANONICAL_ENDPOINTS)
+
+
 def run_all() -> str:
     n_mods = check_zero_import_cycles()
     check_guarded_third_party_imports()
     n_routes, n_routers = check_routes_and_router_ctx()
     n_arvos = check_arvos_three_way_parity()
     check_ota_strongbox_and_myof_sync()
+    n_plug_eps = check_wmw_socket_contract()
     p10 = avs_p10.audit_granite_modules(ROOT)
     assert p10["ok"], f"Power-of-10 audit failed: {p10['issues']}"
-    return f"BACKEND_WIRING_GRANITE_OK (mods={n_mods}, cycles=0, routers={n_routers}, routes={n_routes}, arvos_3way={n_arvos}/{n_arvos}, power10={p10['checked']}/{p10['checked']})"
+    return f"BACKEND_WIRING_GRANITE_OK (mods={n_mods}, cycles=0, routers={n_routers}, routes={n_routes}, arvos_3way={n_arvos}/{n_arvos}, power10={p10['checked']}/{p10['checked']}, plug_contract={n_plug_eps}/{n_plug_eps})"
 
 
 if __name__ == "__main__":
