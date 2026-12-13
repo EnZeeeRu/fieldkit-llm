@@ -145,7 +145,7 @@ except ImportError:
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "11.0.1"
+APP_VERSION = "11.0.4"
 APP_CODENAME = "Granite"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from avs import platform_bridge as avs_platform
@@ -948,6 +948,9 @@ def resolve_and_launch_windows_app(app_query: str) -> str:
     exact paths, PATH executables, and Windows Start Menu `.lnk` shortcuts cleanly without WinError 2!
     """
     raw = (app_query or "").strip().strip("'\"")
+    if os.name != "nt":
+        ok_u, msg_u = avs_platform.launch_unix_app(raw)
+        return msg_u
     low = raw.lower()
     stem = low[:-4] if low.endswith(".exe") else low
 
@@ -2206,7 +2209,12 @@ def execute_workbench_rpc_action(action: str, args: dict) -> dict:
     elif act == "browser":
         return {"ok": True, "result": open_browser_silently(str(args.get("url") or ""), str(args.get("search") or ""), bool(args.get("private", False)), str(args.get("browser") or "auto"))}
     elif act == "run_cmd":
-        return {"ok": True, "result": run_silent_shell_command(str(args.get("command") or ""))}
+        return {"ok": True, "result": run_silent_shell_command(str(args.get("command") or ""), shell=str(args.get("shell") or "auto"), timeout=float(args.get("timeout") or 30.0))}
+    elif act == "search_app":
+        res_sa = avs_platform.search_system_app(str(args.get("query") or ""), manager=str(args.get("manager") or "auto"))
+        return {"ok": bool(res_sa.get("ok")), "result": res_sa.get("output") or res_sa.get("error") or ""}
+    elif act == "install_app":
+        return {"ok": True, "result": run_os_app_install(str(args.get("package") or ""), manager=str(args.get("manager") or "auto"), dry_run=bool(args.get("dry_run", False)))}
     elif act == "toggle":
         return {"ok": True, "result": apply_studio_toggle(str(args.get("setting") or ""), args.get("value"))}
     elif act == "settings":
@@ -2635,18 +2643,32 @@ def read_pc_file_silently(path: str, max_chars: int = 0) -> str:
     except Exception as e:
         return f"Error reading '{target}': {e}"
 
-def run_silent_shell_command(command: str) -> str:
-    """Runs a silent background command via avs.platform_bridge (PowerShell on Windows, bash/sh on Unix). Requires Full PC mode."""
+def run_silent_shell_command(command: str, shell: str = "auto", timeout: float = 30.0) -> str:
+    """Runs a silent background command via avs.platform_bridge (PowerShell/pwsh/CMD on Windows; bash/zsh/sh/pwsh on Unix). Requires Full PC mode."""
     cmd = (command or "").strip()
     if not cmd:
         return "Empty shell command."
     if WORKSPACE_CFG.get("workbench_trust", "safe_auto") != "full_pc":
-        return "🛡️ Safe Auto Gate: Shell commands require Workbench Trust = 'full_pc'. Ask me to switch Workbench Trust to Full PC first if you want me to run shell commands!"
+        return f"🛡️ Safe Auto Gate: Shell commands require Workbench Trust = 'full_pc' (preview command: [{shell}] {cmd[:140]}). Ask me to switch Workbench Trust to Full PC first if you want me to run it!"
     t0 = time.time()
-    res = avs_platform.run_hidden_shell(cmd, timeout=15)
+    eff_t = max(1.0, min(180.0, float(timeout or 30.0)))
+    res = avs_platform.run_hidden_shell(cmd, timeout=eff_t, shell=str(shell or "auto"))
     elapsed = round(time.time() - t0, 2)
     out = (res.get("output") or "").strip()
-    return f"[Shell exit={res.get('exit_code', -1)} | {elapsed}s]\n{out[:3000] if out else '(Completed silently with no output)'}"
+    sh_lbl = res.get("shell") or shell
+    return f"[Shell:{sh_lbl} exit={res.get('exit_code', -1)} | {elapsed}s]\n{out[:3500] if out else '(Completed silently with no output)'}"
+
+
+def run_os_app_install(package: str, manager: str = "auto", dry_run: bool = False) -> str:
+    """Cross-platform OS app installer (winget/choco/scoop/brew/flatpak/apt/dnf/pacman). Dry-runs cleanly in Safe Auto."""
+    is_full = (WORKSPACE_CFG.get("workbench_trust", "safe_auto") == "full_pc")
+    eff_dry = bool(dry_run) or (not is_full)
+    res = avs_platform.install_system_app(str(package or ""), manager=str(manager or "auto"), dry_run=eff_dry, timeout=180.0)
+    if eff_dry and not dry_run and not is_full:
+        return f"🛡️ Safe Auto Approval Preview (enable Full PC trust to execute): {res.get('output') or res.get('error')}"
+    if res.get("ok"):
+        return f"[App Install OK via {res.get('manager')}] {res.get('command')}\n{(res.get('output') or '')[:3000]}"
+    return f"[App Install Blocked/Error] {res.get('error') or res.get('output') or 'Install failed.'}"
 
 def apply_studio_toggle(setting: str, value) -> str:
     """
@@ -3876,7 +3898,7 @@ WORKBENCH_HELP_TOPICS = {
     "spotify": "vault.media_models() | vault.spotify('current_track'|'playlists'|'play_playlist'|'play_album'|'liked'|'play_liked'|'play'|'pause'|'next'|'prev', 'query')",
     "files": "vault.fs_tree('.', depth=2) | vault.files('steam'|'C:/path'|'keyword') | vault.read_file('path') | vault.chunk_read('path', chunk_index=0, chunk_size=10000) | vault.write_file('Desktop/a.txt', 'text') | vault.write_desktop('a.txt', 'text') | vault.make_dir('dir') | vault.move_file(src, dst) | vault.delete_file(path)",
     "fs": "vault.fs.tree(path='.', depth=2) | vault.fs.copy(src, dst) | vault.fs.move(src, dst) | vault.fs.rename(src, new_name) | vault.fs.mkdir(path) | vault.fs.trash(path) | vault.fs.relocate_app(src, dst) | vault.shortcuts.create/list/rewrite(...) -> Safe guarded filesystem & desktop shortcut ops.",
-    "pc": "vault.pc_info() | vault.specs() | vault.hardware() | vault.disk_usage() | vault.ps_list(limit=20) | vault.clipboard('read'|'write', text) | vault.notify(title, msg) | vault.timer(secs, msg) | vault.open_app('steam') | vault.browser(...) | vault.run_cmd(...) | vault.osworld('screenshot'|'list_windows'|'open_app', arg)",
+    "pc": "vault.pc_info() | vault.specs() | vault.hardware() | vault.disk_usage() | vault.ps_list(limit=20) | vault.clipboard('read'|'write', text) | vault.notify(title, msg) | vault.timer(secs, msg) | vault.open_app('steam') | vault.search_app('vlc') | vault.install_app('vlc', dry_run=False) | vault.browser(...) | vault.run_cmd(cmd, shell='auto'|'powershell'|'bash', timeout=30) | vault.osworld('screenshot'|'list_windows'|'open_app', arg)",
     "studio": "vault.toggle(key, value) | vault.toggles() | vault.settings() | vault.set_theme(preset=..., colors=...) | vault.update_identity(ai_name=..., persona_prompt=...) | vault.update_partner_bond(...) | vault.models() | vault.load_model('name') | vault.handoff('roleplay'|'assistant', reason='') | vault.pip_list() | vault.pip_install('pkg')",
     "memory": "vault.profile() | vault.update_profile(...) | vault.memory_save(cat, fact) | vault.remember(cat, fact) | vault.memory_list() | vault.memory_edit(id, new_fact) | vault.memory_delete(target) | vault.forget(id_or_keyword) | vault.lore('keywords')",
     "knowledge": "vault.knowledge_list() | vault.knowledge_read(file) | vault.knowledge_write('lore/note.md', text, mode='lore') | vault.knowledge_mode(file, 'core'|'lore') | vault.knowledge_delete(file) | vault.manual('topic') | vault.help('topic')",
@@ -4246,32 +4268,18 @@ def workbench_disk_usage() -> str:
     return "\n".join(lines)
 
 def workbench_clipboard(action: str = "read", text: str = "") -> str:
-    """Reads or writes the system clipboard safely."""
+    """Reads or writes the system clipboard safely across Windows, macOS & Linux."""
     act = (action or "read").strip().lower()
-    if os.name == "nt":
-        if act in ("write", "set", "copy"):
-            res = avs_platform.run_hidden_shell(f"Set-Clipboard -Value @'\n{str(text)}\n'@", timeout=6)
-            return "Copied text to Windows clipboard!" if res.get("ok") else f"Clipboard write error: {res.get('output')}"
-        res = avs_platform.run_hidden_shell("Get-Clipboard", timeout=6)
-        return f"[CLIPBOARD]: {(res.get('output') or '(empty)')[:2000]}"
-    return "Clipboard helper currently optimized for Windows PowerShell."
+    if act in ("write", "set", "copy"):
+        ok_c, msg_c = avs_platform.clipboard_write(str(text))
+        return msg_c if ok_c else f"Clipboard write error: {msg_c}"
+    ok_r, txt_r = avs_platform.clipboard_read()
+    return f"[CLIPBOARD]: {(txt_r or '(empty)')[:2000]}" if ok_r else f"Clipboard read unavailable: {txt_r}"
 
 def workbench_notify(title: str = "AetherVault Studio", message: str = "") -> str:
-    """Triggers a non-blocking desktop toast/alert notification."""
-    t_clean = str(title or "AetherVault Studio").replace("'", "")[:60]
-    m_clean = str(message or "Ping from AetherVault!").replace("'", "")[:200]
-    if os.name == "nt":
-        ps = (
-            "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null;"
-            "$t = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
-            f"$t.GetElementsByTagName('text')[0].AppendChild($t.CreateTextNode('{t_clean}')) | Out-Null;"
-            f"$t.GetElementsByTagName('text')[1].AppendChild($t.CreateTextNode('{m_clean}')) | Out-Null;"
-            "$n = [Windows.UI.Notifications.ToastNotification]::new($t);"
-            "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('AetherVault Studio').Show($n);"
-        )
-        avs_platform.run_hidden_shell(ps, timeout=6)
-        return f"Sent desktop notification: '{t_clean} — {m_clean}'"
-    return f"[NOTIFY] {t_clean}: {m_clean}"
+    """Triggers a non-blocking cross-platform desktop toast notification (Windows, macOS, Linux)."""
+    _ok_n, msg_n = avs_platform.send_desktop_notification(str(title or "AetherVault Studio"), str(message or "Ping from AetherVault!"))
+    return msg_n
 
 def workbench_timer(seconds: float = 60, message: str = "Timer finished!") -> str:
     """Starts a non-blocking background reminder timer that fires a desktop toast when done."""
@@ -4419,7 +4427,9 @@ class _LiveInProcessVault:
     def spellcheck(self, text, lang="auto"): return run_lore_safe_spellcheck(str(text or ""), lang=str(lang or "auto"))
     def translate(self, text, to="en", src="auto"): return avs_lang.translate_text(str(text or ""), to_lang=str(to or "en"), from_lang=str(src or "auto"), model_dir=MODEL_DIR)
     def open_app(self, app): return execute_workbench_rpc_action("open_app", {"app": app}).get("result")
-    def run_cmd(self, command): return execute_workbench_rpc_action("run_cmd", {"command": command}).get("result")
+    def run_cmd(self, command, shell="auto", timeout=30): return execute_workbench_rpc_action("run_cmd", {"command": command, "shell": shell, "timeout": timeout}).get("result")
+    def search_app(self, query, manager="auto"): return execute_workbench_rpc_action("search_app", {"query": query, "manager": manager}).get("result")
+    def install_app(self, package, manager="auto", dry_run=False): return execute_workbench_rpc_action("install_app", {"package": package, "manager": manager, "dry_run": dry_run}).get("result")
     def toggle(self, setting, value): return execute_workbench_rpc_action("toggle", {"setting": setting, "value": value}).get("result")
     def settings(self): return execute_workbench_rpc_action("settings", {}).get("result")
     def pip_list(self): return execute_workbench_rpc_action("pip_list", {}).get("result")
@@ -4692,8 +4702,9 @@ class _LiveInProcessVault:
         target_url = str(url or (item_id if str(item_id).startswith(("http://", "https://")) else "")).strip()
         if not target_url:
             return {"ok": False, "error": "Provide a direct URL or remote item URL to pull."}
-        fname = Path(str(item_id or "pulled_file.bin").split("?")[0]).name or "pulled_file.bin"
-        dest_p = (BASE_DIR / str(dest_root or "vault_files") / fname).resolve()
+        dest_p, j_err = avs_file_hosts.resolve_safe_pull_dest(BASE_DIR, str(dest_root or "vault_files"), str(item_id or "pulled_file.bin"))
+        if j_err or dest_p is None:
+            return {"ok": False, "blocked": True, "error": j_err or "Destination blocked by AVS pull jail."}
         return FILE_HOSTS.download_to_local(target_url, dest_p, host_id=str(host or ""))
 
     def cloud_delete_drop(self, drop_id: str, remote: bool = True):
@@ -4735,20 +4746,42 @@ def execute_workbench_code(code_str: str) -> dict:
 
     trust = WORKSPACE_CFG.get("workbench_trust", "safe_auto")
     if trust != "full_pc":
-        blocked_pats = [
-            (r"\b(?:os\.remove|os\.unlink|os\.rmdir|shutil\.rmtree|os\.system|subprocess\.)", "Destructive/shell calls are blocked in Safe Auto mode (enable Full PC Control to allow)."),
-            (r"vault\.osworld\(\s*['\"](?:click|double_click|right_click|type|write|hotkey|key|press)['\"]", "OSWorld raw cursor/keyboard control is blocked in Safe Auto mode (enable Full PC Control to allow).")
-        ]
-        for bpat, bmsg in blocked_pats:
-            if re.search(bpat, clean_code):
-                return {"ok": False, "output": f"🛡️ Workbench Safety Gate: {bmsg}", "image_url": None, "audio_url": None, "auto_researched": False}
+        if re.search(r"vault\.osworld\(\s*['\"](?:click|double_click|right_click|type|write|hotkey|key|press)['\"]", clean_code):
+            return {"ok": False, "output": "🛡️ Workbench Safety Gate: OSWorld raw cursor/keyboard control is blocked in Safe Auto mode (enable Full PC Control to allow).", "image_url": None, "audio_url": None, "auto_researched": False}
+        try:
+            _sa_tree = ast.parse(clean_code, filename="<workbench>", mode="exec")
+        except SyntaxError as _sa_err:
+            return {"ok": False, "output": f"SyntaxError: {_sa_err}", "image_url": None, "audio_url": None, "auto_researched": False}
+        _sa_banned_mods = {
+            "os", "subprocess", "shutil", "socket", "ctypes", "sys", "pathlib", "importlib",
+            "builtins", "urllib", "http", "ftplib", "smtplib", "multiprocessing", "signal",
+            "pty", "fcntl", "winreg", "webbrowser", "pickle", "marshal", "inspect", "gc",
+            "code", "runpy", "tempfile", "glob", "io", "requests",
+        }
+        _sa_banned_calls = {
+            "open", "eval", "exec", "compile", "__import__", "getattr", "setattr", "delattr",
+            "globals", "locals", "vars", "dir", "type", "object", "breakpoint", "input", "memoryview", "super",
+        }
+        for _nd in ast.walk(_sa_tree):
+            if isinstance(_nd, ast.Import):
+                for _al in _nd.names:
+                    if (_al.name.split(".", 1)[0]) in _sa_banned_mods:
+                        return {"ok": False, "output": f"🛡️ Workbench Safety Gate: Import '{_al.name}' is blocked in Safe Auto mode. Use `toolbox.*` / `vault.*` (or enable Full PC Control).", "image_url": None, "audio_url": None, "auto_researched": False}
+            elif isinstance(_nd, ast.ImportFrom):
+                if ((_nd.module or "").split(".", 1)[0]) in _sa_banned_mods:
+                    return {"ok": False, "output": f"🛡️ Workbench Safety Gate: Import from '{_nd.module}' is blocked in Safe Auto mode. Use `toolbox.*` / `vault.*`.", "image_url": None, "audio_url": None, "auto_researched": False}
+            elif isinstance(_nd, ast.Attribute) and _nd.attr.startswith("_"):
+                return {"ok": False, "output": f"🛡️ Workbench Safety Gate: Private/dunder attribute '.{_nd.attr}' is blocked in Safe Auto mode.", "image_url": None, "audio_url": None, "auto_researched": False}
+            elif isinstance(_nd, ast.Name) and _nd.id.startswith("__"):
+                return {"ok": False, "output": f"🛡️ Workbench Safety Gate: Dunder identifier '{_nd.id}' is blocked in Safe Auto mode.", "image_url": None, "audio_url": None, "auto_researched": False}
+            elif isinstance(_nd, ast.Call) and isinstance(_nd.func, ast.Name) and _nd.func.id in _sa_banned_calls:
+                return {"ok": False, "output": f"🛡️ Workbench Safety Gate: Call '{_nd.func.id}()' is blocked in Safe Auto mode. Use `toolbox.*` / `vault.*`.", "image_url": None, "audio_url": None, "auto_researched": False}
 
     WORKBENCH_LAST_MEDIA["image_url"] = None
     WORKBENCH_LAST_MEDIA["audio_url"] = None
 
     # Refresh live helpers & stdlib modules in the persistent in-process namespace
     ns_backup = dict(WORKBENCH_PERSISTENT_NS)
-    WORKBENCH_PERSISTENT_NS.setdefault("__builtins__", __builtins__)
     _live_v = _LiveInProcessVault()
     _turn_pol = build_turn_policy_engine(str(STATE.get("last_user_msg") or ""))
     _ab_cfg = WORKSPACE_CFG.get("allowed_branches")
@@ -4757,15 +4790,38 @@ def execute_workbench_code(code_str: str) -> dict:
         policy_gate=_turn_pol.evaluate,
         allowed_branches=(list(_ab_cfg) if isinstance(_ab_cfg, list) and _ab_cfg else None),
     )
-    WORKBENCH_PERSISTENT_NS.update({
-        "vault": _live_v,
-        "toolbox": _arvos_tb,
-        "os": os, "re": re, "json": json, "math": math, "time": time, "csv": csv,
-        "glob": glob, "random": random, "shutil": shutil, "socket": socket,
-        "platform": platform, "difflib": difflib, "datetime": datetime,
-        "itertools": itertools, "statistics": statistics, "collections": collections,
-        "Path": Path, "requests": requests, "BASE_DIR": BASE_DIR, "TEMP_DIR": TEMP_SESSION_DIR
-    })
+    if trust != "full_pc":
+        for _dang_k in ("os", "shutil", "socket", "Path", "glob", "requests", "platform", "subprocess", "sys"):
+            WORKBENCH_PERSISTENT_NS.pop(_dang_k, None)
+        _safe_builtins = {
+            "print": print, "len": len, "str": str, "int": int, "float": float, "bool": bool,
+            "list": list, "dict": dict, "set": set, "tuple": tuple, "range": range,
+            "enumerate": enumerate, "zip": zip, "map": map, "filter": filter, "any": any, "all": all,
+            "sorted": sorted, "reversed": reversed, "min": min, "max": max, "sum": sum, "abs": abs,
+            "round": round, "pow": pow, "divmod": divmod, "isinstance": isinstance,
+            "ValueError": ValueError, "TypeError": TypeError, "KeyError": KeyError, "IndexError": IndexError,
+            "RuntimeError": RuntimeError, "Exception": Exception,
+        }
+        WORKBENCH_PERSISTENT_NS["__builtins__"] = _safe_builtins
+        WORKBENCH_PERSISTENT_NS.update({
+            "vault": _live_v,
+            "toolbox": _arvos_tb,
+            "re": re, "json": json, "math": math, "time": time, "csv": csv,
+            "random": random, "difflib": difflib, "datetime": datetime,
+            "itertools": itertools, "statistics": statistics, "collections": collections,
+            "BASE_DIR": str(BASE_DIR), "TEMP_DIR": str(TEMP_SESSION_DIR),
+        })
+    else:
+        WORKBENCH_PERSISTENT_NS["__builtins__"] = __builtins__
+        WORKBENCH_PERSISTENT_NS.update({
+            "vault": _live_v,
+            "toolbox": _arvos_tb,
+            "os": os, "re": re, "json": json, "math": math, "time": time, "csv": csv,
+            "glob": glob, "random": random, "shutil": shutil, "socket": socket,
+            "platform": platform, "difflib": difflib, "datetime": datetime,
+            "itertools": itertools, "statistics": statistics, "collections": collections,
+            "Path": Path, "requests": requests, "BASE_DIR": BASE_DIR, "TEMP_DIR": TEMP_SESSION_DIR
+        })
 
     max_out_chars = 10000 if WORKSPACE_CFG.get("unrestricted_tokens", True) else 3500
     result_box = {"ok": False, "output": "", "err_type": "", "err_msg": "", "done": False}
@@ -7583,7 +7639,7 @@ def download_worker(repo_id: str, filename: str):
             total_bytes = int(raw_len) if str(raw_len).isdigit() else 0
             total_mb = round(total_bytes / (1024 * 1024), 1)
             STATE["download"]["total_mb"] = total_mb
-            _dchk = avs_vram_guard.check_disk_headroom(MODEL_DIR, total_bytes)
+            _dchk = avs_vram_guard.check_disk_headroom(MODEL_DIR, total_bytes, require_unknown_reserve=True)
             if not _dchk.get("ok"):
                 raise RuntimeError(_dchk["message"])
             downloaded = 0
@@ -10660,7 +10716,9 @@ def api_terminal_exec(payload: dict):
             "  /plugins [reload]         List, reload, or toggle Aries custom_tools/ (shows @tag & /codename)\n"            "  /themes [reload]          List or rescan stock & custom_themes/ Theme Engine packs\n"            "  /modes [reload]           List or rescan stock & custom_modes/ workspace modes\n"
             "  /rack | /dlna | /webdav   Headless rack probes, Roku DLNA Drop & WebDAV\n"
             "  /vibe [on|off|reset]      Opt-in Roleplay Vibe state inspector\n"
-            "  /sh <shell_cmd>           Run host shell command (requires Full PC trust)"
+            "  /sh <shell_cmd>           Run host shell command (PowerShell on Win, bash on Unix; Full PC)\n"
+            "  /pwsh <ps_cmd>            Run PowerShell/pwsh explicitly (requires Full PC trust)\n"
+            "  /install <pkg>            Install app via winget/brew/flatpak/apt/dnf/pacman (dry-run in Safe Auto)"
         )}
     if cmd == "/models":
         avail = list_local_models()
@@ -13052,7 +13110,10 @@ def get_session_messages(session_id: str):
                 "token_est": te,
                 "timestamp": r["timestamp"],
             })
-    return {"messages": msgs, "total_tokens": total_tokens}
+        c.execute("SELECT title FROM chat_sessions WHERE id = ?", (session_id,))
+        _srow = c.fetchone()
+        _stitle = str(_srow["title"]) if (_srow and _srow["title"]) else "New Conversation"
+    return {"session_id": session_id, "title": _stitle, "messages": msgs, "total_tokens": total_tokens}
 
 @app.get("/session/{session_id}/export_md")
 def export_session_markdown(session_id: str):
@@ -13089,7 +13150,7 @@ def new_session(payload: dict):
         conn.execute("INSERT INTO chat_messages (session_id, role, content) VALUES (?, 'assistant', ?)", (session_id, greeting))
         conn.commit()
     threading.Thread(target=export_chats_to_txt_files, args=(session_id,), daemon=True).start()
-    return {"session_id": session_id}
+    return {"ok": True, "session_id": session_id, "title": title}
 
 @app.post("/session/delete")
 def delete_session(payload: dict):
@@ -15460,11 +15521,12 @@ SPECIALIST_MODEL_BAG.extend([
     }
 ])
 
-SELF_MANUAL_SECTIONS = avs_manual.MANUAL_SECTIONS_EN
+SELF_MANUAL_SECTIONS = avs_manual.get_manual_sections("en")
 
 def index_self_manual_on_boot():
-    """Indexes the embedded visual manual + AetherVault_Studio_Manual.pdf into PRIORITY_CACHE['self_manual_text']."""
-    sections = [f"### {s['title']}\n{s['body']}" for s in SELF_MANUAL_SECTIONS]
+    """Indexes the embedded visual manual + custom_wiki addons + AetherVault_Studio_Manual.pdf into PRIORITY_CACHE['self_manual_text']."""
+    norm_secs = avs_manual.get_manual_sections("en", base_dir=BASE_DIR, include_custom_wiki=True)
+    sections = [f"### {s.get('title', '')}\n{s.get('body', '')}" for s in norm_secs]
     if MANUAL_PDF_PATH.exists() and fitz is not None:
         try:
             doc = fitz.open(MANUAL_PDF_PATH)
@@ -15480,12 +15542,12 @@ def search_self_manual(query: str = "") -> str:
     if not PRIORITY_CACHE.get("self_manual_text"):
         index_self_manual_on_boot()
     q = (query or "").strip().lower()
-    active_secs = avs_manual.get_manual_sections(WORKSPACE_CFG.get("ui_language", "en"))
+    active_secs = avs_manual.get_manual_sections(WORKSPACE_CFG.get("ui_language", "en"), base_dir=BASE_DIR, include_custom_wiki=True)
     if not q:
-        return "\n\n".join([f"### {s['title']}\n{s['body']}" for s in active_secs])
+        return "\n\n".join([f"### {s.get('title', '')}\n{s.get('body', '')}" for s in active_secs])
     scored = []
     for s in active_secs:
-        txt = f"{s['title']}\n{s['body']}"
+        txt = f"{s.get('title', '')}\n{s.get('body', '')}"
         hits = sum(1 for w in q.split() if len(w) >= 3 and w in txt.lower())
         scored.append((hits, txt))
     scored.sort(key=lambda x: x[0], reverse=True)
@@ -15496,13 +15558,17 @@ def api_get_manual_content(lang: str = ""):
     if not PRIORITY_CACHE.get("self_manual_text"):
         index_self_manual_on_boot()
     use_lang = (lang or WORKSPACE_CFG.get("ui_language") or "en").strip().lower()[:2]
+    all_secs = avs_manual.get_manual_sections(use_lang, base_dir=BASE_DIR, include_custom_wiki=True)
+    custom_cnt = sum(1 for s in all_secs if s.get("is_custom_wiki"))
     return {
         "ok": True,
         "version": APP_VERSION,
         "lang": use_lang,
         "pdf_available": MANUAL_PDF_PATH.exists(),
         "pdf_url": "/manual/pdf" if MANUAL_PDF_PATH.exists() else None,
-        "sections": avs_manual.get_manual_sections(use_lang)
+        "custom_wiki_count": custom_cnt,
+        "custom_wiki_dir": str(BASE_DIR / "custom_wiki"),
+        "sections": all_secs,
     }
 
 @app.get("/manual/pdf")
@@ -17903,13 +17969,24 @@ def api_web_search_live_proxy(url: str = ""):
     showing 'refused to connect' — while keeping zero same-origin privileges inside the iframe.
     """
     res = avs_web_explorer.fetch_proxied_page_html(url, offline_mode=bool(STATE.get("offline_mode")))
+    _proxy_headers = {
+        "Content-Security-Policy": (
+            "sandbox allow-forms; default-src 'none'; "
+            "img-src https: http: data:; style-src 'unsafe-inline' https: http:; "
+            "font-src https: http: data:; media-src https: http:; "
+            "script-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none';"
+        ),
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+    }
     if not res.get("ok"):
         err_msg = html.escape(str(res.get("error") or "Could not load page"))
         return HTMLResponse(
             content=f"<!DOCTYPE html><html><body style='background:#0b0e17;color:#fca5a5;font-family:system-ui;padding:24px;'><h3>⚠️ Live Proxy Unavailable</h3><p>{err_msg}</p><p style='color:#9ca3af;'>Try <b>📖 Clean</b> reader mode or click <b>↗️ Browser</b> above.</p></body></html>",
             status_code=200,
+            headers=_proxy_headers,
         )
-    return HTMLResponse(content=res["html"], status_code=200)
+    return HTMLResponse(content=res["html"], status_code=200, headers=_proxy_headers)
 
 
 @app.get("/api/diagnostics/health_check")

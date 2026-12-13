@@ -104,6 +104,8 @@ OTA_SHIPPED_CUSTOM = {
     "custom_themes/_template_theme/theme.css",
     "custom_modes/README.md", "custom_modes/_template_mode.json",
     "custom_locales/README.md",
+    "custom_wiki/README.md",
+    "custom_wiki/_template_wiki.md",
     "custom_ui/README.md",
     "custom_ui/_template_wmw/index.html",
     "custom_ui/_template_wmw/wmw.json",
@@ -289,7 +291,7 @@ def hydrate_myof_from_runtime_zip(runtime_zip_path: Path, base_dir: Optional[Pat
                 continue
             if rel in FROZEN_BOOTSTRAP_FILES and (root / rel).exists():
                 continue
-            if (rel == "avs/project_meta.py" or rel.startswith(("custom_ui/", "custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "presets/"))) and (root / rel).exists():
+            if (rel == "avs/project_meta.py" or rel.startswith(("custom_ui/", "custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "custom_wiki/", "presets/"))) and (root / rel).exists():
                 continue
             staged[rel] = zf.read(member)
     for rel, raw in staged.items():
@@ -739,7 +741,7 @@ def sync_from_github_ota(
                     if rel in FROZEN_BOOTSTRAP_FILES and (ROOT_DIR / rel).exists() and not include_bootstrap:
                         continue
                     if _detect_myof_fork_meta(ROOT_DIR).get("is_fork"):
-                        if (rel == "avs/project_meta.py" or rel.startswith(("custom_ui/", "custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "presets/"))) and (ROOT_DIR / rel).exists():
+                        if (rel == "avs/project_meta.py" or rel.startswith(("custom_ui/", "custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "custom_wiki/", "presets/"))) and (ROOT_DIR / rel).exists():
                             continue
                     staged[rel] = zf.read(member)
         else:

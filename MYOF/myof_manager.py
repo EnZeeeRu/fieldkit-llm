@@ -277,13 +277,17 @@ def _select_needed_paths(selection: Dict[str, bool]) -> List[str]:
     return needed
 
 
-def _pull_selected_files(needed: List[str], *, repo_slug: str = "", local_zip: str = "") -> int:
-    """Selectively downloads ONLY the missing files for ticked cartridges (SHA-256 + AST gated)."""
+MAX_SELECTIVE_SYNC_FILES = 256
+
+
+def _pull_selected_files(needed: List[str], *, repo_slug: str = "", local_zip: str = "", overwrite: bool = False) -> int:
+    """Selectively downloads ONLY missing files for ticked cartridges (preserves local edits unless overwrite=True)."""
     if not needed:
         return 0
     staged: Dict[str, bytes] = {}
     if local_zip and Path(local_zip).is_file():
         with zipfile.ZipFile(local_zip, "r") as zf:
+            matched: List[Tuple[str, str]] = []
             for member in zf.namelist():
                 if member.endswith("/"):
                     continue
@@ -292,19 +296,31 @@ def _pull_selected_files(needed: List[str], *, repo_slug: str = "", local_zip: s
                 if rel.startswith("MYOF/"):
                     rel = rel[5:]
                 if any(rel == n or (n.endswith("/") and rel.startswith(n)) for n in needed):
-                    data = zf.read(member)
-                    if rel.endswith(".py"):
-                        ast.parse(data.decode("utf-8"), filename=rel)
-                    staged[rel] = data
+                    if not overwrite and (ROOT_DIR / rel).is_file():
+                        continue
+                    matched.append((member, rel))
+            if len(matched) > MAX_SELECTIVE_SYNC_FILES:
+                raise RuntimeError(f"Selection matched {len(matched)} files (exceeds safety limit {MAX_SELECTIVE_SYNC_FILES}). Use --hydrate-avs instead.")
+            for member, rel in matched:
+                data = zf.read(member)
+                if rel.endswith(".py"):
+                    ast.parse(data.decode("utf-8"), filename=rel)
+                staged[rel] = data
     else:
         slug = (repo_slug or avs_meta.get_upstream_runtime_repo()).strip().strip("/")
         raw_base = f"https://raw.githubusercontent.com/{slug}/main"
-        req_m = urllib.request.Request(f"{raw_base}/manifest.json", headers={"User-Agent": "MYOF-Manager/2.4"})
+        req_m = urllib.request.Request(f"{raw_base}/manifest.json", headers={"User-Agent": "MYOF-Manager/2.5"})
         with urllib.request.urlopen(req_m, timeout=15) as resp:
             fmap = (json.loads(resp.read().decode("utf-8")).get("files") or {})
-        targets = [rel for rel in fmap if any(rel == n or (n.endswith("/") and rel.startswith(n)) for n in needed)]
-        for rel in targets[:80]:
-            req_f = urllib.request.Request(f"{raw_base}/{rel}", headers={"User-Agent": "MYOF-Manager/2.4"})
+        targets = [
+            rel for rel in fmap
+            if any(rel == n or (n.endswith("/") and rel.startswith(n)) for n in needed)
+            and (overwrite or not (ROOT_DIR / rel).is_file())
+        ]
+        if len(targets) > MAX_SELECTIVE_SYNC_FILES:
+            raise RuntimeError(f"Selection matched {len(targets)} files (exceeds safety limit {MAX_SELECTIVE_SYNC_FILES}). Use --hydrate-avs instead.")
+        for rel in targets:
+            req_f = urllib.request.Request(f"{raw_base}/{rel}", headers={"User-Agent": "MYOF-Manager/2.5"})
             with urllib.request.urlopen(req_f, timeout=20) as rf:
                 data = rf.read()
             if hashlib.sha256(data).hexdigest() != fmap[rel]:

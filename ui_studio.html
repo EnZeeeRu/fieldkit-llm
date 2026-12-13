@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>AetherVault Studio v11.0.1 Granite — Portable Local AI & OSWorld Workspace</title>
+<title>AetherVault Studio v11.0.4 Granite — Portable Local AI & OSWorld Workspace</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" media="print" onload="this.media='all'">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
 <link rel="stylesheet" href="/avs_ui/studio.css">
@@ -1589,44 +1589,68 @@
 </div>
 <div id="mobile-drawer-backdrop" onclick="closeAllMobileSidebars()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.62); backdrop-filter:blur(2px); z-index:45;"></div>
 
-<!-- LEFT SIDEBAR -->
-<div id="history-sidebar">
-  <div class="brand-header">
+<!-- LEFT SIDEBAR (Tidy Gemini-Style Navigation & Active Conversation Rail) -->
+<div id="history-sidebar" class="avs-tidy-sidebar">
+  <div class="brand-header avs-tidy-brand-bar">
     <div class="brand-id">
-      <div class="avatar-circle" id="sidebar-avatar" onclick="openStudioModal('tab-theme')" title="Click to change or crop Companion Portrait"><img src="/logo.svg" alt="AVS"></div>
-      <div style="overflow:hidden;">
-        <div id="sidebar-ai-name" style="font-weight:700; font-size:1.0rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Aether</div>
-        <div style="font-size:0.71rem; color:var(--accent-soft); display:flex; align-items:center; gap:4px;">
-          <img src="/logo.svg" style="width:14px; height:14px; border-radius:3px;" alt=""> AVS v11.0.1
-        </div>
+      <div class="avatar-circle avs-tidy-avatar" id="sidebar-avatar" onclick="openStudioModal('tab-theme')" title="Click to change or crop Companion Portrait"><img src="/logo.svg" alt="AVS"></div>
+      <div style="overflow:hidden; min-width:0;">
+        <div id="sidebar-ai-name" style="font-weight:700; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">Aether</div>
+        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">AVS v11.0.4</div>
       </div>
     </div>
-    <div style="display:flex; gap:5px; align-items:center;">
-      <button class="small-btn" data-i18n="new_chat" onclick="startNewChat()">+ New</button>
+    <div style="display:flex; gap:4px; align-items:center;">
+      <button type="button" class="avs-sb-icon-btn" id="sb-chat-search-btn" onclick="toggleSidebarChatSearch()" title="Filter conversations">🔍</button>
+      <button type="button" class="avs-sb-icon-btn hide-on-mobile" onclick="toggleDesktopLeftSidebar()" title="Collapse sidebar">◧</button>
       <button class="mobile-nav-btn" onclick="closeAllMobileSidebars()" style="background:#3f1d28; border-color:#ef4444; color:#fca5a5;" title="Close Chats Drawer">✕</button>
     </div>
   </div>
 
-  <div class="avs-view-nav" id="avs-view-nav">
-    <button class="avs-view-btn active" data-view="chat" onclick="switchMainView('chat')" title="Interactive AI Chat">
-      <svg class="avs-svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span>
-    </button>
-    <button class="avs-view-btn" data-view="search" onclick="switchMainView('search')" title="Multi-Engine Web Search &amp; Safe Mini-Browser">
-      <svg class="avs-svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search</span>
-    </button>
-    <button class="avs-view-btn" data-view="cloud" onclick="switchMainView('cloud')" title="Vault Cloud &amp; Roku/VLC DLNA">
-      <svg class="avs-svg-ico" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span>Explorer</span>
-    </button>
-    <button class="avs-view-btn" data-view="telegram" onclick="switchMainView('telegram')" title="Telegram Mirror (+ Fork to Web Chat)">
-      <svg class="avs-svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Telegram</span>
-    </button>
-    <button class="avs-view-btn" data-view="world" onclick="switchMainView('world')" title="World Eye v2.0.0 — Live Public OSINT &amp; Aviation Radar">
-      <svg class="avs-svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>World</span>
+  <div class="avs-sb-primary-wrap">
+    <button type="button" class="avs-sb-newchat-btn" data-i18n="new_chat" onclick="startNewChat()" title="Start a fresh conversation (Ctrl+Shift+O)">
+      <span class="avs-sb-newchat-ico">✏️</span>
+      <span>New conversation</span>
     </button>
   </div>
-  <div class="session-list" id="session-list"></div>
 
-  <div class="sidebar-footer" style="position:relative;">
+  <div class="avs-view-nav avs-tidy-nav" id="avs-view-nav">
+    <button class="avs-view-btn active" data-view="chat" onclick="switchMainView('chat'); closeAllMobileSidebars();" title="Interactive AI Chat">
+      <svg class="avs-svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span>
+    </button>
+    <button class="avs-view-btn" data-view="search" onclick="switchMainView('search'); closeAllMobileSidebars();" title="Multi-Engine Web Search &amp; Safe Mini-Browser">
+      <svg class="avs-svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search</span>
+    </button>
+    <button class="avs-view-btn" data-view="cloud" onclick="switchMainView('cloud'); closeAllMobileSidebars();" title="CrateShelf Explorer, Vault Cloud &amp; DLNA">
+      <svg class="avs-svg-ico" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span>CrateShelf</span>
+    </button>
+    <button type="button" class="avs-view-btn avs-sb-more-toggle" id="avs-sb-more-btn" onclick="toggleSidebarMoreNav()" title="Show World Eye, Telegram, SpecPulse &amp; Encarta Manual">
+      <span style="width:16px;text-align:center;font-weight:700;">⋯</span><span id="avs-sb-more-lbl">More</span>
+    </button>
+    <div id="avs-sb-more-drawer" class="avs-sb-more-drawer" style="display:none;">
+      <button class="avs-view-btn" data-view="world" onclick="switchMainView('world'); closeAllMobileSidebars();" title="World Eye v2.0.0 — Live Public OSINT &amp; Aviation Radar">
+        <svg class="avs-svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>World Eye</span>
+      </button>
+      <button class="avs-view-btn" data-view="telegram" onclick="switchMainView('telegram'); closeAllMobileSidebars();" title="Telegram Mirror (+ Fork to Web Chat)">
+        <svg class="avs-svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Telegram</span>
+      </button>
+      <button type="button" class="avs-view-btn" onclick="openSpecPulseModal(); closeAllMobileSidebars();" title="Open SpecPulse 2.0 Hardware Monitor &amp; PC Ward">
+        <span style="width:16px;text-align:center;">📊</span><span>SpecPulse &amp; Ward</span>
+      </button>
+      <button type="button" class="avs-view-btn" onclick="openStudioModal('tab-manual'); closeAllMobileSidebars();" title="Open 2000s Encarta Visual Encyclopedia &amp; Addon Wiki">
+        <span style="width:16px;text-align:center;">📖</span><span>Visual Encyclopedia</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="avs-sb-section-hdr">
+    <span>Chats <span id="sb-chat-count" class="avs-sb-count"></span></span>
+  </div>
+  <div id="sb-chat-search-wrap" style="display:none; padding:0 10px 6px 10px;">
+    <input id="sb-chat-search-input" type="text" placeholder="Filter conversations..." oninput="filterSidebarSessions(this.value)" style="width:100%; padding:5px 9px; font-size:0.75rem; border-radius:9px;">
+  </div>
+  <div class="session-list avs-tidy-sessions" id="session-list"></div>
+
+  <div class="sidebar-footer avs-tidy-footer" style="position:relative;">
     <div id="avs-sidebar-tools-popover" class="avs-sb-tools-pop">
       <button class="avs-sb-tool-item" data-i18n="btn_user_card" onclick="toggleSidebarToolsPopover(); openUserCardInSettings(false);">👤 User Card &amp; Persona</button>
       <button class="avs-sb-tool-item" data-i18n="btn_zip" onclick="toggleSidebarToolsPopover(); openStudioModal('tab-backup');">📦 Backups &amp; Mod Packs (.ZIP)</button>
@@ -1635,13 +1659,13 @@
       <button class="avs-sb-tool-item" onclick="toggleSidebarToolsPopover(); exportCurrentChatMd();">📝 Export Chat as Markdown (.md)</button>
       <button class="avs-sb-tool-item" data-i18n="btn_logs" onclick="toggleSidebarToolsPopover(); openFolder('chat_logs');">📄 Open Chat Logs Folder</button>
       <button class="avs-sb-tool-item" onclick="toggleSidebarToolsPopover(); openStudioModal('tab-about');"><svg viewBox="0 0 18 12" width="14" height="9" style="vertical-align:-1px; border-radius:2px; margin-right:3px;" aria-label="Argentina"><rect width="18" height="4" y="0" fill="#74ACDF"/><rect width="18" height="4" y="4" fill="#FFFFFF"/><rect width="18" height="4" y="8" fill="#74ACDF"/><circle cx="9" cy="6" r="1.4" fill="#F6B40E"/></svg> Transparency &amp; About</button>
+      <button class="avs-sb-tool-item" style="color:#fca5a5;" data-i18n="btn_shutdown" onclick="toggleSidebarToolsPopover(); triggerSafeShutdown();">🛑 Safe Save &amp; Shut Down</button>
     </div>
-    <div style="display:flex; gap:5px;">
-      <button class="small-btn" style="flex:1.15;" onclick="openStudioModal('tab-identity')" title="Open Studio Settings, Models, Themes &amp; Bridges">⚙️ Settings</button>
-      <button class="secondary small-btn" style="flex:1;" onclick="openSpecPulseModal()" title="Open SpecPulse 60-FPS Hardware Monitor &amp; Benchmark">📊 SpecPulse</button>
-      <button class="secondary small-btn" id="avs-sidebar-tools-btn" style="flex:0.85;" onclick="toggleSidebarToolsPopover(event)" title="Backups, Terminal, Logs, Markdown Export &amp; About">⋯ Tools</button>
+    <div class="avs-tidy-footer-row">
+      <button type="button" class="avs-tidy-footer-btn" onclick="openStudioModal('tab-identity')" title="Open Studio Settings, Models, Themes &amp; Bridges">⚙️ <span>Settings</span></button>
+      <button type="button" class="avs-tidy-footer-btn" id="avs-sidebar-tools-btn" onclick="toggleSidebarToolsPopover(event)" title="Backups, Terminal, Logs, Export, About &amp; Safe Shut Down">⋯ <span>Tools</span></button>
+      <button type="button" class="avs-tidy-footer-btn avs-tidy-power-btn" onclick="triggerSafeShutdown()" title="Save all memories/configs, wipe .temp_cache, and shut down safely">⏻</button>
     </div>
-    <button class="secondary small-btn" style="width:100%; border-color:#ef4444; color:#fca5a5; margin-top:2px;" data-i18n="btn_shutdown" onclick="triggerSafeShutdown()" title="Save all memories/configs, wipe local .temp_cache, and shut down server safely">🛑 Safe Save &amp; Shut Down</button>
   </div>
 </div>
 
@@ -1651,6 +1675,11 @@
     <!-- PINNED LEFT ANCHOR (NEVER CLIPS) -->
     <div class="topbar-group hud-zone-left">
       <button class="mobile-nav-btn" onclick="toggleMobileSidebar('history-sidebar')" aria-label="Chats">☰</button>
+      <button type="button" class="topbar-chip hide-on-mobile" id="desktop-left-sb-btn" onclick="toggleDesktopLeftSidebar()" title="Show or hide Conversations Sidebar" style="padding:4px 8px;">☰</button>
+      <button type="button" class="topbar-chip avs-active-chat-pill" id="active-chat-pill" onclick="renameActiveSessionQuick()" title="Active conversation — click to rename">
+        <span class="avs-chat-live-dot"></span>
+        <span id="active-chat-title-text">New Conversation</span>
+      </button>
       <button class="topbar-chip hud-telemetry-pill" id="heartbeat-pill" onclick="toggleTelemetryPopover(event)" title="Live UEFI System Telemetry — Click for full Specs, Context &amp; LAN">
         <span class="hb-dot" id="hb-dot"></span>
         <span class="hud-mono" id="hb-text">RAM --%</span>
@@ -2095,7 +2124,7 @@
   <div id="steam-client-footer">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
       <span id="footer-daemon-status">🟢 Background Daemon Ready</span>
-      <span id="footer-client-info" class="hide-on-mobile">ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · AVS v11.0.1 Granite</span>
+      <span id="footer-client-info" class="hide-on-mobile">ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · AVS v11.0.4 Granite</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button onclick="openStudioModal('tab-advanced')" title="Speed, Guardrails &amp; Standalone Client Settings">⚡ Client &amp; Speed</button>
@@ -2366,7 +2395,7 @@
 <div class="modal-backdrop" id="studio-modal">
   <div class="modal-window">
     <div class="modal-top">
-      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="AVS"> AetherVault Studio v11.0.1 Granite — Configuration, Cropper & Diagnostics</strong>
+      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="AVS"> AetherVault Studio v11.0.4 Granite — Configuration, Cropper & Diagnostics</strong>
       <div style="display:flex; align-items:center; gap:8px;"><span class="gear-pill" id="modal-hb-pill" style="font-size:0.7rem;" title="Live Server & Download Status"><span class="hb-dot" id="modal-hb-dot"></span><span id="modal-hb-text">💓 Alive</span></span><button class="secondary small-btn" onclick="closeStudioModal()">✖ Close</button></div>
     </div>
 
@@ -3931,7 +3960,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#f59e0b;">
           <div class="card-header">
             <h3>☁️ Cloud Lore Vault Sync (Nextcloud / WebDAV, Google Drive &amp; Mirror)</h3>
-            <span class="gear-pill" style="border-color:#38bdf8; color:#bae6fd;">v11.0.1 Granite</span>
+            <span class="gear-pill" style="border-color:#38bdf8; color:#bae6fd;">v11.0.4 Granite</span>
           </div>
           <p style="font-size:0.74rem; color:#9ca3af; margin:4px 0 8px 0;">
             Swap &amp; sync <code>.pdf</code>, <code>.md</code>, and <code>.txt</code> lore files into <code>/priority_pdfs</code> from anywhere—complements Telegram direct file drops (send any file to your bot, or use <code>/files</code>, <code>/getfile</code>, <code>/sync</code>, <code>/pullurl</code>).
@@ -4128,7 +4157,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#10b981;">
           <div class="card-header">
             <h3>🔄 GitHub Version Checker &amp; Full Update Center (EnZeeeRu/AetherVault-Studio)</h3>
-            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v11.0.1 Granite</span>
+            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v11.0.4 Granite</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
             Compare your installed version &amp; files against GitHub Releases and <code>main</code> (zero API token required, ETag 304 cached), then run either a fast <b>Smart Delta Update</b> or a <b>Full Update Download</b> (verified via SHA-256 + Python AST syntax gate before touching live files — your memories, DB, models, API keys, stickers &amp; custom tools stay 100% untouched!).
@@ -4179,7 +4208,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
               <button class="secondary small-btn" onclick="document.getElementById('web-term-out').textContent=''">Clear</button>
             </div>
           </div>
-          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">AetherVault Studio v11.0.1 Granite Web Terminal Ready. Type /help for commands.</pre>
+          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">AetherVault Studio v11.0.4 Granite Web Terminal Ready. Type /help for commands.</pre>
           <div style="display:flex; gap:6px; margin-top:8px;">
             <input id="web-term-input" placeholder="Enter command (e.g. /help, /status, /specs, /py print(2+2), /update)..." style="flex:1; font-family:Consolas,monospace; font-size:0.8rem;" onkeydown="if(event.key==='Enter') runWebTerminalCmd()">
             <button class="small-btn" onclick="runWebTerminalCmd()">Run</button>
@@ -4200,7 +4229,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
       <div class="tab-pane" id="tab-commands">
         <div class="card" style="margin-bottom:12px; border-color:var(--accent);">
           <div class="card-header">
-            <h3>⌨️ AetherVault Studio v11.0.1 Granite — Commands &amp; Shortcuts Cheat Sheet</h3>
+            <h3>⌨️ AetherVault Studio v11.0.4 Granite — Commands &amp; Shortcuts Cheat Sheet</h3>
             <span class="gear-pill" id="cmd-count-pill">Ready</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
@@ -4365,7 +4394,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
           <div style="display:flex; align-items:center; gap:10px;">
             <img src="/logo.svg" style="width:40px; height:40px; flex-shrink:0;" alt="AVS">
             <div>
-              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em;">📖 AetherVault Studio v11.0.1 Granite — Interactive Visual Encyclopedia</h3>
+              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em;">📖 AetherVault Studio v11.0.4 Granite — Interactive Visual Encyclopedia</h3>
               <div data-i18n="manual_subtitle" style="font-size:0.74rem; color:#cbd5e1; margin-top:2px;">
                 5-Color Signal Map, clickable schematic, live Industrial WMW Plug inspector, AI Co-Pilot recipes &amp; illustrated PDF.
               </div>
@@ -4382,7 +4411,10 @@ print("Sandbox working dir:", os.getcwd())</textarea>
         <div class="encarta-schematic-wrap" id="encarta-schematic">
           <div class="encarta-schematic-hdr">
             <span><b>🧭 5-Color Architecture Map</b> — click any layer to explore its chapters &amp; AI Co-Pilot recipes:</span>
-            <button type="button" class="secondary small-btn" style="padding:2px 8px; font-size:0.68rem;" onclick="selectEncartaSignal('all')">Show All 16 Chapters</button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="secondary small-btn" style="padding:2px 8px; font-size:0.68rem;" onclick="toggleEncartaWikiEditor()">➕ Add Addon Wiki</button>
+              <button type="button" class="secondary small-btn" style="padding:2px 8px; font-size:0.68rem;" onclick="selectEncartaSignal('all')">Show All Chapters</button>
+            </div>
           </div>
           <div class="encarta-bay-grid">
             <button type="button" class="encarta-bay" data-sig="violet" onclick="selectEncartaSignal('violet')">
@@ -4411,6 +4443,32 @@ print("Sandbox working dir:", os.getcwd())</textarea>
           </div>
         </div>
 
+        
+        <div id="encarta-wiki-editor" class="card" style="display:none; margin-bottom:10px; border-color:var(--accent-soft);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <b style="font-size:0.8rem;">➕ Publish a Community / Addon Wiki Entry (saves to <code>custom_wiki/*.md</code>)</b>
+            <button type="button" class="secondary small-btn" style="padding:2px 8px;" onclick="toggleEncartaWikiEditor(false)">✕</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 130px 120px; gap:6px; margin-bottom:6px;">
+            <input id="wiki-ed-title" placeholder="Addon / Tool Title (e.g. My Dice Roller)">
+            <input id="wiki-ed-badge" placeholder="Badge (e.g. ADDON)" value="ADDON WIKI">
+            <select id="wiki-ed-signal">
+              <option value="cyan">🔵 ArVOS/Tools</option>
+              <option value="amber">🟠 UI/Themes</option>
+              <option value="emerald">🟢 SpecPulse/Eye</option>
+              <option value="violet">🟣 Runtime/Fork</option>
+              <option value="rose">🔴 Security</option>
+            </select>
+          </div>
+          <input id="wiki-ed-summary" placeholder="Short summary..." style="width:100%; margin-bottom:6px;">
+          <textarea id="wiki-ed-body" rows="4" placeholder="Write your guide here (- bullets supported)..." style="width:100%; margin-bottom:6px;"></textarea>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input id="wiki-ed-prompt" placeholder="Optional AI Co-Pilot starter prompt..." style="flex:1; min-width:200px;">
+            <button type="button" class="small-btn" onclick="saveEncartaCustomWiki()">💾 Save to custom_wiki/</button>
+            <span id="wiki-ed-status" style="font-size:0.72rem; color:#7dd3fc;"></span>
+          </div>
+        </div>
+
         <input id="manual-search-input" placeholder="🔍 Search encyclopedia (e.g. Granite, MYOF, World Eye, SpecPulse, plugins, Strongbox, ERR-04)..." style="width:100%; margin-bottom:10px;" oninput="filterManualSections(this.value)">
 
         <div class="encarta-layout">
@@ -4422,6 +4480,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
               <button type="button" class="encarta-sig-pill" data-sig="amber" onclick="selectEncartaSignal('amber')">🟠</button>
               <button type="button" class="encarta-sig-pill" data-sig="emerald" onclick="selectEncartaSignal('emerald')">🟢</button>
               <button type="button" class="encarta-sig-pill" data-sig="rose" onclick="selectEncartaSignal('rose')">🔴</button>
+              <button type="button" class="encarta-sig-pill" data-sig="addons" onclick="selectEncartaSignal('addons')" title="Community &amp; Installed Addon Wiki Entries">🧩 Addons</button>
             </div>
             <div id="manual-toc-bar" style="display:flex; flex-direction:column; gap:4px;"></div>
           </aside>
@@ -4447,15 +4506,15 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <circle cx="565" cy="22" r="1.6" fill="#e0f2fe"/><circle cx="672" cy="30" r="1.5" fill="#fde68a"/>
           </svg>
 
-          <!-- Dual Crest Showcase: Studio Hex Logo + v11.0.1 Granite Release Emblem -->
+          <!-- Dual Crest Showcase: Studio Hex Logo + v11.0.4 Granite Release Emblem -->
           <div style="position:relative; z-index:1; display:flex; justify-content:center; align-items:center; gap:18px; margin-bottom:10px; flex-wrap:wrap;">
             <img src="/logo.svg" id="about-studio-logo" onclick="tapAriesEmblemEgg()" style="width:78px; height:78px; cursor:pointer; transition:transform 0.18s ease; filter:drop-shadow(0 0 12px rgba(124,58,237,0.6));" alt="AetherVault Studio Logo">
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
               <span style="font-size:0.66rem; letter-spacing:1.6px; text-transform:uppercase; color:#fde68a; font-weight:700;">Modular Edition</span>
-              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">AetherVault Studio v11.0.1</h2>
+              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">AetherVault Studio v11.0.4</h2>
               <span class="gear-pill" style="border-color:#f59e0b; color:#fef3c7; background:rgba(245,158,11,0.2); font-size:0.72rem; letter-spacing:0.9px;">✨ CODENAME: ETHER · ArVOS + WINDSHIELD (WMW)</span>
             </div>
-            <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(245,158,11,0.55));" alt="v11.0.1 Granite Release Emblem">
+            <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(245,158,11,0.55));" alt="v11.0.4 Granite Release Emblem">
           </div>
 
           <div style="position:relative; z-index:1; font-size:0.9rem; font-weight:600; color:#e0f2fe; display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; background:rgba(15,23,42,0.72); border:1px solid rgba(116,172,223,0.45);">
@@ -6241,8 +6300,37 @@ async function _refreshEncartaPlugStrip() {
     const m = plug.modules || {};
     const routers = (plug.extra && Array.isArray(plug.extra.mounted_routers)) ? plug.extra.mounted_routers.length : 13;
     const capsOn = Object.values(plug.capabilities || {}).filter(Boolean).length;
-    el.innerHTML = `<span>🔌 <b>Industrial WMW Plug v${escapeHtml(plug.socket_version || '1.0.0')}</b> · AVS v${escapeHtml(m.avs_runtime || '11.0.1')} · ArVOS v${escapeHtml(m.arvos || '1.1.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
+    el.innerHTML = `<span>🔌 <b>Industrial WMW Plug v${escapeHtml(plug.socket_version || '1.0.0')}</b> · AVS v${escapeHtml(m.avs_runtime || '11.0.4')} · ArVOS v${escapeHtml(m.arvos || '1.1.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
   } catch (_) {}
+}
+
+function toggleEncartaWikiEditor(forceOpen) {
+  const ed = document.getElementById('encarta-wiki-editor');
+  if (!ed) return;
+  const next = (typeof forceOpen === 'boolean') ? forceOpen : (ed.style.display === 'none' || !ed.style.display);
+  ed.style.display = next ? 'block' : 'none';
+}
+async function saveEncartaCustomWiki() {
+  const st = document.getElementById('wiki-ed-status');
+  const payload = {
+    title: (document.getElementById('wiki-ed-title') || {}).value || '',
+    badge: (document.getElementById('wiki-ed-badge') || {}).value || 'ADDON WIKI',
+    signal: (document.getElementById('wiki-ed-signal') || {}).value || 'cyan',
+    summary: (document.getElementById('wiki-ed-summary') || {}).value || '',
+    body: (document.getElementById('wiki-ed-body') || {}).value || '',
+    ai_prompt: (document.getElementById('wiki-ed-prompt') || {}).value || '',
+  };
+  if (st) st.textContent = 'Saving...';
+  try {
+    const res = await fetch('/api/manual/wiki/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const d = await res.json();
+    if (d && d.ok) {
+      if (st) st.textContent = 'Saved ' + d.file + '!';
+      window.activeManualSecId = d.id;
+      toggleEncartaWikiEditor(false);
+      await loadManualTab(window.activeManualLang || 'en');
+    } else if (st) { st.textContent = (d && d.error) || 'Save failed.'; }
+  } catch (e) { if (st) st.textContent = 'Error: ' + e; }
 }
 
 function selectEncartaSignal(sig) {
@@ -6289,7 +6377,8 @@ function filterManualSections(q) {
   const low = (q || '').toLowerCase().trim();
   const sig = window.activeEncartaSignal || 'all';
   window._encartaFiltered = (window.manualSectionsCache || []).filter(s => {
-    if (sig !== 'all' && (s.signal || 'violet') !== sig) return false;
+    if (sig === 'addons' && !s.is_custom_wiki) return false;
+    if (sig !== 'all' && sig !== 'addons' && (s.signal || 'violet') !== sig) return false;
     if (!low) return true;
     return (s.title || '').toLowerCase().includes(low)
       || (s.summary || '').toLowerCase().includes(low)
@@ -6512,7 +6601,7 @@ async function copyUnifiedBugReport() {
     const errD = await errR.json();
     const capD = await capR.json();
     const report = [
-      `AetherVault Studio v${capD.version || '11.0.1'} ${capD.codename || 'Granite'} — Diagnostic Snapshot`,
+      `AetherVault Studio v${capD.version || '11.0.4'} ${capD.codename || 'Granite'} — Diagnostic Snapshot`,
       `Help Topics: ${capD.workbench_help_topic_count || 0} | Enabled Plugin Tools: ${(capD.enabled_plugin_tools || []).length} (${capD.guided_plugin_tools || 0} guided) | Error Codes: ${errD.codes_registered || 22}`,
       `Last Issue: ${errD.last_issue ? ('[' + errD.last_issue.code + (errD.last_issue.correlation_id ? ' | cid=' + errD.last_issue.correlation_id : '') + '] ' + errD.last_issue.title + ' — ' + (errD.last_issue.detail || errD.last_issue.message)) : 'None'}`,
       '--- error_audit.log (last 30 lines) ---',
@@ -6700,7 +6789,7 @@ async function refreshStatus() {
         document.getElementById('gdl-stats').innerText = `${d.percent}% (${d.downloaded_mb} / ${d.total_mb} MB) @ ${d.speed_mbps} MB/s | ETA: ${formatEta(d.eta_sec)} | Alive: ${d.elapsed_sec || 0}s`;
         document.getElementById('gdl-bar').style.width = `${Math.max(2, d.percent)}%`;
       }
-      document.title = `[⬇️ ${d.percent}% | ${d.speed_mbps} MB/s] AetherVault Studio v11.0.1 Granite`;
+      document.title = `[⬇️ ${d.percent}% | ${d.speed_mbps} MB/s] AetherVault Studio v11.0.4 Granite`;
       upsertPersistentToast(
         'dl_status',
         'toast-working',
@@ -6711,7 +6800,7 @@ async function refreshStatus() {
     } else {
       if (gdlHud) gdlHud.style.display = 'none';
       if (!data.loading_model && !data.generating) {
-        document.title = 'AetherVault Studio v11.0.1 Granite — Portable Local AI & OSWorld Workspace';
+        document.title = 'AetherVault Studio v11.0.4 Granite — Portable Local AI & OSWorld Workspace';
       }
       if (wasDownloading) {
         wasDownloading = false;
@@ -7162,43 +7251,22 @@ async function refreshStatus() {
       document.getElementById('debug-box').innerText = lines.join('\n');
     }
 
-    if (!data.generating) {
     window.latestAllSessions = data.sessions || [];
-    const webSessions = (typeof window.filterWebSessionsOnly === 'function') ? window.filterWebSessionsOnly(data.sessions) : (data.sessions || []);
-    const listDiv = document.getElementById('session-list');
-    listDiv.innerHTML = '';
-    webSessions.forEach(s => {
-      const item = document.createElement('div');
-      item.className = 'session-item ' + (s.id === currentSessionId ? 'active' : '');
-      const titleSpan = document.createElement('span');
-      titleSpan.className = 'session-title';
-      titleSpan.innerText = s.title;
-      const renSpan = document.createElement('span');
-      renSpan.className = 'del-btn';
-      renSpan.innerText = '✏️';
-      renSpan.title = 'Rename chat session';
-      renSpan.onclick = (e) => renameSessionPrompt(e, s.id, s.title);
-      const delSpan = document.createElement('span');
-      delSpan.className = 'del-btn';
-      delSpan.innerText = '🗑️';
-      delSpan.title = 'Delete chat session';
-      delSpan.onclick = (e) => deleteSession(e, s.id);
-      item.appendChild(titleSpan);
-      item.appendChild(renSpan);
-      item.appendChild(delSpan);
-      item.onclick = () => { loadSession(s.id); closeAllMobileSidebars(); };
-      listDiv.appendChild(item);
-    });
-    }
+    const webSessions = (typeof window.filterWebSessionsOnly === 'function')
+      ? window.filterWebSessionsOnly(data.sessions)
+      : (data.sessions || []);
+    window.latestWebSessions = webSessions;
 
     if (!initialized) {
       initialized = true;
       if (webSessions.length > 0) {
-        loadSession(webSessions[0].id);
-      } else if (typeof createNewSession === 'function') {
-        createNewSession();
+        await loadSession(webSessions[0].id);
+      } else {
+        await startNewChat();
       }
     }
+
+    renderSidebarSessionsList(webSessions);
   } catch (e) {
     clearTimeout(slowPollTimer);
     const hbTxt = document.getElementById("hb-text");
@@ -7779,7 +7847,7 @@ async function pullQuickCloudUrl() {
 
 async function sendBlueskyTestPost() {
   const box = document.getElementById('bsky-status-box');
-  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from AetherVault Studio v11.0.1 Granite!');
+  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from AetherVault Studio v11.0.4 Granite!');
   if (!txt || !txt.trim()) return;
   if (box) { box.style.display = 'block'; box.innerHTML = '⏳ Posting to Bluesky...'; }
   try {
@@ -8021,15 +8089,183 @@ function fillBagPreset() {
   document.getElementById('hf-file').value = b.file;
 }
 
+function _getPinnedSessionIds() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('avs_pinned_sessions_v1') || '[]');
+    return Array.isArray(raw) ? raw.map(String) : [];
+  } catch (_) { return []; }
+}
+
+function togglePinSession(e, sessionId) {
+  if (e) e.stopPropagation();
+  const id = String(sessionId || '');
+  if (!id) return;
+  let pins = _getPinnedSessionIds();
+  if (pins.includes(id)) {
+    pins = pins.filter(x => x !== id);
+  } else {
+    pins.unshift(id);
+  }
+  try { localStorage.setItem('avs_pinned_sessions_v1', JSON.stringify(pins.slice(0, 24))); } catch (_) {}
+  renderSidebarSessionsList(window.latestWebSessions || []);
+}
+
+function updateActiveChatBanner(titleText, sessionId) {
+  const cleanTitle = String(titleText || 'New Conversation').trim() || 'New Conversation';
+  window._avsActiveSessionTitle = cleanTitle;
+  const el = document.getElementById('active-chat-title-text');
+  if (el) el.innerText = cleanTitle;
+  const pill = document.getElementById('active-chat-pill');
+  if (pill) {
+    const isFresh = (cleanTitle === 'New Conversation');
+    pill.classList.toggle('is-fresh-chat', isFresh);
+    pill.title = (sessionId ? `Active chat (${sessionId}): ` : 'Active chat: ') + cleanTitle + ' — Click to rename';
+  }
+  document.title = cleanTitle + ' — AetherVault Studio';
+}
+
+function renameActiveSessionQuick() {
+  if (!currentSessionId) return;
+  renameSessionPrompt(null, currentSessionId, window._avsActiveSessionTitle || 'New Conversation');
+}
+
+function toggleDesktopLeftSidebar() {
+  const collapsed = document.body.classList.toggle('left-sidebar-collapsed');
+  try { localStorage.setItem('avs_left_sb_collapsed', collapsed ? '1' : '0'); } catch (_) {}
+}
+
+function toggleSidebarMoreNav() {
+  const dr = document.getElementById('avs-sb-more-drawer');
+  const lbl = document.getElementById('avs-sb-more-lbl');
+  if (!dr) return;
+  const open = (dr.style.display === 'none' || !dr.style.display);
+  dr.style.display = open ? 'flex' : 'none';
+  if (lbl) lbl.innerText = open ? 'Less' : 'More';
+}
+
+function toggleSidebarChatSearch() {
+  const wrap = document.getElementById('sb-chat-search-wrap');
+  const inp = document.getElementById('sb-chat-search-input');
+  if (!wrap) return;
+  const show = (wrap.style.display === 'none' || !wrap.style.display);
+  wrap.style.display = show ? 'block' : 'none';
+  if (show && inp) {
+    inp.focus();
+  } else if (!show && inp) {
+    inp.value = '';
+    filterSidebarSessions('');
+  }
+}
+
+function filterSidebarSessions(q) {
+  window._avsSidebarChatFilter = String(q || '').toLowerCase().trim();
+  renderSidebarSessionsList(window.latestWebSessions || []);
+}
+
+function renderSidebarSessionsList(webSessions) {
+  const listDiv = document.getElementById('session-list');
+  if (!listDiv) return;
+  const all = Array.isArray(webSessions) ? webSessions : [];
+  const cntEl = document.getElementById('sb-chat-count');
+  if (cntEl) cntEl.innerText = all.length ? `(${all.length})` : '';
+
+  const q = window._avsSidebarChatFilter || '';
+  const pins = new Set(_getPinnedSessionIds());
+  const filtered = all.filter(s => !q || String(s.title || '').toLowerCase().includes(q));
+  filtered.sort((a, b) => {
+    const ap = pins.has(a.id) ? 1 : 0;
+    const bp = pins.has(b.id) ? 1 : 0;
+    return bp - ap;
+  });
+
+  // Keep active chat pill in sync with server-side auto-titles or renames!
+  const activeObj = all.find(s => s.id === currentSessionId);
+  if (activeObj && activeObj.title) {
+    updateActiveChatBanner(activeObj.title, activeObj.id);
+  }
+
+  listDiv.innerHTML = '';
+  if (!filtered.length) {
+    listDiv.innerHTML = '<div style="padding:10px 8px;font-size:0.75rem;opacity:0.6;">No matching chats.</div>';
+    return;
+  }
+  filtered.forEach(s => {
+    const isAct = (s.id === currentSessionId);
+    const isPin = pins.has(s.id);
+    const item = document.createElement('div');
+    item.className = 'session-item' + (isAct ? ' active' : '') + (isPin ? ' is-pinned' : '');
+    item.setAttribute('data-session-id', s.id);
+
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'session-title';
+    titleSpan.innerText = s.title || 'New Conversation';
+
+    const actWrap = document.createElement('span');
+    actWrap.className = 'session-row-actions';
+
+    const pinBtn = document.createElement('button');
+    pinBtn.type = 'button';
+    pinBtn.className = 'session-act-ico' + (isPin ? ' pinned-on' : '');
+    pinBtn.innerText = '📌';
+    pinBtn.title = isPin ? 'Unpin chat' : 'Pin chat to top';
+    pinBtn.onclick = (e) => togglePinSession(e, s.id);
+
+    const renBtn = document.createElement('button');
+    renBtn.type = 'button';
+    renBtn.className = 'session-act-ico';
+    renBtn.innerText = '✏️';
+    renBtn.title = 'Rename chat';
+    renBtn.onclick = (e) => renameSessionPrompt(e, s.id, s.title);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'session-act-ico danger';
+    delBtn.innerText = '🗑️';
+    delBtn.title = 'Delete chat';
+    delBtn.onclick = (e) => deleteSession(e, s.id);
+
+    actWrap.appendChild(pinBtn);
+    actWrap.appendChild(renBtn);
+    actWrap.appendChild(delBtn);
+
+    item.appendChild(titleSpan);
+    if (isPin) {
+      const pinMark = document.createElement('span');
+      pinMark.className = 'session-pin-badge';
+      pinMark.innerText = '📌';
+      item.appendChild(pinMark);
+    }
+    item.appendChild(actWrap);
+    item.onclick = () => {
+      if (typeof window.switchMainView === 'function' && window.activeMainView !== 'chat') {
+        window.switchMainView('chat');
+      }
+      loadSession(s.id);
+      closeAllMobileSidebars();
+    };
+    listDiv.appendChild(item);
+  });
+}
+
 async function startNewChat() {
+  if (typeof window.switchMainView === 'function' && window.activeMainView !== 'chat') {
+    window.switchMainView('chat');
+  }
   const newId = 'session_' + Date.now();
+  currentSessionId = newId;
+  updateActiveChatBanner('New Conversation', newId);
   await fetch('/session/new', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({ session_id: newId, title: 'New Conversation' })
   });
   await loadSession(newId);
+  closeAllMobileSidebars();
+  const inp = document.getElementById('user-input');
+  if (inp) inp.focus();
+  return newId;
 }
+window.createNewSession = startNewChat;
 
 function buildThoughtItemEl(item) {
   if (!item || typeof item !== 'object') return null;
@@ -8111,6 +8347,9 @@ async function loadSession(sessionId) {
   if (typeof window.updateLiveTokenContextMeter === 'function') {
     window.updateLiveTokenContextMeter(window._avsCurrentSessionMessages);
   }
+  const knownObj = (window.latestWebSessions || []).find(s => s.id === sessionId);
+  updateActiveChatBanner((data && data.title) || (knownObj && knownObj.title) || 'New Conversation', sessionId);
+  renderSidebarSessionsList(window.latestWebSessions || []);
   if (typeof window.renderWelcomeStageIfEmpty === 'function') window.renderWelcomeStageIfEmpty();
   if (typeof window.refreshChatTreeState === 'function') window.refreshChatTreeState(sessionId);
   refreshStatus();
@@ -8196,6 +8435,25 @@ async function sendMessage() {
   const stopBtn = document.getElementById('stop-btn');
   const text = input.value.trim();
   if ((!text && !pendingAttachment.name) || sendBtn.disabled) return;
+
+  if (!currentSessionId) {
+    const autoId = 'session_' + Date.now();
+    currentSessionId = autoId;
+    const autoTitle = (text ? (text.length > 30 ? text.slice(0, 30) + '...' : text) : 'New Conversation');
+    try {
+      await fetch('/session/new', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ session_id: autoId, title: autoTitle })
+      });
+    } catch (_) {}
+    updateActiveChatBanner(autoTitle, autoId);
+  } else if ((window._avsActiveSessionTitle || '') === 'New Conversation' && text) {
+    const autoTitle = text.length > 30 ? text.slice(0, 30) + '...' : text;
+    updateActiveChatBanner(autoTitle, currentSessionId);
+  }
+  const welcomeEl = document.querySelector('#chat-box .avs-welcome-stage');
+  if (welcomeEl) welcomeEl.remove();
 
   const aiName = (window.workspaceConfig || {}).ai_name || 'Aether';
   input.value = '';
@@ -8696,7 +8954,7 @@ function buildBubbleActionsBar(role, rawText, msgId = null, msgMeta = null) {
 }
 
 async function renameSessionPrompt(e, sessionId, oldTitle) {
-  e.stopPropagation();
+  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
   const nextTitle = prompt('Rename chat session:', oldTitle || '');
   if (nextTitle === null || !nextTitle.trim()) return;
   await fetch('/session/rename', {
@@ -8704,6 +8962,7 @@ async function renameSessionPrompt(e, sessionId, oldTitle) {
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({ session_id: sessionId, title: nextTitle.trim() })
   });
+  if (sessionId === currentSessionId) updateActiveChatBanner(nextTitle.trim(), sessionId);
   refreshStatus();
 }
 
@@ -8815,6 +9074,7 @@ window.addEventListener('paste', (e) => {
   }
 });
 
+try { if (localStorage.getItem('avs_left_sb_collapsed') === '1') document.body.classList.add('left-sidebar-collapsed'); } catch (_) {}
 (function wireMainDragDrop() {
   const mainEl = document.getElementById('main');
   if (!mainEl) return;
@@ -10060,7 +10320,7 @@ function closeSpecPulseModal() {
     }
   };
   // =========================================================================
-  // @ COMMAND PALETTE + CUSTOM SCRIPTS SCROLLABLE SUBMENU (v11.0.1 Granite)
+  // @ COMMAND PALETTE + CUSTOM SCRIPTS SCROLLABLE SUBMENU (v11.0.4 Granite)
   // =========================================================================
   const _AT_BUILTINS = [
     { cmd: 'web',      icon: '🌐', badge: 'Live Web',   slash: '',            desc: 'Force live internet search & answer from real results', hint: 'query' },
@@ -11680,7 +11940,7 @@ function closeSpecPulseModal() {
   });
 })();
 </script>
-<!-- v11.0.1 COMPASS SIDE-BY-SIDE SPLIT-CHAT DIFF EVALUATION MODAL -->
+<!-- v11.0.4 COMPASS SIDE-BY-SIDE SPLIT-CHAT DIFF EVALUATION MODAL -->
 <div class="modal-backdrop" id="avs-split-eval-modal" style="display:none;z-index:575;" onclick="if(event.target===this) closeSplitChatModal()">
   <div class="modal-window" style="max-width:980px;">
     <div class="modal-top">

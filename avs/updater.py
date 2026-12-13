@@ -49,6 +49,8 @@ OTA_SHIPPED_CUSTOM_TOOLS = {
     "custom_modes/README.md",
     "custom_modes/_template_mode.json",
     "custom_locales/README.md",
+    "custom_wiki/README.md",
+    "custom_wiki/_template_wiki.md",
     "custom_assets/fang_kilroy.png",
     "custom_ui/README.md",
     "custom_ui/_template_wmw/index.html",

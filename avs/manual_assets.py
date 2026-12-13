@@ -687,13 +687,13 @@ MANUAL_SECTIONS_EN = [
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.0.0",
-        "title": "16. v11.0.0 Granite: Power-of-10 Hardening, 13 Modular Routers, World Eye 2.0 & MYOF Fork Factory",
-        "summary": "AVS Runtime v11.0.0 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
+        "badge": "GRANITE v11.0.4",
+        "title": "16. v11.0.4 Granite: Power-of-10 Hardening, 13 Modular Routers, World Eye 2.0 & MYOF Fork Factory",
+        "summary": "AVS Runtime v11.0.4 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "AetherVault Studio v11.0.0 Granite locks the entire platform onto an all-terrain, cycle-free modular architecture governed by NASA/JPL Power-of-10 safety rules:\n"
-            "- 13 Modular FastAPI Routers (308 Routes, 0 Duplicates, 0 Cycles): Carved Explorer & Vault Cloud (explorer_routes.py), Theme Studio & Modes (theme_routes.py), and Plugin Forge + Industrial Plug (plugin_routes.py) cleanly out of assistant_server.py alongside SpecPulse 2.0 and World Eye 2.0.\n"
+            "AetherVault Studio v11.0.4 Granite locks the entire platform onto an all-terrain, cycle-free modular architecture governed by NASA/JPL Power-of-10 safety rules:\n"
+            "- 13 Modular FastAPI Routers (312 Routes, 0 Duplicates, 0 Cycles): Carved Explorer & Vault Cloud (explorer_routes.py), Theme Studio & Modes (theme_routes.py), and Plugin Forge + Industrial Plug (plugin_routes.py) cleanly out of assistant_server.py alongside SpecPulse 2.0 and World Eye 2.0.\n"
             "- Power-of-10 Static Gate (avs/power10_guard.py) & Permanent Wiring Gate (tests/test_backend_wiring.py): Enforces zero direct recursion, fixed loop bounds, concise functions, zero eval/exec/shell=True, zero import cycles, and 45/45 3-way ArVOS parity across in-process, subprocess, and MYOF runtimes.\n"
             "- World Eye v2.0.0 (avs/world_feeds.py + avs/world_eye_ui.py + avs/ui/world_pulse.js): Offline 3D Vector Earth with 20 continent polygons, live UTC solar day/night terminator, night city lights, adsb.fi v3 flights, keyless on-click flight enrichment (airline, origin->dest route, owner, photo via adsbdb + hexdb), global military radar, NASA EONET v3 natural hazards, global city/callsign search, and standalone CLI mode (python -m avs.world_eye_ui).\n"
             "- ArVOS Industrial WMW Plug (GET /api/wmw/plug + arvos_client.js v1.2.0) & MYOF Fork Factory v2.3.0: Ships a self-contained 34-file MYOF/ starter with Hello-WMW ('Where's My Windshield?'), 60-second myof_wizard.py, 6-gate verify_my_fork.py ('Fork Dyno'), pack_bootstrapper.py, build_manifest.py, and a standalone 4-file permanent fork bootstrapper sample."
@@ -1030,12 +1030,12 @@ MANUAL_SECTIONS_ES = [
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.0.0",
-        "title": "16. v11.0.0 Granite: Endurecimiento Power-of-10, 13 Routers Modulares, World Eye 2.0 y Fábrica MYOF",
-        "summary": "AVS Runtime v11.0.0 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
+        "badge": "GRANITE v11.0.4",
+        "title": "16. v11.0.4 Granite: Endurecimiento Power-of-10, 13 Routers Modulares, World Eye 2.0 y Fábrica MYOF",
+        "summary": "AVS Runtime v11.0.4 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "AetherVault Studio v11.0.0 Granite consolida toda la plataforma sobre una arquitectura modular todoterreno sin ciclos guiada por las reglas Power-of-10 de NASA/JPL:\n"
+            "AetherVault Studio v11.0.4 Granite consolida toda la plataforma sobre una arquitectura modular todoterreno sin ciclos guiada por las reglas Power-of-10 de NASA/JPL:\n"
             "- 13 Routers Modulares FastAPI (308 rutas, 0 duplicados, 0 ciclos): Se separaron Explorer & Vault Cloud (explorer_routes.py), Theme Studio & Modes (theme_routes.py) y Plugin Forge + Conector Industrial (plugin_routes.py) junto a SpecPulse 2.0 y World Eye 2.0.\n"
             "- Auditoría Power-of-10 (avs/power10_guard.py) y Gate de Cableado (tests/test_backend_wiring.py): Garantiza 0 recursión directa, bucles acotados, funciones concisas, 0 eval/exec/shell=True, 0 ciclos de importación y paridad 45/45 en ArVOS (in-process, subproceso y MYOF).\n"
             "- World Eye v2.0.0 (avs/world_feeds.py + avs/world_eye_ui.py + avs/ui/world_pulse.js): Globo 3D vectorial sin conexión con 20 continentes/islas, terminador solar día/noche en UTC, luces nocturnas, vuelos adsb.fi v3 con enriquecimiento al clic (aerolínea, ruta origen->destino, dueño y foto), radar militar global, alertas NASA EONET v3, búsqueda global y modo independiente (python -m avs.world_eye_ui).\n"
@@ -1093,9 +1093,217 @@ _SECTION_COPILOT_PROMPTS = {
 }
 
 
-def get_manual_sections(lang: str = "en") -> list[dict]:
+
+MAX_CUSTOM_WIKI_FILES = 64
+
+
+def _parse_wiki_markdown(raw_text: str, fallback_id: str) -> dict:
+    """Parses optional YAML-like `---` frontmatter + body from a drop-in custom_wiki/*.md file."""
+    txt = str(raw_text or "").replace("\r\n", "\n").strip()
+    meta: dict = {}
+    body = txt
+    if txt.startswith("---\n"):
+        end_idx = txt.find("\n---\n", 4)
+        if end_idx != -1:
+            hdr_block = txt[4:end_idx]
+            body = txt[end_idx + 5:].strip()
+            for ln in hdr_block.splitlines():
+                if ":" in ln:
+                    k, v = ln.split(":", 1)
+                    meta[k.strip().lower()] = v.strip().strip('"').strip("'")
+    title = str(meta.get("title") or fallback_id.replace("_", " ").title()).strip()
+    sig = str(meta.get("signal") or "cyan").strip().lower()
+    if sig not in ENCARTA_SIGNAL_PALETTE:
+        sig = "cyan"
+    return {
+        "id": f"wiki_{fallback_id}",
+        "badge": str(meta.get("badge") or "ADDON WIKI").strip()[:32],
+        "title": title[:140],
+        "summary": str(meta.get("summary") or "Community / Addon Encyclopedia Entry (custom_wiki/).").strip()[:240],
+        "body": body[:12000],
+        "tip": str(meta.get("tip") or "").strip()[:280],
+        "ai_prompt": str(meta.get("ai_prompt") or f"Help me use the '{title}' addon documented in custom_wiki.").strip()[:400],
+        "signal": sig,
+        "is_custom_wiki": True,
+        "wiki_source": f"custom_wiki/{fallback_id}.md",
+    }
+
+
+def _extract_plugin_wiki_entry(py_path) -> dict | None:
+    """Safely AST-reads WIKI_ENTRY, TOOL_META, or @avs_tool(...) decorators + docstring from custom_tools/*.py (zero execution)."""
+    import ast as _ast
+    try:
+        src = py_path.read_text(encoding="utf-8", errors="replace")
+        tree = _ast.parse(src, filename=py_path.name)
+    except Exception:
+        return None
+    doc = (_ast.get_docstring(tree) or "").strip()
+    wiki_d = None
+    meta_d = None
+    for node in tree.body:
+        if isinstance(node, _ast.Assign):
+            for tgt in node.targets:
+                if isinstance(tgt, _ast.Name) and tgt.id in ("WIKI_ENTRY", "MANUAL_ENTRY", "TOOL_META"):
+                    try:
+                        val = _ast.literal_eval(node.value)
+                        if isinstance(val, dict):
+                            if tgt.id in ("WIKI_ENTRY", "MANUAL_ENTRY"):
+                                wiki_d = val
+                            elif tgt.id == "TOOL_META":
+                                meta_d = val
+                    except Exception:
+                        pass
+        elif isinstance(node, (_ast.FunctionDef, _ast.AsyncFunctionDef)) and not meta_d:
+            for dec in node.decorator_list:
+                if isinstance(dec, _ast.Call):
+                    dname = dec.func.id if isinstance(dec.func, _ast.Name) else (dec.func.attr if isinstance(dec.func, _ast.Attribute) else "")
+                    if dname == "avs_tool":
+                        kw_m: dict = {}
+                        for kw in dec.keywords:
+                            if kw.arg:
+                                try:
+                                    kw_m[kw.arg] = _ast.literal_eval(kw.value)
+                                except Exception:
+                                    pass
+                        if kw_m:
+                            meta_d = kw_m
+                            if not doc:
+                                doc = (_ast.get_docstring(node) or "").strip()
+                            break
+    if not wiki_d and not meta_d:
+        return None
+    stem = py_path.stem
+    if wiki_d:
+        sig = str(wiki_d.get("signal") or "cyan").strip().lower()
+        return {
+            "id": f"tool_wiki_{stem}",
+            "badge": str(wiki_d.get("badge") or f"TOOL @{stem}")[:32],
+            "title": str(wiki_d.get("title") or f"Addon Tool: {stem}")[:140],
+            "summary": str(wiki_d.get("summary") or f"Installed plugin documentation from custom_tools/{py_path.name}.")[:240],
+            "body": str(wiki_d.get("body") or doc or f"Plugin loaded from custom_tools/{py_path.name}.")[:12000],
+            "tip": str(wiki_d.get("tip") or f"Manage or test this tool in Settings -> Plugins ({py_path.name}).")[:280],
+            "ai_prompt": str(wiki_d.get("ai_prompt") or f"Run or test my installed @{stem} plugin.").strip()[:400],
+            "signal": sig if sig in ENCARTA_SIGNAL_PALETTE else "cyan",
+            "is_custom_wiki": True,
+            "wiki_source": f"custom_tools/{py_path.name}",
+        }
+    name = str(meta_d.get("name") or stem)
+    tag = str(meta_d.get("tag") or stem)
+    desc = str(meta_d.get("description") or doc.splitlines()[0] if doc else f"Installed custom tool @{tag}.")
+    body_lines = [
+        f"Auto-indexed documentation for installed plugin `custom_tools/{py_path.name}`:",
+        f"- Trigger Tag: @{tag}",
+        f"- Description: {desc}",
+    ]
+    if doc:
+        body_lines.append("")
+        body_lines.append(doc[:3000])
+    return {
+        "id": f"tool_wiki_{stem}",
+        "badge": f"PLUGIN @{tag}"[:32],
+        "title": f"Plugin: {name}"[:140],
+        "summary": desc[:240],
+        "body": "\n".join(body_lines),
+        "tip": f"Add a `WIKI_ENTRY = {{...}}` dict inside custom_tools/{py_path.name} or drop a guide in custom_wiki/ to customize this page!",
+        "ai_prompt": f"Use my @{tag} plugin from custom_tools/{py_path.name} and show me an example.",
+        "signal": "cyan",
+        "is_custom_wiki": True,
+        "wiki_source": f"custom_tools/{py_path.name}",
+    }
+
+
+def load_custom_wiki_entries(base_dir) -> list[dict]:
+    """Loads drop-in custom_wiki/*.md|*.json guides plus auto-discovered custom_tools/*.py addon docs."""
+    import json as _json
+    from pathlib import Path as _Path
+    root = _Path(base_dir).resolve()
+    out: list[dict] = []
+    seen_ids: set[str] = set()
+
+    wdir = root / "custom_wiki"
+    if wdir.is_dir():
+        for fp in sorted(wdir.iterdir())[:MAX_CUSTOM_WIKI_FILES]:
+            if not fp.is_file() or fp.is_symlink() or fp.name.startswith(("_", ".")) or fp.name.lower() == "readme.md":
+                continue
+            try:
+                if fp.suffix.lower() in (".md", ".txt"):
+                    ent = _parse_wiki_markdown(fp.read_text(encoding="utf-8", errors="replace"), fp.stem)
+                elif fp.suffix.lower() == ".json":
+                    raw = _json.loads(fp.read_text(encoding="utf-8"))
+                    if not isinstance(raw, dict):
+                        continue
+                    ent = dict(raw)
+                    ent.setdefault("id", f"wiki_{fp.stem}")
+                    ent.setdefault("badge", "ADDON WIKI")
+                    ent.setdefault("title", fp.stem.replace("_", " ").title())
+                    ent["is_custom_wiki"] = True
+                    ent["wiki_source"] = f"custom_wiki/{fp.name}"
+                else:
+                    continue
+                if ent["id"] not in seen_ids:
+                    out.append(ent)
+                    seen_ids.add(ent["id"])
+            except Exception:
+                continue
+
+    tdir = root / "custom_tools"
+    if tdir.is_dir():
+        for pf in sorted(tdir.glob("*.py"))[:MAX_CUSTOM_WIKI_FILES]:
+            if pf.is_symlink() or pf.name.startswith(("_", ".")):
+                continue
+            ent = _extract_plugin_wiki_entry(pf)
+            if ent and ent["id"] not in seen_ids:
+                out.append(ent)
+                seen_ids.add(ent["id"])
+    return out
+
+
+def save_custom_wiki_entry(base_dir, payload: dict) -> dict:
+    """Saves a user/addon Wiki page cleanly into custom_wiki/<safe_id>.md (never touches core files)."""
+    import re as _re
+    from pathlib import Path as _Path
+    p = payload or {}
+    title = str(p.get("title") or "").strip()
+    body = str(p.get("body") or "").strip()
+    if not title or not body:
+        return {"ok": False, "error": "Title and body are required to save a custom Wiki entry."}
+    raw_id = str(p.get("id") or title).strip().lower()
+    safe_id = _re.sub(r"[^a-z0-9_-]", "_", raw_id).strip("_-")[:48] or "addon_guide"
+    if safe_id.startswith("_"):
+        safe_id = "wiki_" + safe_id.lstrip("_")
+    sig = str(p.get("signal") or "cyan").strip().lower()
+    if sig not in ENCARTA_SIGNAL_PALETTE:
+        sig = "cyan"
+    badge = str(p.get("badge") or "ADDON WIKI").strip().replace("\n", " ")[:32]
+    summary = str(p.get("summary") or "").strip().replace("\n", " ")[:240]
+    tip = str(p.get("tip") or "").strip().replace("\n", " ")[:280]
+    ai_prompt = str(p.get("ai_prompt") or "").strip().replace("\n", " ")[:400]
+
+    wdir = (_Path(base_dir).resolve() / "custom_wiki").resolve()
+    wdir.mkdir(parents=True, exist_ok=True)
+    target = (wdir / f"{safe_id}.md").resolve()
+    if wdir not in target.parents:
+        return {"ok": False, "error": "Invalid Wiki filename."}
+    md_out = (
+        "---\n"
+        f"title: {title}\n"
+        f"badge: {badge}\n"
+        f"signal: {sig}\n"
+        f"summary: {summary}\n"
+        f"tip: {tip}\n"
+        f"ai_prompt: {ai_prompt}\n"
+        "---\n"
+        f"{body}\n"
+    )
+    target.write_text(md_out, encoding="utf-8", newline="\n")
+    return {"ok": True, "id": f"wiki_{safe_id}", "file": f"custom_wiki/{safe_id}.md"}
+
+
+def get_manual_sections(lang: str = "en", *, base_dir=None, include_custom_wiki: bool = False) -> list[dict]:
     code = (lang or "en").strip().lower()[:2]
-    raw_list = MANUAL_SECTIONS_ES if code == "es" else MANUAL_SECTIONS_EN
+    raw_list = list(MANUAL_SECTIONS_ES if code == "es" else MANUAL_SECTIONS_EN)
+    if include_custom_wiki and base_dir is not None:
+        raw_list.extend(load_custom_wiki_entries(base_dir))
     normalized: list[dict] = []
     for raw in raw_list:
         sec = dict(raw)
@@ -1123,7 +1331,7 @@ def get_manual_sections(lang: str = "en") -> list[dict]:
     return normalized
 
 
-def generate_manual_pdf(output_path, *, version: str = "11.0.0", codename: str = "Granite", lang: str = "en"):
+def generate_manual_pdf(output_path, *, version: str = "11.0.4", codename: str = "Granite", lang: str = "en"):
     """
     Generates a clean, printable `AetherVault_Studio_Manual.pdf` directly from `MANUAL_SECTIONS_*`
     using ReportLab so the downloadable PDF and in-app Visual Manual stay 100% synchronized.
@@ -1183,7 +1391,7 @@ def generate_manual_pdf(output_path, *, version: str = "11.0.0", codename: str =
     def _pdf_3layer_diagram():
         d = Drawing(490, 128)
         d.add(Rect(0, 0, 490, 128, rx=8, ry=8, fillColor=colors.HexColor("#0f172a"), strokeColor=colors.HexColor("#334155"), strokeWidth=1))
-        d.add(String(12, 113, "AETHERVAULT STUDIO v11.0.0 GRANITE (ArVOS) :: 3-FILE TO FULL STUDIO ARCHITECTURE", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#7dd3fc")))
+        d.add(String(12, 113, "AETHERVAULT STUDIO v11.0.4 GRANITE (ArVOS) :: 3-FILE TO FULL STUDIO ARCHITECTURE", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#7dd3fc")))
         boxes = [
             (10, 14, 142, 90, "#7c3aed", "1. 3-FILE BOOTSTRAPPER", ["Launch.bat / Launch.sh", "manager.py (GUI + CLI)", "requirements.lock.txt", "Auto-hydrates via manifest"]),
             (174, 14, 152, 90, "#0284c7", "2. MODULAR RUNTIME", ["assistant_server.py", "avs/routers/ (13 routers)", "avs/ui/ (13 JS/CSS)", "rpc_contracts (82 RPCs)"]),
@@ -1203,7 +1411,7 @@ def generate_manual_pdf(output_path, *, version: str = "11.0.0", codename: str =
     def _pdf_compass_diagram():
         d = Drawing(490, 132)
         d.add(Rect(0, 0, 490, 132, rx=8, ry=8, fillColor=colors.HexColor("#0b1120"), strokeColor=colors.HexColor("#475569"), strokeWidth=1))
-        d.add(String(12, 117, "v11.0.0 GRANITE :: ArVOS KERNEL, EXPLORER 2.0 & WORLD EYE 2.0 + SINGLE-SOURCE FOUNDATION", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#bae6fd")))
+        d.add(String(12, 117, "v11.0.4 GRANITE :: ArVOS KERNEL, EXPLORER 2.0 & WORLD EYE 2.0 + SINGLE-SOURCE FOUNDATION", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#bae6fd")))
         cols = [
             (10, "#0891b2", "MCP 2026-07-28", ["HTTP + stdio Gate", "SHA-256 Tool Pins", "SSRF + OAuth 2.1", "Panic Ctrl+Shift+L"]),
             (130, "#059669", "WORKSPACES", ["Isolated RAG DBs", "0 Cross-WS Leaks", "Bundled Presets", "Strongbox Sealed"]),
@@ -1217,7 +1425,7 @@ def generate_manual_pdf(output_path, *, version: str = "11.0.0", codename: str =
             for ri, row in enumerate(rows):
                 d.add(String(bx + 6, 80 - ri * 13.5, row, fontName="Helvetica", fontSize=7.0, fillColor=colors.HexColor("#e2e8f0")))
         d.add(Rect(10, 8, 470, 20, rx=4, ry=4, fillColor=colors.HexColor("#172554"), strokeColor=colors.HexColor("#38bdf8"), strokeWidth=0.9))
-        d.add(String(245, 15, "13 Modular Routers (308 Routes)  |  82 RPC Contracts  |  120 Built-In Tools  |  Power-of-10 Gate  |  MIT / CC BY-NC 4.0", textAnchor="middle", fontName="Helvetica-Bold", fontSize=7.1, fillColor=colors.HexColor("#e0f2fe")))
+        d.add(String(245, 15, "13 Modular Routers (312 Routes)  |  82 RPC Contracts  |  120 Built-In Tools  |  Power-of-10 Gate  |  MIT / CC BY-NC 4.0", textAnchor="middle", fontName="Helvetica-Bold", fontSize=7.1, fillColor=colors.HexColor("#e0f2fe")))
         return d
 
     for sec in get_manual_sections(lang):

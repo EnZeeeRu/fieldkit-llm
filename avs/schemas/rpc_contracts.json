@@ -2057,6 +2057,16 @@
             "type": "string",
             "description": "Command string",
             "default": ""
+          },
+          "shell": {
+            "type": "string",
+            "default": "auto",
+            "description": "Explicit host shell selector ('auto', 'powershell', 'pwsh', 'cmd', 'bash', 'zsh', 'sh')."
+          },
+          "timeout": {
+            "type": "number",
+            "default": 30,
+            "description": "Execution timeout in seconds (1-180s)."
           }
         },
         "required": [],
@@ -3784,6 +3794,65 @@
         "required": [
           "ok"
         ]
+      }
+    },
+    "search_app": {
+      "category": "pc_system",
+      "description": "Searches installed OS package managers (winget/choco/scoop/brew/flatpak/apt/dnf/pacman) safely.",
+      "timeout_tier": "standard",
+      "request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "App or package name to search."
+          },
+          "manager": {
+            "type": "string",
+            "default": "auto",
+            "description": "Optional package manager override."
+          }
+        }
+      },
+      "response": {
+        "result_type": "string",
+        "description": "Search output from the detected OS package manager."
+      }
+    },
+    "install_app": {
+      "category": "pc_system",
+      "description": "Installs an OS app via winget/choco/scoop/brew/flatpak/apt/dnf/pacman (dry-run preview in Safe Auto; executes in Full PC trust).",
+      "timeout_tier": "long",
+      "request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "package"
+        ],
+        "properties": {
+          "package": {
+            "type": "string",
+            "description": "Validated package identifier."
+          },
+          "manager": {
+            "type": "string",
+            "default": "auto",
+            "description": "Optional package manager override."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "default": false,
+            "description": "Preview command without executing."
+          }
+        }
+      },
+      "response": {
+        "result_type": "string",
+        "description": "Install result or Safe Auto approval preview."
       }
     }
   },

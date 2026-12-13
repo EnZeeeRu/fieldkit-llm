@@ -27,8 +27,48 @@ from typing import Any, Dict, Optional, Tuple
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _iter_fastapi_routes(routes):
+    """Iteratively flattens both flat APIRoute lists and FastAPI 0.137+/0.162+ nested _IncludedRouter wrappers."""
+    stack = [("", list(routes or []))]
+    visited = set()
+    for _ in range(128):
+        if not stack:
+            break
+        prefix, batch = stack.pop()
+        for r in batch:
+            rid = id(r)
+            if rid in visited:
+                continue
+            visited.add(rid)
+            r_path = getattr(r, "path", None)
+            r_ep = getattr(r, "endpoint", None)
+            if r_path is not None and callable(r_ep):
+                full_p = (prefix.rstrip("/") + "/" + str(r_path).lstrip("/")) if prefix else str(r_path)
+                yield full_p, r
+                continue
+            # FastAPI >=0.137/_IncludedRouter or mounted Starlette Router
+            sub_prefix = prefix
+            inc_ctx = getattr(r, "include_context", None)
+            if inc_ctx is not None and getattr(inc_ctx, "prefix", ""):
+                sub_prefix = sub_prefix.rstrip("/") + "/" + str(inc_ctx.prefix).strip("/")
+            elif getattr(r, "prefix", ""):
+                sub_prefix = sub_prefix.rstrip("/") + "/" + str(r.prefix).strip("/")
+            for attr_name in ("effective_routes", "routes"):
+                sub_r = getattr(r, attr_name, None)
+                if callable(sub_r):
+                    try:
+                        sub_r = sub_r()
+                    except Exception:
+                        sub_r = None
+                if isinstance(sub_r, (list, tuple)) and sub_r:
+                    stack.append((sub_prefix, list(sub_r)))
+            orig = getattr(r, "original_router", None)
+            if orig is not None and isinstance(getattr(orig, "routes", None), (list, tuple)):
+                stack.append((sub_prefix, list(orig.routes)))
+
+
 def _call_app_route(app, method: str, path: str, *args, **kwargs):
-    """Works with both stdlib stub dict app.routes and real FastAPI list[APIRoute] app.routes."""
+    """Works with stdlib stub dict app.routes, classic FastAPI APIRoute lists, and FastAPI 0.162+ _IncludedRouter trees."""
     routes = getattr(app, "routes", None)
     m_up = method.upper()
     if isinstance(routes, dict):
@@ -36,9 +76,9 @@ def _call_app_route(app, method: str, path: str, *args, **kwargs):
         if fn is None:
             raise KeyError(f"Route {m_up} {path} not found")
         return fn(*args, **kwargs)
-    for r in (routes or []):
+    for full_p, r in _iter_fastapi_routes(routes):
         r_methods = getattr(r, "methods", None) or set()
-        if getattr(r, "path", None) == path and m_up in {str(x).upper() for x in r_methods}:
+        if full_p == path and m_up in {str(x).upper() for x in r_methods}:
             ep = getattr(r, "endpoint", None)
             if callable(ep):
                 return ep(*args, **kwargs)

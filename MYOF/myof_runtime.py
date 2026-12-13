@@ -36,6 +36,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from contextlib import redirect_stdout
@@ -52,6 +53,7 @@ from avs import hardware_monitor as avs_hw
 from avs import kernel as avs_kernel
 from avs import model_gallery as avs_gallery
 from avs import model_polish as avs_polish
+from avs import platform_bridge as avs_platform
 from avs import policy as avs_policy
 from avs import project_meta as avs_meta
 from avs import specpulse_ui as avs_specpulse_ui
@@ -97,7 +99,7 @@ ACTIVE_CARTRIDGES: Dict[str, bool] = {
 }
 from avs.routers.specpulse_routes import default_gpu_diag, normalize_telemetry_payload
 
-MYOF_RUNTIME_VERSION = "2.4.0"
+MYOF_RUNTIME_VERSION = "2.5.1"
 BOOT_TOKEN = secrets.token_urlsafe(24)
 
 MODELS_DIR = ROOT_DIR / "models"
@@ -422,7 +424,7 @@ def start_hf_gguf_download(repo_id: str, filename: str) -> Dict[str, Any]:
             got = 0
             with urllib.request.urlopen(req, timeout=45) as resp, open(tmp, "wb") as out_f:
                 total = int(resp.headers.get("Content-Length") or "0")
-                dchk = avs_vram_guard.check_disk_headroom(MODELS_DIR, total)
+                dchk = avs_vram_guard.check_disk_headroom(MODELS_DIR, total, require_unknown_reserve=True)
                 if not dchk.get("ok"):
                     raise RuntimeError(dchk["message"])
                 while True:
@@ -539,21 +541,52 @@ def tool_fs_tree(subpath: str = "", depth: int = 2) -> str:
 
 
 def _is_ssrf_blocked_url(url: str) -> Optional[str]:
-    parsed = urlparse(str(url or "").strip())
+    raw_u = str(url or "").strip()
+    try:
+        parsed = urlparse(raw_u)
+        port = parsed.port
+    except ValueError as exc:
+        return f"Blocked invalid URL/port (SSRF fail-closed): {exc}"
     if parsed.scheme not in ("http", "https"):
         return "Only http:// and https:// URLs are allowed."
-    host = (parsed.hostname or "").strip().lower()
-    if not host or host in ("localhost", "localhost.localdomain") or host.endswith(".local"):
+    if port is not None and not (1 <= int(port) <= 65535):
+        return f"Blocked out-of-range port {port} (SSRF fail-closed)."
+    host = (parsed.hostname or "").strip().lower().rstrip(".")
+    if not host or host in ("localhost", "localhost.localdomain") or host.endswith((".local", ".internal")):
         return f"Blocked local host '{host}' (SSRF protection)."
     try:
-        for info in socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM):
+        lit_ip = ipaddress.ip_address(host)
+        if not lit_ip.is_global:
+            return f"Blocked non-public IP {lit_ip} (SSRF protection)."
+    except ValueError:
+        pass
+    try:
+        infos = socket.getaddrinfo(host, port or (443 if parsed.scheme == "https" else 80), type=socket.SOCK_STREAM)
+        if not infos:
+            return f"Blocked unresolvable host '{host}' (SSRF fail-closed)."
+        for info in infos:
             ip_s = info[4][0]
             ip_obj = ipaddress.ip_address(ip_s)
-            if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_multicast or ip_obj.is_reserved:
+            if not ip_obj.is_global:
                 return f"Blocked non-public IP {ip_s} for '{host}' (SSRF protection)."
-    except Exception:
-        return None
+    except Exception as exc:
+        return f"Blocked unresolvable/invalid host '{host}' (SSRF fail-closed): {exc}"
     return None
+
+
+class _SafeSSRFRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Re-validates every HTTP redirect hop against SSRF rules (bounded to 5 hops)."""
+    max_redirections = 5
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[override]
+        abs_next = urllib.parse.urljoin(req.full_url, str(newurl or ""))
+        blk = _is_ssrf_blocked_url(abs_next)
+        if blk:
+            raise urllib.error.URLError(f"Redirect blocked: {blk}")
+        return super().redirect_request(req, fp, code, msg, headers, abs_next)
+
+
+_SAFE_URL_OPENER = urllib.request.build_opener(_SafeSSRFRedirectHandler())
 
 
 def tool_fetch_url(url: str, max_chars: int = 3200) -> str:
@@ -562,7 +595,7 @@ def tool_fetch_url(url: str, max_chars: int = 3200) -> str:
         return blk
     try:
         req = urllib.request.Request(url, headers={"User-Agent": f"MYOF-MiniRuntime/{MYOF_RUNTIME_VERSION}"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
+        with _SAFE_URL_OPENER.open(req, timeout=10) as resp:
             raw = resp.read(250_000).decode("utf-8", errors="replace")
         raw = re.sub(r"<(script|style)[^>]*>[\s\S]*?</\1>", " ", raw, flags=re.I)
         txt = re.sub(r"<[^>]+>", " ", raw)
@@ -711,10 +744,26 @@ class _MiniBackendBridge:
 
     # --- system branch ---
     def pc_info(self) -> str: return tool_pc_info()
-    def open_app(self, app: str = "") -> str: return "Desktop app launch requires full AVS Runtime (`python myof_manager.py --hydrate-avs`)."
+    def open_app(self, app: str = "") -> str:
+        if os.name == "nt":
+            _ok_o, msg_o = avs_platform.open_path_or_uri(str(app or ""))
+            return msg_o
+        _ok_u, msg_u = avs_platform.launch_unix_app(str(app or ""))
+        return msg_u
     def browser(self, **_kw: Any) -> str: return "Portable browser control requires full AVS Runtime (`python myof_manager.py --hydrate-avs`)."
     def osworld(self, **_kw: Any) -> str: return "OSWorld desktop automation requires full AVS Runtime."
-    def run_cmd(self, **_kw: Any) -> str: return "Shell execution requires full AVS Runtime."
+    def run_cmd(self, command: str = "", shell: str = "auto", timeout: float = 30.0) -> str:
+        if str(load_config().get("workbench_trust") or "safe_auto") != "full_pc":
+            return "Safe Auto Gate: set workbench_trust='full_pc' in myof_config.json to allow host shell commands."
+        res = avs_platform.run_hidden_shell(str(command or ""), timeout=float(timeout or 30.0), shell=str(shell or "auto"))
+        return f"[Shell:{res.get('shell', shell)} exit={res.get('exit_code', -1)}]\n{str(res.get('output') or '')[:3000]}"
+    def search_app(self, query: str = "", manager: str = "auto") -> str:
+        res = avs_platform.search_system_app(str(query or ""), manager=str(manager or "auto"))
+        return str(res.get("output") or res.get("error") or "")
+    def install_app(self, package: str = "", manager: str = "auto", dry_run: bool = False) -> str:
+        is_full = (str(load_config().get("workbench_trust") or "safe_auto") == "full_pc")
+        res = avs_platform.install_system_app(str(package or ""), manager=str(manager or "auto"), dry_run=(bool(dry_run) or not is_full))
+        return str(res.get("output") or res.get("error") or "")
     def coder(self, **_kw: Any) -> str: return "Coder Forge requires full AVS Runtime."
     def mcp_status(self) -> Dict[str, Any]: return {"ok": True, "servers": [], "note": "MCP bridge available in full AVS Runtime."}
     def mcp_call(self, **_kw: Any) -> str: return "MCP calls require full AVS Runtime."
@@ -756,8 +805,14 @@ def execute_mini_workbench(code: str, user_prompt: str = "") -> str:
         _wb_tree = ast.parse(src, filename="<myof_workbench>")
     except SyntaxError as _se:
         return f"Workbench syntax error: {_se}"
-    _banned_mods = {"os", "subprocess", "shutil", "socket", "ctypes", "sys", "pathlib", "importlib", "builtins"}
-    _banned_calls = {"open", "eval", "exec", "compile", "__import__", "getattr", "setattr", "delattr"}
+    _banned_mods = {
+        "os", "subprocess", "shutil", "socket", "ctypes", "sys", "pathlib", "importlib",
+        "builtins", "gc", "inspect", "urllib", "http", "io", "tempfile", "pickle", "marshal", "code", "runpy",
+    }
+    _banned_calls = {
+        "open", "eval", "exec", "compile", "__import__", "getattr", "setattr", "delattr",
+        "globals", "locals", "vars", "dir", "type", "object", "breakpoint", "input", "memoryview", "super",
+    }
     for _node in ast.walk(_wb_tree):
         if isinstance(_node, ast.Import):
             for _a in _node.names:
@@ -766,6 +821,10 @@ def execute_mini_workbench(code: str, user_prompt: str = "") -> str:
         elif isinstance(_node, ast.ImportFrom):
             if ((_node.module or "").split(".", 1)[0]) in _banned_mods:
                 return f"Blocked import from '{_node.module}' by ArVOS Mini-Workbench policy: use `toolbox.*`."
+        elif isinstance(_node, ast.Attribute) and _node.attr.startswith("_"):
+            return f"Blocked private/dunder attribute '.{_node.attr}' by ArVOS Mini-Workbench policy."
+        elif isinstance(_node, ast.Name) and _node.id.startswith("__"):
+            return f"Blocked dunder identifier '{_node.id}' by ArVOS Mini-Workbench policy."
         elif isinstance(_node, ast.Call) and isinstance(_node.func, ast.Name) and _node.func.id in _banned_calls:
             return f"Blocked call '{_node.func.id}()' by ArVOS Mini-Workbench policy: use `toolbox.files.*`, `toolbox.search.*`, `toolbox.memory.*`, or `toolbox.system.*`."
     tb, _pol = build_mini_arvos_toolbox(user_prompt)

@@ -25,6 +25,7 @@ MIN_FREE_RAM_FOR_WARM_GB = 6.0  # Never warm-cache if less than 6 GB system RAM 
 MAX_RAM_PCT_FOR_WARM = 70.0     # Abort warm-cache immediately if system RAM > 70%
 OS_RAM_SAFETY_FLOOR_GB = 2.0    # Always keep >= 2.0 GB System RAM free for OS/desktop
 OS_DISK_SAFETY_FLOOR_GB = 2.0   # Always keep >= 2.0 GB free disk space before downloads
+UNKNOWN_DOWNLOAD_RESERVE_GB = 6.0  # Conservative headroom when server omits Content-Length
 
 
 
@@ -50,24 +51,45 @@ def get_gguf_total_size_gb(model_path: Optional[Path]) -> float:
     return round(p.stat().st_size / (1024 ** 3), 3)
 
 
-def check_disk_headroom(target_dir: Path, needed_bytes: int, safety_floor_gb: float = OS_DISK_SAFETY_FLOOR_GB) -> Dict[str, Any]:
-    """Prevents huge Hugging Face / specialist downloads from filling your OS drive to 0 bytes."""
+def check_disk_headroom(
+    target_dir: Path,
+    needed_bytes: int,
+    safety_floor_gb: float = OS_DISK_SAFETY_FLOOR_GB,
+    *,
+    require_unknown_reserve: bool = False,
+) -> Dict[str, Any]:
+    """Prevents huge Hugging Face / specialist downloads from filling your OS drive (fail-closed on probe error)."""
     try:
         tdir = Path(target_dir)
         tdir.mkdir(parents=True, exist_ok=True)
         free_b = shutil.disk_usage(str(tdir)).free
         free_gb = round(free_b / (1024 ** 3), 2)
-        need_gb = round(max(0, int(needed_bytes or 0)) / (1024 ** 3), 2)
+        if int(needed_bytes or 0) > 0:
+            need_gb = round(int(needed_bytes) / (1024 ** 3), 2)
+        elif require_unknown_reserve:
+            need_gb = float(UNKNOWN_DOWNLOAD_RESERVE_GB)
+        else:
+            need_gb = 0.0
         min_req_gb = round(need_gb + float(safety_floor_gb), 2)
-        ok = (free_gb >= min_req_gb) if needed_bytes > 0 else (free_gb >= float(safety_floor_gb))
-        msg = (
-            f"Disk OK ({free_gb:.1f} GB free for {need_gb:.1f} GB download)."
-            if ok
-            else f"PC Ward blocked download: needs {need_gb:.1f} GB + {safety_floor_gb:.1f} GB OS cushion ({min_req_gb:.1f} GB), but only {free_gb:.1f} GB free on disk."
-        )
+        ok = free_gb >= min_req_gb
+        if ok:
+            msg = f"Disk OK ({free_gb:.1f} GB free for {need_gb:.1f} GB estimate)."
+        elif int(needed_bytes or 0) <= 0 and require_unknown_reserve:
+            msg = (
+                f"PC Ward blocked download (missing Content-Length): requires at least {min_req_gb:.1f} GB free "
+                f"({UNKNOWN_DOWNLOAD_RESERVE_GB:.0f} GB safety reserve + {safety_floor_gb:.0f} GB OS cushion), but only {free_gb:.1f} GB free."
+            )
+        else:
+            msg = f"PC Ward blocked download: needs {need_gb:.1f} GB + {safety_floor_gb:.1f} GB OS cushion ({min_req_gb:.1f} GB), but only {free_gb:.1f} GB free on disk."
         return {"ok": ok, "free_gb": free_gb, "needed_gb": need_gb, "min_required_gb": min_req_gb, "message": msg}
     except Exception as exc:
-        return {"ok": True, "free_gb": 0.0, "needed_gb": 0.0, "min_required_gb": 0.0, "message": f"Disk probe skipped ({exc})."}
+        return {
+            "ok": False,
+            "free_gb": 0.0,
+            "needed_gb": round(max(0, int(needed_bytes or 0)) / (1024 ** 3), 2),
+            "min_required_gb": round(float(safety_floor_gb), 2),
+            "message": f"PC Ward blocked download: disk space probe failed closed ({exc}).",
+        }
 
 
 def check_pc_ward_safety(

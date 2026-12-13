@@ -28,7 +28,7 @@ UI_NAME = "Hello-WMW"
 UI_FULL_NAME = "Windshield (WMW Visualizer — Where's My Windshield)"
 
 # --- Independent Module Version Numbers (within AVS Runtime) ---
-AVS_RUNTIME_VERSION = "11.0.1"
+AVS_RUNTIME_VERSION = "11.0.4"
 AVS_RUNTIME_CODENAME = "Granite"
 ARVOS_VERSION = "1.1.0"
 WINDSHIELD_VERSION = "1.0.0"
@@ -196,7 +196,7 @@ def run_self_test() -> str:
     meta = get_public_project_meta()
     mods = get_module_versions()
     assert meta["os_name"] == "ArVOS" and meta["ui_name"] == "Windshield" and meta["ui_shell"] == "windshield"
-    assert mods["avs_runtime"] == "11.0.1" and mods["arvos"] == "1.1.0" and mods["windshield"] == "1.0.0" and mods["specpulse"] == "2.0.0"
+    assert mods["avs_runtime"] == "11.0.4" and mods["arvos"] == "1.1.0" and mods["windshield"] == "1.0.0" and mods["specpulse"] == "2.0.0"
     assert "ArVOS v1.1.0" in mods["banner"] and "Windshield v1.0.0" in mods["banner"] and "SpecPulse v2.0.0" in mods["banner"]
     assert "/" in meta["github_repo"] and "@" in meta["support_email"]
     assert meta["github_issues_url"].startswith("https://github.com/")

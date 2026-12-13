@@ -7,6 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict
 
+from avs import manual_assets as avs_manual
 from avs import persona_core as avs_persona_core
 from avs.routers import make_router
 
@@ -102,5 +103,9 @@ def build_router(ctx: Dict[str, Any]) -> Any:
             active_mode=str(cfg.get("workspace_mode") or "assistant"),
             vibe_enabled=bool(cfg.get("vibe_state_enabled", False)),
         )
+
+    @router.post("/api/manual/wiki/save")
+    def api_save_custom_wiki(payload: dict) -> Dict[str, Any]:
+        return avs_manual.save_custom_wiki_entry(ctx["base_dir"], payload or {})
 
     return router

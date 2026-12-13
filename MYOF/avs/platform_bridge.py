@@ -7,6 +7,7 @@ import sys
 import ctypes
 import shutil
 import platform
+import re
 import subprocess
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -40,39 +41,66 @@ def get_initial_pc_roots(base_dir: Path) -> List[str]:
     return roots or [str(Path(base_dir).resolve())]
 
 
-def run_hidden_shell(command: str, timeout: float = 15.0) -> Dict[str, object]:
-    """Executes a background shell command without flashing a terminal window on Windows."""
+def _resolve_shell_argv(command: str, shell: str = "auto") -> Tuple[Optional[List[str]], str]:
+    """Resolves explicit cross-platform shell argv without shell=True (PowerShell, pwsh, cmd, bash, zsh, sh)."""
+    req = str(shell or "auto").strip().lower()
+    if req in ("powershell", "ps", "pwsh"):
+        if req == "pwsh":
+            ps_bin = shutil.which("pwsh") or (shutil.which("powershell") if IS_WINDOWS else None)
+        else:
+            ps_bin = ("powershell" if IS_WINDOWS else None) or shutil.which("pwsh") or shutil.which("powershell")
+        if not ps_bin:
+            return None, "PowerShell (pwsh/powershell) is not installed on this machine."
+        return [ps_bin, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command], "powershell"
+    if req == "cmd":
+        if not IS_WINDOWS:
+            return None, "cmd.exe is only available on Windows."
+        return ["cmd.exe", "/c", command], "cmd"
+    if req in ("bash", "zsh", "sh"):
+        s_bin = shutil.which(req) or (shutil.which("bash") or shutil.which("sh") or ("/bin/sh" if not IS_WINDOWS else None))
+        if not s_bin:
+            return None, f"Shell '{req}' not found on PATH."
+        return [s_bin, "-c", command], Path(s_bin).name
+    if IS_WINDOWS:
+        return ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command], "powershell"
+    s_bin = shutil.which("bash") or shutil.which("zsh") or shutil.which("sh") or "/bin/sh"
+    return [s_bin, "-c", command], Path(s_bin).name
+
+
+def run_hidden_shell(command: str, timeout: float = 30.0, shell: str = "auto") -> Dict[str, object]:
+    """Executes a background shell command cleanly (PowerShell/pwsh/CMD on Windows; bash/zsh/sh/pwsh on Unix)."""
     cmd = (command or "").strip()
     if not cmd:
-        return {"ok": False, "exit_code": -1, "output": "Empty command."}
+        return {"ok": False, "exit_code": -1, "shell": shell, "output": "Empty command."}
+    args, resolved_shell = _resolve_shell_argv(cmd, shell=shell)
+    if not args:
+        return {"ok": False, "exit_code": -1, "shell": shell, "output": resolved_shell}
+    eff_timeout = max(1.0, min(180.0, float(timeout or 30.0)))
     try:
-        kwargs = {
+        kwargs: Dict[str, object] = {
             "stdout": subprocess.PIPE,
             "stderr": subprocess.STDOUT,
             "text": True,
             "encoding": "utf-8",
             "errors": "replace",
-            "timeout": max(1.0, float(timeout)),
+            "timeout": eff_timeout,
         }
         if IS_WINDOWS:
             si = subprocess.STARTUPINFO()
             si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             kwargs["startupinfo"] = si
             kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
-            args = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd]
-        else:
-            shell_bin = shutil.which("bash") or shutil.which("sh") or "/bin/sh"
-            args = [shell_bin, "-c", cmd]
         proc = subprocess.run(args, **kwargs)
         return {
             "ok": proc.returncode == 0,
             "exit_code": int(proc.returncode),
+            "shell": resolved_shell,
             "output": (proc.stdout or "").strip(),
         }
     except subprocess.TimeoutExpired:
-        return {"ok": False, "exit_code": -1, "output": f"Command timed out after {timeout}s."}
+        return {"ok": False, "exit_code": -1, "shell": resolved_shell, "output": f"Command timed out after {eff_timeout:.0f}s."}
     except Exception as e:
-        return {"ok": False, "exit_code": -1, "output": f"{type(e).__name__}: {e}"}
+        return {"ok": False, "exit_code": -1, "shell": resolved_shell, "output": f"{type(e).__name__}: {e}"}
 
 
 def send_media_key(action: str) -> bool:
@@ -745,3 +773,206 @@ def list_computer_drives_and_places() -> List[Dict[str, str]]:
         _add("pc_root", "Filesystem (/)", "💿", Path("/"))
 
     return places
+
+
+_SAFE_PKG_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+@:/-]{0,95}$")
+
+
+def clipboard_read() -> Tuple[bool, str]:
+    """Cross-platform clipboard read (Windows PowerShell, macOS pbpaste, Linux wl-paste/xclip/xsel)."""
+    if IS_WINDOWS:
+        res = run_hidden_shell("Get-Clipboard", timeout=6.0, shell="powershell")
+        return bool(res.get("ok")), str(res.get("output") or "")
+    candidates = [["pbpaste"]] if IS_MAC else [["wl-paste", "-n"], ["xclip", "-o", "-selection", "clipboard"], ["xsel", "--clipboard", "--output"]]
+    for argv in candidates:
+        if shutil.which(argv[0]):
+            try:
+                p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5)
+                if p.returncode == 0:
+                    return True, p.stdout
+            except Exception:
+                continue
+    return False, "No clipboard utility found (install wl-clipboard or xclip on Linux)."
+
+
+def clipboard_write(text: str) -> Tuple[bool, str]:
+    """Cross-platform clipboard write (Windows PowerShell, macOS pbcopy, Linux wl-copy/xclip/xsel)."""
+    val = str(text or "")
+    if IS_WINDOWS:
+        try:
+            si = subprocess.STARTUPINFO()
+            si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            p = subprocess.run(
+                ["powershell", "-NoProfile", "-NonInteractive", "-Command", "$input | Set-Clipboard"],
+                input=val, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=6,
+                startupinfo=si, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000),
+            )
+            return p.returncode == 0, "Copied text to Windows clipboard!" if p.returncode == 0 else (p.stderr or p.stdout or "Clipboard error")
+        except Exception as exc:
+            return False, str(exc)
+    candidates = [["pbcopy"]] if IS_MAC else [["wl-copy"], ["xclip", "-i", "-selection", "clipboard"], ["xsel", "--clipboard", "--input"]]
+    for argv in candidates:
+        if shutil.which(argv[0]):
+            try:
+                p = subprocess.run(argv, input=val, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5)
+                if p.returncode == 0:
+                    return True, f"Copied text to clipboard via {argv[0]}!"
+            except Exception:
+                continue
+    return False, "No clipboard utility found (install wl-clipboard or xclip on Linux)."
+
+
+def send_desktop_notification(title: str = "AetherVault Studio", message: str = "") -> Tuple[bool, str]:
+    """Cross-platform desktop toast notification (Windows Toast, macOS osascript, Linux notify-send)."""
+    t_clean = str(title or "AetherVault Studio").replace('"', "").replace("'", "")[:64]
+    m_clean = str(message or "Ping from AetherVault!").replace('"', "").replace("'", "")[:200]
+    try:
+        if IS_WINDOWS:
+            ps = (
+                "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null;"
+                "$t = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
+                f"$t.GetElementsByTagName('text')[0].AppendChild($t.CreateTextNode('{t_clean}')) | Out-Null;"
+                f"$t.GetElementsByTagName('text')[1].AppendChild($t.CreateTextNode('{m_clean}')) | Out-Null;"
+                "$n = [Windows.UI.Notifications.ToastNotification]::new($t);"
+                "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('AetherVault Studio').Show($n);"
+            )
+            run_hidden_shell(ps, timeout=6.0, shell="powershell")
+            return True, f"Sent Windows notification: '{t_clean} — {m_clean}'"
+        if IS_MAC and shutil.which("osascript"):
+            subprocess.Popen(["osascript", "-e", f'display notification "{m_clean}" with title "{t_clean}"'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True, f"Sent macOS notification: '{t_clean} — {m_clean}'"
+        if shutil.which("notify-send"):
+            subprocess.Popen(["notify-send", t_clean, m_clean], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True, f"Sent Linux notification: '{t_clean} — {m_clean}'"
+    except Exception:
+        pass
+    return True, f"[NOTIFY] {t_clean}: {m_clean}"
+
+
+def launch_unix_app(app_query: str) -> Tuple[bool, str]:
+    """Cross-platform macOS & Linux desktop application launcher."""
+    raw = str(app_query or "").strip().strip("'\"")
+    if not raw:
+        return False, "Missing application name."
+    p_dir = Path(raw).expanduser()
+    if p_dir.exists():
+        return open_path_or_uri(str(p_dir))
+    if IS_MAC:
+        proc = subprocess.run(["open", "-a", raw], capture_output=True, text=True, timeout=6)
+        if proc.returncode == 0:
+            return True, f"Launched macOS app '{raw}'."
+    bin_p = shutil.which(raw) or shutil.which(raw.lower())
+    if bin_p:
+        subprocess.Popen([bin_p], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True, f"Launched '{bin_p}'."
+    if shutil.which("gtk-launch"):
+        p_g = subprocess.run(["gtk-launch", raw.lower()], capture_output=True, text=True, timeout=5)
+        if p_g.returncode == 0:
+            return True, f"Launched desktop entry '{raw}'."
+    return False, f"Could not find application '{raw}' on {platform.system()}."
+
+
+def detect_package_managers() -> List[str]:
+    """Detects installed OS package managers cleanly in priority order."""
+    order = ("winget", "choco", "scoop") if IS_WINDOWS else (("brew",) if IS_MAC else ("flatpak", "apt-get", "dnf", "pacman", "brew", "snap"))
+    return [pm for pm in order if shutil.which(pm)]
+
+
+def _validate_pkg_token(raw: str) -> Optional[str]:
+    tok = str(raw or "").strip()
+    if not tok or not _SAFE_PKG_NAME_RE.fullmatch(tok) or tok.startswith("-"):
+        return None
+    return tok
+
+
+def search_system_app(query: str, manager: str = "auto") -> Dict[str, object]:
+    """Searches the native OS package manager (winget/choco/scoop/brew/flatpak/apt/dnf/pacman) safely."""
+    q = _validate_pkg_token(query)
+    if not q:
+        return {"ok": False, "error": "Provide a valid package/app name (letters, digits, '.', '-', '_', '/', '+')."}
+    avail = detect_package_managers()
+    mgr = str(manager or "auto").strip().lower()
+    chosen = (mgr if mgr in avail else (avail[0] if avail else ""))
+    if not chosen:
+        return {"ok": False, "available_managers": avail, "error": f"No supported package manager found on {platform.system()}."}
+    cmd_map = {
+        "winget": ["winget", "search", "--name", q, "--accept-source-agreements"],
+        "choco": ["choco", "search", q],
+        "scoop": ["scoop", "search", q],
+        "brew": ["brew", "search", q],
+        "flatpak": ["flatpak", "search", q],
+        "apt-get": ["apt-cache", "search", q],
+        "dnf": ["dnf", "search", q],
+        "pacman": ["pacman", "-Ss", q],
+        "snap": ["snap", "find", q],
+    }
+    argv = cmd_map.get(chosen)
+    if not argv or not shutil.which(argv[0]):
+        return {"ok": False, "manager": chosen, "error": f"Search tool for '{chosen}' is unavailable."}
+    try:
+        kwargs: Dict[str, object] = {"capture_output": True, "text": True, "encoding": "utf-8", "errors": "replace", "timeout": 25}
+        if IS_WINDOWS:
+            si = subprocess.STARTUPINFO(); si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            kwargs["startupinfo"] = si
+            kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+        p = subprocess.run(argv, **kwargs)
+        out = (p.stdout or p.stderr or "").strip()
+        return {"ok": p.returncode == 0, "manager": chosen, "query": q, "command": " ".join(argv), "output": out[:3000]}
+    except Exception as exc:
+        return {"ok": False, "manager": chosen, "error": f"{type(exc).__name__}: {exc}"}
+
+
+def install_system_app(package: str, manager: str = "auto", *, dry_run: bool = False, timeout: float = 180.0) -> Dict[str, object]:
+    """
+    Cross-platform OS app installer (winget/choco/scoop on Windows; brew on macOS; flatpak/apt/dnf/pacman on Linux).
+    Never hangs on hidden sudo prompts: on Linux, returns the exact sudo command cleanly if elevation is needed.
+    """
+    pkg = _validate_pkg_token(package)
+    if not pkg:
+        return {"ok": False, "error": "Invalid package identifier (only letters, digits, '.', '-', '_', '/', '+' allowed)."}
+    avail = detect_package_managers()
+    mgr = str(manager or "auto").strip().lower()
+    chosen = (mgr if mgr in avail else (avail[0] if avail else ""))
+    if not chosen:
+        return {"ok": False, "available_managers": avail, "error": f"No supported package manager found on {platform.system()}."}
+    cmd_map = {
+        "winget": ["winget", "install", "--id", pkg, "-e", "--accept-package-agreements", "--accept-source-agreements"],
+        "choco": ["choco", "install", pkg, "-y"],
+        "scoop": ["scoop", "install", pkg],
+        "brew": ["brew", "install", pkg],
+        "flatpak": ["flatpak", "install", "-y", "--user", pkg],
+        "apt-get": ["apt-get", "install", "-y", pkg],
+        "dnf": ["dnf", "install", "-y", pkg],
+        "pacman": ["pacman", "-S", "--noconfirm", pkg],
+        "snap": ["snap", "install", pkg],
+    }
+    argv = cmd_map.get(chosen)
+    if not argv:
+        return {"ok": False, "manager": chosen, "error": f"Unsupported package manager '{chosen}'."}
+    cmd_str = " ".join(argv)
+    needs_root = (not IS_WINDOWS) and (chosen in ("apt-get", "dnf", "pacman", "snap")) and (hasattr(os, "geteuid") and os.geteuid() != 0)
+    if dry_run:
+        display_cmd = (f"sudo {cmd_str}" if needs_root else cmd_str)
+        return {"ok": True, "dry_run": True, "manager": chosen, "package": pkg, "command": display_cmd, "needs_elevation": needs_root, "output": f"[DRY RUN] Would run: {display_cmd}"}
+    if needs_root:
+        return {
+            "ok": False,
+            "needs_elevation": True,
+            "manager": chosen,
+            "package": pkg,
+            "command": f"sudo {cmd_str}",
+            "error": f"'{chosen}' requires root privileges on Linux. Run in your terminal: sudo {cmd_str}",
+        }
+    try:
+        kwargs: Dict[str, object] = {"stdout": subprocess.PIPE, "stderr": subprocess.STDOUT, "text": True, "encoding": "utf-8", "errors": "replace", "timeout": max(10.0, min(300.0, float(timeout or 180.0)))}
+        if IS_WINDOWS:
+            si = subprocess.STARTUPINFO(); si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            kwargs["startupinfo"] = si
+            kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+        p = subprocess.run(argv, **kwargs)
+        out = (p.stdout or "").strip()
+        return {"ok": p.returncode == 0, "exit_code": int(p.returncode), "manager": chosen, "package": pkg, "command": cmd_str, "output": out[:3500]}
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "manager": chosen, "package": pkg, "command": cmd_str, "error": f"Install timed out after {timeout:.0f}s."}
+    except Exception as exc:
+        return {"ok": False, "manager": chosen, "package": pkg, "command": cmd_str, "error": f"{type(exc).__name__}: {exc}"}

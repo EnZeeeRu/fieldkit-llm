@@ -642,6 +642,28 @@
       },
       "result_type": "any"
     },
+    "install_app": {
+      "trust_tier": "safe_auto",
+      "timeout_sec": 30,
+      "required": [
+        "package"
+      ],
+      "properties": {
+        "dry_run": {
+          "type": "boolean",
+          "nullable": false
+        },
+        "manager": {
+          "type": "string",
+          "nullable": false
+        },
+        "package": {
+          "type": "string",
+          "nullable": false
+        }
+      },
+      "result_type": "any"
+    },
     "job_queue_status": {
       "trust_tier": "safe_auto",
       "timeout_sec": 30,
@@ -1041,6 +1063,14 @@
         "command": {
           "type": "string",
           "nullable": false
+        },
+        "shell": {
+          "type": "string",
+          "nullable": false
+        },
+        "timeout": {
+          "type": "number",
+          "nullable": false
         }
       },
       "result_type": "any"
@@ -1076,6 +1106,24 @@
         },
         "timeout": {
           "type": "number",
+          "nullable": false
+        }
+      },
+      "result_type": "any"
+    },
+    "search_app": {
+      "trust_tier": "safe_auto",
+      "timeout_sec": 30,
+      "required": [
+        "query"
+      ],
+      "properties": {
+        "manager": {
+          "type": "string",
+          "nullable": false
+        },
+        "query": {
+          "type": "string",
           "nullable": false
         }
       },

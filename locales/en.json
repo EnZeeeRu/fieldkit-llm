@@ -74,5 +74,8 @@
     "check_updates": "Check GitHub Updates",
     "run_smoke": "Run Smoke Self-Test",
     "open_folder": "Open Workspace Folder"
-  }
+  },
+  "manual_title": "📖 AetherVault Studio v11.0.4 Granite — Interactive Visual Encyclopedia",
+  "manual_subtitle": "5-Color Signal Map, clickable schematic, live Industrial WMW Plug inspector, AI Co-Pilot recipes & Community Addon Wiki (custom_wiki/).",
+  "manual_search_ph": "🔍 Search encyclopedia & addon wiki (e.g. Granite, MYOF, World Eye, SpecPulse, custom_wiki, ERR-04)..."
 }

@@ -424,7 +424,7 @@ def main() -> int:
     assert _wf_smk.run_self_test() == "WORLD_FEEDS_SELFTEST_OK"
     assert (ROOT / "avs" / "routers" / "world_routes.py").is_file(), "Missing avs/routers/world_routes.py!"
     assert (ROOT / "avs" / "routers" / "specpulse_routes.py").is_file(), "Missing avs/routers/specpulse_routes.py!"
-    assert 'APP_VERSION = "11.0.1"' in _srv_src_chk and 'APP_CODENAME = "Granite"' in _srv_src_chk
+    assert 'APP_VERSION = "11.0.4"' in _srv_src_chk and 'APP_CODENAME = "Granite"' in _srv_src_chk
     assert "stock_vault/file_hosts.db" in _srv_src_chk and "low_t == \"/world\"" in _srv_src_chk
     assert "HauhauCS/Gemma-4-E4B-Uncensored" in (ROOT / "avs" / "model_gallery.py").read_text(encoding="utf-8") and "MODEL_BAG = avs_model_gallery.CURATED_LLM_MODELS" in _srv_src_chk
     for _wmw_f in ("custom_ui/README.md", "custom_ui/_template_wmw/index.html", "custom_ui/_template_wmw/wmw.json", "custom_ui/_template_wmw/arvos_client.js"):

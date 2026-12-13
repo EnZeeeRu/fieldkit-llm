@@ -12,7 +12,8 @@ except ImportError:  # pragma: no cover
     def Body(default=None, **_kw):  # type: ignore[misc]
         return default
 
-from avs import error_hub as avs_error_hub, policy as avs_policy, security as avs_security
+from avs import error_hub as avs_error_hub
+from avs import file_hosts as avs_file_hosts, policy as avs_policy, security as avs_security
 from avs.routers import make_router
 
 try:
@@ -175,11 +176,10 @@ def build_router(ctx: Dict[str, Any]) -> Any:
         url = str(p.get("url") or "").strip()
         host_id = str(p.get("host") or p.get("host_id") or "").strip()
         dest_root = str(p.get("dest_root") or "vault_files").strip()
-        filename = Path(str(p.get("filename") or p.get("item_id") or "downloaded_file.bin")).name
-        dest_dir = (Path(ctx["base_dir"]) / dest_root).resolve()
-        if Path(ctx["base_dir"]).resolve() not in dest_dir.parents and dest_dir != Path(ctx["base_dir"]).resolve():
-            return {"ok": False, "error": "Destination root must stay inside the AVS workspace."}
-        dest_path = (dest_dir / filename).resolve()
+        filename = str(p.get("filename") or p.get("item_id") or "downloaded_file.bin")
+        dest_path, j_err = avs_file_hosts.resolve_safe_pull_dest(Path(ctx["base_dir"]), dest_root, filename)
+        if j_err or dest_path is None:
+            return {"ok": False, "blocked": True, "error": j_err or "Invalid pull destination."}
         allow_lan = bool(p.get("allow_private_lan", False))
 
         if bool(p.get("async_job", False)):

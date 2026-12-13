@@ -1,4 +1,4 @@
-# 🔌 MYOF Manual — Make Your Own Fork (`AVS Runtime v11.0.1 Granite` · `ArVOS v1.1.0` · `Windshield v1.0.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `WMW Socket v1.0.0`)
+# 🔌 MYOF Manual — Make Your Own Fork (`AVS Runtime v11.0.4 Granite` · `ArVOS v1.1.0` · `Windshield v1.0.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `WMW Socket v1.0.0`)
 
 **MYOF ("Make Your Own Fork")** turns AetherVault Studio into a clean **Fork Factory** backed by a standardized **ArVOS Industrial WMW Plug (`GET /api/wmw/plug` + `arvos_client.js`)**. Whether you have never touched GitHub before, or you are pairing with a compact 4B–14B local coder model to ship your own MIT-licensed AI studio, this manual routes every step in plain English.
 
@@ -48,9 +48,9 @@ const plug = await arvos.plug(); // GET /api/wmw/plug (even works pre-login if S
 
 ---
 
-## 4. The MYOF Fork Factory (`MYOF/` · `v2.4.0` · `47` Self-Contained Files)
+## 4. The MYOF Fork Factory (`MYOF/` · `v2.5.1` · `47` Self-Contained Files)
 
-Browse the live unpacked starter right inside **[`MYOF/`](MYOF/README.md)** or grab **[`MYOF_MiniRuntime_Starter_v2.4.0.zip`](https://github.com/EnZeeeRu/AetherVault-Studio/releases/tag/MYOF)**:
+Browse the live unpacked starter right inside **[`MYOF/`](MYOF/README.md)** or grab **[`MYOF_MiniRuntime_Starter_v2.5.1.zip`](https://github.com/EnZeeeRu/AetherVault-Studio/releases/tag/MYOF)**:
 
 ```text
 MYOF/
@@ -372,7 +372,7 @@ Need live 3D Vector Earth + keyless `adsb.fi v3` flight route/airline enrichment
 Never used GitHub before? Follow these 5 plain-English steps—no Git command-line wizardry required:
 
 ### Step 1 — Run the 60-Second Fork Wizard Locally
-Unzip **`MYOF_MiniRuntime_Starter_v2.4.0.zip`** (or copy `MYOF/`), open a terminal in that folder, and run:
+Unzip **`MYOF_MiniRuntime_Starter_v2.5.1.zip`** (or copy `MYOF/`), open a terminal in that folder, and run:
 ```bash
 python scripts/myof_wizard.py
 ```

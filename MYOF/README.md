@@ -1,4 +1,4 @@
-# 🪟 MYOF — Make Your Own Fork (`Hello-WMW · Fork Factory Mini-Mainframe v2.4.0`)
+# 🪟 MYOF — Make Your Own Fork (`Hello-WMW · Fork Factory Mini-Mainframe v2.5.1`)
 
 **Browse the complete, self-contained 47-file fork factory right here — or download it pre-packed from [`releases/tag/MYOF`](https://github.com/EnZeeeRu/AetherVault-Studio/releases/tag/MYOF).**
 
@@ -24,7 +24,7 @@ python scripts/pack_bootstrapper.py    # 3. Pack dist/<SHORT>_Bootstrapper.zip f
 
 ## 🏛️ Pick What to Fork: 3 Core Pillars (+ Optional Standalone Plugins)
 
-`MYOF/` (`Hello-WMW` Mini-Mainframe `v2.4.0`) bundles and wires **all 3 core pillars** plus **World Eye** so you can fork the full mini-mainframe OR lift just the pillar you want under the **MIT License**:
+`MYOF/` (`Hello-WMW` Mini-Mainframe `v2.5.1`) bundles and wires **all 3 core pillars** plus **World Eye** so you can fork the full mini-mainframe OR lift just the pillar you want under the **MIT License**:
 
 | Pillar | Role | Exact Files to Lift | How Any Runtime / App Invokes It |
 | :--- | :--- | :--- | :--- |

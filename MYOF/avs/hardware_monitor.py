@@ -10,8 +10,11 @@ import atexit
 import gc
 import os
 import time
+import shutil
 import socket
+import subprocess
 import platform
+import re
 import hashlib
 import math
 import sys
@@ -128,6 +131,83 @@ def _query_wmi_static_specs(specs: Dict[str, Any], reg_vram: Dict[str, int]) -> 
         c = None
 
 
+
+
+def _query_unix_gpu_specs(specs: Dict[str, Any]) -> None:
+    """Detects GPU name & VRAM on Linux (nvidia-smi / sysfs / lspci) and macOS (system_profiler)."""
+    sys_name = platform.system()
+    if shutil.which("nvidia-smi"):
+        try:
+            p = subprocess.run(
+                ["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader,nounits"],
+                capture_output=True, text=True, timeout=4,
+            )
+            if p.returncode == 0 and p.stdout.strip():
+                for ln in p.stdout.strip().splitlines()[:4]:
+                    parts = [x.strip() for x in ln.split(",")]
+                    if len(parts) >= 2:
+                        v_mb = float(parts[1]) if re.match(r"^\d+(?:\.\d+)?$", parts[1]) else 0.0
+                        specs["gpus"].append({
+                            "name": parts[0] or "NVIDIA GPU",
+                            "vram_gb": round(v_mb / 1024.0, 2) if v_mb > 0 else 0.0,
+                            "driver": parts[2] if len(parts) >= 3 else "nvidia",
+                            "resolution": "N/A",
+                        })
+                if specs["gpus"]:
+                    return
+        except Exception:
+            pass
+
+    if sys_name == "Darwin" and shutil.which("system_profiler"):
+        try:
+            p = subprocess.run(["system_profiler", "SPDisplaysDataType", "-json"], capture_output=True, text=True, timeout=6)
+            if p.returncode == 0 and p.stdout.strip():
+                data = json.loads(p.stdout)
+                for g in (data.get("SPDisplaysDataType") or [])[:4]:
+                    gname = str(g.get("sppci_model") or g.get("_name") or "Apple GPU")
+                    raw_v = str(g.get("spdisplays_vram") or g.get("spdisplays_vram_shared") or "")
+                    v_gb = 0.0
+                    m_gb = re.search(r"(\d+(?:\.\d+)?)\s*GB", raw_v, re.I)
+                    m_mb = re.search(r"(\d+(?:\.\d+)?)\s*MB", raw_v, re.I)
+                    if m_gb:
+                        v_gb = float(m_gb.group(1))
+                    elif m_mb:
+                        v_gb = round(float(m_mb.group(1)) / 1024.0, 2)
+                    elif "apple" in gname.lower() and float((specs.get("ram") or {}).get("total_gb") or 0.0) > 0:
+                        v_gb = round(float(specs["ram"]["total_gb"]) * 0.75, 2)
+                    specs["gpus"].append({"name": gname, "vram_gb": v_gb, "driver": "Metal", "resolution": "N/A"})
+                if specs["gpus"]:
+                    return
+        except Exception:
+            pass
+
+    if sys_name == "Linux":
+        try:
+            for card in sorted(Path("/sys/class/drm").glob("card[0-9]/device/mem_info_vram_total"))[:4]:
+                raw_b = card.read_text(encoding="utf-8").strip()
+                if raw_b.isdigit() and int(raw_b) > 0:
+                    specs["gpus"].append({
+                        "name": f"AMD/DRM GPU ({card.parent.parent.name})",
+                        "vram_gb": round(int(raw_b) / (1024 ** 3), 2),
+                        "driver": "amdgpu/drm",
+                        "resolution": "N/A",
+                    })
+            if specs["gpus"]:
+                return
+        except Exception:
+            pass
+        if shutil.which("lspci"):
+            try:
+                p = subprocess.run(["lspci"], capture_output=True, text=True, timeout=4)
+                for ln in (p.stdout or "").splitlines():
+                    if any(k in ln for k in ("VGA compatible controller", "3D controller", "Display controller")):
+                        gname = ln.split(":", 2)[-1].strip()[:64]
+                        specs["gpus"].append({"name": gname, "vram_gb": 0.0, "driver": "lspci", "resolution": "N/A"})
+                        break
+            except Exception:
+                pass
+
+
 def get_static_hardware_specs() -> Dict[str, Any]:
     """Collects Speccy/SpecPulse-style deep hardware specs once (cached by caller)."""
     cinfo = {}
@@ -200,6 +280,16 @@ def get_static_hardware_specs() -> Dict[str, Any]:
                 "resolution": "N/A",
             })
 
+    if not IS_WINDOWS and not specs["gpus"]:
+        _query_unix_gpu_specs(specs)
+    if not IS_WINDOWS and float((specs.get("ram") or {}).get("total_gb") or 0.0) <= 0.0:
+        try:
+            for _ln in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+                if _ln.startswith("MemTotal:"):
+                    specs["ram"]["total_gb"] = round(int(_ln.split()[1]) / (1024 * 1024), 2)
+                    break
+        except Exception:
+            pass
     if not specs["gpus"]:
         specs["gpus"].append({"name": "Standard Display Adapter", "vram_gb": 0, "driver": "N/A", "resolution": "N/A"})
 

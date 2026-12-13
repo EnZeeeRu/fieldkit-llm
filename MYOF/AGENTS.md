@@ -1,4 +1,4 @@
-# MYOF/AGENTS.md — Fork Builder & Local Coder Contract (`v2.3.0`)
+# MYOF/AGENTS.md — Fork Builder & Local Coder Contract (`v2.5.1`)
 
 This folder is a self-contained **MYOF ("Make Your Own Fork")** starter plugged into the **ArVOS Industrial WMW Socket (`GET /api/wmw/plug`)**.
 

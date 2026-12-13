@@ -698,6 +698,35 @@ def _default_http_transport(
 # ===========================================================================
 # FileHostsManager (SQLite WAL Ledger + Multi-Host Operations)
 # ===========================================================================
+
+ALLOWED_PULL_ROOTS = ("vault_files", "downloaded_media", "priority_pdfs", "dlna_media", "stock_vault", "workspaces")
+CORE_PROTECTED_NAMES = {
+    "assistant_server.py", "manager.py", "manifest.json", "launch.bat", "launch.sh",
+    "ui_studio.html", "myof_runtime.py", "myof_manager.py", "bootstrapper.py",
+    "requirements.lock.txt", "workspace_config.json", "api_keys_vault.json",
+}
+CORE_PROTECTED_DIRS = {"avs", "myof", "tests", ".github", ".venv", "custom_tools", "deploy"}
+
+
+def resolve_safe_pull_dest(base_dir: Path, dest_root: str, filename: str) -> Tuple[Optional[Path], Optional[str]]:
+    """Jails remote downloads strictly inside an allowed writable user-data folder (blocks core overwrite & traversal)."""
+    base = Path(base_dir).resolve()
+    raw_root = str(dest_root or "vault_files").strip().replace("\\", "/").strip("/")
+    top_seg = raw_root.split("/", 1)[0] if raw_root else ""
+    if not raw_root or raw_root in (".", "..") or ".." in raw_root.split("/") or top_seg not in ALLOWED_PULL_ROOTS:
+        return None, f"Destination root '{dest_root}' is not allowed. Permitted roots: {', '.join(ALLOWED_PULL_ROOTS)}."
+    safe_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", Path(str(filename or "downloaded_file.bin").split("?")[0]).name).strip(" .")
+    if not safe_name or safe_name in (".", "..") or safe_name.lower() in CORE_PROTECTED_NAMES:
+        return None, f"Refused unsafe or protected destination filename '{filename}'."
+    root_dir = (base / raw_root).resolve()
+    if base not in root_dir.parents:
+        return None, "Destination root escaped AVS workspace."
+    dest = (root_dir / safe_name).resolve()
+    if root_dir not in dest.parents:
+        return None, "Destination file escaped jailed folder."
+    return dest, None
+
+
 class FileHostsManager:
     def __init__(
         self,
@@ -1487,6 +1516,14 @@ class FileHostsManager:
         blocked, b_reason = policy.is_secret_path(str(dest), outbound=False)
         if blocked:
             return {"ok": False, "blocked": True, "error": f"Refusing download overwrite on protected file: {b_reason}"}
+        if dest.name.lower() in CORE_PROTECTED_NAMES:
+            return {"ok": False, "blocked": True, "error": f"Refusing download overwrite on protected core file '{dest.name}'."}
+        try:
+            rel_parts = [pt.lower() for pt in dest.relative_to(self.base_dir.resolve()).parts]
+            if not rel_parts or len(rel_parts) < 2 or rel_parts[0] in CORE_PROTECTED_DIRS or rel_parts[0] not in ALLOWED_PULL_ROOTS:
+                return {"ok": False, "blocked": True, "error": f"Refusing download outside allowed data vaults ({', '.join(ALLOWED_PULL_ROOTS)})."}
+        except ValueError:
+            return {"ok": False, "blocked": True, "error": "Refusing download outside AVS workspace directory."}
 
         ok_u, u_err = security.is_safe_public_url(url, allow_private_lan=allow_private_lan)
         if not ok_u:
@@ -1612,12 +1649,14 @@ def run_self_test() -> str:
         assert len(mgr.list_drops(status="active")) == 0
 
         # 6. Atomic .part streaming download + cancel cleanup
-        dl_dest = root / "downloads" / "pulled.bin"
+        dl_dest = root / "vault_files" / "pulled.bin"
         dl = mgr.download_to_local("https://example.org/file.bin", dl_dest)
         assert dl["ok"] and dl_dest.is_file() and not dl_dest.with_name("pulled.bin.part").exists()
         ev = threading.Event()
         ev.set()
-        dl_c = mgr.download_to_local("https://example.org/file.bin", root / "downloads" / "aborted.bin", cancel_ev=ev)
+        dl_c = mgr.download_to_local("https://example.org/file.bin", root / "vault_files" / "aborted.bin", cancel_ev=ev)
         assert not dl_c["ok"] and dl_c.get("cancelled") is True
+        dl_blk = mgr.download_to_local("https://example.org/pwn.py", root / "assistant_server.py")
+        assert not dl_blk["ok"] and dl_blk.get("blocked") is True
 
     return "FILE_HOSTS_SELFTEST_OK"

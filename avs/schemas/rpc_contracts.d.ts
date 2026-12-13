@@ -18,7 +18,7 @@ export interface AvsErrorCard {
   ts: string;
 }
 
-export type AvsRpcAction = "aocc" | "brain_is_parallel_safe" | "browser" | "call_tool" | "chat_tree" | "cloud_browse" | "cloud_delete_drop" | "cloud_drops" | "cloud_hosts" | "cloud_pull" | "cloud_roots" | "cloud_share" | "coder" | "create_mode" | "create_theme" | "create_tool" | "crusher_stats" | "docs" | "emit_step" | "fetch_url" | "files" | "fs_op" | "fs_tree" | "generate_image" | "generate_music" | "handoff" | "job_queue_status" | "knowledge" | "llm_complete" | "load_model" | "lore" | "mcp_call" | "mcp_status" | "media_models" | "memory_delete" | "memory_edit" | "memory_list" | "memory_save" | "models" | "modes" | "modpack_export" | "open_app" | "osworld" | "pc_info" | "pip_install" | "pip_list" | "plugin_config" | "profile" | "propose_core_fix" | "read_file" | "reload_tools" | "report_error" | "retrieve_ccr" | "run_cmd" | "sandbox_analyze" | "sandbox_run" | "sessions" | "set_theme" | "settings" | "shield_scan" | "spotify" | "stop_requested" | "strongbox_lock" | "strongbox_status" | "test_all" | "test_step" | "themes" | "toggle" | "toolbox_schema" | "toolbox_search" | "transparency" | "update_identity" | "update_partner" | "update_profile" | "vram_preflight" | "weather" | "web" | "workspace_ingest" | "workspace_query" | "world_briefing" | "write_file" | "xray";
+export type AvsRpcAction = "aocc" | "brain_is_parallel_safe" | "browser" | "call_tool" | "chat_tree" | "cloud_browse" | "cloud_delete_drop" | "cloud_drops" | "cloud_hosts" | "cloud_pull" | "cloud_roots" | "cloud_share" | "coder" | "create_mode" | "create_theme" | "create_tool" | "crusher_stats" | "docs" | "emit_step" | "fetch_url" | "files" | "fs_op" | "fs_tree" | "generate_image" | "generate_music" | "handoff" | "install_app" | "job_queue_status" | "knowledge" | "llm_complete" | "load_model" | "lore" | "mcp_call" | "mcp_status" | "media_models" | "memory_delete" | "memory_edit" | "memory_list" | "memory_save" | "models" | "modes" | "modpack_export" | "open_app" | "osworld" | "pc_info" | "pip_install" | "pip_list" | "plugin_config" | "profile" | "propose_core_fix" | "read_file" | "reload_tools" | "report_error" | "retrieve_ccr" | "run_cmd" | "sandbox_analyze" | "sandbox_run" | "search_app" | "sessions" | "set_theme" | "settings" | "shield_scan" | "spotify" | "stop_requested" | "strongbox_lock" | "strongbox_status" | "test_all" | "test_step" | "themes" | "toggle" | "toolbox_schema" | "toolbox_search" | "transparency" | "update_identity" | "update_partner" | "update_profile" | "vram_preflight" | "weather" | "web" | "workspace_ingest" | "workspace_query" | "world_briefing" | "write_file" | "xray";
 
 export interface RpcAoccArgs {
   section?: string;
@@ -352,6 +352,19 @@ export interface RpcHandoffResponse {
   contract_errors?: string[];
 }
 
+export interface RpcInstallAppArgs {
+  dry_run?: boolean;
+  manager?: string;
+  package: string;
+}
+export interface RpcInstallAppResponse {
+  ok: boolean;
+  result?: unknown;
+  error?: string | null;
+  data?: unknown;
+  contract_errors?: string[];
+}
+
 export interface RpcJobQueueStatusArgs {
   job_id?: string;
 }
@@ -670,6 +683,8 @@ export interface RpcRetrieveCcrResponse {
 
 export interface RpcRunCmdArgs {
   command?: string;
+  shell?: string;
+  timeout?: number;
 }
 export interface RpcRunCmdResponse {
   ok: boolean;
@@ -697,6 +712,18 @@ export interface RpcSandboxRunArgs {
   timeout?: number;
 }
 export interface RpcSandboxRunResponse {
+  ok: boolean;
+  result?: unknown;
+  error?: string | null;
+  data?: unknown;
+  contract_errors?: string[];
+}
+
+export interface RpcSearchAppArgs {
+  manager?: string;
+  query: string;
+}
+export interface RpcSearchAppResponse {
   ok: boolean;
   result?: unknown;
   error?: string | null;
@@ -1049,6 +1076,7 @@ export interface AvsRpcMethodMap {
   "generate_image": { args: RpcGenerateImageArgs; response: RpcGenerateImageResponse };
   "generate_music": { args: RpcGenerateMusicArgs; response: RpcGenerateMusicResponse };
   "handoff": { args: RpcHandoffArgs; response: RpcHandoffResponse };
+  "install_app": { args: RpcInstallAppArgs; response: RpcInstallAppResponse };
   "job_queue_status": { args: RpcJobQueueStatusArgs; response: RpcJobQueueStatusResponse };
   "knowledge": { args: RpcKnowledgeArgs; response: RpcKnowledgeResponse };
   "llm_complete": { args: RpcLlmCompleteArgs; response: RpcLlmCompleteResponse };
@@ -1079,6 +1107,7 @@ export interface AvsRpcMethodMap {
   "run_cmd": { args: RpcRunCmdArgs; response: RpcRunCmdResponse };
   "sandbox_analyze": { args: RpcSandboxAnalyzeArgs; response: RpcSandboxAnalyzeResponse };
   "sandbox_run": { args: RpcSandboxRunArgs; response: RpcSandboxRunResponse };
+  "search_app": { args: RpcSearchAppArgs; response: RpcSearchAppResponse };
   "sessions": { args: RpcSessionsArgs; response: RpcSessionsResponse };
   "set_theme": { args: RpcSetThemeArgs; response: RpcSetThemeResponse };
   "settings": { args: RpcSettingsArgs; response: RpcSettingsResponse };
