@@ -687,12 +687,12 @@ MANUAL_SECTIONS_EN = [
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.0.4",
-        "title": "16. v11.0.4 Granite: Power-of-10 Hardening, 13 Modular Routers, World Eye 2.0 & MYOF Fork Factory",
-        "summary": "AVS Runtime v11.0.4 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
+        "badge": "GRANITE v11.0.5",
+        "title": "16. v11.0.5 Granite: Power-of-10 Hardening, 13 Modular Routers, World Eye 2.0 & MYOF Fork Factory",
+        "summary": "AVS Runtime v11.0.5 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "AetherVault Studio v11.0.4 Granite locks the entire platform onto an all-terrain, cycle-free modular architecture governed by NASA/JPL Power-of-10 safety rules:\n"
+            "AetherVault Studio v11.0.5 Granite locks the entire platform onto an all-terrain, cycle-free modular architecture governed by NASA/JPL Power-of-10 safety rules:\n"
             "- 13 Modular FastAPI Routers (312 Routes, 0 Duplicates, 0 Cycles): Carved Explorer & Vault Cloud (explorer_routes.py), Theme Studio & Modes (theme_routes.py), and Plugin Forge + Industrial Plug (plugin_routes.py) cleanly out of assistant_server.py alongside SpecPulse 2.0 and World Eye 2.0.\n"
             "- Power-of-10 Static Gate (avs/power10_guard.py) & Permanent Wiring Gate (tests/test_backend_wiring.py): Enforces zero direct recursion, fixed loop bounds, concise functions, zero eval/exec/shell=True, zero import cycles, and 45/45 3-way ArVOS parity across in-process, subprocess, and MYOF runtimes.\n"
             "- World Eye v2.0.0 (avs/world_feeds.py + avs/world_eye_ui.py + avs/ui/world_pulse.js): Offline 3D Vector Earth with 20 continent polygons, live UTC solar day/night terminator, night city lights, adsb.fi v3 flights, keyless on-click flight enrichment (airline, origin->dest route, owner, photo via adsbdb + hexdb), global military radar, NASA EONET v3 natural hazards, global city/callsign search, and standalone CLI mode (python -m avs.world_eye_ui).\n"
@@ -1030,12 +1030,12 @@ MANUAL_SECTIONS_ES = [
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.0.4",
-        "title": "16. v11.0.4 Granite: Endurecimiento Power-of-10, 13 Routers Modulares, World Eye 2.0 y Fábrica MYOF",
-        "summary": "AVS Runtime v11.0.4 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
+        "badge": "GRANITE v11.0.5",
+        "title": "16. v11.0.5 Granite: Endurecimiento Power-of-10, 13 Routers Modulares, World Eye 2.0 y Fábrica MYOF",
+        "summary": "AVS Runtime v11.0.5 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "AetherVault Studio v11.0.4 Granite consolida toda la plataforma sobre una arquitectura modular todoterreno sin ciclos guiada por las reglas Power-of-10 de NASA/JPL:\n"
+            "AetherVault Studio v11.0.5 Granite consolida toda la plataforma sobre una arquitectura modular todoterreno sin ciclos guiada por las reglas Power-of-10 de NASA/JPL:\n"
             "- 13 Routers Modulares FastAPI (308 rutas, 0 duplicados, 0 ciclos): Se separaron Explorer & Vault Cloud (explorer_routes.py), Theme Studio & Modes (theme_routes.py) y Plugin Forge + Conector Industrial (plugin_routes.py) junto a SpecPulse 2.0 y World Eye 2.0.\n"
             "- Auditoría Power-of-10 (avs/power10_guard.py) y Gate de Cableado (tests/test_backend_wiring.py): Garantiza 0 recursión directa, bucles acotados, funciones concisas, 0 eval/exec/shell=True, 0 ciclos de importación y paridad 45/45 en ArVOS (in-process, subproceso y MYOF).\n"
             "- World Eye v2.0.0 (avs/world_feeds.py + avs/world_eye_ui.py + avs/ui/world_pulse.js): Globo 3D vectorial sin conexión con 20 continentes/islas, terminador solar día/noche en UTC, luces nocturnas, vuelos adsb.fi v3 con enriquecimiento al clic (aerolínea, ruta origen->destino, dueño y foto), radar militar global, alertas NASA EONET v3, búsqueda global y modo independiente (python -m avs.world_eye_ui).\n"
@@ -1331,7 +1331,7 @@ def get_manual_sections(lang: str = "en", *, base_dir=None, include_custom_wiki:
     return normalized
 
 
-def generate_manual_pdf(output_path, *, version: str = "11.0.4", codename: str = "Granite", lang: str = "en"):
+def generate_manual_pdf(output_path, *, version: str = "11.0.5", codename: str = "Granite", lang: str = "en"):
     """
     Generates a clean, printable `AetherVault_Studio_Manual.pdf` directly from `MANUAL_SECTIONS_*`
     using ReportLab so the downloadable PDF and in-app Visual Manual stay 100% synchronized.
@@ -1391,7 +1391,7 @@ def generate_manual_pdf(output_path, *, version: str = "11.0.4", codename: str =
     def _pdf_3layer_diagram():
         d = Drawing(490, 128)
         d.add(Rect(0, 0, 490, 128, rx=8, ry=8, fillColor=colors.HexColor("#0f172a"), strokeColor=colors.HexColor("#334155"), strokeWidth=1))
-        d.add(String(12, 113, "AETHERVAULT STUDIO v11.0.4 GRANITE (ArVOS) :: 3-FILE TO FULL STUDIO ARCHITECTURE", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#7dd3fc")))
+        d.add(String(12, 113, "AETHERVAULT STUDIO v11.0.5 GRANITE (ArVOS) :: 3-FILE TO FULL STUDIO ARCHITECTURE", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#7dd3fc")))
         boxes = [
             (10, 14, 142, 90, "#7c3aed", "1. 3-FILE BOOTSTRAPPER", ["Launch.bat / Launch.sh", "manager.py (GUI + CLI)", "requirements.lock.txt", "Auto-hydrates via manifest"]),
             (174, 14, 152, 90, "#0284c7", "2. MODULAR RUNTIME", ["assistant_server.py", "avs/routers/ (13 routers)", "avs/ui/ (13 JS/CSS)", "rpc_contracts (82 RPCs)"]),
@@ -1411,7 +1411,7 @@ def generate_manual_pdf(output_path, *, version: str = "11.0.4", codename: str =
     def _pdf_compass_diagram():
         d = Drawing(490, 132)
         d.add(Rect(0, 0, 490, 132, rx=8, ry=8, fillColor=colors.HexColor("#0b1120"), strokeColor=colors.HexColor("#475569"), strokeWidth=1))
-        d.add(String(12, 117, "v11.0.4 GRANITE :: ArVOS KERNEL, EXPLORER 2.0 & WORLD EYE 2.0 + SINGLE-SOURCE FOUNDATION", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#bae6fd")))
+        d.add(String(12, 117, "v11.0.5 GRANITE :: ArVOS KERNEL, EXPLORER 2.0 & WORLD EYE 2.0 + SINGLE-SOURCE FOUNDATION", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#bae6fd")))
         cols = [
             (10, "#0891b2", "MCP 2026-07-28", ["HTTP + stdio Gate", "SHA-256 Tool Pins", "SSRF + OAuth 2.1", "Panic Ctrl+Shift+L"]),
             (130, "#059669", "WORKSPACES", ["Isolated RAG DBs", "0 Cross-WS Leaks", "Bundled Presets", "Strongbox Sealed"]),

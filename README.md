@@ -1,12 +1,12 @@
 <div align="center">
   <img src="aethervault_logo.svg" alt="AetherVault Studio Logo" width="126" />&nbsp;&nbsp;<img src="release_emblem.svg" alt="v10.0.0 Ether Release Emblem" width="126" />
 
-  <h1>AetherVault Studio v11.0.4 — Granite (AVS · ArVOS · Windshield · SpecPulse · World Eye)</h1>
+  <h1>AetherVault Studio v11.0.5 — Granite (AVS · ArVOS · Windshield · SpecPulse · World Eye)</h1>
   <p><strong>100% Portable, Zero-Footprint Local AI, Vault Cloud &amp; DLNA Media Server, PC Workbench &amp; Hardware Telemetry Workstation</strong></p>
 
   <p>
     <a href="https://github.com/EnZeeeRu/AetherVault-Studio/releases">
-      <img src="https://img.shields.io/badge/Release-v11.0.4%20Granite-64748b?style=for-the-badge&logo=github" alt="Release v11.0.4 Granite" />
+      <img src="https://img.shields.io/badge/Release-v11.0.5%20Granite-64748b?style=for-the-badge&logo=github" alt="Release v11.0.5 Granite" />
     </a>
     <img src="https://img.shields.io/badge/Python-3.10%2B-38bdf8?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=for-the-badge" alt="Windows | macOS | Linux" />
@@ -65,11 +65,11 @@
 
 ---
 
-## 🪨 What's New in `v11.0.4 — Granite` (`AVS v11.0.4` · `ArVOS v1.1.0` · `Windshield v1.0.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `WMW Socket v1.0.0`)
+## 🪨 What's New in `v11.0.5 — Granite` (`AVS v11.0.5` · `ArVOS v1.1.0` · `Windshield v1.0.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `WMW Socket v1.0.0`)
 
-AetherVault Studio `v11.0.4 — Granite` is the all-terrain modular **"mech suit" for smaller local LLMs and builders of every skill level** — corporate-clean and minimal on the surface, Jarvis-grade underneath, and MIT-licensed to be hacked, modded, and forked:
+AetherVault Studio `v11.0.5 — Granite` is the all-terrain modular **"mech suit" for smaller local LLMs and builders of every skill level** — corporate-clean and minimal on the surface, Jarvis-grade underneath, and MIT-licensed to be hacked, modded, and forked:
 
-* 🟣 **AVS Runtime (`v11.0.4 Granite`) & Permanent Bootstrapper:** `13` modular FastAPI routers (`308` routes, `0` duplicates, `0` import cycles across `74` `avs/` modules), fork-safe permanent 3-file self-updating bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`), dotfile-free `manifest.json`, and standardized **ArVOS Industrial WMW Plug (`GET /api/wmw/plug`)**.
+* 🟣 **AVS Runtime (`v11.0.5 Granite`) & Permanent Bootstrapper:** `13` modular FastAPI routers (`308` routes, `0` duplicates, `0` import cycles across `74` `avs/` modules), fork-safe permanent 3-file self-updating bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`), dotfile-free `manifest.json`, and standardized **ArVOS Industrial WMW Plug (`GET /api/wmw/plug`)**.
 * 🔵 **ArVOS (`v1.1.0`) & `100%` 3-Way Parity:** `45/45` ArVOS branch methods wired identically across in-process Workbench, isolated subprocess `vault.py` shim, and `MYOF/`; Hugging Face Everything Box (`27` curated LLMs + `.safetensors`/LoRAs + `7` music engines); and the secret `★ 5/4` `/bopit` green ASCII pterodactyl Easter egg.
 * 🟠 **Windshield (`v1.0.0`) — Sleeper-Build Surface & 2000s Encarta Encyclopedia:** Minimal, calm landing page with floating composer + `Ctrl+K` Command Deck, backed by a **2-pane searchable Visual Encyclopedia** (`16` EN/ES chapters, clickable 5-color schematic, live Industrial Plug readout, and 1-click **Copy / Send to Chat** AI Co-Pilot build recipes) + **Dynamic Theme Engine 2.0**.
 * 🟢 **SpecPulse (`v2.0.0` — Ultimate PC Safeguard & Hardware Monitor):** Unifies live SVG hardware telemetry, Vulkan diagnostics, and **PC Ward** (`GET/POST /api/specpulse/ward` & `specpulse_ui.check_pc_ward()`) to hard-block OOM freezes, split-GGUF traps, `mmproj` overflows, and 0-byte disks — runnable 100% standalone (`python -m avs.specpulse_ui`) or dropped into any LLM runtime.
@@ -230,7 +230,7 @@ Want a brand-new AI tool, a custom theme from the 90s/2000s/2010s, or a lifecycl
 <a id="changelog"></a>
 ## 📜 Changelog
 
-### 🪨 `v11.0.4 — Granite` (All-Terrain Backend Robustification, Power-of-10 Gate, `13` Routers, `World Eye v2.0.0`, 3D Vector Earth, Sleeper UI + Encarta Manual & MYOF Fork Factory)
+### 🪨 `v11.0.5 — Granite` (All-Terrain Backend Robustification, Power-of-10 Gate, `13` Routers, `World Eye v2.0.0`, 3D Vector Earth, Sleeper UI + Encarta Manual & MYOF Fork Factory)
 * **🪨 Zero-Cycle Modularity & NASA/JPL Power-of-10 Gate (`avs/power10_guard.py`, `tests/test_backend_wiring.py`):** Eliminated the SpecPulse import cycle (`0` cycles across `74` `avs/` modules), guarded all remaining top-level `requests` imports, wired `45/45` 3-way ArVOS parity into `avs/workbench.py`'s subprocess shim, synced `manager.py` ↔ `avs/updater.py` `OTA_ROOT_FILES`, opened pre-login `/api/wmw/plug` in Strongbox, and locked an automated Power-of-10 + wiring gate directly into `tests/smoke.py`.
 * **🧩 `13`-Router Lego-Brick Split (`explorer_routes.py`, `theme_routes.py`, `plugin_routes.py`):** Carved `34` inline routes out of `assistant_server.py` into 3 Power-of-10 routers (`308` routes, `0` duplicates, `0` unused/missing `ctx` keys), adding bounded `4096`-chunk uploads, `0`-byte streaming safety, protected-file rename guards, and `/api/cloud_files/audit` across local roots + `11` cloud storage hosts.
 * **🌍 `World Eye v2.0.0` & Offline 3D Vector Earth (`avs/world_feeds.py`, `avs/world_eye_ui.py`, `avs/ui/world_pulse.js`):** Replaced the blank wireframe sphere with `20` closed vector continent/island polygons, live UTC solar day/night terminator, night city lights, HiDPI zoom & mobile touch-drag (`0%` idle CPU); upgraded to `adsb.fi v3` flights + keyless on-click route/airline/owner/photo enrichment (`adsbdb` + `hexdb`), global military radar (`/v2/mil`), NASA EONET v3 natural hazards, global city/callsign search, and standalone mode (`python -m avs.world_eye_ui`).

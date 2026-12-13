@@ -1,4 +1,4 @@
-# 🔌 MYOF Manual — Make Your Own Fork (`AVS Runtime v11.0.4 Granite` · `ArVOS v1.1.0` · `Windshield v1.0.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `WMW Socket v1.0.0`)
+# 🔌 MYOF Manual — Make Your Own Fork (`AVS Runtime v11.0.5 Granite` · `ArVOS v1.1.0` · `Windshield v1.0.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `WMW Socket v1.0.0`)
 
 **MYOF ("Make Your Own Fork")** turns AetherVault Studio into a clean **Fork Factory** backed by a standardized **ArVOS Industrial WMW Plug (`GET /api/wmw/plug` + `arvos_client.js`)**. Whether you have never touched GitHub before, or you are pairing with a compact 4B–14B local coder model to ship your own MIT-licensed AI studio, this manual routes every step in plain English.
 

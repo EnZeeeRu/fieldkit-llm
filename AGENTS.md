@@ -1,4 +1,4 @@
-# AGENTS.md — Progressive Operating Contract (`v11.0.4 — Granite`)
+# AGENTS.md — Progressive Operating Contract (`v11.0.5 — Granite`)
 
 Compact, high-signal guide for AI coding agents and local 4B–14B coder models working on AetherVault Studio (`AVS`). Read ONLY the deeper doc you need for the active task (see [`llms.txt`](llms.txt)).
 

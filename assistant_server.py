@@ -145,7 +145,7 @@ except ImportError:
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "11.0.4"
+APP_VERSION = "11.0.5"
 APP_CODENAME = "Granite"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from avs import platform_bridge as avs_platform
@@ -15456,18 +15456,147 @@ def api_download_specialist_model(payload: dict):
     if not _spec_disk.get("ok"):
         return {"ok": False, "error": _spec_disk["message"]}
 
+    if STATE["download"].get("active"):
+        return {"ok": False, "error": f"Another download is already running ({STATE['download'].get('filename')}). Cancel it first."}
+
     def _dl_specialist():
+        lbl = filename or repo_id
+        STATE["download"].update({
+            "active": True,
+            "cancel_requested": False,
+            "filename": lbl,
+            "downloaded_mb": 0.0,
+            "total_mb": 0.0,
+            "percent": 0.0,
+            "speed_mbps": 0.0,
+            "elapsed_sec": 0,
+            "eta_sec": 0,
+            "error": None,
+        })
+        set_step(f"⬇️ Connecting to Hugging Face for {lbl}...")
+        t_start = time.time()
         try:
-            from huggingface_hub import snapshot_download, hf_hub_download
-            lbl = filename or repo_id
-            STATE["download"].update({"active": True, "filename": lbl, "percent": 15.0, "error": None})
-            set_step(f"Downloading Specialist {mtype.upper()} Model: {lbl}...")
+            local_dir.mkdir(parents=True, exist_ok=True)
+            hf_tok = ""
+            try:
+                sec_d = _read_service_secrets_from_vault() or {}
+                hf_tok = str(sec_d.get("huggingface_token") or sec_d.get("hf_token") or os.environ.get("HF_TOKEN") or "").strip()
+            except Exception:
+                hf_tok = str(os.environ.get("HF_TOKEN") or "").strip()
+            req_hdrs = {"User-Agent": f"AetherVaultStudio/{APP_VERSION}", "Accept": "*/*"}
+            if hf_tok:
+                req_hdrs["Authorization"] = f"Bearer {hf_tok}"
+
+            def _stream_hf_file(rel_remote: str, dest_file: Path, base_done_b: int, grand_total_b: int, file_tag: str) -> int:
+                dest_file.parent.mkdir(parents=True, exist_ok=True)
+                part_file = dest_file.with_name(dest_file.name + ".part")
+                url_f = f"https://huggingface.co/{repo_id}/resolve/main/{urllib.parse.quote(rel_remote, safe='/')}"
+                with requests.get(url_f, headers=req_hdrs, stream=True, allow_redirects=True, timeout=(15, 30)) as resp:
+                    if resp.status_code in (401, 403):
+                        raise RuntimeError(f"Hugging Face returned HTTP {resp.status_code} (gated/private repo — add HF Token in API Keys if required).")
+                    resp.raise_for_status()
+                    raw_cl = resp.headers.get("content-length") or resp.headers.get("x-linked-size") or "0"
+                    f_bytes = int(raw_cl) if str(raw_cl).isdigit() else 0
+                    eff_total_b = grand_total_b if grand_total_b > 0 else f_bytes
+                    if f_bytes > 0:
+                        dchk_f = avs_vram_guard.check_disk_headroom(dest_file.parent, f_bytes, require_unknown_reserve=False)
+                        if not dchk_f.get("ok"):
+                            raise RuntimeError(dchk_f["message"])
+                    if eff_total_b > 0:
+                        STATE["download"]["total_mb"] = round(eff_total_b / (1024 * 1024), 1)
+                    done_this = 0
+                    try:
+                        with open(part_file, "wb") as out_f:
+                            for chunk in resp.iter_content(chunk_size=256 * 1024):
+                                if STATE["download"].get("cancel_requested"):
+                                    raise RuntimeError("Download cancelled by user.")
+                                if not chunk:
+                                    continue
+                                out_f.write(chunk)
+                                done_this += len(chunk)
+                                cur_total_done = base_done_b + done_this
+                                elapsed = max(0.1, time.time() - t_start)
+                                dl_mb = cur_total_done / (1024 * 1024)
+                                tot_mb = (eff_total_b / (1024 * 1024)) if eff_total_b > 0 else 0.0
+                                speed = round(dl_mb / elapsed, 2)
+                                pct = min(99.5, round((dl_mb / tot_mb) * 100.0, 1)) if tot_mb > 0 else min(95.0, round(5.0 + elapsed * 0.4, 1))
+                                rem_mb = max(0.0, tot_mb - dl_mb)
+                                eta = int(rem_mb / speed) if (tot_mb > 0 and speed > 0.05) else 0
+                                STATE["download"].update({
+                                    "filename": file_tag,
+                                    "downloaded_mb": round(dl_mb, 1),
+                                    "total_mb": round(tot_mb, 1),
+                                    "percent": pct,
+                                    "speed_mbps": speed,
+                                    "elapsed_sec": int(elapsed),
+                                    "eta_sec": eta,
+                                })
+                                set_step(f"⬇️ {file_tag}: {pct}% ({round(dl_mb, 1)}/{round(tot_mb, 1)} MB @ {speed} MB/s)")
+                        if part_file.exists():
+                            os.replace(part_file, dest_file)
+                    except Exception:
+                        try:
+                            part_file.unlink(missing_ok=True)
+                        except Exception:
+                            pass
+                        raise
+                    return done_this
+
             if filename:
-                local_dir.mkdir(parents=True, exist_ok=True)
-                hf_hub_download(repo_id=repo_id, filename=filename, local_dir=str(local_dir))
+                dest_one = (local_dir / Path(filename).name).resolve()
+                if local_dir.resolve() not in dest_one.parents:
+                    raise RuntimeError("Blocked target path escape.")
+                _stream_hf_file(filename, dest_one, 0, 0, Path(filename).name)
             else:
-                snapshot_download(repo_id=repo_id, local_dir=str(local_dir))
-            STATE["download"].update({"active": False, "percent": 100.0})
+                # Full Repo Pull: fetch file manifest + sizes from Hugging Face Hub API so we get exact total MB & live progress!
+                api_url = f"https://huggingface.co/api/models/{repo_id}?blobs=true"
+                r_meta = requests.get(api_url, headers=req_hdrs, timeout=20)
+                if r_meta.status_code in (401, 403):
+                    raise RuntimeError(f"Hugging Face returned HTTP {r_meta.status_code} for '{repo_id}' (gated repo — add HF Token in Settings -> API Keys).")
+                r_meta.raise_for_status()
+                siblings = (r_meta.json() or {}).get("siblings") or []
+                file_plan = []
+                grand_b = 0
+                for sib in siblings[:256]:
+                    rf = str(sib.get("rfilename") or "").strip().lstrip("/")
+                    if not rf or ".." in rf.split("/") or rf.startswith("."):
+                        continue
+                    # Skip redundant .msgpack/.h5/.ot/flax duplicates when pulling Diffusers/PyTorch repos
+                    if rf.lower().endswith((".msgpack", ".h5", ".ot", ".tflite")):
+                        continue
+                    sz_b = int(sib.get("size") or (sib.get("lfs") or {}).get("size") or 0)
+                    file_plan.append((rf, sz_b))
+                    grand_b += sz_b
+                if not file_plan:
+                    raise RuntimeError(f"No downloadable files found in Hugging Face repo '{repo_id}'.")
+                if grand_b > 0:
+                    dchk_repo = avs_vram_guard.check_disk_headroom(local_dir, grand_b, require_unknown_reserve=False)
+                    if not dchk_repo.get("ok"):
+                        raise RuntimeError(dchk_repo["message"])
+                    STATE["download"]["total_mb"] = round(grand_b / (1024 * 1024), 1)
+                done_so_far = 0
+                total_files = len(file_plan)
+                for idx_f, (rf, sz_b) in enumerate(file_plan, 1):
+                    if STATE["download"].get("cancel_requested"):
+                        raise RuntimeError("Download cancelled by user.")
+                    dest_f = (local_dir / rf).resolve()
+                    if local_dir.resolve() not in dest_f.parents:
+                        continue
+                    # Resume-friendly: skip files already on disk with matching byte size!
+                    if dest_f.is_file() and sz_b > 0 and dest_f.stat().st_size == sz_b:
+                        done_so_far += sz_b
+                        continue
+                    tag = f"{repo_leaf} [{idx_f}/{total_files}] {Path(rf).name}"
+                    got_b = _stream_hf_file(rf, dest_f, done_so_far, grand_b, tag)
+                    done_so_far += max(got_b, sz_b)
+
+            STATE["download"].update({
+                "active": False,
+                "percent": 100.0,
+                "eta_sec": 0,
+                "error": None,
+                "last_completed": lbl,
+            })
             set_step("Idle")
         except Exception as e:
             STATE["download"]["error"] = str(e)

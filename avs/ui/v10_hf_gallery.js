@@ -190,6 +190,18 @@
   };
 
   window.pullHfGalleryRepoUI = async function (repoId, mtype, filename) {
+    const dlBox = byId("hf-gallery-dl-box");
+    const dlTitle = byId("hf-gallery-dl-title");
+    const dlStats = byId("hf-gallery-dl-stats");
+    const dlBar = byId("hf-gallery-dl-bar");
+    const lbl = filename || repoId;
+    if (dlBox) {
+      dlBox.style.display = "block";
+      dlBox.style.borderColor = "#38bdf8";
+      if (dlTitle) dlTitle.innerHTML = "⬇️ Connecting to Hugging Face for <b>" + escHtml(lbl) + "</b>...";
+      if (dlBar) dlBar.style.width = "3%";
+      if (dlStats) dlStats.innerText = "Checking disk headroom & resolving CDN...";
+    }
     try {
       const r = await fetch("/download_specialist_model", {
         method: "POST",
@@ -197,12 +209,20 @@
         body: JSON.stringify({ repo_id: repoId, type: mtype || "image", filename: filename || "" }),
       });
       const d = await r.json();
-      if (typeof window.showToast === "function") {
-        window.showToast(d.ok ? ("⬇️ Downloading " + (filename || repoId) + " into " + (mtype || "models") + "...") : ("⚠️ " + (d.error || "Download failed")));
+      if (!d.ok) {
+        if (dlBox) dlBox.style.borderColor = "#ef4444";
+        if (dlTitle) dlTitle.innerText = "⚠️ Download Could Not Start";
+        if (dlStats) dlStats.innerText = d.error || "Download failed";
+        if (typeof window.upsertPersistentToast === "function") {
+          window.upsertPersistentToast("dl_status", "toast-error", "⚠️ Download Blocked / Failed", escHtml(d.error || "Download failed"), false);
+        }
+      } else if (typeof window.upsertPersistentToast === "function") {
+        window.upsertPersistentToast("dl_status", "toast-working", "⬇️ Downloading: " + escHtml(lbl), "Streaming from Hugging Face into /models/" + escHtml(mtype || "image") + "...", true);
       }
       if (typeof window.refreshStatus === "function") window.refreshStatus();
     } catch (e) {
-      if (typeof window.showToast === "function") window.showToast("❌ Download error: " + e);
+      if (dlBox) dlBox.style.borderColor = "#ef4444";
+      if (dlStats) dlStats.innerText = "Download error: " + e;
     }
   };
 })();

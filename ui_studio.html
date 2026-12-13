@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>AetherVault Studio v11.0.4 Granite — Portable Local AI & OSWorld Workspace</title>
+<title>AetherVault Studio v11.0.5 Granite — Portable Local AI & OSWorld Workspace</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" media="print" onload="this.media='all'">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
 <link rel="stylesheet" href="/avs_ui/studio.css">
@@ -939,7 +939,7 @@
   #global-dl-hud {
     position: fixed;
     top: 0; left: 0; right: 0;
-    z-index: 340;
+    z-index: 9500;
     background: linear-gradient(90deg, #1e1b4b, #311042, #1e1b4b);
     border-bottom: 2px solid #38bdf8;
     padding: 7px 14px;
@@ -979,7 +979,7 @@
     right: 16px;
     left: auto;
     bottom: auto;
-    z-index: 360;
+    z-index: 9600;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -1596,7 +1596,7 @@
       <div class="avatar-circle avs-tidy-avatar" id="sidebar-avatar" onclick="openStudioModal('tab-theme')" title="Click to change or crop Companion Portrait"><img src="/logo.svg" alt="AVS"></div>
       <div style="overflow:hidden; min-width:0;">
         <div id="sidebar-ai-name" style="font-weight:700; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">Aether</div>
-        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">AVS v11.0.4</div>
+        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">AVS v11.0.5</div>
       </div>
     </div>
     <div style="display:flex; gap:4px; align-items:center;">
@@ -2124,7 +2124,7 @@
   <div id="steam-client-footer">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
       <span id="footer-daemon-status">🟢 Background Daemon Ready</span>
-      <span id="footer-client-info" class="hide-on-mobile">ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · AVS v11.0.4 Granite</span>
+      <span id="footer-client-info" class="hide-on-mobile">ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · AVS v11.0.5 Granite</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button onclick="openStudioModal('tab-advanced')" title="Speed, Guardrails &amp; Standalone Client Settings">⚡ Client &amp; Speed</button>
@@ -2395,7 +2395,7 @@
 <div class="modal-backdrop" id="studio-modal">
   <div class="modal-window">
     <div class="modal-top">
-      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="AVS"> AetherVault Studio v11.0.4 Granite — Configuration, Cropper & Diagnostics</strong>
+      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="AVS"> AetherVault Studio v11.0.5 Granite — Configuration, Cropper & Diagnostics</strong>
       <div style="display:flex; align-items:center; gap:8px;"><span class="gear-pill" id="modal-hb-pill" style="font-size:0.7rem;" title="Live Server & Download Status"><span class="hb-dot" id="modal-hb-dot"></span><span id="modal-hb-text">💓 Alive</span></span><button class="secondary small-btn" onclick="closeStudioModal()">✖ Close</button></div>
     </div>
 
@@ -2510,6 +2510,14 @@
             </select>
             <input id="hf-gallery-query" placeholder="Search any Hugging Face model (e.g. gemma-4, nemotron, sdxl, ace-step, flux, lora...)" style="flex:1; min-width:180px;" onkeydown="if(event.key==='Enter') searchHfGalleryUI()">
             <button class="small-btn" onclick="searchHfGalleryUI()">🔎 Search HF Hub</button>
+          </div>
+          <div id="hf-gallery-dl-box" style="display:none; margin-bottom:8px; padding:10px 12px; background:rgba(2,132,199,0.12); border:1px solid #38bdf8; border-radius:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:5px;">
+              <span id="hf-gallery-dl-title" style="font-size:0.78rem; font-weight:700; color:#e0f2fe;">⬇️ Downloading...</span>
+              <button type="button" class="secondary small-btn" style="padding:2px 9px; border-color:#ef4444; color:#fca5a5;" onclick="cancelActiveDownload()">✖ Cancel Download</button>
+            </div>
+            <div class="gdl-bar-wrap" style="margin-bottom:5px;"><div id="hf-gallery-dl-bar" class="gdl-bar-fill"></div></div>
+            <div id="hf-gallery-dl-stats" style="font-size:0.72rem; color:#a7f3d0; font-family:ui-monospace,Consolas,monospace;">Connecting to Hugging Face...</div>
           </div>
           <div id="hf-gallery-files" style="display:none; margin-bottom:8px; padding:8px; background:var(--bg); border:1px solid var(--border); border-radius:8px; max-height:190px; overflow-y:auto;"></div>
           <div id="hf-gallery-results" style="display:none; flex-direction:column; gap:6px; max-height:240px; overflow-y:auto;"></div>
@@ -3960,7 +3968,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#f59e0b;">
           <div class="card-header">
             <h3>☁️ Cloud Lore Vault Sync (Nextcloud / WebDAV, Google Drive &amp; Mirror)</h3>
-            <span class="gear-pill" style="border-color:#38bdf8; color:#bae6fd;">v11.0.4 Granite</span>
+            <span class="gear-pill" style="border-color:#38bdf8; color:#bae6fd;">v11.0.5 Granite</span>
           </div>
           <p style="font-size:0.74rem; color:#9ca3af; margin:4px 0 8px 0;">
             Swap &amp; sync <code>.pdf</code>, <code>.md</code>, and <code>.txt</code> lore files into <code>/priority_pdfs</code> from anywhere—complements Telegram direct file drops (send any file to your bot, or use <code>/files</code>, <code>/getfile</code>, <code>/sync</code>, <code>/pullurl</code>).
@@ -4157,7 +4165,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#10b981;">
           <div class="card-header">
             <h3>🔄 GitHub Version Checker &amp; Full Update Center (EnZeeeRu/AetherVault-Studio)</h3>
-            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v11.0.4 Granite</span>
+            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v11.0.5 Granite</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
             Compare your installed version &amp; files against GitHub Releases and <code>main</code> (zero API token required, ETag 304 cached), then run either a fast <b>Smart Delta Update</b> or a <b>Full Update Download</b> (verified via SHA-256 + Python AST syntax gate before touching live files — your memories, DB, models, API keys, stickers &amp; custom tools stay 100% untouched!).
@@ -4208,7 +4216,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
               <button class="secondary small-btn" onclick="document.getElementById('web-term-out').textContent=''">Clear</button>
             </div>
           </div>
-          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">AetherVault Studio v11.0.4 Granite Web Terminal Ready. Type /help for commands.</pre>
+          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">AetherVault Studio v11.0.5 Granite Web Terminal Ready. Type /help for commands.</pre>
           <div style="display:flex; gap:6px; margin-top:8px;">
             <input id="web-term-input" placeholder="Enter command (e.g. /help, /status, /specs, /py print(2+2), /update)..." style="flex:1; font-family:Consolas,monospace; font-size:0.8rem;" onkeydown="if(event.key==='Enter') runWebTerminalCmd()">
             <button class="small-btn" onclick="runWebTerminalCmd()">Run</button>
@@ -4229,7 +4237,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
       <div class="tab-pane" id="tab-commands">
         <div class="card" style="margin-bottom:12px; border-color:var(--accent);">
           <div class="card-header">
-            <h3>⌨️ AetherVault Studio v11.0.4 Granite — Commands &amp; Shortcuts Cheat Sheet</h3>
+            <h3>⌨️ AetherVault Studio v11.0.5 Granite — Commands &amp; Shortcuts Cheat Sheet</h3>
             <span class="gear-pill" id="cmd-count-pill">Ready</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
@@ -4394,7 +4402,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
           <div style="display:flex; align-items:center; gap:10px;">
             <img src="/logo.svg" style="width:40px; height:40px; flex-shrink:0;" alt="AVS">
             <div>
-              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em;">📖 AetherVault Studio v11.0.4 Granite — Interactive Visual Encyclopedia</h3>
+              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em;">📖 AetherVault Studio v11.0.5 Granite — Interactive Visual Encyclopedia</h3>
               <div data-i18n="manual_subtitle" style="font-size:0.74rem; color:#cbd5e1; margin-top:2px;">
                 5-Color Signal Map, clickable schematic, live Industrial WMW Plug inspector, AI Co-Pilot recipes &amp; illustrated PDF.
               </div>
@@ -4506,15 +4514,15 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <circle cx="565" cy="22" r="1.6" fill="#e0f2fe"/><circle cx="672" cy="30" r="1.5" fill="#fde68a"/>
           </svg>
 
-          <!-- Dual Crest Showcase: Studio Hex Logo + v11.0.4 Granite Release Emblem -->
+          <!-- Dual Crest Showcase: Studio Hex Logo + v11.0.5 Granite Release Emblem -->
           <div style="position:relative; z-index:1; display:flex; justify-content:center; align-items:center; gap:18px; margin-bottom:10px; flex-wrap:wrap;">
             <img src="/logo.svg" id="about-studio-logo" onclick="tapAriesEmblemEgg()" style="width:78px; height:78px; cursor:pointer; transition:transform 0.18s ease; filter:drop-shadow(0 0 12px rgba(124,58,237,0.6));" alt="AetherVault Studio Logo">
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
               <span style="font-size:0.66rem; letter-spacing:1.6px; text-transform:uppercase; color:#fde68a; font-weight:700;">Modular Edition</span>
-              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">AetherVault Studio v11.0.4</h2>
+              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">AetherVault Studio v11.0.5</h2>
               <span class="gear-pill" style="border-color:#f59e0b; color:#fef3c7; background:rgba(245,158,11,0.2); font-size:0.72rem; letter-spacing:0.9px;">✨ CODENAME: ETHER · ArVOS + WINDSHIELD (WMW)</span>
             </div>
-            <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(245,158,11,0.55));" alt="v11.0.4 Granite Release Emblem">
+            <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(245,158,11,0.55));" alt="v11.0.5 Granite Release Emblem">
           </div>
 
           <div style="position:relative; z-index:1; font-size:0.9rem; font-weight:600; color:#e0f2fe; display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; background:rgba(15,23,42,0.72); border:1px solid rgba(116,172,223,0.45);">
@@ -6300,7 +6308,7 @@ async function _refreshEncartaPlugStrip() {
     const m = plug.modules || {};
     const routers = (plug.extra && Array.isArray(plug.extra.mounted_routers)) ? plug.extra.mounted_routers.length : 13;
     const capsOn = Object.values(plug.capabilities || {}).filter(Boolean).length;
-    el.innerHTML = `<span>🔌 <b>Industrial WMW Plug v${escapeHtml(plug.socket_version || '1.0.0')}</b> · AVS v${escapeHtml(m.avs_runtime || '11.0.4')} · ArVOS v${escapeHtml(m.arvos || '1.1.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
+    el.innerHTML = `<span>🔌 <b>Industrial WMW Plug v${escapeHtml(plug.socket_version || '1.0.0')}</b> · AVS v${escapeHtml(m.avs_runtime || '11.0.5')} · ArVOS v${escapeHtml(m.arvos || '1.1.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
   } catch (_) {}
 }
 
@@ -6601,7 +6609,7 @@ async function copyUnifiedBugReport() {
     const errD = await errR.json();
     const capD = await capR.json();
     const report = [
-      `AetherVault Studio v${capD.version || '11.0.4'} ${capD.codename || 'Granite'} — Diagnostic Snapshot`,
+      `AetherVault Studio v${capD.version || '11.0.5'} ${capD.codename || 'Granite'} — Diagnostic Snapshot`,
       `Help Topics: ${capD.workbench_help_topic_count || 0} | Enabled Plugin Tools: ${(capD.enabled_plugin_tools || []).length} (${capD.guided_plugin_tools || 0} guided) | Error Codes: ${errD.codes_registered || 22}`,
       `Last Issue: ${errD.last_issue ? ('[' + errD.last_issue.code + (errD.last_issue.correlation_id ? ' | cid=' + errD.last_issue.correlation_id : '') + '] ' + errD.last_issue.title + ' — ' + (errD.last_issue.detail || errD.last_issue.message)) : 'None'}`,
       '--- error_audit.log (last 30 lines) ---',
@@ -6780,27 +6788,62 @@ async function refreshStatus() {
 
     // 4. Global Floating Download HUD Bar & Completion Popup (Visible Over Modals & On Mobile!)
     const gdlHud = document.getElementById('global-dl-hud');
+    // Warn clearly if user updated files on disk without restarting the running Python server!
+    if (data.version && data.version !== '11.0.5' && !window._avsVersionMismatchNotified) {
+      window._avsVersionMismatchNotified = true;
+      upsertPersistentToast(
+        'server_restart_needed',
+        'toast-error',
+        `🔄 Server Restart Needed (Running v${escapeHtml(data.version)} vs UI v11.0.5)`,
+        `You updated AetherVault files while the older Python server was still running! Click <b>⏻ Safe Save &amp; Shut Down</b> and re-open <code>Launch.bat</code> so the new backend loads.`,
+        false
+      );
+    }
+
+    const hfDlBox = document.getElementById('hf-gallery-dl-box');
+    const hfDlTitle = document.getElementById('hf-gallery-dl-title');
+    const hfDlBar = document.getElementById('hf-gallery-dl-bar');
+    const hfDlStats = document.getElementById('hf-gallery-dl-stats');
     if (data.download && data.download.active) {
       wasDownloading = true;
       const d = data.download;
+      const statsLine = `${d.percent}% (${d.downloaded_mb} / ${d.total_mb} MB) @ ${d.speed_mbps} MB/s | ETA: ${formatEta(d.eta_sec)} | Alive: ${d.elapsed_sec || 0}s`;
       if (gdlHud) {
         gdlHud.style.display = 'flex';
         document.getElementById('gdl-title').innerHTML = `<span class="dot-wave" style="margin-right:6px;"><span></span><span></span><span></span></span> ⬇️ Downloading <b>${escapeHtml(d.filename)}</b> (Working — Not Frozen!)`;
-        document.getElementById('gdl-stats').innerText = `${d.percent}% (${d.downloaded_mb} / ${d.total_mb} MB) @ ${d.speed_mbps} MB/s | ETA: ${formatEta(d.eta_sec)} | Alive: ${d.elapsed_sec || 0}s`;
+        document.getElementById('gdl-stats').innerText = statsLine;
         document.getElementById('gdl-bar').style.width = `${Math.max(2, d.percent)}%`;
       }
-      document.title = `[⬇️ ${d.percent}% | ${d.speed_mbps} MB/s] AetherVault Studio v11.0.4 Granite`;
+      if (hfDlBox) {
+        hfDlBox.style.display = 'block';
+        hfDlBox.style.borderColor = '#38bdf8';
+        if (hfDlTitle) hfDlTitle.innerHTML = `⬇️ Downloading <b>${escapeHtml(d.filename)}</b>`;
+        if (hfDlBar) hfDlBar.style.width = `${Math.max(2, d.percent)}%`;
+        if (hfDlStats) hfDlStats.innerText = statsLine;
+      }
+      document.title = `[⬇️ ${d.percent}% | ${d.speed_mbps} MB/s] AetherVault Studio`;
       upsertPersistentToast(
         'dl_status',
         'toast-working',
         `⬇️ Downloading: ${escapeHtml(d.filename)} (${d.percent}%)`,
-        `${d.downloaded_mb} / ${d.total_mb} MB @ ${d.speed_mbps} MB/s | ETA: ${formatEta(d.eta_sec)} | Alive: ${d.elapsed_sec || 0}s (Working — Not Frozen!)`,
+        `${statsLine} (Working — Not Frozen!)`,
         true
       );
     } else {
       if (gdlHud) gdlHud.style.display = 'none';
+      if (hfDlBox) {
+        if (data.download && data.download.error) {
+          hfDlBox.style.display = 'block';
+          hfDlBox.style.borderColor = '#ef4444';
+          if (hfDlTitle) hfDlTitle.innerText = '❌ Download Stopped / Error';
+          if (hfDlBar) hfDlBar.style.width = '0%';
+          if (hfDlStats) hfDlStats.innerText = String(data.download.error);
+        } else {
+          hfDlBox.style.display = 'none';
+        }
+      }
       if (!data.loading_model && !data.generating) {
-        document.title = 'AetherVault Studio v11.0.4 Granite — Portable Local AI & OSWorld Workspace';
+        document.title = (window._avsActiveSessionTitle || 'AetherVault Studio') + ' — AetherVault Studio';
       }
       if (wasDownloading) {
         wasDownloading = false;
@@ -7847,7 +7890,7 @@ async function pullQuickCloudUrl() {
 
 async function sendBlueskyTestPost() {
   const box = document.getElementById('bsky-status-box');
-  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from AetherVault Studio v11.0.4 Granite!');
+  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from AetherVault Studio v11.0.5 Granite!');
   if (!txt || !txt.trim()) return;
   if (box) { box.style.display = 'block'; box.innerHTML = '⏳ Posting to Bluesky...'; }
   try {
@@ -10320,7 +10363,7 @@ function closeSpecPulseModal() {
     }
   };
   // =========================================================================
-  // @ COMMAND PALETTE + CUSTOM SCRIPTS SCROLLABLE SUBMENU (v11.0.4 Granite)
+  // @ COMMAND PALETTE + CUSTOM SCRIPTS SCROLLABLE SUBMENU (v11.0.5 Granite)
   // =========================================================================
   const _AT_BUILTINS = [
     { cmd: 'web',      icon: '🌐', badge: 'Live Web',   slash: '',            desc: 'Force live internet search & answer from real results', hint: 'query' },
@@ -11940,7 +11983,7 @@ function closeSpecPulseModal() {
   });
 })();
 </script>
-<!-- v11.0.4 COMPASS SIDE-BY-SIDE SPLIT-CHAT DIFF EVALUATION MODAL -->
+<!-- v11.0.5 COMPASS SIDE-BY-SIDE SPLIT-CHAT DIFF EVALUATION MODAL -->
 <div class="modal-backdrop" id="avs-split-eval-modal" style="display:none;z-index:575;" onclick="if(event.target===this) closeSplitChatModal()">
   <div class="modal-window" style="max-width:980px;">
     <div class="modal-top">
