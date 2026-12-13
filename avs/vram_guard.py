@@ -13,6 +13,8 @@ Hard Failsafes:
 """
 from __future__ import annotations
 
+import re
+import shutil
 import threading
 import time
 from pathlib import Path
@@ -21,6 +23,135 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 DESKTOP_VRAM_RESERVE_GB = 1.8   # Windows DWM + browser safety cushion
 MIN_FREE_RAM_FOR_WARM_GB = 6.0  # Never warm-cache if less than 6 GB system RAM is free
 MAX_RAM_PCT_FOR_WARM = 70.0     # Abort warm-cache immediately if system RAM > 70%
+OS_RAM_SAFETY_FLOOR_GB = 2.0    # Always keep >= 2.0 GB System RAM free for OS/desktop
+OS_DISK_SAFETY_FLOOR_GB = 2.0   # Always keep >= 2.0 GB free disk space before downloads
+
+
+
+_SPLIT_GGUF_RE = re.compile(r"^(.*)-(\d{5})-of-(\d{5})\.gguf$", re.IGNORECASE)
+
+
+def get_gguf_total_size_gb(model_path: Optional[Path]) -> float:
+    """Returns total size in GB, summing ALL sibling shards for split GGUFs (e.g. -00001-of-00003.gguf)."""
+    if model_path is None:
+        return 0.0
+    p = Path(model_path)
+    if not p.is_file():
+        return 0.0
+    m = _SPLIT_GGUF_RE.match(p.name)
+    if m and p.parent.is_dir():
+        prefix, total_str = m.group(1), m.group(3)
+        total_bytes = 0
+        for cand in sorted(p.parent.glob(f"{prefix}-*-of-{total_str}.gguf"))[:32]:
+            if cand.is_file():
+                total_bytes += cand.stat().st_size
+        if total_bytes > 0:
+            return round(total_bytes / (1024 ** 3), 3)
+    return round(p.stat().st_size / (1024 ** 3), 3)
+
+
+def check_disk_headroom(target_dir: Path, needed_bytes: int, safety_floor_gb: float = OS_DISK_SAFETY_FLOOR_GB) -> Dict[str, Any]:
+    """Prevents huge Hugging Face / specialist downloads from filling your OS drive to 0 bytes."""
+    try:
+        tdir = Path(target_dir)
+        tdir.mkdir(parents=True, exist_ok=True)
+        free_b = shutil.disk_usage(str(tdir)).free
+        free_gb = round(free_b / (1024 ** 3), 2)
+        need_gb = round(max(0, int(needed_bytes or 0)) / (1024 ** 3), 2)
+        min_req_gb = round(need_gb + float(safety_floor_gb), 2)
+        ok = (free_gb >= min_req_gb) if needed_bytes > 0 else (free_gb >= float(safety_floor_gb))
+        msg = (
+            f"Disk OK ({free_gb:.1f} GB free for {need_gb:.1f} GB download)."
+            if ok
+            else f"PC Ward blocked download: needs {need_gb:.1f} GB + {safety_floor_gb:.1f} GB OS cushion ({min_req_gb:.1f} GB), but only {free_gb:.1f} GB free on disk."
+        )
+        return {"ok": ok, "free_gb": free_gb, "needed_gb": need_gb, "min_required_gb": min_req_gb, "message": msg}
+    except Exception as exc:
+        return {"ok": True, "free_gb": 0.0, "needed_gb": 0.0, "min_required_gb": 0.0, "message": f"Disk probe skipped ({exc})."}
+
+
+def check_pc_ward_safety(
+    *,
+    model_size_gb: float,
+    total_vram_gb: float = 0.0,
+    used_vram_mb: float = 0.0,
+    free_ram_gb: float = 0.0,
+    n_ctx: int = 4096,
+    kv_quant: str = "fp16",
+    mmproj_size_gb: float = 0.0,
+    force_override: bool = False,
+) -> Dict[str, Any]:
+    """
+    PC Ward Hard OOM Circuit Breaker:
+    Ensures a huge model (+ KV cache + optional mmproj vision projector + backend overhead) NEVER
+    exceeds (usable GPU VRAM + safe free System RAM), keeping a strict 2.0 GB OS RAM safety floor.
+    """
+    m_gb = max(0.1, float(model_size_gb or 0.0))
+    mm_gb = max(0.0, float(mmproj_size_gb or 0.0))
+    tot_vram = max(0.0, float(total_vram_gb or 0.0))
+    used_vram_gb = max(0.0, float(used_vram_mb or 0.0) / 1024.0)
+    usable_vram_gb = round(max(0.0, min(tot_vram - DESKTOP_VRAM_RESERVE_GB, tot_vram - used_vram_gb - 0.6)), 2) if tot_vram > 0 else 0.0
+    raw_free_ram = max(0.0, float(free_ram_gb or 0.0))
+    usable_ram_gb = round(max(0.0, raw_free_ram - OS_RAM_SAFETY_FLOOR_GB), 2)
+
+    q_norm = str(kv_quant or "fp16").strip().lower()
+    kv_mult = 0.28 if q_norm in ("q4", "q4_0", "q4_k") else (0.52 if q_norm in ("q8", "q8_0") else 1.0)
+    kv_per_4k = max(0.28, min(1.8, 0.14 * m_gb + 0.22))
+    kv_gb = round(kv_per_4k * (max(512, int(n_ctx or 4096)) / 4096.0) * kv_mult, 2)
+    needed_total_gb = round(m_gb + mm_gb + kv_gb + 0.75, 2)
+
+    safe_envelope_gb = round(usable_vram_gb + usable_ram_gb, 2) if raw_free_ram > 0.1 else round(max(usable_vram_gb, m_gb + 1.0), 2)
+    max_safe_gguf_gb = round(max(0.5, safe_envelope_gb - 1.3), 1)
+    exceeds_pc = (raw_free_ram > 0.1) and (needed_total_gb > safe_envelope_gb)
+
+    if exceeds_pc and not force_override:
+        return {
+            "ok": False,
+            "allowed": False,
+            "blocked": True,
+            "risk_tier": "blocked",
+            "needed_total_gb": needed_total_gb,
+            "usable_vram_gb": usable_vram_gb,
+            "usable_ram_gb": usable_ram_gb,
+            "safe_envelope_gb": safe_envelope_gb,
+            "max_safe_gguf_gb": max_safe_gguf_gb,
+            "reason": (
+                f"PC Ward blocked unsafe load: model needs ~{needed_total_gb:.1f} GB ({m_gb:.1f} GB weights + {kv_gb:.1f} GB KV"
+                + (f" + {mm_gb:.1f} GB mmproj" if mm_gb > 0 else "")
+                + f") but your PC has ~{safe_envelope_gb:.1f} GB safe headroom ({usable_vram_gb:.1f} GB VRAM + {usable_ram_gb:.1f} GB RAM "
+                f"keeping {OS_RAM_SAFETY_FLOOR_GB:.0f} GB OS safety floor). Pick a smaller quant (<= {max_safe_gguf_gb:.1f} GB) or free RAM first."
+            ),
+        }
+
+    tier = "green" if (usable_vram_gb >= needed_total_gb) else ("amber" if (safe_envelope_gb >= needed_total_gb + 1.5) else "red")
+    return {
+        "ok": True,
+        "allowed": True,
+        "blocked": False,
+        "risk_tier": tier,
+        "needed_total_gb": needed_total_gb,
+        "usable_vram_gb": usable_vram_gb,
+        "usable_ram_gb": usable_ram_gb,
+        "safe_envelope_gb": safe_envelope_gb,
+        "max_safe_gguf_gb": max_safe_gguf_gb,
+        "reason": f"PC Ward OK ({tier.upper()}): ~{needed_total_gb:.1f} GB needed vs ~{safe_envelope_gb:.1f} GB safe VRAM+RAM envelope.",
+    }
+
+
+def build_host_specs_dashboard_line(
+    *,
+    gpu_name: str = "",
+    total_vram_gb: float = 0.0,
+    total_ram_gb: float = 0.0,
+    free_ram_gb: float = 0.0,
+) -> str:
+    """Compact ~18-token hardware summary injected into the ArVOS Dashboard so the LLM knows exact PC limits."""
+    usable_v = max(0.0, float(total_vram_gb or 0.0) - DESKTOP_VRAM_RESERVE_GB) if total_vram_gb > 0 else 0.0
+    usable_r = max(0.0, float(free_ram_gb or 0.0) - OS_RAM_SAFETY_FLOOR_GB) if free_ram_gb > 0 else 0.0
+    max_gguf = round(max(1.0, usable_v + usable_r - 1.3), 1) if (usable_v + usable_r) > 1.5 else 4.0
+    gpu_s = f"{gpu_name[:26]} ({total_vram_gb:.1f} GB VRAM)" if total_vram_gb > 0 else "CPU-Only (0 GB dedicated VRAM)"
+    ram_s = f"{total_ram_gb:.1f} GB RAM ({free_ram_gb:.1f} GB free)" if total_ram_gb > 0 else f"{free_ram_gb:.1f} GB free RAM"
+    return f"GPU: {gpu_s} | {ram_s} | Safe Max Local GGUF: ~{max_gguf:.1f} GB (PC Ward ON)"
 
 
 def estimate_model_vram_gb(model_size_gb: float, n_ctx: int = 4096, offload_kqv: bool = True) -> float:
@@ -322,7 +453,7 @@ def preflight_vram_kv_advisor(
     if model_size_gb is not None:
         m_gb = max(0.2, float(model_size_gb))
     elif model_path is not None and Path(model_path).is_file():
-        m_gb = max(0.2, Path(model_path).stat().st_size / (1024 ** 3))
+        m_gb = max(0.2, get_gguf_total_size_gb(Path(model_path)))
     else:
         m_gb = 4.9
 
@@ -423,12 +554,24 @@ def preflight_vram_kv_advisor(
         "recommended_ngl": plan["attempts"][0][0] if plan.get("attempts") else 0,
         "recommendations": recs,
         "plan": plan,
+        "pc_ward": check_pc_ward_safety(
+            model_size_gb=m_gb,
+            total_vram_gb=tot_vram,
+            used_vram_mb=used_mb,
+            free_ram_gb=avail_ram,
+            n_ctx=ctx,
+            kv_quant=q_label,
+        ),
     }
 
 
 def run_self_test() -> str:
     g = preflight_vram_kv_advisor(model_name="gemma-4-E4B.gguf", model_size_gb=4.9, n_ctx=4096, kv_quant="q8_0", total_vram_gb=8.0, used_vram_mb=700, free_ram_gb=16.0)
     assert g["ok"] and g["status"] == "green", g
+    ward_blk = check_pc_ward_safety(model_size_gb=42.0, total_vram_gb=8.0, used_vram_mb=800, free_ram_gb=12.0)
+    assert ward_blk["blocked"] is True and ward_blk["allowed"] is False and ward_blk["risk_tier"] == "blocked"
+    ward_ok = check_pc_ward_safety(model_size_gb=4.9, total_vram_gb=8.0, used_vram_mb=800, free_ram_gb=12.0)
+    assert ward_ok["allowed"] is True and ward_ok["blocked"] is False
     r = preflight_vram_kv_advisor(model_name="huge-27B.gguf", model_size_gb=16.0, n_ctx=16384, kv_quant="fp16", total_vram_gb=8.0, used_vram_mb=900, free_ram_gb=16.0)
     assert r["ok"] and r["status"] == "red" and len(r["recommendations"]) >= 1, r
     return "VRAM_GUARD_SELFTEST_OK"

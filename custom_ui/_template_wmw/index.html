@@ -79,11 +79,16 @@
       let full = "";
       try {
         await arvos.streamChat("session_main", txt, function (ev) {
-          if (ev.type === "token" && ev.text) {
+          if (ev.type === "step" && ev.text && !full) {
+            botEl.textContent = "⏳ " + ev.text;
+          } else if (ev.type === "token" && ev.text) {
             full += ev.text;
             botEl.textContent = full;
-          } else if (ev.type === "final" && ev.reply) {
+          } else if ((ev.type === "done" || ev.type === "final") && ev.reply) {
+            full = ev.reply;
             botEl.textContent = ev.reply;
+          } else if (ev.type === "issue" && ev.issue && !full) {
+            botEl.textContent = "⚠️ " + (ev.issue.title || "Issue") + ": " + (ev.issue.message || "");
           }
         });
       } catch (e) {

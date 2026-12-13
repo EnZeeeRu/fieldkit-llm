@@ -1297,6 +1297,53 @@ def run_self_test() -> str:
     return "HARDWARE_MONITOR_SELFTEST_OK"
 
 
+
+def normalize_telemetry_payload(raw: Any) -> Any:
+    """Normalizes hardware_monitor telemetry keys so SpecPulse 2.0 & Windshield HUD share one schema."""
+    if not isinstance(raw, dict):
+        return raw
+    out = dict(raw)
+    cpu_d = raw.get("cpu") if isinstance(raw.get("cpu"), dict) else {}
+    ram_d = raw.get("ram") if isinstance(raw.get("ram"), dict) else {}
+    gpu_d = raw.get("gpu") if isinstance(raw.get("gpu"), dict) else {}
+    dsk_d = raw.get("disk") if isinstance(raw.get("disk"), dict) else {}
+    if "cpu_percent" not in out:
+        out["cpu_percent"] = float(cpu_d.get("percent") or cpu_d.get("total_percent") or 0.0)
+    if "per_core_cpu" not in out:
+        out["per_core_cpu"] = list(raw.get("cpu_per_core") or cpu_d.get("per_core") or cpu_d.get("cores") or [])
+    if "ram_percent" not in out:
+        out["ram_percent"] = float(ram_d.get("percent") or 0.0)
+    if "ram_used_gb" not in out:
+        out["ram_used_gb"] = float(ram_d.get("used_gb") or 0.0)
+    if "ram_free_gb" not in out:
+        out["ram_free_gb"] = float(ram_d.get("free_gb") or ram_d.get("available_gb") or 0.0)
+    if "gpu_util_percent" not in out:
+        out["gpu_util_percent"] = float(raw.get("gpu_percent") or gpu_d.get("util_percent") or gpu_d.get("percent") or gpu_d.get("load") or 0.0)
+    if "gpu_vram_used_mb" not in out:
+        out["gpu_vram_used_mb"] = float(raw.get("vram_used_mb") or gpu_d.get("vram_used_mb") or gpu_d.get("dedicated_mb") or 0.0)
+    if "disk_read_mb_s" not in out:
+        out["disk_read_mb_s"] = float(raw.get("disk_read_mbs") or dsk_d.get("read_mb_s") or dsk_d.get("read_mbs") or 0.0)
+    if "disk_write_mb_s" not in out:
+        out["disk_write_mb_s"] = float(raw.get("disk_write_mbs") or dsk_d.get("write_mb_s") or dsk_d.get("write_mbs") or 0.0)
+    return out
+
+
+def default_gpu_diag(specpulse_version: str = "2.0.0") -> Dict[str, Any]:
+    """Lightweight fallback GPU diagnostic summary when llama.cpp / full AVS host isn't mounted."""
+    specs = get_cached_static_specs() or {}
+    gpus = specs.get("gpus") if isinstance(specs, dict) else []
+    first_gpu = gpus[0] if isinstance(gpus, list) and gpus else {}
+    return {
+        "ok": True,
+        "backend": "specpulse_standalone",
+        "gpu_name": str(first_gpu.get("name") or "Integrated / Unknown GPU"),
+        "vram_mb": int(first_gpu.get("vram_mb") or 0),
+        "vulkan_ready": False,
+        "cuda_ready": False,
+        "system_info": f"SpecPulse v{specpulse_version} standalone hardware probe",
+    }
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] in ("selftest", "test"):
         print(f"[PASS] {run_self_test()}")

@@ -1,4 +1,4 @@
-"""Minimal MYOF example tool: responds to `@hello` in chat."""
+"""Minimal MYOF example tool: responds to `@hello` in chat or `custom_tool('hello', 'name')`."""
 TOOL_META = {
     "name": "hello_fork_tool",
     "command": "hello",

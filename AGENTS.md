@@ -1,42 +1,41 @@
-# AGENTS.md — Coding Agent & Local LLM Operating Contract (ArVOS `v10.0.0 — Ether`)
+# AGENTS.md — Progressive Operating Contract (`v11.0.1 — Granite`)
 
-This file tells AI coding agents (Claude Code, Gemini CLI, Codex, Cursor, or ArVOS's own Workbench agent) how to navigate, modify, and verify this repository safely.
-
----
-
-## 1. Repository Identity & Golden Invariants
-
-- **Product:** AetherVault Studio (`AVS`) | **Backend OS:** `ArVOS` | **Frontend Shell:** `Windshield (WMW)`
-- **Fork Identity:** Edit **`avs/project_meta.py`** ONLY to change `GITHUB_REPO`, `SUPPORT_EMAIL`, `UI_SHELL`, `BUG_REPORT_RELAY_URL`, or `OTA_SIGNING_PUBKEY_B64`. Never hardcode maintainer emails or repo slugs across other files.
-- **Zero-Dependency Core:** New modules in `avs/` must use **100% Python Standard Library** (optional third-party packages like `fastapi`, `cryptography`, `llama_cpp` must degrade gracefully or be guarded by `try/except ImportError`).
-- **Zero `shell=True`:** Always pass argument lists to `subprocess.run` / `subprocess.Popen`.
-- **Windows Tcl/Tk Guardrails (`manager.py`):** Zero non-BMP characters (`> U+FFFF`, e.g., emojis) in `manager.py`; integer Tk font sizes only; update Tk widgets via `root.after()`.
-- **Line Endings:** `Launch.bat` = strict CRLF; `Launch.sh` = strict LF (`bash -n Launch.sh` must pass).
+Compact, high-signal guide for AI coding agents and local 4B–14B coder models working on AetherVault Studio (`AVS`). Read ONLY the deeper doc you need for the active task (see [`llms.txt`](llms.txt)).
 
 ---
 
-## 2. How to Extend Without Merge Conflicts (Preferred)
+## 1. 5-Color Signal Map (Read Only What Your Task Touches)
 
-| Goal | Target Path | Core Files Touched |
-| :--- | :--- | :--- |
-| Add a new AI tool / plugin | `custom_tools/<name>.py` (`@avs_tool` + `get_toolbox()`) | **0** |
-| Add a custom ArVOS branch | Call `avs.kernel.register_branch(...)` from your plugin/init | **0** |
-| Build a custom Windshield UI | Copy `custom_ui/_template_wmw/` -> `custom_ui/<name>/` & set `UI_SHELL` in `avs/project_meta.py` | **1** (`project_meta.py`) |
-| Add a custom theme or mode | `custom_themes/<name>/` or `custom_modes/<name>.json` | **0** |
-| Add a new backend domain API | `avs/routers/<domain>.py` + mount in `avs/routers/__init__.py` | **1** (`routers/__init__.py`) |
+| Signal | Layer | Key Paths | Deep Reference |
+| :--- | :--- | :--- | :--- |
+| 🟣 **Violet** | **AVS Runtime & Forking** | `Launch.*`, `manager.py`, `avs/project_meta.py`, `manifest.json`, `MYOF/` | [`MYOF_MANUAL.md`](MYOF_MANUAL.md) |
+| 🔵 **Cyan** | **ArVOS Kernel & Tools** | `avs/kernel.py`, `avs/toolbox.py`, `avs/workbench.py`, `custom_tools/` | [`AOCC.md`](AOCC.md) |
+| 🟠 **Amber** | **Windshield / WMW UI** | `ui_studio.html`, `avs/ui/*`, `avs/theme_kit.py`, `custom_ui/`, `custom_themes/` | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
+| 🟢 **Emerald** | **SpecPulse (PC Ward) & World Eye** | `avs/hardware_monitor.py`, `avs/specpulse_ui.py`, `avs/world_feeds.py`, `avs/world_eye_ui.py` | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
+| 🔴 **Rose** | **Security & Power-of-10** | `avs/policy.py`, `avs/strongbox.py`, `avs/power10_guard.py`, `avs/wmw_socket.py` | [`SECURITY.md`](SECURITY.md) |
 
 ---
 
-## 3. Mandatory Verification Before Committing
+## 2. Hard Invariants (Never Violate)
 
-Whenever you add or modify any tracked file:
-1. Recompute its SHA-256 hash in `manifest.json` (and regenerate `avs/schemas/rpc_contracts.*` if `/workbench/rpc` actions changed).
-2. Run all four verification gates from the repo root:
-   ```bash
-   python tests/smoke.py
-   python tests/test_v10_integration.py
-   python tests/test_v9_integration.py
-   python tests/test_dirty_upgrade.py
-   bash Launch.sh --boot-check-only
-   ```
-3. Never commit secrets, `api_keys_vault.json`, `strongbox.*`, `*.db*`, `.venv/`, or `models/` (enforced by `.gitignore`).
+1. **Zero-Cycle Modular DAG:** New backend code goes in `avs/` or `avs/routers/` (13 routers total). All imports must flow downward (`0` cycles).
+2. **NASA/JPL Power-of-10 (`avs/power10_guard.py`):** In modular files: zero direct recursion, zero unbounded `while True:` loops, functions `<= 70` lines, zero `eval()`/`exec()`/`shell=True`, zero bare `except:`.
+3. **100% Stdlib Core:** Guard optional third-party imports (`fastapi`, `requests`, `llama_cpp`, `cryptography`) with `try/except ImportError`.
+4. **1-File Fork Identity:** Only edit `avs/project_meta.py` for repo slug, email, `UI_SHELL`, or signing keys. Never hardcode maintainer strings elsewhere.
+5. **UI & Cross-Platform Safety:** Keep `Launch.bat` strict CRLF, `Launch.sh` strict LF, `manager.py` BMP-only (`<= U+FFFF`, no emojis), and keep exactly ONE `@media (max-width: 960px)` block in `avs/ui/studio.css`.
+6. **Zero-Conflict Extensions First:** Prefer `custom_tools/`, `custom_themes/`, `custom_modes/`, `custom_locales/`, and `custom_ui/<shell>/` (via `GET /api/wmw/plug`) before editing core files.
+7. **Dotfile-Free Manifest:** `manifest.json` must NEVER track hidden dotfiles (`.gitignore`, `.gitattributes`, `.github/`) or `MYOF/*` starter copies.
+
+---
+
+## 3. Mandatory Verification Commands (Run Before Finishing)
+
+```bash
+python tests/test_backend_wiring.py   # Power-of-10, 0 cycles, 13 routers, 45/45 3-way ArVOS
+python tests/smoke.py                 # All 7 + 7B checks, DOM/JS syntax, 16/16 manual, manifest SHA-256
+python tests/test_v10_integration.py  # 8 security, preset, World Eye & Strongbox pillars
+python tests/test_v9_integration.py   # ASGI middleware & portable runtime harness
+python tests/test_dirty_upgrade.py    # Legacy DB/Strongbox migration safety
+bash Launch.sh --boot-check-only      # Multi-module boot banner
+python -m avs.specpulse_ui --self-test && python -m avs.world_eye_ui --self-test
+```

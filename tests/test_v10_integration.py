@@ -335,10 +335,20 @@ def _check_7_telegram_isolation_and_browser_debloat() -> Dict[str, Any]:
     # V102.0 checks: independent module versions (AVS Runtime 10.2.0 / ArVOS 1.0.0 / Windshield 1.0.0) & MYOF_MANUAL.md
     from avs import project_meta as _pm_v1020
     _mv = _pm_v1020.get_module_versions()
-    assert _mv["avs_runtime"] == "10.2.1" and _mv["arvos"] == "1.0.0" and _mv["windshield"] == "1.0.0" and _mv["specpulse"] == "2.0.0"
-    assert (ROOT / "MYOF_MANUAL.md").is_file() and json.loads((ROOT / "manifest.json").read_text(encoding="utf-8")).get("modules", {}).get("arvos") == "1.0.0"
-    assert "ArVOS v1.0.0" in _pm_v1020.format_runtime_banner(ROOT) and "SpecPulse v2.0.0" in _pm_v1020.format_runtime_banner(ROOT) and "/api/system/layer_health" in srv_txt
+    assert _mv["avs_runtime"] == "11.0.1" and _mv["arvos"] == "1.1.0" and _mv["windshield"] == "1.0.0" and _mv["specpulse"] == "2.0.0"
+    assert (ROOT / "MYOF_MANUAL.md").is_file() and json.loads((ROOT / "manifest.json").read_text(encoding="utf-8")).get("modules", {}).get("arvos") == "1.1.0"
+    assert "ArVOS v1.1.0" in _pm_v1020.format_runtime_banner(ROOT) and "SpecPulse v2.0.0" in _pm_v1020.format_runtime_banner(ROOT) and "/api/system/layer_health" in srv_txt
     assert "Basic Bootstrapper Guide" in (ROOT / "MYOF_MANUAL.md").read_text(encoding="utf-8")
+    # Secret ★ 5/4 Bop-It Pterodactyl Easter Egg & Toolbox checks (0 tokens added to default help!)
+    from avs import kernel as _krn_bop
+    assert "Hack it." not in _krn_bop.format_progressive_help("")
+    _bop_help = _krn_bop.format_progressive_help("bopit")
+    assert "Hack it." in _bop_help and "Mod it." in _bop_help and "Fork it!" in _bop_help and "MMM" in _bop_help
+    assert "/bopit" in srv_txt and "toast-achievement-bonus" in _ui_1014
+    # V102.3 Industrial WMW Plug contract check
+    from avs import wmw_socket as _ws_v1023
+    assert _ws_v1023.run_self_test() == "WMW_SOCKET_SELFTEST_OK"
+    assert "/api/wmw/plug" in srv_txt and "Shipping Your Own Fork on GitHub" in (ROOT / "MYOF_MANUAL.md").read_text(encoding="utf-8")
 
     return {"ok": True, "pillar": "telegram_isolation_and_browser_debloat"}
 

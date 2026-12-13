@@ -812,6 +812,107 @@ SPECPULSE_V2_HTML = r"""<!DOCTYPE html>
 """
 
 
+
+def check_pc_ward(
+    *,
+    model_path: object = None,
+    model_name: str = "",
+    model_size_gb: object = None,
+    n_ctx: int = 4096,
+    kv_quant: str = "fp16",
+    mmproj_size_gb: float = 0.0,
+    disk_dir: object = None,
+    download_bytes: int = 0,
+    force_override: bool = False,
+) -> dict:
+    """
+    SpecPulse 2.0 Unified PC Ward Safeguard:
+    Combines live hardware telemetry (GPU VRAM, free System RAM, disk headroom) with
+    `avs.vram_guard` to hard-guard ANY runtime (AVS, MYOF, or third-party forks) against
+    OOM freezes, split-GGUF traps, mmproj overflows, and 0-byte OS disks.
+    """
+    from pathlib import Path as _Path
+    Path = _Path
+    from avs import hardware_monitor as _hw
+    from avs import vram_guard as _vg
+    from avs.hardware_monitor import normalize_telemetry_payload
+
+    specs = _hw.get_cached_static_specs() or {}
+    tele = normalize_telemetry_payload(_hw.get_live_telemetry_payload() or {})
+    if float(tele.get("ram_free_gb") or 0.0) <= 0.05:
+        try:
+            rep_cold = _hw.get_full_hardware_report(start_poller=False) or {}
+            if not specs:
+                specs = rep_cold.get("specs") or {}
+            tele = normalize_telemetry_payload(rep_cold.get("live") or tele)
+        except Exception:
+            pass
+    gpus = specs.get("gpus") if isinstance(specs, dict) else []
+    g0 = gpus[0] if (isinstance(gpus, list) and gpus and isinstance(gpus[0], dict)) else {}
+    gpu_name = str(g0.get("name") or "")
+    tot_vram = float(g0.get("vram_gb") or (float(g0.get("vram_mb") or 0.0) / 1024.0) or 0.0)
+    used_vram_mb = float(tele.get("gpu_vram_used_mb") or 0.0)
+    tot_ram = float((specs.get("ram") or {}).get("total_gb") or 0.0)
+    free_ram = float(tele.get("ram_free_gb") or 0.0)
+    if free_ram <= 0.05:
+        try:
+            import psutil as _ps
+            vm = _ps.virtual_memory()
+            free_ram = round(vm.available / (1024 ** 3), 2)
+            if tot_ram <= 0.05:
+                tot_ram = round(vm.total / (1024 ** 3), 2)
+        except Exception:
+            try:
+                mi = Path("/proc/meminfo").read_text(encoding="utf-8")
+                for ln in mi.splitlines():
+                    if ln.startswith("MemAvailable:"):
+                        free_ram = round(int(ln.split()[1]) / (1024 * 1024), 2)
+                    elif ln.startswith("MemTotal:") and tot_ram <= 0.05:
+                        tot_ram = round(int(ln.split()[1]) / (1024 * 1024), 2)
+            except Exception:
+                pass
+
+    mp = _Path(str(model_path)) if model_path else None
+    if model_size_gb is not None:
+        m_gb = max(0.1, float(model_size_gb))
+    elif mp is not None and mp.is_file():
+        m_gb = max(0.1, _vg.get_gguf_total_size_gb(mp))
+    else:
+        m_gb = 4.9
+
+    ward = _vg.check_pc_ward_safety(
+        model_size_gb=m_gb,
+        total_vram_gb=tot_vram,
+        used_vram_mb=used_vram_mb,
+        free_ram_gb=free_ram,
+        n_ctx=int(n_ctx or 4096),
+        kv_quant=str(kv_quant or "fp16"),
+        mmproj_size_gb=float(mmproj_size_gb or 0.0),
+        force_override=bool(force_override),
+    )
+    disk = _vg.check_disk_headroom(_Path(str(disk_dir)) if disk_dir else _Path.cwd(), int(download_bytes or 0))
+    dash_line = _vg.build_host_specs_dashboard_line(
+        gpu_name=gpu_name, total_vram_gb=tot_vram, total_ram_gb=tot_ram, free_ram_gb=free_ram,
+    )
+    return {
+        "ok": True,
+        "module": "SpecPulse",
+        "version": SPECPULSE_VERSION,
+        "model_name": str(model_name or (mp.name if mp else "Candidate GGUF")),
+        "model_size_gb": round(m_gb, 2),
+        "pc_ward": ward,
+        "disk": disk,
+        "host_specs_line": dash_line,
+        "host": {
+            "gpu_name": gpu_name,
+            "total_vram_gb": round(tot_vram, 2),
+            "used_vram_mb": round(used_vram_mb, 1),
+            "total_ram_gb": round(tot_ram, 2),
+            "free_ram_gb": round(free_ram, 2),
+        },
+    }
+
+
 def run_standalone_specpulse(host: str = "127.0.0.1", port: int = 8090, open_browser: bool = False) -> None:
     """
     Runs SpecPulse 2.0 completely standalone using 100% Python Standard Library (`http.server`)!
@@ -823,10 +924,10 @@ def run_standalone_specpulse(host: str = "127.0.0.1", port: int = 8090, open_bro
     import webbrowser
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     from pathlib import Path
-    from urllib.parse import urlparse
+    from urllib.parse import parse_qs, urlparse
 
     from avs import hardware_monitor as _hw
-    from avs.routers.specpulse_routes import default_gpu_diag, normalize_telemetry_payload
+    from avs.hardware_monitor import default_gpu_diag, normalize_telemetry_payload
 
     bench_tmp = Path(tempfile.gettempdir()) / "specpulse_standalone_bench"
     bench_tmp.mkdir(parents=True, exist_ok=True)
@@ -863,6 +964,17 @@ def run_standalone_specpulse(host: str = "127.0.0.1", port: int = 8090, open_bro
                 self._send_json(default_gpu_diag())
             elif path == "/api/specpulse/benchmark/status":
                 self._send_json(_hw.get_benchmark_status())
+            elif path == "/api/specpulse/ward":
+                qs = parse_qs(urlparse(self.path).query)
+                sz_s = (qs.get("size_gb") or [""])[0]
+                self._send_json(check_pc_ward(
+                    model_name=(qs.get("model") or [""])[0],
+                    model_size_gb=float(sz_s) if sz_s else None,
+                    n_ctx=int((qs.get("n_ctx") or ["4096"])[0] or 4096),
+                    kv_quant=(qs.get("kv_quant") or ["fp16"])[0],
+                    mmproj_size_gb=float((qs.get("mmproj_gb") or ["0"])[0] or 0.0),
+                    download_bytes=int((qs.get("download_bytes") or ["0"])[0] or 0),
+                ))
             elif path == "/health":
                 self._send_json({"ok": True, "module": "SpecPulse", "version": SPECPULSE_VERSION, "mode": "standalone"})
             else:
@@ -871,10 +983,20 @@ def run_standalone_specpulse(host: str = "127.0.0.1", port: int = 8090, open_bro
         def do_POST(self) -> None:
             path = urlparse(self.path).path
             clen = int(self.headers.get("Content-Length") or "0")
-            if clen > 0:
-                _ = self.rfile.read(min(clen, 65536))
+            raw_body = self.rfile.read(min(clen, 65536)) if clen > 0 else b""
             if path == "/api/specpulse/benchmark/start":
                 self._send_json(_hw.start_benchmark(temp_dir=bench_tmp))
+            elif path == "/api/specpulse/ward":
+                p = json.loads(raw_body.decode("utf-8")) if raw_body else {}
+                self._send_json(check_pc_ward(
+                    model_name=str(p.get("model") or ""),
+                    model_size_gb=(float(p["size_gb"]) if p.get("size_gb") is not None else None),
+                    n_ctx=int(p.get("n_ctx") or 4096),
+                    kv_quant=str(p.get("kv_quant") or "fp16"),
+                    mmproj_size_gb=float(p.get("mmproj_gb") or 0.0),
+                    download_bytes=int(p.get("download_bytes") or 0),
+                    force_override=bool(p.get("force_override", False)),
+                ))
             else:
                 self._send_json({"ok": False, "error": f"Unknown POST path: {path}"}, code=404)
 
@@ -904,6 +1026,8 @@ if __name__ == "__main__":
     _ns = _ap.parse_args()
     if _ns.self_test:
         assert "<svg" in SPECPULSE_V2_HTML and SPECPULSE_VERSION == "2.0.0"
+        _w = check_pc_ward(model_size_gb=4.9)
+        assert _w["ok"] and "pc_ward" in _w and "disk" in _w
         print(f"SPECPULSE_STANDALONE_SELFTEST_OK (v{SPECPULSE_VERSION})")
     else:
         run_standalone_specpulse(host=_ns.host, port=_ns.port, open_browser=_ns.open)

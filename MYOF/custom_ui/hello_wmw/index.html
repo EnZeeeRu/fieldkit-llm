@@ -3,59 +3,209 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello MYOF — Mini-Runtime & 4-Layer Debugger</title>
+  <title>Hello-WMW — "Where's My Windshield?" · ArVOS Industrial Plug</title>
   <style>
+    :root {
+      --bg: #0b1020;
+      --sidebar: #0f172a;
+      --panel: #161e31;
+      --accent: #6366f1;
+      --accent-soft: #38bdf8;
+      --text: #e5e7eb;
+      --border: #26324d;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b1020; color: #e5e7eb; display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
-    header { padding: 10px 16px; background: #111827; border-bottom: 1px solid #1f2937; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    header a { color: #38bdf8; font-size: 0.78rem; text-decoration: none; margin-left: 10px; }
-    .diag-bar { padding: 8px 16px; background: #0f172a; border-bottom: 1px solid #1e293b; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 0.75rem; }
-    .pill { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+    header { padding: 10px 16px; background: var(--sidebar); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    header a { color: var(--accent-soft); font-size: 0.78rem; text-decoration: none; margin-left: 8px; }
+    .sub-joke { font-size: 0.72rem; color: #94a3b8; margin-left: 8px; }
+    .diag-bar { padding: 8px 16px; background: var(--sidebar); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.74rem; }
+    .pill { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-family: ui-monospace, Consolas, monospace; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
     .pill.ok { border-color: #10b981; color: #a7f3d0; background: rgba(16,185,129,0.14); }
     .pill.bad { border-color: #ef4444; color: #fecaca; background: rgba(239,68,68,0.18); }
     .pill.warn { border-color: #f59e0b; color: #fde68a; background: rgba(245,158,11,0.16); }
-    .sm-btn { padding: 4px 10px; border-radius: 7px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; font-size: 0.73rem; cursor: pointer; font-weight: 600; }
-    .sm-btn:hover { border-color: #38bdf8; }
-    #diag-detail { display: none; margin: 0 auto; max-width: 840px; width: 100%; padding: 8px 16px; font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem; background: #111827; border-bottom: 1px solid #1f2937; color: #cbd5e1; white-space: pre-wrap; max-height: 240px; overflow-y: auto; }
-    #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; max-width: 840px; width: 100%; margin: 0 auto; }
+    .pill.sig-violet { border-color: #a78bfa; color: #ddd6fe; background: rgba(124,58,237,0.16); }
+    .pill.sig-cyan { border-color: #38bdf8; color: #bae6fd; background: rgba(2,132,199,0.16); }
+    .pill.sig-amber { border-color: #fbbf24; color: #fde68a; background: rgba(217,119,6,0.16); }
+    .pill.sig-emerald { border-color: #34d399; color: #a7f3d0; background: rgba(16,185,129,0.16); }
+    .pill.sig-rose { border-color: #fb7185; color: #fecdd3; background: rgba(225,29,72,0.16); }
+    .cheat-row { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:5px 8px; border-radius:7px; background:var(--panel); border:1px solid var(--border); font-family:ui-monospace,Consolas,monospace; font-size:0.71rem; }
+    .sm-btn { padding: 4px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 0.73rem; cursor: pointer; font-weight: 600; }
+    .sm-btn:hover { border-color: var(--accent-soft); }
+    .sm-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .drawer { display: none; margin: 0 auto; max-width: 900px; width: 100%; padding: 12px 16px; background: var(--sidebar); border-bottom: 1px solid var(--border); font-size: 0.78rem; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+    .box h4 { margin: 0; font-size: 0.76rem; color: var(--accent-soft); text-transform: uppercase; letter-spacing: 0.5px; }
+    .box select, .box input { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-size: 0.8rem; }
+    .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .cap-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+    .cap-chip { font-size: 0.69rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); font-family: ui-monospace, Consolas, monospace; }
+    .cap-chip.on { border-color: #10b981; color: #6ee7b7; }
+    .cap-chip.off { opacity: 0.55; }
+    #diag-detail { display: none; margin: 0 auto; max-width: 900px; width: 100%; padding: 8px 16px; font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem; background: var(--sidebar); border-bottom: 1px solid var(--border); color: var(--text); white-space: pre-wrap; max-height: 220px; overflow-y: auto; }
+    #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; max-width: 900px; width: 100%; margin: 0 auto; }
     .msg { padding: 10px 14px; border-radius: 12px; line-height: 1.5; white-space: pre-wrap; max-width: 88%; }
-    .msg.user { align-self: flex-end; background: #4f46e5; color: #fff; }
-    .msg.ai { align-self: flex-start; background: #161e31; border: 1px solid #26324d; }
-    form { display: flex; gap: 8px; padding: 12px 16px; background: #111827; border-top: 1px solid #1f2937; max-width: 840px; width: 100%; margin: 0 auto; }
-    input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #0b1020; color: #fff; font-size: 16px; }
-    button[type="submit"] { padding: 10px 16px; border-radius: 10px; border: none; background: #6366f1; color: #fff; font-weight: 700; cursor: pointer; }
+    .msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
+    .msg.ai { align-self: flex-start; background: var(--panel); border: 1px solid var(--border); }
+    form { display: flex; gap: 8px; padding: 12px 16px; background: var(--sidebar); border-top: 1px solid var(--border); max-width: 900px; width: 100%; margin: 0 auto; }
+    form input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; }
+    button[type="submit"] { padding: 10px 16px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <strong>⚡ Hello MYOF</strong>
-      <span id="banner" style="font-size:0.75rem; color:#94a3b8; margin-left:8px;">Probing Runtime · ArVOS · Windshield · SpecPulse...</span>
+      <strong>🪟 Hello-WMW</strong>
+      <span class="sub-joke"><em>"Where&apos;s My Windshield?"</em> — <span id="banner">Connecting to ArVOS Industrial Plug...</span></span>
     </div>
-    <div>
-      <a href="/specpulse" target="_blank" rel="noopener">📊 Open SpecPulse 2.0 ↗</a>
-      <a href="/windshield">🪟 Stock Windshield →</a>
+    <div class="row">
+      <button type="button" class="sm-btn primary" onclick="toggleDrawer('brain-panel')">🧠 Brain &amp; Models</button>
+      <button type="button" id="btn-cart-persona" class="sm-btn" onclick="toggleDrawer('persona-panel')">🎭 PersonaCore</button>
+      <button type="button" id="btn-cart-crate" class="sm-btn" onclick="toggleDrawer('explorer-panel')">📂 CrateShelf</button>
+      <button type="button" class="sm-btn" onclick="toggleDrawer('plug-panel')">🔌 Industrial Plug &amp; Modules</button>
+      <a href="/specpulse" target="_blank" rel="noopener">📊 SpecPulse 2.0 ↗</a>
+      <a id="btn-cart-worldeye" href="/worldeye" target="_blank" rel="noopener">🌍 World Eye 2.0 ↗</a>
+      <a href="/windshield" title="Available if full Windshield is hydrated">🪟 Full Windshield →</a>
     </div>
   </header>
 
   <div class="diag-bar">
     <span class="pill" id="p-runtime">⏳ Runtime</span>
     <span class="pill" id="p-arvos">⏳ ArVOS</span>
-    <span class="pill" id="p-windshield">⏳ Shell</span>
+    <span class="pill" id="p-windshield">⏳ WMW</span>
     <span class="pill" id="p-specpulse">⏳ SpecPulse</span>
-    <button type="button" class="sm-btn" onclick="probeLayers()">🩺 Re-Probe</button>
+    <span class="pill" id="p-brain">🧠 Standby</span>
+    <span class="pill sig-rose" id="p-ward">🛡️ PC Ward</span>
+    <button type="button" class="sm-btn" onclick="probeAll()">🩺 Re-Probe</button>
     <button type="button" class="sm-btn" onclick="sendText('@hello MYOF')">🧪 @hello</button>
-    <button type="button" class="sm-btn" onclick="sendText('/specs')">📊 /specs</button>
-    <button type="button" class="sm-btn" onclick="toggleDiagDetail()">📋 Details</button>
+    <button type="button" class="sm-btn" onclick="sendText('@web open source local llm')">🌐 @web</button>
+    <button type="button" class="sm-btn" onclick="sendText('@files')">📂 @files</button>
+    <button type="button" class="sm-btn" onclick="sendText('@specs')">📊 @specs</button>
+    <button type="button" class="sm-btn" onclick="sendText('@bopit')">🎛️ @bopit</button>
+    <button type="button" class="sm-btn" onclick="toggleDiagDetail()">📋 JSON</button>
   </div>
+
+  <div id="brain-panel" class="drawer">
+    <div class="grid2">
+      <div class="box">
+        <h4>🧠 Local GGUF Models (<code>models/</code>)</h4>
+        <select id="brain-mode" onchange="saveBrainMode()">
+          <option value="hybrid">⚡ Hybrid (API or Local GGUF)</option>
+          <option value="local_only">🧠 Local GGUF Only (100% Offline)</option>
+          <option value="smart_api">☁️ API / Ollama Only</option>
+        </select>
+        <div class="row">
+          <select id="local-model-sel" style="flex:1;"><option value="">No .gguf in models/</option></select>
+          <button type="button" class="sm-btn primary" onclick="loadSelectedModel()">Load</button>
+          <button type="button" class="sm-btn" onclick="unloadCurrentModel()">Unload</button>
+        </div>
+        <select id="curated-bag-sel" onchange="pickCuratedModel()"><option value="">📦 Curated Open-Source GGUF (27 Models)...</option></select>
+        <div class="row">
+          <input id="dl-repo" placeholder="HF Repo (e.g. unsloth/gemma-4-E4B-it-GGUF)" style="flex:1;">
+          <input id="dl-file" placeholder="Filename (.gguf)" style="flex:1;">
+          <button type="button" class="sm-btn" onclick="startModelDownload()">⬇️ Get</button>
+        </div>
+        <div id="dl-status" style="font-size:0.72rem; color:#fde68a;"></div>
+      </div>
+
+      <div class="box">
+        <h4>🔑 BYOK / Local API Server (Ollama, Gemini, Groq, OpenRouter)</h4>
+        <select id="api-provider" onchange="fillProviderPreset()">
+          <option value="ollama">🦙 Ollama (Local — http://127.0.0.1:11434/v1)</option>
+          <option value="llama_server">⚡ llama-server (Local — http://127.0.0.1:8080/v1)</option>
+          <option value="gemini">✨ Google Gemini (OpenAI Compat)</option>
+          <option value="groq">🚀 Groq Cloud</option>
+          <option value="openrouter">🌐 OpenRouter</option>
+          <option value="custom">🔧 Custom OpenAI Endpoint</option>
+        </select>
+        <input id="api-url" placeholder="Base URL" value="http://127.0.0.1:11434/v1">
+        <div class="row">
+          <input id="api-model" placeholder="Model ID" value="gemma3:4b" style="flex:1;">
+          <input id="api-key" type="password" placeholder="API Key (blank for Ollama)" style="flex:1;">
+        </div>
+        <div class="row">
+          <button type="button" class="sm-btn primary" onclick="saveApiProvider()">💾 Save &amp; Activate API</button>
+          <span id="api-msg" style="font-size:0.72rem; color:#6ee7b7;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  
+  <div id="persona-panel" class="drawer">
+    <div class="box">
+      <div class="row" style="justify-content:space-between;">
+        <h4>🎭 PersonaCore Cartridge (Modes · Ruffle Vibe · Memory Graph)</h4>
+        <button type="button" class="sm-btn" onclick="resetRuffleVibeUI()">♻️ Reset Ruffle Vibe</button>
+      </div>
+      <div class="row">
+        <select id="persona-mode-sel" onchange="applyPersonaModeUI()" style="flex:1;"></select>
+        <label style="font-size:0.74rem; display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+          <input type="checkbox" id="persona-vibe-chk" onchange="applyPersonaModeUI()"> Ruffle Vibe (Roleplay)
+        </label>
+      </div>
+      <div id="persona-meta" style="font-size:0.72rem; color:var(--accent-soft); font-family:ui-monospace,Consolas,monospace;"></div>
+    </div>
+  </div>
+
+  <div id="explorer-panel" class="drawer">
+    <div class="box">
+      <div class="row" style="justify-content:space-between;">
+        <h4>📂 Modular Vault Explorer (<code>avs/cloud_files.py</code>)</h4>
+        <div class="row">
+          <select id="exp-root-sel" onchange="refreshMiniExplorer()" style="width:auto;"></select>
+          <button type="button" class="sm-btn primary" onclick="refreshMiniExplorer()">🔄 Refresh</button>
+        </div>
+      </div>
+      <div id="exp-file-list" style="max-height:170px; overflow-y:auto; display:flex; flex-direction:column; gap:4px; font-family:ui-monospace,Consolas,monospace; font-size:0.73rem;">Click Refresh to browse your fork&apos;s vault folders.</div>
+    </div>
+  </div>
+
+  <div id="plug-panel" class="drawer">
+    <div class="grid2">
+      <div class="box">
+        <h4>🔌 ArVOS Industrial WMW Socket (<code id="plug-ver">v1.0.0</code>)</h4>
+        <div id="plug-caps" class="cap-grid"></div>
+        <div class="row" style="margin-top:4px;">
+          <label for="theme-sel" style="font-size:0.73rem;">🎨 Live Theme Token Plug:</label>
+          <select id="theme-sel" onchange="applyMiniTheme(this.value)" style="flex:1;"></select>
+        </div>
+        <div style="font-size:0.71rem; opacity:0.8;">
+          Same <code>/api/wmw/plug</code> &amp; <code>arvos_client.js</code> contract works identically on Mini-Runtime and Full AVS!
+        </div>
+      </div>
+
+      <div class="box">
+        <h4>🐙 Your Own GitHub Fork &amp; OTA Updates</h4>
+        <div style="font-size:0.73rem;">
+          <div><b>Fork Repo:</b> <code id="gh-fork-repo">...</code></div>
+          <div><b>Upstream Runtime:</b> <code id="gh-up-repo">...</code></div>
+        </div>
+        <div class="row">
+          <button type="button" class="sm-btn primary" onclick="checkForkOtaUI()">🔄 Check Fork GitHub Updates</button>
+          <button type="button" class="sm-btn" onclick="applyForkOtaUI()">⬇️ Pull Fork Update</button>
+        </div>
+        <div id="gh-ota-status" style="font-size:0.72rem; color:var(--accent-soft);">Run <code>python scripts/build_manifest.py</code> before pushing to your fork&apos;s <code>main</code> branch.</div>
+        <div style="margin-top:4px; display:flex; flex-direction:column; gap:4px;">
+          <div style="font-size:0.7rem; font-weight:700; color:#a78bfa; text-transform:uppercase; letter-spacing:0.05em;">📖 3-Step Fork Factory Cheat Sheet</div>
+          <div class="cheat-row"><span>1. python scripts/myof_wizard.py</span><button type="button" class="sm-btn" onclick="copyCmd('python scripts/myof_wizard.py', this)">Copy</button></div>
+          <div class="cheat-row"><span>2. python scripts/verify_my_fork.py</span><button type="button" class="sm-btn" onclick="copyCmd('python scripts/verify_my_fork.py', this)">Copy</button></div>
+          <div class="cheat-row"><span>3. python scripts/pack_bootstrapper.py</span><button type="button" class="sm-btn" onclick="copyCmd('python scripts/pack_bootstrapper.py', this)">Copy</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <pre id="diag-detail"></pre>
 
   <main id="log">
-    <div class="msg ai">Hello from the self-contained MYOF Mini-Runtime! Zero bloat, works offline out of the box with ArVOS v1.0.0 + SpecPulse v2.0.0 + custom_tools/. Click 📊 Open SpecPulse 2.0 above or try @hello / /specs below.</div>
+    <div class="msg ai">🪟 <b>Where&apos;s My Windshield?</b> — Welcome to <b>Hello-WMW</b>! No chrome dashboard yet — just the barebones steering wheel plugged cleanly into the <b>ArVOS Industrial WMW Socket v1.0.0</b> (Local GGUF + HF 27-Model Gallery + BYOK APIs + ArVOS Tools + Theme Tokens + SpecPulse 2.0 + GitHub Fork OTA). Click <b>🧠 Brain &amp; Models</b> or <b>🔌 Industrial Plug &amp; GitHub</b> above to inspect every pin, or build your own studio on top!</div>
   </main>
 
   <form id="chat-form">
-    <input id="prompt" placeholder="Message ArVOS, @hello, or /specs..." autocomplete="off">
+    <input id="prompt" placeholder="Chat with your active brain, or run @hello, @web, @files, @mem, @specs, @bopit..." autocomplete="off">
     <button type="submit">Send</button>
   </form>
 
@@ -66,6 +216,16 @@
     const bannerEl = document.getElementById("banner");
     const detailEl = document.getElementById("diag-detail");
     const inp = document.getElementById("prompt");
+    let _loadedThemes = [];
+
+    const PRESETS = {
+      ollama: { url: "http://127.0.0.1:11434/v1", model: "gemma3:4b" },
+      llama_server: { url: "http://127.0.0.1:8080/v1", model: "local-model" },
+      gemini: { url: "https://generativelanguage.googleapis.com/v1beta/openai", model: "gemini-2.5-flash" },
+      groq: { url: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
+      openrouter: { url: "https://openrouter.ai/api/v1", model: "google/gemma-3-27b-it:free" },
+      custom: { url: "http://127.0.0.1:1234/v1", model: "local-model" }
+    };
 
     function setPill(id, cls, txt) {
       const el = document.getElementById(id);
@@ -83,27 +243,284 @@
       return el;
     }
 
+    function toggleDrawer(id) {
+      ["brain-panel", "persona-panel", "explorer-panel", "plug-panel"].forEach(did => {
+        const el = document.getElementById(did);
+        if (!el) return;
+        el.style.display = (did === id && el.style.display !== "block") ? "block" : "none";
+        if (id === "explorer-panel" && el.style.display === "block") refreshMiniExplorer();
+        if (id === "persona-panel" && el.style.display === "block") refreshPersonaCoreUI();
+      });
+    }
+
+    function copyCmd(txt, btn) { if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => { const p = btn.textContent; btn.textContent = '✓'; setTimeout(() => { btn.textContent = p; }, 1100); }).catch(() => {}); }
     function toggleDiagDetail() {
       detailEl.style.display = (detailEl.style.display === "block") ? "none" : "block";
     }
 
-    async function probeLayers() {
+    function fillProviderPreset() {
+      const k = document.getElementById("api-provider").value;
+      const p = PRESETS[k] || PRESETS.custom;
+      document.getElementById("api-url").value = p.url;
+      document.getElementById("api-model").value = p.model;
+    }
+
+    function pickCuratedModel() {
+      const v = document.getElementById("curated-bag-sel").value;
+      if (!v) return;
       try {
-        const h = await arvos.get("/api/system/layer_health");
-        bannerEl.textContent = h.banner || "MYOF Online";
+        const obj = JSON.parse(v);
+        document.getElementById("dl-repo").value = obj.repo || "";
+        document.getElementById("dl-file").value = obj.file || "";
+      } catch (_) {}
+    }
+
+    function applyMiniTheme(themeId) {
+      const t = _loadedThemes.find(x => x.id === themeId);
+      if (!t || !t.colors) return;
+      const root = document.documentElement.style;
+      Object.keys(t.colors).forEach(k => {
+        const cssVar = k.startsWith("--") ? k : ("--" + k.replace(/_/g, "-"));
+        root.setProperty(cssVar, String(t.colors[k]));
+      });
+      try { localStorage.setItem("hello_wmw_theme", themeId); } catch (_) {}
+    }
+
+    async function loadSelectedModel() {
+      const fn = document.getElementById("local-model-sel").value;
+      if (!fn) return alert("Pick a .gguf file from models/ first (or download one below).");
+      document.getElementById("dl-status").textContent = "⏳ Loading " + fn + "...";
+      await arvos.selectModel(fn);
+      setTimeout(refreshStatusUI, 1200);
+    }
+
+    async function unloadCurrentModel() {
+      await arvos.unloadModel();
+      refreshStatusUI();
+    }
+
+    async function startModelDownload() {
+      const repo = document.getElementById("dl-repo").value.trim();
+      const file = document.getElementById("dl-file").value.trim();
+      if (!repo || !file) return alert("Enter a Hugging Face Repo ID and .gguf Filename.");
+      const r = await arvos.downloadModel(repo, file);
+      document.getElementById("dl-status").textContent = r.error ? ("⚠️ " + r.error) : ("⬇️ Downloading " + file + "...");
+      setTimeout(refreshStatusUI, 1000);
+    }
+
+    async function saveBrainMode() {
+      await arvos.setBrainMode(document.getElementById("brain-mode").value);
+      refreshStatusUI();
+    }
+
+    async function saveApiProvider() {
+      const provider = document.getElementById("api-provider").value;
+      const base_url = document.getElementById("api-url").value.trim();
+      const model = document.getElementById("api-model").value.trim();
+      const key = document.getElementById("api-key").value.trim();
+      const res = await arvos.saveApiSlot({ provider, base_url, model, keys: key ? [key] : [] });
+      document.getElementById("api-msg").textContent = res.ok ? ("✅ Active: " + (res.slot_label || model)) : ("⚠️ " + (res.error || "Failed"));
+      refreshStatusUI();
+    }
+
+    async function checkForkOtaUI() {
+      const el = document.getElementById("gh-ota-status");
+      el.textContent = "⏳ Checking GitHub manifest.json...";
+      try {
+        const d = await arvos.checkOta(true);
+        el.textContent = d.summary || JSON.stringify(d);
+      } catch (err) {
+        el.textContent = "⚠️ Check failed: " + err;
+      }
+    }
+
+    async function applyForkOtaUI() {
+      const el = document.getElementById("gh-ota-status");
+      el.textContent = "⏳ Pulling SHA-256 verified fork update...";
+      try {
+        const d = await arvos.runOtaUpdate({});
+        el.textContent = d.summary || (d.ok ? "✅ Updated!" : "⚠️ Update failed");
+      } catch (err) {
+        el.textContent = "⚠️ Update failed: " + err;
+      }
+    }
+
+    async function loadPlugAndThemes() {
+      try {
+        const plug = await arvos.plug();
+        if (plug && plug.ok) {
+          document.getElementById("plug-ver").textContent = "v" + (plug.socket_version || "1.0.0") + " · " + (plug.runtime_tier || "mini");
+          const capBox = document.getElementById("plug-caps");
+          capBox.textContent = "";
+          Object.entries(plug.capabilities || {}).forEach(([k, v]) => {
+            const sp = document.createElement("span");
+            sp.className = "cap-chip " + (v ? "on" : "off");
+            sp.textContent = (v ? "● " : "○ ") + k;
+            capBox.appendChild(sp);
+          });
+          const carts = plug.cartridges || {};
+          const bPer = document.getElementById("btn-cart-persona"); if (bPer && carts.persona_core) bPer.style.display = carts.persona_core.enabled ? "" : "none";
+          const bCra = document.getElementById("btn-cart-crate"); if (bCra && carts.crate_shelf) bCra.style.display = carts.crate_shelf.enabled ? "" : "none";
+          const bWey = document.getElementById("btn-cart-worldeye"); if (bWey && carts.world_eye) bWey.style.display = carts.world_eye.enabled ? "" : "none";
+          const gh = plug.github || {};
+          document.getElementById("gh-fork-repo").textContent = gh.repo || "";
+          document.getElementById("gh-up-repo").textContent = gh.upstream_runtime_repo || "";
+        }
+      } catch (_) {}
+
+      try {
+        const th = await arvos.listThemes();
+        const arr = Array.isArray(th && th.themes) ? th.themes : [];
+        _loadedThemes = arr;
+        const sel = document.getElementById("theme-sel");
+        if (sel && arr.length) {
+          sel.textContent = "";
+          arr.forEach(t => {
+            const opt = document.createElement("option");
+            opt.value = String(t.id);
+            opt.textContent = (t.icon ? t.icon + " " : "") + String(t.name || t.id);
+            sel.appendChild(opt);
+          });
+          const saved = localStorage.getItem("hello_wmw_theme");
+          if (saved && arr.some(x => x.id === saved)) {
+            sel.value = saved;
+            applyMiniTheme(saved);
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function refreshStatusUI() {
+      try {
+        const st = await arvos.status();
+        const bm = document.getElementById("brain-mode");
+        if (bm && st.brain_mode) bm.value = st.brain_mode;
+
+        const mSel = document.getElementById("local-model-sel");
+        if (mSel && Array.isArray(st.models)) {
+          mSel.textContent = "";
+          if (st.models.length) {
+            st.models.forEach(m => {
+              const opt = document.createElement("option");
+              opt.value = String(m);
+              opt.textContent = String(m);
+              if (m === st.current_model) opt.selected = true;
+              mSel.appendChild(opt);
+            });
+          } else {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "No .gguf in models/ yet";
+            mSel.appendChild(opt);
+          }
+        }
+
+        const bagSel = document.getElementById("curated-bag-sel");
+        if (bagSel && bagSel.options.length <= 1 && Array.isArray(st.model_bag)) {
+          st.model_bag.forEach(b => {
+            const opt = document.createElement("option");
+            opt.value = JSON.stringify({ repo: b.repo, file: b.file });
+            opt.textContent = b.name;
+            bagSel.appendChild(opt);
+          });
+        }
+
+        const activeBrain = st.current_model || st.active_api_label || "Standby";
+        setPill("p-brain", (st.current_model || st.active_api_label) ? "ok" : "warn", "🧠 " + activeBrain.slice(0, 28));
+
+        const dl = st.download || {};
+        const dlEl = document.getElementById("dl-status");
+        if (dl.active) {
+          dlEl.textContent = `⬇️ ${dl.filename}: ${dl.percent || 0}% (${dl.speed_mbps || 0} MB/s)`;
+          setTimeout(refreshStatusUI, 1500);
+        } else if (dl.error) {
+          dlEl.textContent = "⚠️ Download error: " + dl.error;
+        } else if (st.last_error) {
+          dlEl.textContent = "⚠️ " + st.last_error;
+        }
+      } catch (_) {}
+    }
+
+    async function refreshPersonaCoreUI() {
+      const sel = document.getElementById("persona-mode-sel");
+      const chk = document.getElementById("persona-vibe-chk");
+      const meta = document.getElementById("persona-meta");
+      if (!sel || !meta) return;
+      try {
+        const st = await arvos.personaStatus();
+        if (!st || !st.ok) { meta.textContent = "PersonaCore cartridge disabled."; return; }
+        sel.textContent = "";
+        (st.modes || []).forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m.id; opt.textContent = (m.icon || "🎭") + " " + (m.name || m.id) + " [" + (m.source || "stock") + "]";
+          if (m.id === st.active_mode) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        if (chk) chk.checked = Boolean(st.vibe_enabled);
+        meta.textContent = "PersonaCore v" + st.version + " · Engine=" + st.base_engine + " · Memories=" + st.memory_count + " · Ruffle=" + (st.vibe_enabled ? "ON" : "OFF");
+      } catch (e) { meta.textContent = "PersonaCore unavailable: " + e; }
+    }
+    async function applyPersonaModeUI() {
+      const sel = document.getElementById("persona-mode-sel");
+      const chk = document.getElementById("persona-vibe-chk");
+      await arvos.setPersonaMode(sel ? sel.value : "assistant", chk ? chk.checked : false);
+      refreshPersonaCoreUI();
+    }
+    async function resetRuffleVibeUI() {
+      await arvos.resetPersonaVibe();
+      refreshPersonaCoreUI();
+    }
+    async function refreshMiniExplorer() {
+      const listEl = document.getElementById("exp-file-list");
+      const rootSel = document.getElementById("exp-root-sel");
+      if (!listEl || !rootSel) return;
+      try {
+        if (!rootSel.options.length) {
+          const rr = await arvos.listExplorerRoots();
+          (rr.roots || []).forEach(r => {
+            const opt = document.createElement("option");
+            opt.value = r.id; opt.textContent = (r.icon || "📁") + " " + (r.label || r.id);
+            rootSel.appendChild(opt);
+          });
+        }
+        const res = await arvos.listExplorerFiles(rootSel.value || "vault_files", "");
+        const items = res.items || [];
+        listEl.textContent = "";
+        if (!items.length) { listEl.textContent = "(empty folder — ask your AI to write a file via @files / toolbox.files.write)"; return; }
+        items.slice(0, 30).forEach(it => {
+          const row = document.createElement("div");
+          row.className = "cheat-row";
+          row.textContent = (it.is_dir ? "📁 " : "📄 ") + it.name + (it.size ? " (" + it.size + " B)" : "");
+          listEl.appendChild(row);
+        });
+      } catch (e) { listEl.textContent = "Explorer error: " + e; }
+    }
+    async function refreshPcWard() {
+      try {
+        const pf = await arvos.specpulseWard();
+        const w = (pf && pf.pc_ward) || {};
+        setPill("p-ward", w.blocked ? "bad" : "sig-emerald", "🛡️ SpecPulse Ward: <= " + (w.max_safe_gguf_gb || "?") + " GB GGUF");
+      } catch (_) {}
+    }
+    async function probeAll() {
+      refreshPcWard();
+      await Promise.all([refreshStatusUI(), loadPlugAndThemes()]);
+      try {
+        const h = await arvos.layerHealth();
+        bannerEl.textContent = h.banner || "Hello-WMW Online";
         const L = h.layers || {};
         const rt = L.runtime || {}, ar = L.arvos || {}, ws = L.windshield || {}, sp = L.specpulse || {};
-        setPill("p-runtime", rt.ok ? "ok" : "bad", (rt.ok ? "🟢" : "🔴") + " Runtime " + (rt.version || ""));
-        setPill("p-arvos", ar.ok ? "ok" : "bad", (ar.ok ? "🟢" : "🔴") + " ArVOS v" + (ar.version || "?"));
-        const shName = (ws.active_shell && ws.active_shell.is_custom) ? ws.active_shell.name : ("Windshield v" + (ws.version || "?"));
-        setPill("p-windshield", ws.ok ? "ok" : "warn", (ws.ok ? "🟢" : "🟡") + " " + shName);
-        setPill("p-specpulse", sp.ok ? "ok" : "bad", (sp.ok ? "🟢" : "🔴") + " SpecPulse v" + (sp.version || "?"));
+        setPill("p-runtime", rt.ok ? "sig-violet" : "bad", (rt.ok ? "🟣" : "🔴") + " Runtime " + (rt.version || ""));
+        setPill("p-arvos", ar.ok ? "sig-cyan" : "bad", (ar.ok ? "🔵" : "🔴") + " ArVOS v" + (ar.version || "?"));
+        const shName = (ws.active_shell && ws.active_shell.is_custom) ? ws.active_shell.id : ("Windshield v" + (ws.version || "?"));
+        setPill("p-windshield", ws.ok ? "sig-amber" : "warn", (ws.ok ? "🟠" : "🟡") + " " + shName);
+        setPill("p-specpulse", sp.ok ? "sig-emerald" : "bad", (sp.ok ? "🟢" : "🔴") + " SpecPulse v" + (sp.version || "?"));
         detailEl.textContent = JSON.stringify({ verdict: h.verdict, fault_layers: h.fault_layers, layers: h.layers }, null, 2);
       } catch (err) {
         bannerEl.textContent = "Runtime Unreachable";
         setPill("p-runtime", "bad", "🔴 Runtime Offline");
         setPill("p-arvos", "warn", "⚪ ArVOS Unknown");
-        setPill("p-windshield", "warn", "⚪ Shell Unknown");
+        setPill("p-windshield", "warn", "⚪ WMW Unknown");
         setPill("p-specpulse", "warn", "⚪ SpecPulse Unknown");
         detailEl.textContent = "FAULT ISOLATION: Runtime server did not respond.\n" + err;
         detailEl.style.display = "block";
@@ -112,13 +529,34 @@
 
     async function sendText(text) {
       addMsg("user", text);
-      const replyEl = addMsg("ai", "...");
+      const replyEl = addMsg("ai", "⏳ Thinking...");
       let full = "";
       try {
-        await arvos.streamChat({ message: text, session_id: "session_main" }, (evt) => {
-          if (evt.token) { full += evt.token; replyEl.textContent = full; log.scrollTop = log.scrollHeight; }
-          else if (evt.reply && !full) { full = evt.reply; replyEl.textContent = full; }
-          else if (evt.error) { replyEl.textContent = "Error: " + evt.error; }
+        await arvos.streamChat("session_main", text, (ev) => {
+          if (ev.type === "step" && ev.text && !full) {
+            replyEl.textContent = "⏳ " + ev.text;
+          } else if (ev.type === "token" && ev.text) {
+            full += ev.text;
+            replyEl.textContent = full;
+            log.scrollTop = log.scrollHeight;
+          } else if (ev.type === "done" && ev.reply) {
+            full = ev.reply;
+            if (full.includes("Hack it.") && full.includes("MMM")) {
+              replyEl.style.fontFamily = 'Consolas, "Cascadia Code", ui-monospace, monospace';
+              replyEl.style.fontSize = 'clamp(0.45rem, 1.55vw, 0.72rem)';
+              replyEl.style.lineHeight = '1.15';
+              replyEl.style.color = '#57a64a';
+              replyEl.style.whiteSpace = 'pre';
+              replyEl.style.overflowX = 'auto';
+              replyEl.style.maxWidth = '100%';
+            }
+            replyEl.textContent = full;
+            log.scrollTop = log.scrollHeight;
+          } else if (ev.type === "issue" && ev.issue && !full) {
+            replyEl.textContent = "⚠️ " + (ev.issue.title || "Notice") + ": " + (ev.issue.message || "");
+          } else if (ev.type === "error") {
+            replyEl.textContent = "Error: " + (ev.error || ev.text || "Unknown error");
+          }
         });
       } catch (err) {
         replyEl.textContent = "Connection Error: " + err;
@@ -133,7 +571,7 @@
       await sendText(text);
     });
 
-    probeLayers();
+    probeAll();
   </script>
 </body>
 </html>

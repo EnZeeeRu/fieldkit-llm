@@ -301,8 +301,8 @@ def main() -> int:
     assert en_loc.get("ui", {}).get("btn_send") and es_loc.get("ui", {}).get("btn_send")
 
     # Visual manual assets (10 EN + 10 ES + valid XML SVGs) & logo SVG
-    assert len(manual_assets.get_manual_sections("en")) == 15
-    assert len(manual_assets.get_manual_sections("es")) == 15
+    assert len(manual_assets.get_manual_sections("en")) == 16
+    assert len(manual_assets.get_manual_sections("es")) == 16
     for sec in manual_assets.get_manual_sections("en"):
         if sec.get("svg"):
             ET.fromstring(sec["svg"])
@@ -424,7 +424,7 @@ def main() -> int:
     assert _wf_smk.run_self_test() == "WORLD_FEEDS_SELFTEST_OK"
     assert (ROOT / "avs" / "routers" / "world_routes.py").is_file(), "Missing avs/routers/world_routes.py!"
     assert (ROOT / "avs" / "routers" / "specpulse_routes.py").is_file(), "Missing avs/routers/specpulse_routes.py!"
-    assert 'APP_VERSION = "10.2.1"' in _srv_src_chk and 'APP_CODENAME = "Ether"' in _srv_src_chk
+    assert 'APP_VERSION = "11.0.1"' in _srv_src_chk and 'APP_CODENAME = "Granite"' in _srv_src_chk
     assert "stock_vault/file_hosts.db" in _srv_src_chk and "low_t == \"/world\"" in _srv_src_chk
     assert "HauhauCS/Gemma-4-E4B-Uncensored" in (ROOT / "avs" / "model_gallery.py").read_text(encoding="utf-8") and "MODEL_BAG = avs_model_gallery.CURATED_LLM_MODELS" in _srv_src_chk
     for _wmw_f in ("custom_ui/README.md", "custom_ui/_template_wmw/index.html", "custom_ui/_template_wmw/wmw.json", "custom_ui/_template_wmw/arvos_client.js"):
@@ -739,6 +739,11 @@ def main() -> int:
         checked += 1
     print(f"[PASS 7/7] manifest.json (v{manifest.get('version')}) verified ({checked} SHA-256 checksums matched).")
 
+    import importlib.util as _ilu_bw
+    _sp_bw = _ilu_bw.spec_from_file_location("_test_backend_wiring", str(ROOT / "tests" / "test_backend_wiring.py"))
+    _mod_bw = _ilu_bw.module_from_spec(_sp_bw)
+    _sp_bw.loader.exec_module(_mod_bw)
+    print(f"[PASS 7B/7] {_mod_bw.run_all()}")
     print("=== ALL 7 SMOKE CHECKS PASSED! ===")
     return 0
 

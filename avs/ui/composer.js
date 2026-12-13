@@ -166,44 +166,46 @@
     if (box.querySelector(".avs-welcome-stage")) return;
     const aiName = (window.workspaceConfig || {}).ai_name || "Aether";
     const stage = document.createElement("div");
-    stage.className = "avs-welcome-stage";
+    stage.className = "avs-welcome-stage avs-sleeper-stage";
     stage.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <img src="/logo.svg" style="width:34px;height:34px;" alt="AVS">
-          <div>
-            <div style="font-weight:700;font-size:1.02rem;color:#fff;">Welcome to ${escapeHtml(aiName)} · AetherVault Studio (Ether)</div>
-            <div style="font-size:0.76rem;color:#9ca3af;">Local LLMs, Image &amp; Music Studio, PC Tools, Explorer &amp; World Pulse — drop any file or tap a starter below.</div>
-          </div>
+      <div class="avs-sleeper-hero">
+        <div class="avs-sleeper-brand-row">
+          <img src="/logo.svg" class="avs-sleeper-logo" alt="AVS">
+          <span class="avs-sleeper-badge">AVS v11.0.0 Granite · ArVOS</span>
+          <button type="button" class="avs-sleeper-dismiss" onclick="this.closest('.avs-welcome-stage').remove()" title="Dismiss welcome stage">✕</button>
         </div>
-        <button class="secondary small-btn" onclick="this.closest('.avs-welcome-stage').remove()">Hide</button>
+        <h2 class="avs-sleeper-title">Good to see you. What are we building with ${escapeHtml(aiName)}?</h2>
+        <p class="avs-sleeper-sub">Private local workspace — drop files, run tools, or tap a quick action below. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> for the full Command Deck.</p>
       </div>
       <div class="avs-quickstart-strip">
-        <button type="button" class="avs-qs-step" onclick="openStudioModal('tab-models')"><span>1</span> Pick Brain or HF Model</button>
-        <button type="button" class="avs-qs-step" onclick="openStudioModal('tab-theme')"><span>2</span> Pick Theme &amp; Look</button>
-        <button type="button" class="avs-qs-step" onclick="openUserCardInSettings(false)"><span>3</span> Set Persona &amp; Pin</button>
+        <button type="button" class="avs-qs-step" onclick="openStudioModal('tab-models')"><span>1</span> Choose Brain</button>
+        <button type="button" class="avs-qs-step" onclick="openStudioModal('tab-theme')"><span>2</span> Theme &amp; Look</button>
+        <button type="button" class="avs-qs-step" onclick="openStudioModal('tab-manual')"><span>3</span> Interactive Encyclopedia</button>
       </div>
       <div class="avs-starter-grid">
         <div class="avs-starter-card" onclick="runQuickStarterPrompt('Check my PC specs, RAM, and GPU status.')">
-          <div style="font-weight:700;font-size:0.82rem;color:#38bdf8;">📊 Check My PC Specs</div>
-          <div style="font-size:0.73rem;color:#9ca3af;margin-top:3px;">Test live ArVOS hardware &amp; system telemetry in one click.</div>
+          <div class="avs-starter-kicker" style="color:#34d399;">SpecPulse · Telemetry</div>
+          <div class="avs-starter-title">Check my PC &amp; GPU headroom</div>
+          <div class="avs-starter-desc">Inspect live CPU, RAM, Vulkan &amp; VRAM telemetry.</div>
         </div>
-        <div class="avs-starter-card" onclick="runQuickStarterPrompt('Search today\'s top technology news and summarize the highlights.')">
-          <div style="font-weight:700;font-size:0.82rem;color:#34d399;">🌐 Search Today&apos;s News</div>
-          <div style="font-size:0.73rem;color:#9ca3af;margin-top:3px;">Runs live web search with grounded inline source chips.</div>
+        <div class="avs-starter-card" onclick="runQuickStarterPrompt('Search today\'s top open-source AI news and summarize the highlights.')">
+          <div class="avs-starter-kicker" style="color:#38bdf8;">ArVOS · Web Grounding</div>
+          <div class="avs-starter-title">Brief me on today&apos;s AI news</div>
+          <div class="avs-starter-desc">Zero-key web search with grounded inline citations.</div>
         </div>
-        <div class="avs-starter-card" onclick="runQuickStarterPrompt('Generate an atmospheric image of a neon rainy cyber cafe at night.')">
-          <div style="font-weight:700;font-size:0.82rem;color:var(--accent-soft);">🎨 Generate an Image</div>
-          <div style="font-size:0.73rem;color:#9ca3af;margin-top:3px;">Uses your active local Diffusers / .safetensors + LoRA checkpoint.</div>
+        <div class="avs-starter-card" onclick="runQuickStarterPrompt('Use World Eye to brief me on live flights, weather, and hazards near my location.')">
+          <div class="avs-starter-kicker" style="color:#fbbf24;">World Eye · OSINT Radar</div>
+          <div class="avs-starter-title">Scan local airspace &amp; weather</div>
+          <div class="avs-starter-desc">Live ADS-B flights, NASA hazards &amp; local forecast.</div>
         </div>
-        <div class="avs-starter-card" onclick="runQuickStarterPrompt('Compose a 12-second chill lo-fi synthwave track.')">
-          <div style="font-weight:700;font-size:0.82rem;color:#fbbf24;">🎵 Compose a Lo-Fi Track</div>
-          <div style="font-size:0.73rem;color:#9ca3af;margin-top:3px;">Uses local ACE-Step / MusicGen / Stable Audio or built-in synth.</div>
+        <div class="avs-starter-card" onclick="runQuickStarterPrompt('Generate an atmospheric image of a minimalist dark glass workstation overlooking a rainy skyline.')">
+          <div class="avs-starter-kicker" style="color:#a78bfa;">Studio · Media Engine</div>
+          <div class="avs-starter-title">Generate concept artwork</div>
+          <div class="avs-starter-desc">Runs your local Diffusers / .safetensors + LoRA stack.</div>
         </div>
       </div>`;
     box.appendChild(stage);
   };
-
   setInterval(() => {
     const mPill = document.getElementById("leo-model-pill");
     const modePill = document.getElementById("leo-mode-pill");

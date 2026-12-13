@@ -145,8 +145,8 @@ except ImportError:
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "10.2.1"
-APP_CODENAME = "Ether"
+APP_VERSION = "11.0.1"
+APP_CODENAME = "Granite"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from avs import platform_bridge as avs_platform
 from avs import toolbox as avs_toolbox
@@ -5380,6 +5380,23 @@ def _build_media_studio_dashboard_summary() -> str:
     except Exception:
         return "image=[available] | music=[available] (use toolbox.media.image/music/models)"
 
+def _build_arvos_host_specs_hint() -> str:
+    try:
+        ram_i = get_system_ram_info() or {}
+        tot_v, _used_v = _get_primary_vram_info()
+        specs = avs_hw.get_cached_static_specs() or {}
+        gpus = specs.get("gpus") if isinstance(specs, dict) else []
+        g_name = str(gpus[0].get("name") or "") if (isinstance(gpus, list) and gpus and isinstance(gpus[0], dict)) else ""
+        return avs_vram_guard.build_host_specs_dashboard_line(
+            gpu_name=g_name,
+            total_vram_gb=float(tot_v or 0.0),
+            total_ram_gb=float(ram_i.get("total_gb") or 0.0),
+            free_ram_gb=float(ram_i.get("free_gb") or ram_i.get("available_gb") or 0.0),
+        )
+    except Exception:
+        return "PC Ward Active"
+
+
 def build_arvos_dashboard_for_turn(user_prompt: str = "") -> str:
     """Builds the ~250-token live ArVOS Dashboard header injected *after* the static KV Core prefix."""
     active_pid = str(WORKSPACE_CFG.get("active_preset") or "everyday_companion").strip()
@@ -5413,6 +5430,7 @@ def build_arvos_dashboard_for_turn(user_prompt: str = "") -> str:
         experimental_custom=bool(WORKSPACE_CFG.get("experimental_custom", False)),
         media_summary=_build_media_studio_dashboard_summary(),
         model_adapter_hint=f"{avs_model_polish.classify_model_family(str(STATE.get('current_model') or ''))} ({avs_model_polish.provider_profile_hints(str(STATE.get('current_model') or ''), str(WORKSPACE_CFG.get('workspace_mode') or 'assistant')).get('arvos_hint', '')})",
+        host_specs_hint=_build_arvos_host_specs_hint(),
     )
 
 
@@ -6914,7 +6932,7 @@ def get_governor_settings(gear: str = "deep", prompt_chars: int = 1200):
         n_ctx = max(8192, req_ctx) if (uncapped and ram_total >= 15.0) else min(8192, req_ctx)
         n_batch = 1024
         gen_threads = max(2, phys_cores)
-        batch_threads = max(2, cpu_count)
+        batch_threads = max(2, cpu_count - 1) if cpu_count >= 4 else max(1, cpu_count)
     else:
         n_ctx = req_ctx
         n_batch = 512
@@ -7145,8 +7163,36 @@ def load_local_model(filename: str, keep_resident: bool = None):
             use_mmap_flag = False if (bool(STATE["gpu_offload"]) and bool(WORKSPACE_CFG.get("vram_first_no_mmap", True))) else (False if (os.cpu_count() or 4) <= 2 else True)
 
             _kv_q_mode = "q8_0" if use_q8_kv else "fp16"
+            _model_tot_gb = avs_vram_guard.get_gguf_total_size_gb(model_path)
+            _mm_gb = 0.0
+            try:
+                _mm_name = str(WORKSPACE_CFG.get("mmproj_model") or "").strip()
+                if _mm_name:
+                    _mm_p = (VISION_MODEL_DIR / Path(_mm_name).name)
+                    if _mm_p.is_file():
+                        _mm_gb = round(_mm_p.stat().st_size / (1024 ** 3), 2)
+            except Exception:
+                _mm_gb = 0.0
+            _ram_live = get_system_ram_info() or {}
+            _free_ram_live = float(_ram_live.get("free_gb") or _ram_live.get("available_gb") or 0.0)
+            tot_vram, used_vram = _get_primary_vram_info() if STATE["gpu_offload"] else (0.0, 0.0)
+            _ward = avs_vram_guard.check_pc_ward_safety(
+                model_size_gb=_model_tot_gb,
+                total_vram_gb=tot_vram,
+                used_vram_mb=used_vram,
+                free_ram_gb=_free_ram_live,
+                n_ctx=int(cfg["n_ctx"]),
+                kv_quant=_kv_q_mode,
+                mmproj_size_gb=_mm_gb,
+                force_override=bool(WORKSPACE_CFG.get("pc_ward_allow_oversize", False)),
+            )
+            STATE["last_pc_ward"] = _ward
+            if _ward.get("blocked"):
+                STATE["last_vram_plan_note"] = _ward["reason"]
+                print(f"[PC WARD BLOCKED] {_ward['reason']}", flush=True)
+                format_predetermined_error("ERR_HARDWARE_BELOW_SPEC", _ward["reason"])
+                raise RuntimeError(_ward["reason"])
             if STATE["gpu_offload"]:
-                tot_vram, used_vram = _get_primary_vram_info()
                 _pf_adv = avs_vram_guard.preflight_vram_kv_advisor(
                     model_path=model_path,
                     n_ctx=int(cfg["n_ctx"]),
@@ -7157,7 +7203,7 @@ def load_local_model(filename: str, keep_resident: bool = None):
                 )
                 STATE["last_vram_preflight"] = _pf_adv
                 plan = avs_vram_guard.build_stepped_offload_plan(
-                    model_size_gb=model_path.stat().st_size / (1024 ** 3),
+                    model_size_gb=_model_tot_gb,
                     total_vram_gb=tot_vram,
                     used_vram_mb=used_vram,
                     n_ctx=int(cfg["n_ctx"]),
@@ -7181,7 +7227,7 @@ def load_local_model(filename: str, keep_resident: bool = None):
             for step_ngl, step_kqv, step_lbl in attempts:
                 set_step(f"Loading {model_path.name} ({step_lbl})...")
                 step_ctx = min(4096, cfg["n_ctx"]) if step_ngl == 0 else cfg["n_ctx"]
-                step_mmap = False if (step_ngl == 0 and STATE["gpu_offload"]) else use_mmap_flag
+                step_mmap = True if step_ngl == 0 else use_mmap_flag
                 llama_kwargs = dict(
                     model_path=str(model_path),
                     n_ctx=step_ctx,
@@ -7537,6 +7583,9 @@ def download_worker(repo_id: str, filename: str):
             total_bytes = int(raw_len) if str(raw_len).isdigit() else 0
             total_mb = round(total_bytes / (1024 * 1024), 1)
             STATE["download"]["total_mb"] = total_mb
+            _dchk = avs_vram_guard.check_disk_headroom(MODEL_DIR, total_bytes)
+            if not _dchk.get("ok"):
+                raise RuntimeError(_dchk["message"])
             downloaded = 0
             last_log_t = 0.0
             with open(temp_path, "wb") as f:
@@ -10061,6 +10110,7 @@ async def lan_guard(request: Request, call_next):
                 "/", "/logo.svg", "/emblem.svg", "/manifest.webmanifest", "/health/live", "/heartbeat", "/api/auth/token",
                 "/api/strongbox/status", "/api/strongbox/login", "/api/strongbox/recover",
                 "/api/strongbox/inspect_vault",
+                "/api/wmw/plug",
             }
             _is_open = (_p_req in _sb_open_paths) or _p_req in ("/windshield", "/api/ui/shells") or _p_req.startswith("/avs_ui/") or _p_req.startswith("/custom_ui/") or _p_req.startswith("/static/")
             if not _is_open:
@@ -10694,6 +10744,20 @@ def api_terminal_exec(payload: dict):
             "🪶 [VIEW-SOURCE VERIFIED] You actually popped the hood and grabbed the real key.\n"
             "Go drink water, check your VRAM temps, and respect the feathers.\n"
             "Fang was here."
+        )}
+    if cmd in ("/bopit", "/forkit", "/roost", "/ptero"):
+        if arg.lower() == "reset":
+            return {"ok": True, "reset_eggs": True, "output": "🪶 [EASTER EGG TRACKER] Achievement progress cleared (0/4). Happy hunting!"}
+        _b_tok = arg.strip().upper()
+        if not _b_tok or hashlib.sha256(_b_tok.encode("utf-8")).hexdigest() != "c1703ad404b92e4f4bf6632d4e99142b5fdc5de60d7adf32e4d1b4124e121efc":
+            return {"ok": True, "output": "🎛️ Hack it. Mod it. Fork it! — No freebies though: pop open avs/kernel.py (or ask your AI to call toolbox.help('bopit')) and run: /bopit <key>"}
+        return {"ok": True, "ascii_art": avs_kernel.BOPIT_PTERO_ASCII, "easter_egg": "bopit", "output": (
+            "🎛️ [SECRET BONUS EGG ★ 5/4 — HACK IT, MOD IT, FORK IT!]\n"
+            "You popped the Python hood (or sent your AI spelunking into ArVOS).\n"
+            "AetherVault Studio is MIT-licensed to be the open source of open source for\n"
+            "local LLMs, tinkerers, and the Hugging Face community — build custom_tools/,\n"
+            "wire your own WMW in custom_ui/, or spin up MYOF/ and make it yours!\n"
+            "v^v^  Fang was here."
         )}
     if cmd in ("/wings", "/gauntlet", "/selftest"):
         a_low = arg.lower()
@@ -11497,46 +11561,7 @@ def api_select_media_models(payload: dict):
         "active_music_model": WORKSPACE_CFG.get("active_music_model", ""),
     }
 
-@app.get("/api/custom_tools")
-def api_list_custom_tools(reload: int = 1):
-    rt = _get_plugin_runtime()
-    if reload or not rt.manifest:
-        plugins = reload_custom_tools()
-    else:
-        rt.sync_if_changed()
-        plugins = rt.manifest
-    return {"ok": True, "plugins": plugins, "counts": rt.summary_counts()}
-
-@app.post("/api/custom_tools/{plugin_name}/toggle")
-def api_toggle_custom_tool(plugin_name: str, payload: dict):
-    entry = _get_plugin_runtime().set_plugin_enabled(plugin_name, bool(payload.get("enabled", True)))
-    return {"ok": "error" not in entry or entry.get("ok", False), "plugin": entry, "counts": _get_plugin_runtime().summary_counts()}
-
-@app.get("/api/custom_tools/{plugin_name}/config")
-def api_get_custom_tool_config(plugin_name: str):
-    rt = _get_plugin_runtime()
-    if plugin_name not in rt.manifest:
-        reload_custom_tools()
-    entry = rt.manifest.get(plugin_name)
-    if not entry:
-        raise HTTPException(404, f"Plugin '{plugin_name}' not found.")
-    return {
-        "ok": True,
-        "plugin": plugin_name,
-        "schema": entry.get("config_schema") or [],
-        "values": rt.get_plugin_config(plugin_name, mask_secrets=True),
-    }
-
-@app.post("/api/custom_tools/{plugin_name}/config")
-def api_save_custom_tool_config(plugin_name: str, payload: dict):
-    rt = _get_plugin_runtime()
-    if plugin_name not in rt.manifest:
-        reload_custom_tools()
-    if plugin_name not in rt.manifest:
-        raise HTTPException(404, f"Plugin '{plugin_name}' not found.")
-    vals = payload.get("values") if isinstance(payload.get("values"), dict) else payload
-    masked = rt.save_plugin_config(plugin_name, vals)
-    return {"ok": True, "plugin": plugin_name, "values": masked}
+# /api/custom_tools/* routes mounted via modular avs/routers/plugin_routes.py (Router #13)
 
 def _resolve_custom_tool_file(plugin_name: str) -> Optional[Path]:
     """Resolves a Python or Polyglot custom tool file safely inside CUSTOM_TOOLS_DIR."""
@@ -11564,196 +11589,7 @@ def _resolve_custom_tool_file(plugin_name: str) -> Optional[Path]:
     return None
 
 
-@app.post("/api/custom_tools/{plugin_name}/test")
-def api_test_custom_tool(plugin_name: str):
-    target = _resolve_custom_tool_file(plugin_name)
-    if target is None:
-        return {"ok": False, "file": plugin_name, "error": f"Plugin file for '{plugin_name}' not found."}
-    if target.suffix.lower() == ".py":
-        return avs_tool_sdk.verify_plugin_file(target, timeout_sec=20.0)
-    hdr = avs_tool_sdk.parse_polyglot_header(target)
-    if not hdr:
-        return {"ok": False, "file": target.name, "error": f"Missing or invalid AVS_TOOL_START JSON header in '{target.name}'."}
-    argv = avs_tool_sdk.resolve_polyglot_interpreter(target, preferred=str(hdr.get("interpreter") or ""))
-    sh_rep = avs_script_shield.scan_asset_file(target, asset_kind="tool", base_dir=BASE_DIR)
-    if not argv:
-        return {"ok": False, "file": target.name, "error": f"Interpreter not found on PATH for '{target.name}'."}
-    if sh_rep.get("quarantined"):
-        return {"ok": False, "file": target.name, "error": f"Quarantined by Aries Script Shield ({sh_rep.get('risk_level')} risk)."}
-    return {
-        "ok": True,
-        "file": target.name,
-        "output": f"PASS (Polyglot {hdr.get('interpreter') or target.suffix.lstrip('.')}) · Tag: @{hdr.get('tag') or target.stem} · Shield: {sh_rep.get('risk_level')}",
-    }
-
-@app.post("/api/custom_tools/create")
-def api_create_custom_tool(payload: dict):
-    msg = create_and_verify_custom_tool(
-        str(payload.get("name") or ""),
-        str(payload.get("code") or ""),
-        str(payload.get("test_code") or ""),
-    )
-    ok_flag = ("PASSED Aries Script Shield" in msg) or ("PASSED sandbox test" in msg)
-    return {"ok": ok_flag, "message": msg, "plugins": CUSTOM_PLUGINS_MANIFEST}
-
-
-@app.get("/api/themes")
-def api_list_themes(reload: int = 1):
-    tm = _get_theme_manager()
-    if reload:
-        tm.reload()
-    else:
-        tm.sync_if_changed()
-    items = tm.list_public()
-    return {
-        "ok": True,
-        "themes": items,
-        "errors": dict(tm.errors),
-        "custom_dir": str(tm.custom_dir),
-    }
-
-
-@app.post("/api/themes/export")
-def api_export_custom_theme(payload: dict):
-    tm = _get_theme_manager()
-    p = payload or {}
-    name = str(p.get("name") or "").strip()
-    if not name:
-        return {"ok": False, "error": "Please enter a theme name."}
-    colors = p.get("colors") if isinstance(p.get("colors"), dict) else dict(WORKSPACE_CFG.get("theme_colors") or THEME_PRESETS_BACKEND["aether_violet"])
-    try:
-        return tm.export_custom_theme(
-            name=name,
-            colors=colors,
-            tagline=str(p.get("tagline") or "Custom theme exported from AetherVault Studio"),
-            author=str(p.get("author") or WORKSPACE_CFG.get("user_name") or "Local Creator"),
-            icon=str(p.get("icon") or "🎨"),
-            custom_css=str(p.get("custom_css") or ""),
-            theme_id=str(p.get("id") or ""),
-            preview_gradient=str(p.get("preview_gradient") or ""),
-            preview_text_color=str(p.get("preview_text_color") or ""),
-            preview_border=str(p.get("preview_border") or ""),
-            window_shape=str(p.get("window_shape") or "editorial_pill"),
-            chat_layout=str(p.get("chat_layout") or "editorial"),
-            svg_backdrop_markup=str(p.get("svg_backdrop_markup") or ""),
-        )
-    except Exception as exc:
-        return {"ok": False, "error": str(exc)}
-
-
-@app.delete("/api/themes/{theme_id}")
-def api_delete_custom_theme(theme_id: str):
-    return _get_theme_manager().delete_custom_theme(theme_id)
-
-
-@app.get("/api/aocc")
-def api_get_aocc_guide():
-    aocc_p = CODE_DIR / "AOCC.md"
-    txt = aocc_p.read_text(encoding="utf-8", errors="replace") if aocc_p.exists() else ""
-    return {"ok": bool(txt), "license": "MIT", "path": "AOCC.md", "content": txt}
-
-
-@app.get("/api/modes")
-def api_list_modes(reload: int = 1):
-    mm = _get_mode_manager()
-    if reload:
-        mm.reload()
-    else:
-        mm.sync_if_changed()
-    return {
-        "ok": True,
-        "active": WORKSPACE_CFG.get("workspace_mode", "assistant"),
-        "modes": mm.list_public(),
-        "errors": dict(mm.errors),
-        "custom_dir": str(mm.custom_dir),
-    }
-
-
-@app.post("/api/modes/save")
-def api_save_custom_mode(payload: dict):
-    try:
-        return _get_mode_manager().save_custom_mode(payload or {})
-    except Exception as exc:
-        return {"ok": False, "error": str(exc)}
-
-
-@app.delete("/api/modes/{mode_id}")
-def api_delete_custom_mode(mode_id: str):
-    res = _get_mode_manager().delete_custom_mode(mode_id)
-    if res.get("ok") and WORKSPACE_CFG.get("workspace_mode") == res.get("deleted"):
-        WORKSPACE_CFG["workspace_mode"] = "assistant"
-        STATE["workspace_mode"] = "assistant"
-        save_workspace_config(WORKSPACE_CFG)
-    return res
-
-
-@app.post("/api/custom_tools/{plugin_name}/shield")
-def api_shield_custom_tool(plugin_name: str, payload: Optional[dict] = Body(default=None)):
-    p = payload or {}
-    rt = _get_plugin_runtime()
-    rt.sync_if_changed()
-    entry = rt.manifest.get(plugin_name) or {}
-    fname = str(entry.get("file") or "")
-    target = (CUSTOM_TOOLS_DIR / fname).resolve() if fname else (CUSTOM_TOOLS_DIR / f"{re.sub(r'[^a-zA-Z0-9_]', '_', plugin_name).strip('_')}.py").resolve()
-    if CUSTOM_TOOLS_DIR.resolve() not in target.parents or not target.exists():
-        return {"ok": False, "error": f"Script for '{plugin_name}' not found."}
-    rep = avs_script_shield.scan_asset_file(target, asset_kind="tool", base_dir=BASE_DIR)
-    out = {"ok": True, "shield": rep}
-    if bool(p.get("virustotal", False)):
-        vt_key = str(_read_service_secrets_from_vault().get("virustotal_api_key") or "").strip()
-        out["virustotal"] = avs_script_shield.check_virustotal_hash(
-            target, api_key=vt_key, base_dir=BASE_DIR, offline_mode=bool(STATE.get("offline_mode"))
-        )
-    if bool(p.get("av_handoff", False)):
-        custom_av = str(WORKSPACE_CFG.get("custom_av_scanner_path") or "").strip()
-        out["av_handoff"] = avs_script_shield.dispatch_local_av_handoff(target, custom_av_path=custom_av, launch_gui=True)
-    return out
-
-
-@app.post("/api/custom_tools/{plugin_name}/trust")
-def api_trust_custom_tool(plugin_name: str, payload: Optional[dict] = Body(default=None)):
-    p = payload or {}
-    rt = _get_plugin_runtime()
-    entry = rt.manifest.get(plugin_name) or {}
-    fname = str(entry.get("file") or f"{re.sub(r'[^a-zA-Z0-9_]', '_', plugin_name).strip('_')}.py")
-    target = (CUSTOM_TOOLS_DIR / fname).resolve()
-    if CUSTOM_TOOLS_DIR.resolve() not in target.parents or not target.exists():
-        return {"ok": False, "error": f"Script '{fname}' not found."}
-    if bool(p.get("approve", True)):
-        res = avs_script_shield.approve_script_hash(BASE_DIR, target, note=str(p.get("note") or "Approved via Toolbox UI"))
-    else:
-        res = avs_script_shield.revoke_script_hash(BASE_DIR, fname)
-    plugins = reload_custom_tools()
-    return {**res, "plugins": plugins}
-
-
-@app.post("/api/custom_tools/{plugin_name}/install_deps")
-def api_install_plugin_deps(plugin_name: str):
-    rt = _get_plugin_runtime()
-    entry = rt.manifest.get(plugin_name) or {}
-    pkgs = list(entry.get("missing_deps") or entry.get("pip_requires") or [])
-    safe_pkgs = [re.sub(r"[^a-zA-Z0-9_.\-\[\]>=<]", "", str(x)).strip() for x in pkgs if str(x).strip()]
-    if not safe_pkgs:
-        return {"ok": True, "message": "All declared PIP_REQUIRES dependencies are already installed."}
-    if STATE.get("offline_mode"):
-        return {"ok": False, "error": "Offline Mode is ON — disable Offline Mode to pip install dependencies."}
-    try:
-        pip_env = os.environ.copy()
-        pip_cache = TEMP_SESSION_DIR / "pip_cache"
-        pip_cache.mkdir(parents=True, exist_ok=True)
-        pip_env["PIP_CACHE_DIR"] = str(pip_cache)
-        proc = subprocess.run([sys.executable, "-m", "pip", "install"] + safe_pkgs, env=pip_env, capture_output=True, text=True, timeout=180)
-        ok_p = (proc.returncode == 0)
-        plugins = reload_custom_tools()
-        return {
-            "ok": ok_p,
-            "packages": safe_pkgs,
-            "message": f"Installed {', '.join(safe_pkgs)}" if ok_p else f"pip exited {proc.returncode}: {(proc.stderr or proc.stdout)[-400:]}",
-            "plugins": plugins,
-        }
-    except Exception as exc:
-        return {"ok": False, "error": str(exc)}
-
+# /api/themes/*, /api/modes/*, /api/aocc & /api/custom_tools/* mounted via modular Routers #12 & #13
 
 @app.post("/api/shield/scan_all")
 def api_shield_scan_all(payload: Optional[dict] = Body(default=None)):
@@ -12143,78 +11979,7 @@ def api_get_xray_snapshot():
     }
 
 
-@app.get("/api/custom_tools/{plugin_name}/source")
-def api_get_custom_tool_source(plugin_name: str):
-    target = _resolve_custom_tool_file(plugin_name)
-    if target is None:
-        raise HTTPException(404, f"Plugin file for '{plugin_name}' not found.")
-    return {"ok": True, "name": target.stem, "file": target.name, "code": target.read_text(encoding="utf-8", errors="replace")}
-
-
-@app.post("/api/custom_tools/save")
-def api_save_custom_tool_source(payload: dict):
-    p = payload or {}
-    raw_in = str(p.get("name") or "").strip()
-    ext = ".py"
-    allowed_exts = (".py",) + tuple(avs_tool_sdk.POLYGLOT_EXT_DEFAULTS.keys())
-    for cand_ext in allowed_exts:
-        if raw_in.lower().endswith(cand_ext):
-            ext = cand_ext
-            raw_in = raw_in[:-len(cand_ext)]
-            break
-    safe = re.sub(r"[^a-zA-Z0-9_]", "_", raw_in).strip("_").lower()
-    code = str(p.get("code") or "")
-    if not safe or safe.startswith("_"):
-        return {"ok": False, "error": "Plugin filename must start with a letter or digit (cannot start with '_')."}
-    if not code.strip():
-        return {"ok": False, "error": "Plugin code cannot be empty."}
-    CUSTOM_TOOLS_DIR.mkdir(parents=True, exist_ok=True)
-    target = (CUSTOM_TOOLS_DIR / f"{safe}{ext}").resolve()
-    if CUSTOM_TOOLS_DIR.resolve() not in target.parents:
-        return {"ok": False, "error": "Invalid target path."}
-    tmp_test = (TEMP_SESSION_DIR / f"forge_verify_{safe}{ext}").resolve()
-    TEMP_SESSION_DIR.mkdir(parents=True, exist_ok=True)
-    try:
-        tmp_test.write_text(code, encoding="utf-8", newline="\n")
-        sh_rep = avs_script_shield.scan_asset_file(tmp_test, asset_kind="tool", base_dir=BASE_DIR)
-        if sh_rep.get("risk_level") == "CRITICAL":
-            f_lines = "; ".join(f"L{x['line']}: {x['message']}" for x in (sh_rep.get("findings") or [])[:4])
-            record_unified_error("script_shield", f"Blocked {safe}{ext}: {f_lines}", code="ERR-21", title="Aries Script Shield Blocked CRITICAL Script", fix="Inspect the flagged lines before saving or trusting.")
-            return {"ok": False, "error": f"Blocked by Aries Script Shield (CRITICAL risk — 0 live files touched): {f_lines}", "shield": sh_rep}
-        if ext == ".py":
-            ver = avs_tool_sdk.verify_plugin_file(tmp_test, timeout_sec=20.0)
-        else:
-            hdr = avs_tool_sdk.parse_polyglot_header(tmp_test)
-            ver = {"ok": bool(hdr), "output": f"Polyglot {ext} header + Shield ({sh_rep.get('risk_level')}) verified!" if hdr else "", "error": "" if hdr else "Missing AVS_TOOL_START JSON header."}
-    finally:
-        try:
-            tmp_test.unlink(missing_ok=True)
-        except Exception:
-            pass
-    if not ver.get("ok") and not bool(p.get("allow_draft", False)):
-        return {"ok": False, "error": ver.get("error") or "Sandbox verification failed.", "verify": ver}
-    _atomic_write_text(target, code)
-    plugins = reload_custom_tools()
-    return {
-        "ok": True,
-        "name": safe,
-        "file": target.name,
-        "verify": ver,
-        "shield": sh_rep,
-        "plugins": plugins,
-        "counts": _get_plugin_runtime().summary_counts(),
-    }
-
-
-@app.delete("/api/custom_tools/{plugin_name}")
-def api_delete_custom_tool_file(plugin_name: str):
-    target = _resolve_custom_tool_file(plugin_name)
-    if target is None or target.name.startswith("_"):
-        return {"ok": False, "error": f"Plugin '{plugin_name}' not found or protected."}
-    deleted_name = target.name
-    target.unlink()
-    plugins = reload_custom_tools()
-    return {"ok": True, "deleted": deleted_name, "plugins": plugins, "counts": _get_plugin_runtime().summary_counts()}
+# /api/custom_tools source/save/delete routes mounted via modular avs/routers/plugin_routes.py (Router #13)
 
 @app.get("/v1/models")
 def openai_v1_models():
@@ -15625,6 +15390,10 @@ def api_download_specialist_model(payload: dict):
     l_res = local_dir.resolve()
     if l_res != t_res and t_res not in l_res.parents:
         return {"ok": False, "error": "Blocked target directory escape."}
+    _spec_est_bytes = (512 * 1024 * 1024) if mtype in ("lora", "voice") else (3 * 1024 * 1024 * 1024)
+    _spec_disk = avs_vram_guard.check_disk_headroom(target_root, _spec_est_bytes)
+    if not _spec_disk.get("ok"):
+        return {"ok": False, "error": _spec_disk["message"]}
 
     def _dl_specialist():
         try:
@@ -16885,6 +16654,9 @@ def _resolve_custom_ui_root() -> Path:
     return CODE_DIR / "custom_ui"
 
 
+
+# /api/wmw/plug mounted via modular avs/routers/plugin_routes.py (Router #13)
+
 @app.get("/api/ui/shells")
 def api_list_ui_shells(include_templates: bool = False):
     active = avs_project_meta.get_ui_shell()
@@ -17248,212 +17020,7 @@ def _is_local_request(request: Request = None) -> bool:
     ip = str(request.client.host or "").strip().strip("[]").replace("::ffff:", "")
     return ip in ("127.0.0.1", "::1", "localhost", "testclient", "")
 
-@app.get("/api/cloud_files/roots")
-def api_cloud_files_roots(request: Request):
-    is_loc = _is_local_request(request)
-    vc = WORKSPACE_CFG.get("vault_cloud") or {}
-    return {
-        "ok": True, "enabled": bool(vc.get("enabled", True)), "is_local_client": is_loc,
-        "computer_wide_explorer": bool(vc.get("computer_wide_explorer", True)),
-        "share_pc_drives_on_lan": bool(vc.get("share_pc_drives_on_lan", False)),
-        "roots": _get_effective_cloud_roots(is_local_client=is_loc),
-        "dlna": DLNA_SERVER.status(), "lan_url": f"http://{get_local_lan_ip()}:{SERVER_PORT}",
-    }
-
-@app.post("/api/cloud_files/roots/add")
-def api_cloud_files_add_root(payload: dict):
-    raw_p = str(payload.get("path") or "").strip()
-    if not raw_p:
-        return {"ok": False, "error": "Provide a folder path."}
-    p = Path(raw_p).expanduser()
-    if not p.exists() or not p.is_dir():
-        return {"ok": False, "error": f"Folder not found: '{raw_p}'"}
-    vc = WORKSPACE_CFG.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "AetherVault Media", "custom_roots": []})
-    c_roots = list(vc.get("custom_roots") or [])
-    rid = re.sub(r"[^a-zA-Z0-9_-]", "_", p.name.lower()).strip("_") or f"drive_{int(time.time())}"
-    if any(r.get("id") == rid for r in c_roots):
-        rid = f"{rid}_{int(time.time()) % 1000}"
-    c_roots.append({
-        "id": rid,
-        "label": str(payload.get("label") or p.name or raw_p)[:48],
-        "icon": str(payload.get("icon") or "💾"),
-        "path": str(p.resolve()),
-        "cloud": bool(payload.get("cloud", True)),
-        "dlna": bool(payload.get("dlna", True)),
-    })
-    vc["custom_roots"] = c_roots
-    save_workspace_config(WORKSPACE_CFG)
-    return {"ok": True, "roots": _get_effective_cloud_roots(is_local_client=True)}
-
-@app.post("/api/cloud_files/roots/toggle")
-def api_cloud_files_toggle_root(payload: dict):
-    rid = str(payload.get("id") or "").strip()
-    vc = WORKSPACE_CFG.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "AetherVault Media", "custom_roots": []})
-    for r in (vc.get("custom_roots") or []):
-        if r.get("id") == rid:
-            if "cloud" in payload:
-                r["cloud"] = bool(payload["cloud"])
-            if "dlna" in payload:
-                r["dlna"] = bool(payload["dlna"])
-    save_workspace_config(WORKSPACE_CFG)
-    return {"ok": True, "roots": _get_effective_cloud_roots(is_local_client=True)}
-
-@app.post("/api/cloud_files/roots/remove")
-def api_cloud_files_remove_root(payload: dict):
-    rid = str(payload.get("id") or "").strip()
-    vc = WORKSPACE_CFG.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "AetherVault Media", "custom_roots": []})
-    vc["custom_roots"] = [r for r in (vc.get("custom_roots") or []) if r.get("id") != rid]
-    save_workspace_config(WORKSPACE_CFG)
-    return {"ok": True, "roots": _get_effective_cloud_roots(is_local_client=True)}
-
-@app.get("/api/cloud_files/list")
-def api_cloud_files_list(request: Request, root_id: str = "vault_files", path: str = "", search: str = "", kind: str = "all", sort_by: str = "name", sort_dir: str = "asc"):
-    if not bool((WORKSPACE_CFG.get("vault_cloud") or {}).get("enabled", True)):
-        return {"ok": False, "error": "Vault Cloud File Server is toggled OFF."}
-    return avs_cloud_files.list_directory(
-        BASE_DIR, WORKSPACE_CFG, root_id=root_id, rel_path=path,
-        search=search, kind_filter=kind, is_local_client=_is_local_request(request),
-        sort_by=sort_by, sort_dir=sort_dir,
-    )
-
-
-@app.post("/api/cloud_files/save_text")
-def api_cloud_files_save_text(request: Request, payload: dict):
-    """Saves inline text/code edits made inside the Modular Multimedia Explorer (Anti-Ouroboros & LAN protected)."""
-    root_id = str(payload.get("root_id") or "vault_files")
-    rel = str(payload.get("rel_path") or "")
-    content = str(payload.get("content") or "")
-    res = avs_cloud_files.save_text_file(
-        BASE_DIR, WORKSPACE_CFG, root_id, rel, content,
-        protected_core=PROTECTED_CORE_FILES, is_local_client=_is_local_request(request),
-    )
-    if res.get("ok") and root_id == "priority_pdfs":
-        sync_priority_files(force=True)
-    return res
-
-@app.post("/api/cloud_files/mkdir")
-def api_cloud_files_mkdir(request: Request, payload: dict):
-    root_id = str(payload.get("root_id") or "vault_files")
-    rel = str(payload.get("rel_path") or "")
-    folder_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", str(payload.get("name") or "").strip()).strip(" .")
-    if not folder_name:
-        return {"ok": False, "error": "Folder name required."}
-    _, target, err = _resolve_effective_cloud_path(root_id, f"{rel}/{folder_name}".strip("/"), is_local_client=_is_local_request(request))
-    if err or not target:
-        return {"ok": False, "error": err or "Invalid path"}
-    target.mkdir(parents=True, exist_ok=True)
-    return {"ok": True, "path": str(target)}
-
-@app.post("/api/cloud_files/rename")
-def api_cloud_files_rename(request: Request, payload: dict):
-    is_loc = _is_local_request(request)
-    root_id = str(payload.get("root_id") or "vault_files")
-    rel = str(payload.get("rel_path") or "")
-    new_name = Path(str(payload.get("new_name") or "").strip()).name
-    if not new_name:
-        return {"ok": False, "error": "New name required."}
-    root_obj, target, err = _resolve_effective_cloud_path(root_id, rel, is_local_client=is_loc)
-    if root_obj and root_obj.get("computer_wide") and not is_loc:
-        return {"ok": False, "error": "Renaming computer-wide files is restricted to localhost."}
-    if err or not target or not target.exists():
-        return {"ok": False, "error": err or "File not found"}
-    dst = target.with_name(new_name)
-    target.rename(dst)
-    if root_id == "priority_pdfs":
-        sync_priority_files(force=True)
-    return {"ok": True, "new_name": new_name}
-
-@app.post("/api/cloud_files/delete")
-def api_cloud_files_delete(request: Request, payload: dict):
-    is_loc = _is_local_request(request)
-    root_id = str(payload.get("root_id") or "vault_files")
-    rel = str(payload.get("rel_path") or "")
-    root_obj, target, err = _resolve_effective_cloud_path(root_id, rel, is_local_client=is_loc)
-    if root_obj and root_obj.get("computer_wide") and not is_loc:
-        return {"ok": False, "error": "Deleting computer-wide files is restricted to localhost."}
-    if err or not target or not target.exists():
-        return {"ok": False, "error": err or "File not found"}
-    res = avs_fs_ops.trash_path(str(target), BASE_DIR, PROTECTED_CORE_FILES)
-    if root_id == "priority_pdfs":
-        sync_priority_files(force=True)
-    return res
-
-@app.post("/api/cloud_files/upload")
-async def api_cloud_files_upload(request: Request, root_id: str = "vault_files", rel_path: str = "", file: UploadFile = File(...)):
-    _, parent_dir, err = _resolve_effective_cloud_path(root_id, rel_path, is_local_client=_is_local_request(request))
-    if err or not parent_dir:
-        raise HTTPException(400, err or "Invalid destination")
-    parent_dir.mkdir(parents=True, exist_ok=True)
-    safe_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", Path(file.filename or f"upload_{int(time.time())}").name).strip(" .")
-    dest = (parent_dir / safe_name).resolve()
-    if parent_dir.resolve() not in dest.parents:
-        raise HTTPException(400, "Invalid filename")
-    written = 0
-    with open(dest, "wb") as out_f:
-        while True:
-            chunk = await file.read(512 * 1024)
-            if not chunk:
-                break
-            out_f.write(chunk)
-            written += len(chunk)
-    if root_id == "priority_pdfs":
-        sync_priority_files(force=True)
-    return {"ok": True, "filename": safe_name, "bytes": written}
-
-@app.post("/api/cloud_files/to_lore")
-def api_cloud_files_to_lore(request: Request, payload: dict):
-    root_id = str(payload.get("root_id") or "vault_files")
-    rel = str(payload.get("rel_path") or "")
-    mode = "core" if str(payload.get("mode") or "lore").lower() == "core" else "lore"
-    _, src, err = _resolve_effective_cloud_path(root_id, rel, is_local_client=_is_local_request(request))
-    if err or not src or not src.is_file():
-        return {"ok": False, "error": err or "File not found"}
-    if src.suffix.lower() not in avs_cloud_files.LORE_EXTS:
-        return {"ok": False, "error": "Only .pdf, .md, and .txt files can be pinned to Core/Lore."}
-    if root_id != "priority_pdfs":
-        dest = PDF_DIR / src.name
-        shutil.copy2(src, dest)
-        rel_pdf = src.name
-    else:
-        rel_pdf = src.relative_to(PDF_DIR.resolve()).as_posix()
-    sync_priority_files(force=True)
-    with get_db() as conn:
-        conn.execute("UPDATE priority_pdfs SET file_mode = ?, manual_override = 1 WHERE filename = ?", (mode, rel_pdf))
-        conn.commit()
-    sync_priority_files(force=True)
-    return {"ok": True, "filename": rel_pdf, "mode": mode}
-
-@app.get("/cloud/stream/{root_id}/{rel_path:path}")
-def stream_cloud_file(root_id: str, rel_path: str, request: Request, download: int = 0):
-    _, target, err = _resolve_effective_cloud_path(root_id, rel_path, is_local_client=_is_local_request(request))
-    if err or not target or not target.is_file():
-        raise HTTPException(404, err or "File not found")
-    file_size = target.stat().st_size
-    mime = avs_cloud_files.guess_mime(target)
-    headers = {"Accept-Ranges": "bytes", "Cache-Control": "no-cache"}
-    if download:
-        headers["Content-Disposition"] = f'attachment; filename="{target.name}"'
-    range_hdr = request.headers.get("range") or request.headers.get("Range") or ""
-    if range_hdr:
-        rng = avs_cloud_files.parse_byte_range(range_hdr, file_size)
-        if rng is None:
-            raise HTTPException(416, "Requested Range Not Satisfiable")
-        start, end = rng
-        headers["Content-Range"] = f"bytes {start}-{end}/{file_size}"
-        headers["Content-Length"] = str((end - start) + 1)
-        return StreamingResponse(avs_cloud_files.iter_file_range(target, start, end), status_code=206, media_type=mime, headers=headers)
-    headers["Content-Length"] = str(file_size)
-    return StreamingResponse(avs_cloud_files.iter_file_range(target, 0, max(0, file_size - 1)), status_code=200, media_type=mime, headers=headers)
-
-@app.get("/cloud/playlist.m3u")
-def serve_cloud_m3u(root_id: str = ""):
-    base_u = f"http://{get_local_lan_ip()}:{SERVER_PORT}"
-    body = avs_cloud_files.build_m3u_playlist(BASE_DIR, WORKSPACE_CFG, base_u, root_id=root_id)
-    return StreamingResponse(
-        io.BytesIO(body.encode("utf-8")),
-        media_type="audio/x-mpegurl; charset=utf-8",
-        headers={"Content-Disposition": 'inline; filename="AetherVault_Media.m3u"'},
-    )
+# /api/cloud_files/* & /cloud/stream/* mounted via modular avs/routers/explorer_routes.py (Router #11)
 
 @app.get("/api/dlna/status")
 def api_dlna_status():
@@ -18149,25 +17716,7 @@ def _apply_cloud_file_as_asset(payload: dict, is_local: bool = True) -> dict:
     return {"ok": True, "kind": kind, "url": url, "config": dict(WORKSPACE_CFG), "message": f"Applied '{target.name}' as lossless {kind.title()}!"}
 
 
-@app.post("/api/cloud_files/set_as_asset")
-def api_cloud_files_set_as_asset(request: Request, payload: dict):
-    return _apply_cloud_file_as_asset(payload, is_local=_is_local_request(request))
-
-
-@app.post("/api/cloud_files/reveal")
-def api_cloud_files_reveal(request: Request, payload: dict):
-    if HEADLESS_MODE:
-        return {"ok": False, "error": "Open in File Explorer is disabled in Headless Server-Rack Mode."}
-    if not _is_local_request(request):
-        return {"ok": False, "error": "Open in File Explorer is only available on the host PC."}
-    root_id = str(payload.get("root_id") or "vault_files").strip()
-    rel_path = str(payload.get("rel_path") or "").strip()
-    _, target, err = _resolve_effective_cloud_path(root_id, rel_path, is_local_client=True)
-    if err or not target or not target.exists():
-        return {"ok": False, "error": err or "Path not found."}
-    ok, msg = avs_platform.reveal_in_file_explorer(str(target))
-    return {"ok": ok, "message": msg, "path": str(target)}
-
+# /api/cloud_files/set_as_asset & /reveal mounted via modular avs/routers/explorer_routes.py (Router #11)
 
 @app.post("/api/web_search/download_media")
 def api_web_search_download_media(request: Request, payload: dict):
@@ -18568,6 +18117,28 @@ _MOUNTED_ROUTERS = avs_routers.mount_all_routers(app, {
     "atomic_write_text": _atomic_write_text,
     "build_gpu_vulkan_diagnostics": _build_gpu_vulkan_diagnostics,
     "temp_session_dir": TEMP_SESSION_DIR,
+    "pdf_dir": PDF_DIR,
+    "code_dir": CODE_DIR,
+    "custom_tools_dir": CUSTOM_TOOLS_DIR,
+    "protected_core_files": PROTECTED_CORE_FILES,
+    "is_local_request": _is_local_request,
+    "get_effective_cloud_roots": _get_effective_cloud_roots,
+    "resolve_effective_cloud_path": _resolve_effective_cloud_path,
+    "sync_priority_files": sync_priority_files,
+    "get_db": get_db,
+    "dlna_server": DLNA_SERVER,
+    "get_local_lan_ip": get_local_lan_ip,
+    "apply_cloud_file_as_asset": _apply_cloud_file_as_asset,
+    "headless_mode": HEADLESS_MODE,
+    "theme_presets_backend": THEME_PRESETS_BACKEND,
+    "get_theme_manager": _get_theme_manager,
+    "get_mode_manager": _get_mode_manager,
+    "get_plugin_runtime": _get_plugin_runtime,
+    "reload_custom_tools": reload_custom_tools,
+    "resolve_custom_tool_file": _resolve_custom_tool_file,
+    "create_and_verify_custom_tool": create_and_verify_custom_tool,
+    "read_service_secrets": _read_service_secrets_from_vault,
+    "get_mounted_routers": lambda: globals().get("_MOUNTED_ROUTERS", []),
 })
 
 

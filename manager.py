@@ -94,7 +94,7 @@ OTA_TEXT_EXTS = {
 OTA_ROOT_FILES = {
     "assistant_server.py", "ui_studio.html", "aethervault_logo.svg", "release_emblem.svg",
     "AetherVault_Studio_Manual.pdf", "README.md", "MYOF_MANUAL.md", "DEVELOPER_GUIDE.md", "AOCC.md",
-    "manifest.json", "manifest.sig", "requirements.lock.txt", ".gitattributes", ".gitignore",
+    "manifest.json", "manifest.sig", "requirements.lock.txt", "LICENSE", "llms.txt", ".gitattributes", ".gitignore",
     "AGENTS.md", "ARCHITECTURE.md", "SECURITY.md", "Launch.bat", "Launch.sh", "manager.py",
 }
 OTA_SHIPPED_CUSTOM = {
@@ -202,7 +202,7 @@ def detect_module_versions(base_dir: Optional[Path] = None) -> Dict[str, str]:
         "project_name": "AetherVault Studio",
         "avs_runtime": detect_runtime_version(),
         "codename": detect_runtime_codename(),
-        "arvos": "1.0.0",
+        "arvos": "1.1.0",
         "windshield": "1.0.0",
         "specpulse": "2.0.0",
         "ui_shell": "windshield",
@@ -738,8 +738,9 @@ def sync_from_github_ota(
                         continue
                     if rel in FROZEN_BOOTSTRAP_FILES and (ROOT_DIR / rel).exists() and not include_bootstrap:
                         continue
-                    if rel == "avs/project_meta.py" and _detect_myof_fork_meta(ROOT_DIR).get("is_fork"):
-                        continue
+                    if _detect_myof_fork_meta(ROOT_DIR).get("is_fork"):
+                        if (rel == "avs/project_meta.py" or rel.startswith(("custom_ui/", "custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "presets/"))) and (ROOT_DIR / rel).exists():
+                            continue
                     staged[rel] = zf.read(member)
         else:
             log_fn(f"[BOOTSTRAP] Zipball HTTP {st_z}; trying manifest.json direct fetch...")
@@ -2457,6 +2458,14 @@ def _report_bootstrap_crash(exc: BaseException) -> None:
     ymd = time.strftime("%Y%m%d")
     tkt_id = f"AVS-TKT-{ymd}-{hashlib.sha256(f'{cid}|ERR-10|bootstrapper'.encode('utf-8')).hexdigest()[:6].upper()}"
     support_email = "enzeeeru@proton.me"
+    try:
+        _pm_c = ROOT_DIR / "avs" / "project_meta.py"
+        if _pm_c.is_file():
+            _mm = re.search(r'^SUPPORT_EMAIL\s*=\s*["\']([^"\']+)["\']', _pm_c.read_text(encoding="utf-8"), flags=re.M)
+            if _mm and "@" in _mm.group(1):
+                support_email = _mm.group(1).strip()
+    except Exception:
+        pass
     try:
         log_p = ROOT_DIR / "error_audit.log"
         ts = time.strftime("%Y-%m-%d %H:%M:%S")

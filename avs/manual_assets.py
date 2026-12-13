@@ -685,6 +685,21 @@ MANUAL_SECTIONS_EN = [
             "Dual License Clarity: 100% MIT License ('AS IS', zero warranty/liability) on source code; CC BY-NC 4.0 on personal brand artwork and manuals."
         ],
     },
+    {
+        "id": "granite_v11",
+        "badge": "GRANITE v11.0.0",
+        "title": "16. v11.0.0 Granite: Power-of-10 Hardening, 13 Modular Routers, World Eye 2.0 & MYOF Fork Factory",
+        "summary": "AVS Runtime v11.0.0 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
+        "svg": SVG_COMPASS_ECOSYSTEM,
+        "body": (
+            "AetherVault Studio v11.0.0 Granite locks the entire platform onto an all-terrain, cycle-free modular architecture governed by NASA/JPL Power-of-10 safety rules:\n"
+            "- 13 Modular FastAPI Routers (308 Routes, 0 Duplicates, 0 Cycles): Carved Explorer & Vault Cloud (explorer_routes.py), Theme Studio & Modes (theme_routes.py), and Plugin Forge + Industrial Plug (plugin_routes.py) cleanly out of assistant_server.py alongside SpecPulse 2.0 and World Eye 2.0.\n"
+            "- Power-of-10 Static Gate (avs/power10_guard.py) & Permanent Wiring Gate (tests/test_backend_wiring.py): Enforces zero direct recursion, fixed loop bounds, concise functions, zero eval/exec/shell=True, zero import cycles, and 45/45 3-way ArVOS parity across in-process, subprocess, and MYOF runtimes.\n"
+            "- World Eye v2.0.0 (avs/world_feeds.py + avs/world_eye_ui.py + avs/ui/world_pulse.js): Offline 3D Vector Earth with 20 continent polygons, live UTC solar day/night terminator, night city lights, adsb.fi v3 flights, keyless on-click flight enrichment (airline, origin->dest route, owner, photo via adsbdb + hexdb), global military radar, NASA EONET v3 natural hazards, global city/callsign search, and standalone CLI mode (python -m avs.world_eye_ui).\n"
+            "- ArVOS Industrial WMW Plug (GET /api/wmw/plug + arvos_client.js v1.2.0) & MYOF Fork Factory v2.3.0: Ships a self-contained 34-file MYOF/ starter with Hello-WMW ('Where's My Windshield?'), 60-second myof_wizard.py, 6-gate verify_my_fork.py ('Fork Dyno'), pack_bootstrapper.py, build_manifest.py, and a standalone 4-file permanent fork bootstrapper sample."
+        ),
+        "tip": "Click any of the 5 color-coded layers in the Encarta schematic above to filter chapters, or press 'Copy AI Prompt' below to have your local coder model build a custom plugin, theme, or fork automatically!"
+    },
 ]
 
 MANUAL_SECTIONS_ES = [
@@ -1013,15 +1028,102 @@ MANUAL_SECTIONS_ES = [
             "Licencia Dual Clara: Código fuente bajo MIT ('AS IS', sin garantía ni responsabilidad); arte de marca y manuales bajo CC BY-NC 4.0."
         ],
     },
+    {
+        "id": "granite_v11",
+        "badge": "GRANITE v11.0.0",
+        "title": "16. v11.0.0 Granite: Endurecimiento Power-of-10, 13 Routers Modulares, World Eye 2.0 y Fábrica MYOF",
+        "summary": "AVS Runtime v11.0.0 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
+        "svg": SVG_COMPASS_ECOSYSTEM,
+        "body": (
+            "AetherVault Studio v11.0.0 Granite consolida toda la plataforma sobre una arquitectura modular todoterreno sin ciclos guiada por las reglas Power-of-10 de NASA/JPL:\n"
+            "- 13 Routers Modulares FastAPI (308 rutas, 0 duplicados, 0 ciclos): Se separaron Explorer & Vault Cloud (explorer_routes.py), Theme Studio & Modes (theme_routes.py) y Plugin Forge + Conector Industrial (plugin_routes.py) junto a SpecPulse 2.0 y World Eye 2.0.\n"
+            "- Auditoría Power-of-10 (avs/power10_guard.py) y Gate de Cableado (tests/test_backend_wiring.py): Garantiza 0 recursión directa, bucles acotados, funciones concisas, 0 eval/exec/shell=True, 0 ciclos de importación y paridad 45/45 en ArVOS (in-process, subproceso y MYOF).\n"
+            "- World Eye v2.0.0 (avs/world_feeds.py + avs/world_eye_ui.py + avs/ui/world_pulse.js): Globo 3D vectorial sin conexión con 20 continentes/islas, terminador solar día/noche en UTC, luces nocturnas, vuelos adsb.fi v3 con enriquecimiento al clic (aerolínea, ruta origen->destino, dueño y foto), radar militar global, alertas NASA EONET v3, búsqueda global y modo independiente (python -m avs.world_eye_ui).\n"
+            "- Conector Industrial WMW (GET /api/wmw/plug) y Fábrica MYOF v2.3.0: Incluye Hello-WMW ('Where's My Windshield?'), asistente myof_wizard.py de 60 segundos, verificador verify_my_fork.py, empaquetador pack_bootstrapper.py y bootstrapper permanente de ejemplo."
+        ),
+        "tip": "Hacé clic en cualquiera de las 5 capas de color en el esquema Encarta de arriba para filtrar capítulos o usá 'Copy AI Prompt' para guiar a tu modelo local paso a paso."
+    },
 ]
+
+
+ENCARTA_SIGNAL_PALETTE = {
+    "violet":  {"id": "violet",  "label": "AVS Runtime & Forking",   "color": "#a78bfa", "bg": "rgba(124,58,237,0.16)", "emoji": "🟣"},
+    "cyan":    {"id": "cyan",    "label": "ArVOS Kernel & Tools",    "color": "#38bdf8", "bg": "rgba(2,132,199,0.16)",  "emoji": "🔵"},
+    "amber":   {"id": "amber",   "label": "Windshield & Themes",     "color": "#fbbf24", "bg": "rgba(217,119,6,0.16)",  "emoji": "🟠"},
+    "emerald": {"id": "emerald", "label": "SpecPulse & World Eye",   "color": "#34d399", "bg": "rgba(16,185,129,0.16)", "emoji": "🟢"},
+    "rose":    {"id": "rose",    "label": "Security & Strongbox",    "color": "#fb7185", "bg": "rgba(225,29,72,0.16)",  "emoji": "🔴"},
+}
+
+_SECTION_SIGNAL_MAP = {
+    "overview": "violet",
+    "brain_modes": "cyan",
+    "workbench_guide": "cyan",
+    "multilanguage_spellcheck": "amber",
+    "memory_profile_lore": "cyan",
+    "bridges_ecosystem": "emerald",
+    "specpulse_telemetry": "emerald",
+    "console_commands": "violet",
+    "errors_selfheal": "rose",
+    "portable_privacy_license": "rose",
+    "lamppost_flagship_systems": "amber",
+    "aries_v8_platform": "cyan",
+    "compass_v9_ecosystem": "rose",
+    "ether_v10": "cyan",
+    "ether_v102": "amber",
+    "granite_v11": "violet",
+}
+
+_SECTION_COPILOT_PROMPTS = {
+    "overview": "Inspect `avs/project_meta.py` and `ARCHITECTURE.md`, then walk me through how AVS Runtime, ArVOS, Windshield, SpecPulse, and World Eye connect.",
+    "brain_modes": "Check my current RAM/VRAM with SpecPulse and recommend the best local GGUF + BYOK hybrid setup for my PC.",
+    "workbench_guide": "Read `AOCC.md` and `custom_tools/_hello_world.py`, then build me a clean `@pomodoro` plugin inside `custom_tools/` and verify it with the sandbox test.",
+    "multilanguage_spellcheck": "Help me create a drop-in translation file in `custom_locales/` and test offline proofreading on a sample paragraph.",
+    "memory_profile_lore": "Inspect my workspace memories and help me organize a clean isolated workspace RAG folder for my current project.",
+    "bridges_ecosystem": "Check `/api/cloud_files/audit` and explain how to mount an S3/WebDAV folder or stream local media over DLNA safely on my LAN.",
+    "specpulse_telemetry": "Run a live SpecPulse hardware check (`toolbox.system.pc_info()`) and tell me how many GPU layers fit comfortably in my VRAM.",
+    "console_commands": "Show me the 10 most useful Web Terminal commands (`/wings`, `/status`, `/specs`, `/unload`, `/update`) for daily local AI power use.",
+    "errors_selfheal": "Run `python tests/smoke.py` and `python tests/test_backend_wiring.py` logic checks and explain how `GET /api/system/layer_health` isolates faults.",
+    "portable_privacy_license": "Explain AetherVault's split license (MIT code vs. CC BY-NC 4.0 artwork/manuals) and how Strongbox AES-256-GCM protects my local databases.",
+    "lamppost_flagship_systems": "Show me how to pin a custom `.safetensors` image checkpoint or LoRA in `/models/loras/` and generate a local soundtrack.",
+    "aries_v8_platform": "Read `custom_tools/_template_tool.py` and build a custom `@avs_tool` plugin with a `CONFIG_SCHEMA` popup.",
+    "compass_v9_ecosystem": "Explain how to connect a local MCP server safely through Aries Script Shield and run a Split-Chat A/B benchmark between two models.",
+    "ether_v10": "Use World Eye (`toolbox.search.world(...)`) to brief me on live flights, earthquakes, weather, and NASA hazards near my location.",
+    "ether_v102": "Read `avs/theme_kit.py` and design a sleek custom theme JSON + CSS backdrop inside `custom_themes/` that uses the standard `--bg/--panel/--accent` tokens.",
+    "granite_v11": "Read `MYOF_MANUAL.md` and `avs/wmw_socket.py`, then walk me through running `python MYOF/scripts/myof_wizard.py`, `verify_my_fork.py`, and `pack_bootstrapper.py` to launch my own GitHub fork!",
+}
 
 
 def get_manual_sections(lang: str = "en") -> list[dict]:
     code = (lang or "en").strip().lower()[:2]
-    return MANUAL_SECTIONS_ES if code == "es" else MANUAL_SECTIONS_EN
+    raw_list = MANUAL_SECTIONS_ES if code == "es" else MANUAL_SECTIONS_EN
+    normalized: list[dict] = []
+    for raw in raw_list:
+        sec = dict(raw)
+        sid = str(sec.get("id") or "")
+        if not sec.get("summary") and sec.get("subtitle"):
+            sec["summary"] = str(sec["subtitle"])
+        if not sec.get("body"):
+            parts: list[str] = []
+            for p_txt in (sec.get("paragraphs") or []):
+                if str(p_txt).strip():
+                    parts.append(str(p_txt).strip())
+            for b_txt in (sec.get("bullets") or []):
+                if str(b_txt).strip():
+                    parts.append("- " + str(b_txt).strip())
+            sec["body"] = "\n".join(parts)
+        sig_id = str(sec.get("signal") or _SECTION_SIGNAL_MAP.get(sid, "violet"))
+        sig_meta = ENCARTA_SIGNAL_PALETTE.get(sig_id, ENCARTA_SIGNAL_PALETTE["violet"])
+        sec["signal"] = sig_meta["id"]
+        sec["signal_label"] = sig_meta["label"]
+        sec["signal_color"] = sig_meta["color"]
+        sec["signal_emoji"] = sig_meta["emoji"]
+        if not sec.get("ai_prompt"):
+            sec["ai_prompt"] = _SECTION_COPILOT_PROMPTS.get(sid, _SECTION_COPILOT_PROMPTS["overview"])
+        normalized.append(sec)
+    return normalized
 
 
-def generate_manual_pdf(output_path, *, version: str = "10.2.0", codename: str = "Ether", lang: str = "en"):
+def generate_manual_pdf(output_path, *, version: str = "11.0.0", codename: str = "Granite", lang: str = "en"):
     """
     Generates a clean, printable `AetherVault_Studio_Manual.pdf` directly from `MANUAL_SECTIONS_*`
     using ReportLab so the downloadable PDF and in-app Visual Manual stay 100% synchronized.
@@ -1069,7 +1171,7 @@ def generate_manual_pdf(output_path, *, version: str = "10.2.0", codename: str =
         Paragraph(
             _xml_esc(
                 "100% Portable Cross-Platform Local AI, Modular Cockpit, MCP 2026-07-28, Isolated Workspaces, "
-                "Strongbox Encryption & Hardware Telemetry | Code: MIT | Manual & Brand Assets: CC BY 4.0 | "
+                "Strongbox Encryption & Hardware Telemetry | Code: MIT | Manual & Brand Assets: CC BY-NC 4.0 | "
                 "Support Tickets (scrubbed): enzeeeru@proton.me"
             ),
             sub_st,
@@ -1081,10 +1183,10 @@ def generate_manual_pdf(output_path, *, version: str = "10.2.0", codename: str =
     def _pdf_3layer_diagram():
         d = Drawing(490, 128)
         d.add(Rect(0, 0, 490, 128, rx=8, ry=8, fillColor=colors.HexColor("#0f172a"), strokeColor=colors.HexColor("#334155"), strokeWidth=1))
-        d.add(String(12, 113, "AETHERVAULT STUDIO v10.0.0 ETHER (ArVOS) :: 3-FILE TO FULL STUDIO ARCHITECTURE", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#7dd3fc")))
+        d.add(String(12, 113, "AETHERVAULT STUDIO v11.0.0 GRANITE (ArVOS) :: 3-FILE TO FULL STUDIO ARCHITECTURE", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#7dd3fc")))
         boxes = [
             (10, 14, 142, 90, "#7c3aed", "1. 3-FILE BOOTSTRAPPER", ["Launch.bat / Launch.sh", "manager.py (GUI + CLI)", "requirements.lock.txt", "Auto-hydrates via manifest"]),
-            (174, 14, 152, 90, "#0284c7", "2. MODULAR RUNTIME", ["assistant_server.py", "avs/routers/ (7 routers)", "avs/ui/ (13 JS/CSS)", "rpc_contracts (70 RPCs)"]),
+            (174, 14, 152, 90, "#0284c7", "2. MODULAR RUNTIME", ["assistant_server.py", "avs/routers/ (13 routers)", "avs/ui/ (13 JS/CSS)", "rpc_contracts (82 RPCs)"]),
             (348, 14, 132, 90, "#059669", "3. LOCAL VAULTS", ["memory_core.db (WAL)", "workspaces/*/rag.db", "presets/ & custom_*", "Strongbox v2 AES-GCM"]),
         ]
         for bx, by, bw, bh, clr, hdr, rows in boxes:
@@ -1101,7 +1203,7 @@ def generate_manual_pdf(output_path, *, version: str = "10.2.0", codename: str =
     def _pdf_compass_diagram():
         d = Drawing(490, 132)
         d.add(Rect(0, 0, 490, 132, rx=8, ry=8, fillColor=colors.HexColor("#0b1120"), strokeColor=colors.HexColor("#475569"), strokeWidth=1))
-        d.add(String(12, 117, "v10.0.0 ETHER :: ArVOS KERNEL, EXPLORER 2.0 & WORLD PULSE + SINGLE-SOURCE FOUNDATION", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#bae6fd")))
+        d.add(String(12, 117, "v11.0.0 GRANITE :: ArVOS KERNEL, EXPLORER 2.0 & WORLD EYE 2.0 + SINGLE-SOURCE FOUNDATION", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#bae6fd")))
         cols = [
             (10, "#0891b2", "MCP 2026-07-28", ["HTTP + stdio Gate", "SHA-256 Tool Pins", "SSRF + OAuth 2.1", "Panic Ctrl+Shift+L"]),
             (130, "#059669", "WORKSPACES", ["Isolated RAG DBs", "0 Cross-WS Leaks", "Bundled Presets", "Strongbox Sealed"]),
@@ -1115,7 +1217,7 @@ def generate_manual_pdf(output_path, *, version: str = "10.2.0", codename: str =
             for ri, row in enumerate(rows):
                 d.add(String(bx + 6, 80 - ri * 13.5, row, fontName="Helvetica", fontSize=7.0, fillColor=colors.HexColor("#e2e8f0")))
         d.add(Rect(10, 8, 470, 20, rx=4, ry=4, fillColor=colors.HexColor("#172554"), strokeColor=colors.HexColor("#38bdf8"), strokeWidth=0.9))
-        d.add(String(245, 15, "7 Modular Routers (52 Routes)  |  70 RPC Contracts  |  110 Built-In Tools  |  Zero Telemetry  |  MIT / CC BY 4.0", textAnchor="middle", fontName="Helvetica-Bold", fontSize=7.1, fillColor=colors.HexColor("#e0f2fe")))
+        d.add(String(245, 15, "13 Modular Routers (308 Routes)  |  82 RPC Contracts  |  120 Built-In Tools  |  Power-of-10 Gate  |  MIT / CC BY-NC 4.0", textAnchor="middle", fontName="Helvetica-Bold", fontSize=7.1, fillColor=colors.HexColor("#e0f2fe")))
         return d
 
     for sec in get_manual_sections(lang):

@@ -1,9 +1,10 @@
 {
   "id": "hello_wmw",
-  "name": "Hello MYOF",
-  "tagline": "Self-Contained MYOF Mini-Runtime & 4-Layer Canary Debugger (Runtime · ArVOS · Windshield · SpecPulse)",
+  "name": "Hello-WMW (Where's My Windshield?)",
+  "tagline": "Barebones MYOF starter shell plugged straight into the ArVOS Industrial WMW Socket v1.0.0",
   "author": "YourHandle",
-  "version": "2.0.0",
-  "arvos_api": "1.x",
+  "version": "2.4.0",
+  "arvos_api": "1.1",
+  "wmw_socket": "1.0.0",
   "entry": "index.html"
 }

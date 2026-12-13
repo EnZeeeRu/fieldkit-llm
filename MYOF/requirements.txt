@@ -1,2 +1,4 @@
-# Zero mandatory dependencies! Optional packages for richer hardware telemetry:
+# Zero mandatory dependencies for BYOK/Ollama + Tools + SpecPulse!
+# Optional for local offline GGUF inference & rich telemetry (or run: python myof_manager.py --install-gguf):
+llama-cpp-python
 psutil

@@ -18,7 +18,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import requests
+try:
+    import requests
+except ImportError:  # pragma: no cover
+    requests = None  # type: ignore[assignment]
 
 ALLOWED_SYNC_EXTS = {".pdf", ".txt", ".md"}
 MAX_REMOTE_FILE_BYTES = 35 * 1024 * 1024  # 35 MB per file safety cap

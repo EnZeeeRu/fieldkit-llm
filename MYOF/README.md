@@ -1,52 +1,44 @@
-# 🛠️ MYOF — Make Your Own Fork (`Mini-Runtime Starter v2.0.0`)
+# 🪟 MYOF — Make Your Own Fork (`Hello-WMW · Fork Factory Mini-Mainframe v2.4.0`)
 
-**Browse the complete, self-contained "Hello World" fork starter right here — or download it pre-packed as [`MYOF_MiniRuntime_Starter_v2.0.0.zip`](https://github.com/EnZeeeRu/AetherVault-Studio/releases/tag/MYOF) from GitHub Releases.**
+**Browse the complete, self-contained 47-file fork factory right here — or download it pre-packed from [`releases/tag/MYOF`](https://github.com/EnZeeeRu/AetherVault-Studio/releases/tag/MYOF).**
 
-This `22`-file starter ships its own readable launcher (`myof_manager.py`), its own lean runtime (`myof_runtime.py` — runs **offline out of the box** with **zero pip packages** via Python stdlib!), and bundled **`ArVOS v1.0.0`** + **`SpecPulse v2.0.0`** + **`Hello WMW`** 4-layer canary debugger.
+**"Where's My Windshield?" (`Hello-WMW`)** is a clean, barebones steering-wheel shell plugged directly into the **ArVOS Industrial WMW Socket (`v1.0.0`)** — zero visual bloat, yet wired to local GGUF inference, 27-model Hugging Face downloads, BYOK API streaming, ArVOS tools, SpecPulse `v2.0.0`, World Eye `v2.0.0`, and your own self-updating GitHub fork bootstrapper.
 
----
+## ⚡ 3-Step Fork Factory (Works for Beginners & Local 4B–14B Coders)
 
-## ⚡ Quick Start (Zero Download Required)
+```bash
+python scripts/myof_wizard.py          # 1. Stamp studio name, GitHub repo, shell & accent color (60 sec)
+python scripts/verify_my_fork.py       # 2. Run 6-Gate "Fork Dyno" self-checker (AST, shell, tools, live HTTP)
+python scripts/pack_bootstrapper.py    # 3. Pack dist/<SHORT>_Bootstrapper.zip for your GitHub Releases!
+```
 
-* **Launch Hello MYOF + SpecPulse 2.0:**
-  * **Windows:** Double-click **`Launch.bat`**
-  * **macOS / Linux:** Run `chmod +x Launch.sh && ./Launch.sh`
-  * Opens **`Hello MYOF`** at `http://127.0.0.1:8000/` and **`SpecPulse 2.0`** at `http://127.0.0.1:8000/specpulse`.
-* **Launch SpecPulse 2.0 Standalone (Zero LLM Runtime):**
-  ```bash
-  python myof_manager.py --specpulse-only
-  ```
-* **Verify 4-Module Boot Banner Without Starting Server:**
-  ```bash
-  python myof_manager.py --boot-check-only
-  ```
-* **Connect Any LLM / API (Local `llama-server` / Ollama or Cloud BYOK):**
-  Set `MYOF_OPENAI_URL`, `MYOF_OPENAI_KEY`, and `MYOF_MODEL` in your environment.
-* **Want Full AetherVault Studio / Windshield Later?**
-  ```bash
-  python myof_manager.py --hydrate-avs
-  ```
-  Pulls the verified full **AVS Runtime** + **Windshield** while strictly preserving your `myof_manager.py`, `myof_runtime.py`, `avs/project_meta.py`, `custom_ui/`, `custom_tools/`, `custom_themes/`, `custom_modes/`, and `presets/`.
+## 🚀 Launch Modes
+* **Launch `Hello-WMW` Studio:** Double-click `Launch.bat` (Windows) or run `chmod +x Launch.sh && ./Launch.sh` (macOS/Linux).
+* **Tick Which Modules to Include / Download / Strip:** `python myof_manager.py --modules` (GUI checkbox window + automatic CLI fallback!)
+* **Enable Local Offline `.gguf` Models:** `python myof_manager.py --install-gguf`
+* **Standalone Hardware Monitor:** `python myof_manager.py --specpulse-only` (`/specpulse`)
+* **Standalone OSINT & Aviation Radar:** `python myof_manager.py --worldeye-only` (`/worldeye`)
+* **Upgrade to Full AVS + Windshield Later (Fork-Safe):** `python myof_manager.py --hydrate-avs`
+* **Self-Update From Your Own GitHub Fork:** `python myof_manager.py --update-fork`
 
----
 
-## 📂 What's Inside This Folder (`22` Files)
+## 🏛️ Pick What to Fork: 3 Core Pillars (+ Optional Standalone Plugins)
 
-| File / Folder | Purpose |
-| :--- | :--- |
-| **`Launch.bat`, `Launch.sh`, `myof_manager.py`** | Dedicated, readable starter launcher, `--specpulse-only` mode, `--boot-check-only`, and fork-safe `--hydrate-avs` updater. |
-| **`myof_runtime.py`** | Lean stdlib HTTP mini-runtime exposing `/`, `/status`, `/api/system/layer_health`, `/chat_stream`, `/v1/chat/completions`, `/specpulse`, and `/api/specpulse/*`. |
-| **`avs/project_meta.py`** | 1-file fork identity (`PROJECT_NAME`, `UI_SHELL = "hello_wmw"`, `GITHUB_REPO`, `UPSTREAM_RUNTIME_REPO`, independent module versions). |
-| **`avs/kernel.py`, `avs/policy.py`, `avs/model_polish.py`, `avs/contracts.py`, `avs/security.py`** | Bundled **ArVOS `v1.0.0`** Agent OS kernel & deterministic policy engine. |
-| **`avs/hardware_monitor.py`, `avs/specpulse_ui.py`, `avs/routers/specpulse_routes.py`** | Bundled **SpecPulse `v2.0.0`** Living SVG hardware monitor, telemetry normalizer & benchmark engine. |
-| **`custom_ui/hello_wmw/`** | Minimal custom WMW shell (`wmw.json`, `arvos_client.js`, `index.html`) with a built-in **4-Layer Fault Isolation Bar** (`Runtime · ArVOS · Shell/Windshield · SpecPulse`). |
-| **`custom_tools/hello_fork_tool.py`** | 1-file drop-in `@hello` custom tool example. |
-| **`LICENSE`** | **MIT License** (*"AS IS"*, zero warranty or liability). |
+`MYOF/` (`Hello-WMW` Mini-Mainframe `v2.4.0`) bundles and wires **all 3 core pillars** plus **World Eye** so you can fork the full mini-mainframe OR lift just the pillar you want under the **MIT License**:
 
----
+| Pillar | Role | Exact Files to Lift | How Any Runtime / App Invokes It |
+| :--- | :--- | :--- | :--- |
+| 🔵 **1. ArVOS (`v1.1.0`)** | Backend Agent OS, Kernel, Toolbox, Policy & Explorer | `avs/kernel.py`, `avs/toolbox.py`, `avs/policy.py`, `avs/contracts.py`, `avs/security.py`, `avs/cloud_files.py`, `avs/platform_bridge.py` | Call `POST /chat_stream`, `POST /v1/chat/completions`, or `kernel.build_live_toolbox(backend)` in Python. |
+| 🟠 **2. Windshield (`v1.0.0`)** | Frontend Cockpit, Theme Engine 2.0, Custom Modes & Mods | `avs/wmw_socket.py`, `avs/theme_kit.py`, `avs/mode_kit.py`, `custom_themes/`, `custom_modes/`, `custom_ui/hello_wmw/` (or root `ui_studio.html` + `avs/ui/*`) | Have **your own runtime** (Python/Node/Go/Rust) serve the UI and implement `GET /api/wmw/plug`, `/status`, `/api/auth/token`, `/chat_stream`, `/api/themes`, `/api/modes`. |
+| 🟢 **3. SpecPulse (`v2.0.0`)** | **Ultimate PC Safeguard (PC Ward)** + Live Hardware Monitor | `avs/hardware_monitor.py`, `avs/vram_guard.py`, `avs/specpulse_ui.py`, `avs/routers/specpulse_routes.py` | Run `python -m avs.specpulse_ui --port 8090 --open` OR call `GET /api/specpulse/ward` / `specpulse_ui.check_pc_ward()` to hard-block OOM & disk overflows! |
+| 🎭 **Cartridge: `PersonaCore`** | Custom Modes, **Ruffle** Roleplay Vibe & Memory Graph | `avs/persona_core.py`, `avs/mode_kit.py`, `avs/vibe_state.py`, `avs/memory_graph.py`, `custom_modes/` | Toggle `CARTRIDGES['persona_core']` in `avs/project_meta.py` (or delete cleanly — zero errors!). |
+| 📂 **Cartridge: `CrateShelf`** | Modular File Explorer & Vault Cloud Roots | `avs/cloud_files.py`, `avs/platform_bridge.py` | Toggle `CARTRIDGES['crate_shelf']` in `avs/project_meta.py` (Hello-WMW auto-hides the button!). |
+| 🌍 **Cartridge: `World Eye`** | Offline 3D Vector Earth & Keyless Aviation/OSINT Radar | `avs/world_feeds.py`, `avs/world_eye_ui.py` | Run `python -m avs.world_eye_ui --port 8091 --open` or toggle `CARTRIDGES['world_eye'] = False`. |
+| 🎨🔌 **Full-AVS Cartridges** | **`MediaKiln`** (Image/Music/Voice) & **`BridgeRack`** (MCP/Telegram/Bluesky) | Hydrate via `python myof_manager.py --hydrate-avs` | Optional heavy integrations kept cleanly out of the lean Mini-Mainframe. |
 
-## 📖 Related Manuals
-* **[`MYOF_MANUAL.md`](../MYOF_MANUAL.md)** — Complete exposed-wires reference, Basic Bootstrapper Guide, embedded Hello World snippets, and 4-layer debugging playbook.
-* **[`ARCHITECTURE.md`](../ARCHITECTURE.md)** — 4-module system map (**AVS Runtime · ArVOS · Windshield · SpecPulse**) & 10 modular FastAPI routers.
-* **[`AOCC.md`](../AOCC.md)** — *Any Owl Can Code* plugin & WMW builder guide.
-* **[`README.md`](../README.md)** — Main AetherVault Studio flagship repository home ([Bootstrapper Release](https://github.com/EnZeeeRu/AetherVault-Studio/releases/tag/Bootstrapper)).
+📖 Exact step-by-step code recipes for wiring a custom runtime to **Windshield**, **ArVOS**, or **SpecPulse** are in **[`MYOF_MANUAL.md`](../MYOF_MANUAL.md)**!
+
+## 📖 Guides
+* **[`AGENTS.md`](AGENTS.md)** — Compact operating contract for AI coding assistants & local coder models.
+* **[`MYOF_MANUAL.md`](../MYOF_MANUAL.md)** — Full zero-to-hero GitHub repo & forking walkthrough, Industrial Plug pins, and copy-paste AI Co-Pilot prompts.
+* **[`README.md`](../README.md)** — Main AetherVault Studio `v11.0.0 — Granite` flagship home ([Permanent Bootstrapper Release](https://github.com/EnZeeeRu/AetherVault-Studio/releases/tag/Bootstrapper)).

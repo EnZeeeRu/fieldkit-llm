@@ -1,0 +1,8 @@
+{
+  "project_name": "Hello-WMW",
+  "project_short": "MYOF",
+  "github_repo": "YourHandle/My-ArVOS-Studio",
+  "upstream_runtime_repo": "EnZeeeRu/AetherVault-Studio",
+  "support_email": "you@example.com",
+  "entry_script": "myof_manager.py"
+}

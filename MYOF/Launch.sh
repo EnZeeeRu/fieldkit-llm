@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+if [ -x ".venv/bin/python" ]; then
+  exec ".venv/bin/python" myof_manager.py "$@"
+fi
 PY_CMD="$(command -v python3 || command -v python || true)"
 if [ -z "$PY_CMD" ]; then
   echo "[MYOF ERROR] Python 3.10+ not found."

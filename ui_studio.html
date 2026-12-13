@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>AetherVault Studio v10.2.1 Ether — Portable Local AI & OSWorld Workspace</title>
+<title>AetherVault Studio v11.0.1 Granite — Portable Local AI & OSWorld Workspace</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" media="print" onload="this.media='all'">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
 <link rel="stylesheet" href="/avs_ui/studio.css">
@@ -1065,6 +1065,33 @@
     color: #fef3c7;
     font-weight: 700;
   }
+  .p-toast.toast-achievement-bonus {
+    border-color: #10b981;
+    border-left: 5px solid #34d399;
+    background: linear-gradient(135deg, color-mix(in srgb, #064e3b 78%, var(--sidebar)), color-mix(in srgb, #1e1b4b 82%, #000));
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.92), 0 0 28px rgba(16, 185, 129, 0.45);
+  }
+  .avs-egg-pip.bonus {
+    border-color: rgba(52, 211, 153, 0.85);
+    background: rgba(16, 185, 129, 0.26);
+    color: #a7f3d0;
+    font-weight: 800;
+  }
+  .avs-term-ascii {
+    margin: 6px 0 8px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(87, 166, 74, 0.38);
+    background: #0b0f14;
+    color: #57a64a;
+    font-family: Consolas, "Cascadia Code", "Fira Code", ui-monospace, monospace;
+    font-size: clamp(0.45rem, 1.55vw, 0.72rem);
+    line-height: 1.15;
+    white-space: pre;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    text-shadow: 0 0 8px rgba(87, 166, 74, 0.22);
+  }
   #leo-composer {
     position: relative;
   }
@@ -1570,7 +1597,7 @@
       <div style="overflow:hidden;">
         <div id="sidebar-ai-name" style="font-weight:700; font-size:1.0rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Aether</div>
         <div style="font-size:0.71rem; color:var(--accent-soft); display:flex; align-items:center; gap:4px;">
-          <img src="/logo.svg" style="width:14px; height:14px; border-radius:3px;" alt=""> AVS v10.2.1
+          <img src="/logo.svg" style="width:14px; height:14px; border-radius:3px;" alt=""> AVS v11.0.1
         </div>
       </div>
     </div>
@@ -1593,7 +1620,7 @@
     <button class="avs-view-btn" data-view="telegram" onclick="switchMainView('telegram')" title="Telegram Mirror (+ Fork to Web Chat)">
       <svg class="avs-svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Telegram</span>
     </button>
-    <button class="avs-view-btn" data-view="world" onclick="switchMainView('world')" title="World Pulse — Live Public OSINT Tactical Map &amp; 3D Globe (0% idle CPU)">
+    <button class="avs-view-btn" data-view="world" onclick="switchMainView('world')" title="World Eye v2.0.0 — Live Public OSINT &amp; Aviation Radar">
       <svg class="avs-svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>World</span>
     </button>
   </div>
@@ -1888,14 +1915,17 @@
   <div id="view-world" class="avs-main-view">
   <div class="wp-topbar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <strong style="font-size:0.95rem;">🌍 World Pulse — Live Public OSINT</strong>
+      <strong style="font-size:0.95rem;">🌍 World Eye v2.0.0 — Live OSINT &amp; Aviation Radar</strong>
       <span id="wp-status-pill" class="avs-pill-green">0% Idle CPU</span>
       <span id="wp-coords-pill" class="gear-pill" style="font-size:0.71rem;">📍 -27.367, -55.896</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
       <button class="secondary small-btn active" id="wp-mode-2d-btn" onclick="toggleWorldPulseMode('2d')">🗺️ 2D Map</button>
       <button class="secondary small-btn" id="wp-mode-3d-btn" onclick="toggleWorldPulseMode('3d')">🌐 3D Globe</button>
+      <input id="wp-global-search" placeholder="Fly to city / callsign / hex..." style="width:170px;padding:4px 8px;font-size:0.75rem;" onkeydown="if(event.key==='Enter') searchWorldEyeGlobal()">
+      <button class="secondary small-btn" onclick="searchWorldEyeGlobal()">🔎 Fly</button>
       <button class="secondary small-btn" onclick="centerWorldPulseOnUserPin()" title="Center on User Profile Card Map Pin">📍 My Pin</button>
+      <a href="/worldeye" target="_blank" rel="noopener" class="secondary small-btn" style="text-decoration:none;display:inline-flex;align-items:center;">🌍 Standalone ↗</a>
       <button class="secondary small-btn" onclick="refreshWorldPulseFeeds(true)">🔄 Refresh</button>
       <button class="small-btn" onclick="askAiToBriefWorldRegion()">🤖 Ask AI to Brief This Region</button>
       <button class="secondary small-btn" onclick="switchMainView('chat')">💬 Back to Chat</button>
@@ -1905,6 +1935,8 @@
     <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('quakes', this.checked)"> 🌋 Quakes</label>
     <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('satellites', this.checked)"> 🛰️ Satellites</label>
     <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('flights', this.checked)"> ✈️ Flights</label>
+      <label class="wp-layer-chip"><input type="checkbox" checked onchange="toggleWorldPulseLayer('mil_flights', this.checked)"> 🛩️ Military</label>
+      <label class="wp-layer-chip"><input type="checkbox" checked onchange="toggleWorldPulseLayer('hazards', this.checked)"> 🔥 Hazards</label>
     <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('events', this.checked)"> 🌍 Events</label>
     <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('weather', this.checked)"> 🌦️ Weather</label>
     <select id="wp-radius-select" onchange="refreshWorldPulseFeeds(false)" style="padding:3px 7px;font-size:0.73rem;">
@@ -2063,7 +2095,7 @@
   <div id="steam-client-footer">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
       <span id="footer-daemon-status">🟢 Background Daemon Ready</span>
-      <span id="footer-client-info" class="hide-on-mobile">ArVOS v1.0.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · AVS v10.2.1 Ether</span>
+      <span id="footer-client-info" class="hide-on-mobile">ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · AVS v11.0.1 Granite</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button onclick="openStudioModal('tab-advanced')" title="Speed, Guardrails &amp; Standalone Client Settings">⚡ Client &amp; Speed</button>
@@ -2334,7 +2366,7 @@
 <div class="modal-backdrop" id="studio-modal">
   <div class="modal-window">
     <div class="modal-top">
-      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="AVS"> AetherVault Studio v10.2.1 Ether — Configuration, Cropper & Diagnostics</strong>
+      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="AVS"> AetherVault Studio v11.0.1 Granite — Configuration, Cropper & Diagnostics</strong>
       <div style="display:flex; align-items:center; gap:8px;"><span class="gear-pill" id="modal-hb-pill" style="font-size:0.7rem;" title="Live Server & Download Status"><span class="hb-dot" id="modal-hb-dot"></span><span id="modal-hb-text">💓 Alive</span></span><button class="secondary small-btn" onclick="closeStudioModal()">✖ Close</button></div>
     </div>
 
@@ -3899,7 +3931,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#f59e0b;">
           <div class="card-header">
             <h3>☁️ Cloud Lore Vault Sync (Nextcloud / WebDAV, Google Drive &amp; Mirror)</h3>
-            <span class="gear-pill" style="border-color:#38bdf8; color:#bae6fd;">v10.2.1 Ether</span>
+            <span class="gear-pill" style="border-color:#38bdf8; color:#bae6fd;">v11.0.1 Granite</span>
           </div>
           <p style="font-size:0.74rem; color:#9ca3af; margin:4px 0 8px 0;">
             Swap &amp; sync <code>.pdf</code>, <code>.md</code>, and <code>.txt</code> lore files into <code>/priority_pdfs</code> from anywhere—complements Telegram direct file drops (send any file to your bot, or use <code>/files</code>, <code>/getfile</code>, <code>/sync</code>, <code>/pullurl</code>).
@@ -4096,7 +4128,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#10b981;">
           <div class="card-header">
             <h3>🔄 GitHub Version Checker &amp; Full Update Center (EnZeeeRu/AetherVault-Studio)</h3>
-            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v10.2.1 Ether</span>
+            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v11.0.1 Granite</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
             Compare your installed version &amp; files against GitHub Releases and <code>main</code> (zero API token required, ETag 304 cached), then run either a fast <b>Smart Delta Update</b> or a <b>Full Update Download</b> (verified via SHA-256 + Python AST syntax gate before touching live files — your memories, DB, models, API keys, stickers &amp; custom tools stay 100% untouched!).
@@ -4144,10 +4176,10 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
               <button class="secondary small-btn" onclick="runWebTerminalCmd('/log 15')">/log</button>
               <button class="secondary small-btn" onclick="runWebTerminalCmd('/telegram')">/telegram</button>
               <button class="secondary small-btn" onclick="runWebTerminalCmd('/tunnel')">/tunnel</button>
-              <button class="secondary small-btn" onclick="document.getElementById('web-term-out').innerText=''">Clear</button>
+              <button class="secondary small-btn" onclick="document.getElementById('web-term-out').textContent=''">Clear</button>
             </div>
           </div>
-          <pre id="web-term-out" class="debug-pre" style="height:220px; max-height:240px; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">AetherVault Studio v10.2.1 Ether Web Terminal Ready. Type /help for commands.</pre>
+          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">AetherVault Studio v11.0.1 Granite Web Terminal Ready. Type /help for commands.</pre>
           <div style="display:flex; gap:6px; margin-top:8px;">
             <input id="web-term-input" placeholder="Enter command (e.g. /help, /status, /specs, /py print(2+2), /update)..." style="flex:1; font-family:Consolas,monospace; font-size:0.8rem;" onkeydown="if(event.key==='Enter') runWebTerminalCmd()">
             <button class="small-btn" onclick="runWebTerminalCmd()">Run</button>
@@ -4168,7 +4200,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
       <div class="tab-pane" id="tab-commands">
         <div class="card" style="margin-bottom:12px; border-color:var(--accent);">
           <div class="card-header">
-            <h3>⌨️ AetherVault Studio v10.2.1 Ether — Commands &amp; Shortcuts Cheat Sheet</h3>
+            <h3>⌨️ AetherVault Studio v11.0.1 Granite — Commands &amp; Shortcuts Cheat Sheet</h3>
             <span class="gear-pill" id="cmd-count-pill">Ready</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
@@ -4223,7 +4255,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
                 <option value="broken_script">Broken Script / Custom Tool</option>
                 <option value="broken_integration">Broken API / MCP / Cloud Integration</option>
                 <option value="broken_library">Missing / Broken Python Library</option>
-                <option value="osint_feed">World Pulse / OSINT Feed Issue</option>
+                <option value="osint_feed">World Eye / OSINT Feed Issue</option>
                 <option value="windshield_ui">Windshield UI / Visual Bug</option>
                 <option value="general_bug" selected>General Bug / Crash Report</option>
               </select>
@@ -4327,28 +4359,74 @@ print("Sandbox working dir:", os.getcwd())</textarea>
         </div>
       </div>
 
-      <!-- TAB 5.5: VISUAL ILLUSTRATED IN-APP MANUAL & PDF READER -->
+      <!-- TAB 5.5: 2000s ENCARTA INTERACTIVE VISUAL ENCYCLOPEDIA & PDF READER -->
       <div class="tab-pane" id="tab-manual">
-        <div class="card" style="margin-bottom:10px; background:linear-gradient(135deg, rgba(124,58,237,0.16), rgba(2,132,199,0.12)); border-color:var(--accent); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div class="encarta-banner">
           <div style="display:flex; align-items:center; gap:10px;">
-            <img src="/logo.svg" style="width:42px; height:42px; flex-shrink:0;" alt="AVS">
+            <img src="/logo.svg" style="width:40px; height:40px; flex-shrink:0;" alt="AVS">
             <div>
-              <h3 data-i18n="manual_title" style="margin:0;">📖 AetherVault Studio v10.2.1 Ether — Visual Interactive Manual</h3>
-              <div data-i18n="manual_subtitle" style="font-size:0.74rem; color:#cbd5e1; margin-top:3px;">
-                Complete illustrated guide with SVG diagrams, Workbench cheat sheets &amp; troubleshooting — also indexed into your AI via <code>[[SELF:manual|...]]</code>!
+              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em;">📖 AetherVault Studio v11.0.1 Granite — Interactive Visual Encyclopedia</h3>
+              <div data-i18n="manual_subtitle" style="font-size:0.74rem; color:#cbd5e1; margin-top:2px;">
+                5-Color Signal Map, clickable schematic, live Industrial WMW Plug inspector, AI Co-Pilot recipes &amp; illustrated PDF.
               </div>
             </div>
           </div>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <button class="secondary small-btn" id="manual-lang-en-btn" onclick="loadManualTab('en')">🇬🇧 EN</button>
             <button class="secondary small-btn" id="manual-lang-es-btn" onclick="loadManualTab('es')">🇦🇷 ES</button>
-            <button class="secondary small-btn" data-i18n="manual_open_pdf" onclick="window.open('/manual/pdf', '_blank')">📄 Open PDF in New Tab</button>
-            <a href="/manual/pdf" download="AetherVault_Studio_Manual.pdf"><button class="small-btn" data-i18n="manual_dl_pdf">⬇️ Download Illustrated PDF</button></a>
+            <button class="secondary small-btn" data-i18n="manual_open_pdf" onclick="window.open('/manual/pdf', '_blank')">📄 Open PDF</button>
+            <a href="/manual/pdf" download="AetherVault_Studio_Manual.pdf"><button class="small-btn" data-i18n="manual_dl_pdf">⬇️ Download PDF</button></a>
           </div>
         </div>
-        <div id="manual-toc-bar" style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;"></div>
-        <input id="manual-search-input" placeholder="🔍 Filter manual sections (e.g. voice, spellcheck, Argos, Bluesky, Workbench, ERR-04)..." style="width:100%; margin-bottom:10px;" oninput="filterManualSections(this.value)">
-        <div id="manual-sections-box" style="display:flex; flex-direction:column; gap:12px;"></div>
+
+        <div class="encarta-schematic-wrap" id="encarta-schematic">
+          <div class="encarta-schematic-hdr">
+            <span><b>🧭 5-Color Architecture Map</b> — click any layer to explore its chapters &amp; AI Co-Pilot recipes:</span>
+            <button type="button" class="secondary small-btn" style="padding:2px 8px; font-size:0.68rem;" onclick="selectEncartaSignal('all')">Show All 16 Chapters</button>
+          </div>
+          <div class="encarta-bay-grid">
+            <button type="button" class="encarta-bay" data-sig="violet" onclick="selectEncartaSignal('violet')">
+              <span class="encarta-bay-title">🟣 Runtime &amp; MYOF</span>
+              <span class="encarta-bay-sub">manager · 13 routers · Fork Kit</span>
+            </button>
+            <button type="button" class="encarta-bay" data-sig="cyan" onclick="selectEncartaSignal('cyan')">
+              <span class="encarta-bay-title">🔵 ArVOS &amp; Tools</span>
+              <span class="encarta-bay-sub">kernel · workbench · plugins</span>
+            </button>
+            <button type="button" class="encarta-bay" data-sig="amber" onclick="selectEncartaSignal('amber')">
+              <span class="encarta-bay-title">🟠 Windshield UI</span>
+              <span class="encarta-bay-sub">WMW · Theme 2.0 · HF Box</span>
+            </button>
+            <button type="button" class="encarta-bay" data-sig="emerald" onclick="selectEncartaSignal('emerald')">
+              <span class="encarta-bay-title">🟢 SpecPulse &amp; Eye</span>
+              <span class="encarta-bay-sub">/specpulse · /worldeye · 3D</span>
+            </button>
+            <button type="button" class="encarta-bay" data-sig="rose" onclick="selectEncartaSignal('rose')">
+              <span class="encarta-bay-title">🔴 Security &amp; Vault</span>
+              <span class="encarta-bay-sub">policy · Strongbox · P10 Gate</span>
+            </button>
+          </div>
+          <div class="encarta-plug-strip" id="encarta-plug-strip">
+            <span>🔌 Probing live ArVOS Industrial WMW Socket (<code>/api/wmw/plug</code>)...</span>
+          </div>
+        </div>
+
+        <input id="manual-search-input" placeholder="🔍 Search encyclopedia (e.g. Granite, MYOF, World Eye, SpecPulse, plugins, Strongbox, ERR-04)..." style="width:100%; margin-bottom:10px;" oninput="filterManualSections(this.value)">
+
+        <div class="encarta-layout">
+          <aside class="encarta-rail">
+            <div class="encarta-sig-filters" id="encarta-sig-filters">
+              <button type="button" class="encarta-sig-pill active" data-sig="all" onclick="selectEncartaSignal('all')">All</button>
+              <button type="button" class="encarta-sig-pill" data-sig="violet" onclick="selectEncartaSignal('violet')">🟣</button>
+              <button type="button" class="encarta-sig-pill" data-sig="cyan" onclick="selectEncartaSignal('cyan')">🔵</button>
+              <button type="button" class="encarta-sig-pill" data-sig="amber" onclick="selectEncartaSignal('amber')">🟠</button>
+              <button type="button" class="encarta-sig-pill" data-sig="emerald" onclick="selectEncartaSignal('emerald')">🟢</button>
+              <button type="button" class="encarta-sig-pill" data-sig="rose" onclick="selectEncartaSignal('rose')">🔴</button>
+            </div>
+            <div id="manual-toc-bar" style="display:flex; flex-direction:column; gap:4px;"></div>
+          </aside>
+          <section class="encarta-reader" id="manual-sections-box"></section>
+        </div>
       </div>
 
       <!-- TAB 6: STYLIZED SVG-ILLUSTRATED ABOUT, RELEASE EMBLEM & COPYRIGHT REGISTRY -->
@@ -4369,15 +4447,15 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <circle cx="565" cy="22" r="1.6" fill="#e0f2fe"/><circle cx="672" cy="30" r="1.5" fill="#fde68a"/>
           </svg>
 
-          <!-- Dual Crest Showcase: Studio Hex Logo + v10.2.1 Ether Release Emblem -->
+          <!-- Dual Crest Showcase: Studio Hex Logo + v11.0.1 Granite Release Emblem -->
           <div style="position:relative; z-index:1; display:flex; justify-content:center; align-items:center; gap:18px; margin-bottom:10px; flex-wrap:wrap;">
             <img src="/logo.svg" id="about-studio-logo" onclick="tapAriesEmblemEgg()" style="width:78px; height:78px; cursor:pointer; transition:transform 0.18s ease; filter:drop-shadow(0 0 12px rgba(124,58,237,0.6));" alt="AetherVault Studio Logo">
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
               <span style="font-size:0.66rem; letter-spacing:1.6px; text-transform:uppercase; color:#fde68a; font-weight:700;">Modular Edition</span>
-              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">AetherVault Studio v10.2.1</h2>
+              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">AetherVault Studio v11.0.1</h2>
               <span class="gear-pill" style="border-color:#f59e0b; color:#fef3c7; background:rgba(245,158,11,0.2); font-size:0.72rem; letter-spacing:0.9px;">✨ CODENAME: ETHER · ArVOS + WINDSHIELD (WMW)</span>
             </div>
-            <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(245,158,11,0.55));" alt="v10.2.1 Ether Release Emblem">
+            <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(245,158,11,0.55));" alt="v11.0.1 Granite Release Emblem">
           </div>
 
           <div style="position:relative; z-index:1; font-size:0.9rem; font-weight:600; color:#e0f2fe; display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; background:rgba(15,23,42,0.72); border:1px solid rgba(116,172,223,0.45);">
@@ -4390,7 +4468,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <span>Made with ❤️ in Argentina by <b>Enzeru (EnZeeeRu)</b>, in collaboration with Google Gemini.</span>
           </div>
           <div id="about-tagline-subtitle" style="position:relative; z-index:1; font-size:0.74rem; color:#cbd5e1; margin-top:7px;">
-            ArVOS Agent OS • Windshield (WMW) • Deterministic Policy & S1→S2 Guard • 11-Host Explorer 2.0 • World Pulse OSINT • Dual-Model Nemotron Bolt + Gemma 4 • Encrypted Strongbox
+            ArVOS Agent OS • Windshield (WMW) • Deterministic Policy & S1→S2 Guard • 11-Host CrateShelf Explorer • World Eye OSINT • PersonaCore • Dual-Model Nemotron Bolt + Gemma 4 • Encrypted Strongbox
           </div>
         </div>
 
@@ -4481,8 +4559,8 @@ print("Sandbox working dir:", os.getcwd())</textarea>
           </div>
           <div style="font-size:0.74rem; color:#d1d5db; line-height:1.55; margin-top:6px; display:flex; flex-direction:column; gap:5px;">
             <div><b>🧠 Local AI Models &amp; Inference:</b> <b>Google DeepMind</b> (Gemma 4), <b>NVIDIA</b> (Nemotron-3.5-Bolt-E4B), <b>Georgi Gerganov &amp; contributors</b> (<code>llama.cpp</code>), <b>Unsloth</b> &amp; <b>HauhauCS</b> (community GGUF quantizations).</div>
-            <div><b>🌍 World Pulse Public OSINT Feeds:</b> <b>USGS</b> Earthquake Hazards Program (Public Domain), <b>CelesTrak</b> (Dr. T.S. Kelso), <b>adsb.fi</b> Open ADS-B Network (ODbL), <b>The GDELT Project 2.0</b>, <b>Open-Meteo</b> (CC BY 4.0), and <b>OpenStreetMap &amp; Leaflet</b> (ODbL / BSD-2-Clause) — inspired by open-source situational dashboards including <i>WorldView</i>, <i>World Monitor</i>, <i>ShadowBroker</i>, and <i>Crucix</i>.</div>
-            <div><b>☁️ Explorer 2.0 File Hosting &amp; Standards:</b> Gofile, Litterbox, Catbox, Pixeldrain, Filebin, BuzzHeavier, storage.to, tmpfiles.org, 1Fichier, AWS SigV4 S3 (Cloudflare R2 / Backblaze B2 / MinIO), and RFC 4918 WebDAV.</div>
+            <div><b>🌍 World Eye Public OSINT &amp; Aviation Feeds:</b> <b>USGS</b> Earthquake Hazards Program (Public Domain), <b>CelesTrak</b> (Dr. T.S. Kelso), <b>adsb.fi</b> Open ADS-B Network (ODbL), <b>The GDELT Project 2.0</b>, <b>Open-Meteo</b> (CC BY 4.0), and <b>OpenStreetMap &amp; Leaflet</b> (ODbL / BSD-2-Clause) — inspired by open-source situational dashboards including <i>WorldView</i>, <i>World Monitor</i>, <i>ShadowBroker</i>, and <i>Crucix</i>.</div>
+            <div><b>📂 CrateShelf Explorer &amp; File Hosting:</b> Gofile, Litterbox, Catbox, Pixeldrain, Filebin, BuzzHeavier, storage.to, tmpfiles.org, 1Fichier, AWS SigV4 S3 (Cloudflare R2 / Backblaze B2 / MinIO), and RFC 4918 WebDAV.</div>
             <div><b>🛠️ Core Runtime &amp; Forking:</b> FastAPI, Uvicorn, Pydantic, SQLite, Cryptography, ReportLab, PyMuPDF, Pillow. Forking under MIT? Edit <code>avs/project_meta.py</code> once to re-point your repo, email, and custom WMW shell!</div>
           </div>
         </div>
@@ -6142,6 +6220,7 @@ async function inspectTypedFolder(pathStr) {
 async function loadManualTab(overrideLang = '') {
   const useLang = (overrideLang || (window.workspaceConfig && window.workspaceConfig.ui_language) || 'en').slice(0, 2);
   window.activeManualLang = useLang;
+  window.activeEncartaSignal = window.activeEncartaSignal || 'all';
   const res = await fetch('/manual/content?lang=' + encodeURIComponent(useLang));
   const data = await res.json();
   window.manualSectionsCache = data.sections || [];
@@ -6149,62 +6228,156 @@ async function loadManualTab(overrideLang = '') {
   const esBtn = document.getElementById('manual-lang-es-btn');
   if (enBtn) enBtn.style.borderColor = (useLang === 'en') ? 'var(--accent-soft)' : 'var(--border)';
   if (esBtn) esBtn.style.borderColor = (useLang === 'es') ? 'var(--accent-soft)' : 'var(--border)';
-  const tocBar = document.getElementById('manual-toc-bar');
-  if (tocBar) {
-    tocBar.innerHTML = window.manualSectionsCache.map(s => `
-      <button class="secondary small-btn" style="font-size:0.7rem; padding:3px 8px;" onclick="jumpToManualSection('man-sec-${escapeHtml(s.id)}')">${escapeHtml(s.title.split('.')[0])}. ${escapeHtml(s.badge || s.id)}</button>
-    `).join('');
-  }
-  filterManualSections(document.getElementById('manual-search-input').value || '');
+  _refreshEncartaPlugStrip();
+  filterManualSections((document.getElementById('manual-search-input') || {}).value || '');
 }
 
-function jumpToManualSection(domId) {
-  const el = document.getElementById(domId);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+async function _refreshEncartaPlugStrip() {
+  const el = document.getElementById('encarta-plug-strip');
+  if (!el) return;
+  try {
+    const plug = await (await fetch('/api/wmw/plug')).json();
+    if (!plug || !plug.ok) return;
+    const m = plug.modules || {};
+    const routers = (plug.extra && Array.isArray(plug.extra.mounted_routers)) ? plug.extra.mounted_routers.length : 13;
+    const capsOn = Object.values(plug.capabilities || {}).filter(Boolean).length;
+    el.innerHTML = `<span>🔌 <b>Industrial WMW Plug v${escapeHtml(plug.socket_version || '1.0.0')}</b> · AVS v${escapeHtml(m.avs_runtime || '11.0.1')} · ArVOS v${escapeHtml(m.arvos || '1.1.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
+  } catch (_) {}
+}
+
+function selectEncartaSignal(sig) {
+  window.activeEncartaSignal = sig || 'all';
+  document.querySelectorAll('.encarta-bay, .encarta-sig-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-sig') === window.activeEncartaSignal);
+  });
+  window.activeManualSecId = '';
+  filterManualSections((document.getElementById('manual-search-input') || {}).value || '');
+}
+
+function jumpToManualSection(secIdOrDomId) {
+  const cleanId = String(secIdOrDomId || '').replace(/^man-sec-/, '');
+  window.activeManualSecId = cleanId;
+  _renderEncartaView();
+}
+
+function copyEncartaPrompt(btnEl) {
+  const txt = (btnEl && btnEl.getAttribute('data-prompt')) || '';
+  if (!txt) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      const prev = btnEl.textContent;
+      btnEl.textContent = '✓ Copied!';
+      setTimeout(() => { btnEl.textContent = prev; }, 1400);
+    }).catch(() => {});
+  }
+}
+
+function runEncartaPromptInChat(btnEl) {
+  const txt = (btnEl && btnEl.getAttribute('data-prompt')) || '';
+  if (!txt) return;
+  if (typeof closeStudioModal === 'function') closeStudioModal();
+  if (typeof switchMainView === 'function') switchMainView('chat');
+  if (typeof runQuickStarterPrompt === 'function') {
+    runQuickStarterPrompt(txt);
+  } else {
+    const inp = document.getElementById('user-input');
+    if (inp) { inp.value = txt; inp.focus(); }
+  }
 }
 
 function filterManualSections(q) {
   const low = (q || '').toLowerCase().trim();
-  const box = document.getElementById('manual-sections-box');
-  if (!box) return;
-  const filtered = (window.manualSectionsCache || []).filter(s =>
-    !low ||
-    (s.title || '').toLowerCase().includes(low) ||
-    (s.summary || '').toLowerCase().includes(low) ||
-    (s.badge || '').toLowerCase().includes(low) ||
-    (s.body || '').toLowerCase().includes(low)
-  );
-  box.innerHTML = filtered.map(s => {
-    const badgeHtml = s.badge
-      ? `<span style="font-size:0.66rem; font-weight:700; letter-spacing:0.6px; padding:2px 7px; border-radius:999px; background:rgba(124,58,237,0.22); color:var(--accent-soft); border:1px solid rgba(167,139,250,0.35);">${escapeHtml(s.badge)}</span>`
-      : '';
-    const sumHtml = s.summary
-      ? `<div style="font-size:0.77rem; color:#93c5fd; margin:4px 0 8px 0;">${escapeHtml(s.summary)}</div>`
-      : '';
-    const svgHtml = s.svg
-      ? `<div style="margin:8px 0 10px 0; border-radius:10px; overflow:hidden; background:#090d1a; border:1px solid rgba(56,189,248,0.22); padding:4px;">${s.svg}</div>`
-      : '';
-    const formattedBody = escapeHtml(s.body || '')
-      .replace(/\n/g, '<br>')
-      .replace(/(^|<br>)(- )/g, '$1<span style="color:var(--accent-soft); font-weight:700;">• </span>');
-    const tipHtml = s.tip
-      ? `<div style="margin-top:9px; padding:7px 10px; border-radius:7px; background:rgba(124,58,237,0.12); border-left:3px solid var(--accent-soft); font-size:0.75rem; color:#e9d5ff;"><b>💡 Tip:</b> ${escapeHtml(s.tip)}</div>`
-      : '';
-    return `
-      <div class="card" id="man-sec-${escapeHtml(s.id)}" style="border-color:rgba(124,58,237,0.28);">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h3 style="margin:0; font-size:0.95rem; color:#fff;">${escapeHtml(s.title)}</h3>
-          ${badgeHtml}
-        </div>
-        ${sumHtml}
-        ${svgHtml}
-        <div style="font-size:0.79rem; color:#d1d5db; line-height:1.58;">${formattedBody}</div>
-        ${tipHtml}
-      </div>
-    `;
-  }).join('') || '<div style="color:#9ca3af;">No matching manual sections.</div>';
+  const sig = window.activeEncartaSignal || 'all';
+  window._encartaFiltered = (window.manualSectionsCache || []).filter(s => {
+    if (sig !== 'all' && (s.signal || 'violet') !== sig) return false;
+    if (!low) return true;
+    return (s.title || '').toLowerCase().includes(low)
+      || (s.summary || '').toLowerCase().includes(low)
+      || (s.badge || '').toLowerCase().includes(low)
+      || (s.signal_label || '').toLowerCase().includes(low)
+      || (s.body || '').toLowerCase().includes(low);
+  });
+  _renderEncartaView();
 }
 
+function _renderEncartaView() {
+  const list = window._encartaFiltered || window.manualSectionsCache || [];
+  const tocBar = document.getElementById('manual-toc-bar');
+  const box = document.getElementById('manual-sections-box');
+  if (!box) return;
+  if (!list.length) {
+    if (tocBar) tocBar.innerHTML = '<div style="font-size:0.74rem; color:#94a3b8; padding:6px;">No matching chapters.</div>';
+    box.innerHTML = '<div style="font-size:0.84rem; color:#94a3b8; padding:20px; text-align:center;">No encyclopedia entries matched your filter. Click <b>Show All 16 Chapters</b> above to reset.</div>';
+    return;
+  }
+  let idx = list.findIndex(s => s.id === window.activeManualSecId);
+  if (idx < 0) idx = 0;
+  const cur = list[idx];
+  window.activeManualSecId = cur.id;
+
+  if (tocBar) {
+    tocBar.innerHTML = list.map(s => {
+      const isAct = (s.id === cur.id);
+      const shortTitle = (s.title || s.id).replace(/^\d+\.\s*/, '');
+      return `<button type="button" class="encarta-nav-item${isAct ? ' active' : ''}" data-sig="${escapeHtml(s.signal || 'violet')}" onclick="jumpToManualSection('${escapeHtml(s.id)}')">
+        <span style="font-size:0.65rem; font-weight:700; opacity:0.78; color:${escapeHtml(s.signal_color || '#a78bfa')};">${escapeHtml(s.signal_emoji || '🟣')} ${escapeHtml(s.badge || s.id)}</span>
+        <span style="font-size:0.75rem; font-weight:${isAct ? '700' : '500'}; line-height:1.25;">${escapeHtml(shortTitle)}</span>
+      </button>`;
+    }).join('');
+  }
+
+  const formattedBody = escapeHtml(cur.body || '')
+    .replace(/\n/g, '<br>')
+    .replace(/(^|<br>)(- )/g, '$1<span style="color:' + escapeHtml(cur.signal_color || 'var(--accent-soft)') + '; font-weight:700;">• </span>');
+  const svgHtml = cur.svg
+    ? `<div style="margin:10px 0 12px 0; border-radius:10px; overflow:hidden; background:#090d1a; border:1px solid color-mix(in srgb, ${escapeHtml(cur.signal_color || '#38bdf8')} 32%, var(--border)); padding:6px;">${cur.svg}</div>`
+    : '';
+  const tipHtml = cur.tip
+    ? `<div style="margin-top:12px; padding:9px 12px; border-radius:9px; background:rgba(124,58,237,0.12); border-left:3px solid ${escapeHtml(cur.signal_color || 'var(--accent-soft)')}; font-size:0.76rem; color:#e9d5ff;"><b>💡 Pro Tip:</b> ${escapeHtml(cur.tip)}</div>`
+    : '';
+  const safePromptAttr = escapeHtml(cur.ai_prompt || '').replace(/"/g, '&quot;');
+  const copilotHtml = cur.ai_prompt
+    ? `<div class="encarta-copilot-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:0.73rem; font-weight:700; color:#7dd3fc;">🤖 AI Co-Pilot Build Recipe (works with Local 4B–14B Coders &amp; Cloud AI)</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="secondary small-btn" style="padding:3px 9px; font-size:0.71rem;" data-prompt="${safePromptAttr}" onclick="copyEncartaPrompt(this)">📋 Copy Prompt</button>
+            <button type="button" class="small-btn" style="padding:3px 9px; font-size:0.71rem;" data-prompt="${safePromptAttr}" onclick="runEncartaPromptInChat(this)">⚡ Send to Chat</button>
+          </div>
+        </div>
+        <div class="encarta-copilot-code">${escapeHtml(cur.ai_prompt)}</div>
+      </div>`
+    : '';
+
+  const prevBtn = idx > 0
+    ? `<button type="button" class="secondary small-btn" onclick="jumpToManualSection('${escapeHtml(list[idx - 1].id)}')">← Previous</button>`
+    : '<span></span>';
+  const nextBtn = idx < list.length - 1
+    ? `<button type="button" class="secondary small-btn" onclick="jumpToManualSection('${escapeHtml(list[idx + 1].id)}')">Next →</button>`
+    : '<span></span>';
+
+  box.innerHTML = `
+    <div id="man-sec-${escapeHtml(cur.id)}">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+        <div>
+          <div style="font-size:0.69rem; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:${escapeHtml(cur.signal_color || '#a78bfa')}; margin-bottom:4px;">
+            ${escapeHtml(cur.signal_emoji || '🟣')} ${escapeHtml(cur.signal_label || 'AVS')} · ${escapeHtml(cur.badge || cur.id)}
+          </div>
+          <h3 style="margin:0; font-size:1.08rem; letter-spacing:-0.015em; color:var(--text);">${escapeHtml(cur.title)}</h3>
+        </div>
+        <span style="font-size:0.7rem; font-family:ui-monospace,Consolas,monospace; opacity:0.65;">${idx + 1} / ${list.length}</span>
+      </div>
+      ${cur.summary ? `<div style="font-size:0.8rem; color:#93c5fd; margin:4px 0 10px 0; line-height:1.45;">${escapeHtml(cur.summary)}</div>` : ''}
+      ${svgHtml}
+      <div style="font-size:0.81rem; color:color-mix(in srgb, var(--text) 88%, transparent); line-height:1.64;">${formattedBody}</div>
+      ${tipHtml}
+      ${copilotHtml}
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:10px; border-top:1px solid var(--border);">
+        ${prevBtn}
+        ${nextBtn}
+      </div>
+    </div>`;
+}
 
 async function runPythonSandbox(blockId) {
   const codeEl = document.getElementById(blockId);
@@ -6339,7 +6512,7 @@ async function copyUnifiedBugReport() {
     const errD = await errR.json();
     const capD = await capR.json();
     const report = [
-      `AetherVault Studio v${capD.version || '10.1.0'} ${capD.codename || 'Ether'} — Diagnostic Snapshot`,
+      `AetherVault Studio v${capD.version || '11.0.1'} ${capD.codename || 'Granite'} — Diagnostic Snapshot`,
       `Help Topics: ${capD.workbench_help_topic_count || 0} | Enabled Plugin Tools: ${(capD.enabled_plugin_tools || []).length} (${capD.guided_plugin_tools || 0} guided) | Error Codes: ${errD.codes_registered || 22}`,
       `Last Issue: ${errD.last_issue ? ('[' + errD.last_issue.code + (errD.last_issue.correlation_id ? ' | cid=' + errD.last_issue.correlation_id : '') + '] ' + errD.last_issue.title + ' — ' + (errD.last_issue.detail || errD.last_issue.message)) : 'None'}`,
       '--- error_audit.log (last 30 lines) ---',
@@ -6527,7 +6700,7 @@ async function refreshStatus() {
         document.getElementById('gdl-stats').innerText = `${d.percent}% (${d.downloaded_mb} / ${d.total_mb} MB) @ ${d.speed_mbps} MB/s | ETA: ${formatEta(d.eta_sec)} | Alive: ${d.elapsed_sec || 0}s`;
         document.getElementById('gdl-bar').style.width = `${Math.max(2, d.percent)}%`;
       }
-      document.title = `[⬇️ ${d.percent}% | ${d.speed_mbps} MB/s] AetherVault Studio v10.2.1 Ether`;
+      document.title = `[⬇️ ${d.percent}% | ${d.speed_mbps} MB/s] AetherVault Studio v11.0.1 Granite`;
       upsertPersistentToast(
         'dl_status',
         'toast-working',
@@ -6538,7 +6711,7 @@ async function refreshStatus() {
     } else {
       if (gdlHud) gdlHud.style.display = 'none';
       if (!data.loading_model && !data.generating) {
-        document.title = 'AetherVault Studio v10.2.1 Ether — Portable Local AI & OSWorld Workspace';
+        document.title = 'AetherVault Studio v11.0.1 Granite — Portable Local AI & OSWorld Workspace';
       }
       if (wasDownloading) {
         wasDownloading = false;
@@ -7606,7 +7779,7 @@ async function pullQuickCloudUrl() {
 
 async function sendBlueskyTestPost() {
   const box = document.getElementById('bsky-status-box');
-  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from AetherVault Studio v10.2.1 Ether!');
+  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from AetherVault Studio v11.0.1 Granite!');
   if (!txt || !txt.trim()) return;
   if (box) { box.style.display = 'block'; box.innerHTML = '⏳ Posting to Bluesky...'; }
   try {
@@ -8744,7 +8917,11 @@ async function runWebTerminalCmd(presetCmd) {
   const cmd = (presetCmd !== undefined ? presetCmd : (inp ? inp.value : '')).trim();
   if (!cmd || !out) return;
   if (presetCmd === undefined && inp) inp.value = '';
-  out.innerText += `\n> ${cmd}\n⏳ Running...`;
+  out.appendChild(document.createTextNode(`\n> ${cmd}\n`));
+  const pending = document.createElement('span');
+  pending.className = 'avs-term-pending';
+  pending.textContent = '⏳ Running...';
+  out.appendChild(pending);
   out.scrollTop = out.scrollHeight;
   try {
     const res = await fetch('/api/terminal/exec', {
@@ -8753,7 +8930,19 @@ async function runWebTerminalCmd(presetCmd) {
       body: JSON.stringify({ command: cmd })
     });
     const data = await res.json();
-    out.innerText = out.innerText.replace(/\n⏳ Running\.\.\.$/, '') + `\n${data.output || '(done)'}\n`;
+    pending.remove();
+    let asciiEl = null;
+    if (data && data.ascii_art) {
+      asciiEl = document.createElement('pre');
+      asciiEl.className = 'avs-term-ascii';
+      asciiEl.textContent = String(data.ascii_art);
+      out.appendChild(asciiEl);
+    }
+    if (data && data.output) {
+      out.appendChild(document.createTextNode(`${data.output}\n`));
+    } else if (!asciiEl) {
+      out.appendChild(document.createTextNode('(done)\n'));
+    }
     if (data && data.reset_eggs && typeof window.resetFangEggTracker === 'function') {
       window.resetFangEggTracker();
     }
@@ -8770,10 +8959,17 @@ async function runWebTerminalCmd(presetCmd) {
     if (data && data.easter_egg && typeof window.unlockFangEgg === 'function') {
       window.unlockFangEgg(data.easter_egg);
     }
-    out.scrollTop = out.scrollHeight;
+    if (asciiEl) {
+      out.style.height = '340px';
+      out.scrollTop = Math.max(0, asciiEl.offsetTop - out.offsetTop - 8);
+    } else {
+      out.scrollTop = out.scrollHeight;
+    }
     if (cmd.startsWith('/toggle') || cmd.startsWith('/inject') || cmd.startsWith('/update')) refreshStatus();
   } catch (e) {
-    out.innerText += `\n[ERROR] ${e}\n`;
+    pending.remove();
+    out.appendChild(document.createTextNode(`[ERROR] ${e}\n`));
+    out.scrollTop = out.scrollHeight;
   }
 }
 
@@ -9683,13 +9879,21 @@ function closeSpecPulseModal() {
     source:   { label: 'Source',   title: 'View-Source Archaeologist', desc: 'Popped the hood, dug out the hidden claim key, and verified the raw source.' }
   };
   const _EGG_ORDER = ['emblem', 'terminal', 'search', 'source'];
+  const _BONUS_EGG_CATALOG = {
+    bopit: {
+      label: '★ Bop-It (5/4)',
+      title: 'Hack It, Mod It, Fork It!',
+      desc: 'You cracked open the ArVOS kernel (or sent your AI spelunking into toolbox.help) and found the secret pterodactyl.'
+    }
+  };
+  const _ALL_EGG_IDS = _EGG_ORDER.concat(Object.keys(_BONUS_EGG_CATALOG));
 
   function _readUnlockedEggs() {
     try {
       const raw = localStorage.getItem(_EGG_STORE_KEY);
       const arr = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(arr)) return [];
-      return _EGG_ORDER.filter(k => arr.includes(k));
+      return _ALL_EGG_IDS.filter(k => arr.includes(k));
     } catch (e) {
       return [];
     }
@@ -9698,33 +9902,64 @@ function closeSpecPulseModal() {
     try { localStorage.setItem(_EGG_STORE_KEY, JSON.stringify(list)); } catch (e) {}
   }
   function _renderEggPipsHtml(unlockedList) {
-    return '<div class="avs-egg-pips">' + _EGG_ORDER.map(k => {
+    const basePips = _EGG_ORDER.map(k => {
       const hit = unlockedList.includes(k);
       return `<span class="avs-egg-pip${hit ? ' unlocked' : ''}">${hit ? '✓ ' : '○ '}${_EGG_CATALOG[k].label}</span>`;
-    }).join('') + '</div>';
+    });
+    Object.keys(_BONUS_EGG_CATALOG).forEach(bk => {
+      if (unlockedList.includes(bk)) {
+        basePips.push(`<span class="avs-egg-pip bonus">${_BONUS_EGG_CATALOG[bk].label}</span>`);
+      }
+    });
+    return '<div class="avs-egg-pips">' + basePips.join('') + '</div>';
   }
   window.resetFangEggTracker = function() {
     try { localStorage.removeItem(_EGG_STORE_KEY); } catch (e) {}
     if (typeof dismissPersistentToast === 'function') {
-      _EGG_ORDER.forEach(k => dismissPersistentToast('egg_' + k));
+      _ALL_EGG_IDS.forEach(k => dismissPersistentToast('egg_' + k));
       dismissPersistentToast('egg_master');
     }
   };
   window.unlockFangEgg = function(eggId) {
-    if (!_EGG_CATALOG[eggId]) return;
+    const isBonus = Boolean(_BONUS_EGG_CATALOG[eggId]);
+    if (!_EGG_CATALOG[eggId] && !isBonus) return;
     const unlocked = _readUnlockedEggs();
     const isNew = !unlocked.includes(eggId);
     if (isNew) {
       unlocked.push(eggId);
       _saveUnlockedEggs(unlocked);
     }
-    const meta = _EGG_CATALOG[eggId];
-    const count = unlocked.length;
+    const baseCount = _EGG_ORDER.filter(k => unlocked.includes(k)).length;
     const total = _EGG_ORDER.length;
+    if (isBonus) {
+      const bMeta = _BONUS_EGG_CATALOG[eggId];
+      const bonusHeading = isNew
+        ? '🎛️★ SECRET BONUS EGG UNLOCKED! (5/4)'
+        : '🎛️★ Secret Bonus Egg Found (5/4)';
+      const bonusBody = `
+        <div class="avs-egg-toast-row">
+          <img src="${_EGG_PNG}" alt="Fang Kilroy" class="avs-egg-toast-img" style="width:62px;height:62px;filter:drop-shadow(0 0 10px rgba(52,211,153,0.75));">
+          <div style="min-width:0;">
+            <div style="font-weight:700; color:#6ee7b7; font-size:0.8rem;">${bMeta.title}</div>
+            <div style="color:#e5e7eb; margin-top:2px;">${bMeta.desc}</div>
+            <div style="color:#a7f3d0; font-size:0.71rem; margin-top:5px; padding-top:5px; border-top:1px solid rgba(52,211,153,0.3);">
+              🤗🛠️ Shoutout to the <b>open-source LLM &amp; Hugging Face community</b> — modders, quantizers, forkers, and admins. Tear it open, build <code>custom_tools/</code>, spin up <code>MYOF/</code>, and make it yours!
+            </div>
+            ${_renderEggPipsHtml(unlocked)}
+            <div style="font-size:0.65rem; color:#6ee7b7; margin-top:4px;">📌 Pinned for proof screenshots — click ✖ when ready</div>
+          </div>
+        </div>
+      `;
+      if (typeof upsertPersistentToast === 'function') {
+        upsertPersistentToast('egg_' + eggId, 'toast-achievement-bonus', bonusHeading, bonusBody, false);
+      }
+      return;
+    }
+    const meta = _EGG_CATALOG[eggId];
     const tid = 'egg_' + eggId;
     const heading = isNew
-      ? `🏆 Achievement Unlocked! (${count}/${total})`
-      : `🪶 Easter Egg Found (${count}/${total})`;
+      ? `🏆 Achievement Unlocked! (${baseCount}/${total})`
+      : `🪶 Easter Egg Found (${baseCount}/${total})`;
     const bodyHtml = `
       <div class="avs-egg-toast-row">
         <img src="${_EGG_PNG}" alt="Fang Kilroy" class="avs-egg-toast-img">
@@ -9739,7 +9974,7 @@ function closeSpecPulseModal() {
     if (typeof upsertPersistentToast === 'function') {
       upsertPersistentToast(tid, 'toast-achievement', heading, bodyHtml, false);
     }
-    if (count >= total && typeof upsertPersistentToast === 'function') {
+    if (baseCount >= total && typeof upsertPersistentToast === 'function') {
       const masterBody = `
         <div class="avs-egg-toast-row">
           <img src="${_EGG_PNG}" alt="Fang Kilroy" class="avs-egg-toast-img" style="width:64px;height:64px;filter:drop-shadow(0 0 10px rgba(251,191,36,0.75));">
@@ -9748,6 +9983,9 @@ function closeSpecPulseModal() {
             <div style="color:#f3f4f6; margin-top:2px;">You tracked down all 4 hidden Easter eggs in AetherVault Studio. Fang was here.</div>
             <div style="color:#fcd34d; font-size:0.71rem; margin-top:5px; padding-top:5px; border-top:1px solid rgba(251,191,36,0.28);">
               🪶🐊 Shoutout to the <b>r/SnootGame</b> &amp; <b>r/IWaniHugThatGator</b> communities and admins — if you know, you know.
+            </div>
+            <div style="color:#6ee7b7; font-size:0.69rem; margin-top:4px;">
+              🔧 Curious what&apos;s under the hood? Pop open <code>avs/kernel.py</code> or ask your AI to run <code>toolbox.help(&apos;bopit&apos;)</code> — hack it, mod it, fork it!
             </div>
             ${_renderEggPipsHtml(unlocked)}
             <div style="font-size:0.65rem; color:#fde68a; margin-top:4px;">📌 Pinned for proof screenshots — click ✖ when done</div>
@@ -9822,7 +10060,7 @@ function closeSpecPulseModal() {
     }
   };
   // =========================================================================
-  // @ COMMAND PALETTE + CUSTOM SCRIPTS SCROLLABLE SUBMENU (v10.2.1 Ether)
+  // @ COMMAND PALETTE + CUSTOM SCRIPTS SCROLLABLE SUBMENU (v11.0.1 Granite)
   // =========================================================================
   const _AT_BUILTINS = [
     { cmd: 'web',      icon: '🌐', badge: 'Live Web',   slash: '',            desc: 'Force live internet search & answer from real results', hint: 'query' },
@@ -11442,7 +11680,7 @@ function closeSpecPulseModal() {
   });
 })();
 </script>
-<!-- v10.2.1 COMPASS SIDE-BY-SIDE SPLIT-CHAT DIFF EVALUATION MODAL -->
+<!-- v11.0.1 COMPASS SIDE-BY-SIDE SPLIT-CHAT DIFF EVALUATION MODAL -->
 <div class="modal-backdrop" id="avs-split-eval-modal" style="display:none;z-index:575;" onclick="if(event.target===this) closeSplitChatModal()">
   <div class="modal-window" style="max-width:980px;">
     <div class="modal-top">

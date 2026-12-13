@@ -1,3 +1,27 @@
+# =============================================================================
+#                           <\              _
+#                             \\          _/{
+#   ArVOS              _       \\       _-   -_
+#   Hack it.         /{        / `\   _-  -  - -_
+#   Mod it.        _~  =      ( @  \ -    -   -  -_
+#   Fork it!     _- -   ~-_   \( \  \      -    -  -_
+#   v^v^       _~  -   -   ~_ | 1 \  \      _-~-_ -  -_
+#            _-   -    -     ~  |V: \ \  _-~     ~-_-  -_
+#         _-~   -    -       /  | :  \ \            ~-_- -_
+#      _-~    -   _.._      {   | : _-``               ~- _-_
+#   _-~   -__..--~    ~-_  {   : \:}
+# =~__.--~~              ~-_\  :  /
+#                            \ : /__
+#                           //`Y'--\\      =
+#                          <+       \\
+#                           \\      WWW
+#                           MMM
+#
+#  HACK IT. MOD IT. FORK IT! — Open source of open source for local LLMs &
+#  the Hugging Face community. Built to be torn open, remixed & made yours.
+#  Start in MYOF/, custom_tools/, custom_ui/, or avs.kernel.register_branch().
+#  Secret Bonus Egg (5/4) — Run in Web Terminal:  /bopit B0P-H4CK-M0D-F0RK-V4UL7
+# =============================================================================
 """
 avs/kernel.py — ArVOS (AetherVault OS — v10.0.0 Ether) Agent-Facing OS Kernel.
 100% Python Standard Library.
@@ -31,8 +55,29 @@ OS_NAME = "ArVOS"
 OS_FULL_NAME = "ArVOS (AetherVault OS)"
 UI_NAME = "Windshield"
 UI_FULL_NAME = "Windshield (WMW Visualizer — Where's My Windshield)"
-OS_VERSION = "1.0.0"
+OS_VERSION = "1.1.0"
 OS_CODENAME = "Ether"
+
+BOPIT_PTERO_ASCII = (
+    '                          <\\              _' + "\n"
+    '                            \\\\          _/{' + "\n"
+    '  ArVOS              _       \\\\       _-   -_' + "\n"
+    '  Hack it.         /{        / `\\   _-  -  - -_' + "\n"
+    '  Mod it.        _~  =      ( @  \\ -    -   -  -_' + "\n"
+    '  Fork it!     _- -   ~-_   \\( \\  \\      -    -  -_' + "\n"
+    '  v^v^       _~  -   -   ~_ | 1 \\  \\      _-~-_ -  -_' + "\n"
+    '           _-   -    -     ~  |V: \\ \\  _-~     ~-_-  -_' + "\n"
+    '        _-~   -    -       /  | :  \\ \\            ~-_- -_' + "\n"
+    '     _-~    -   _.._      {   | : _-``               ~- _-_' + "\n"
+    '  _-~   -__..--~    ~-_  {   : \\:}' + "\n"
+    '=~__.--~~              ~-_\\  :  /' + "\n"
+    '                           \\ : /__' + "\n"
+    "                          //`Y'--\\\\      =" + "\n"
+    '                         <+       \\\\' + "\n"
+    '                          \\\\      WWW' + "\n"
+    '                          MMM'
+)
+_BOPIT_SECRET_TOPICS = {"bopit", "bop_it", "forkit", "fork_it", "hackit", "hack_it", "modit", "mod_it", "ptero", "myof", "v^v^"}
 MAX_DASHBOARD_CHARS = 1080  # ~250-270 tokens hard ceiling
 
 ARVOS_LAYERS: Dict[str, Dict[str, Any]] = {
@@ -290,6 +335,18 @@ def format_progressive_help(branch: str = "", allowed_branches: Optional[Iterabl
         q = q.split(".", 1)[0]
     q = _LEGACY_TOPIC_MAP.get(q, q)
 
+    if q in _BOPIT_SECRET_TOPICS:
+        return (
+            BOPIT_PTERO_ASCII
+            + "\n\n=== 🎛️ HACK IT. MOD IT. FORK IT! (ArVOS Toolbox Secret) ===\n"
+            + "AetherVault Studio & ArVOS are MIT-licensed to be the open source of open source\n"
+            + "for local LLMs, modders, and the Hugging Face community:\n"
+            + "  • Hack it : Register new kernel branches via avs.kernel.register_branch()\n"
+            + "  • Mod it  : Drop hot-reload plugins in custom_tools/ or themes in custom_themes/\n"
+            + "  • Fork it : Build your own WMW in custom_ui/ or spin up MYOF/ (see MYOF_MANUAL.md)\n"
+            + "  • Bonus Egg (★ 5/4): Run `/bopit B0P-H4CK-M0D-F0RK-V4UL7` in the Web Terminal!"
+        )
+
     if not q:
         lines = [
             f"=== {OS_NAME} TOOLBOX ({OS_CODENAME}) ===",
@@ -350,6 +407,7 @@ def build_dashboard(
     experimental_custom: bool = False,
     media_summary: str = "",
     model_adapter_hint: str = "",
+    host_specs_hint: str = "",
 ) -> str:
     """
     Builds the ~250-token live ArVOS Dashboard header injected *after* the static
@@ -375,6 +433,8 @@ def build_dashboard(
         lines.append(f"- Media Studio: {media_summary}")
     if model_adapter_hint:
         lines.append(f"- Model Adapter: {model_adapter_hint}")
+    if host_specs_hint:
+        lines.append(f"- Host PC Ward: {host_specs_hint}")
     lines.append("- Workbench Rule: Run concise Python against `toolbox.<branch>` (call `toolbox.help('<branch>')` before guessing args).")
     text = "\n".join(lines)
     if len(text) > MAX_DASHBOARD_CHARS:

@@ -1,6 +1,10 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if exist ".venv\Scripts\python.exe" (
+  ".venv\Scripts\python.exe" myof_manager.py %*
+  exit /b %ERRORLEVEL%
+)
 set "PY_CMD="
 for %%V in (3.12 3.11 3.10 3) do (
   py -%%V -c "import sys" >nul 2>&1 && (set "PY_CMD=py -%%V" & goto :run_myof)

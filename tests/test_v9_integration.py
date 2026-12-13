@@ -176,7 +176,7 @@ def _child_runner(repo_str: str, use_real_http: bool) -> None:
     from avs import error_hub, platform_bridge, security
 
     srv.init_db()
-    assert srv.APP_CODENAME in ("Compass", "Ether")
+    assert srv.APP_CODENAME in ("Compass", "Ether", "Granite")
     assert len(srv._MOUNTED_ROUTERS) >= 9 and 'file_hosts' in srv._MOUNTED_ROUTERS and 'world_feeds' in srv._MOUNTED_ROUTERS
 
     if use_real_http:

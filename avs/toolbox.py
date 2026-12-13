@@ -1,5 +1,6 @@
 """
 avs/toolbox.py — Unified ArVOS tool manifest, progressive help & OpenAI schema helper.
+v^v^  Hack it. Mod it. Fork it! — Try `toolbox.help("bopit")` or open `avs/kernel.py`.
 """
 from typing import Any, Dict, Iterable, List, Optional
 

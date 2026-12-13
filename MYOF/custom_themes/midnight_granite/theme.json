@@ -1,0 +1,16 @@
+{
+  "id": "midnight_granite",
+  "name": "Midnight Granite (Drop-In Sample)",
+  "icon": "🪨",
+  "tagline": "Sleeper-build granite theme loaded from custom_themes/",
+  "author": "MYOF Starter",
+  "colors": {
+    "bg": "#090c14",
+    "sidebar": "#0f1524",
+    "panel": "#161f33",
+    "accent": "#38bdf8",
+    "accent_soft": "#a78bfa",
+    "text": "#e2e8f0",
+    "border": "#24324d"
+  }
+}

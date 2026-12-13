@@ -1,36 +1,35 @@
-# Architecture — AetherVault Studio (`v10.2.1 — Ether`)
+# Architecture — AetherVault Studio (`v11.0.1 — Granite`)
 
-AetherVault Studio uses a clean **4-module split** with independent Semantic Versions so human developers, fork maintainers, and compact local LLMs (4B–12B) can each reason about, update, or debug every layer independently:
+AetherVault Studio is organized into **3 Independent Forkable Core Pillars** (**🔵 ArVOS** backend · **🟠 Windshield** frontend/themes/mods · **🟢 SpecPulse** hardware telemetry & **PC Ward** safeguard) plus **5 Optional Plug-In Cartridges** (**🎭 `PersonaCore`** · **📂 `CrateShelf`** · **🌍 `World Eye`** · **🎨 `MediaKiln`** · **🔌 `BridgeRack`**), built on a **5-color signal architecture** governed by NASA/JPL **Power-of-10** safety checks (`avs/power10_guard.py`) so humans, fork maintainers, and compact 4B–14B local coder models can reason about and extend every layer without friction:
 
 ```text
 +-----------------------------------------------------------------------+
-|  WINDSHIELD v1.0.0 (Official WMW Visualizer — "Where's My Windshield")|
-|  ui_studio.html · avs/ui/* · avs/themes/* · custom_ui/<shell>/        |
-|  Scrollable UEFI HUD · Theme Engine 2.0 · HF Gallery · Explorer 2.0   |
+| 🟠 WINDSHIELD v1.0.0 (Official WMW — "Where's My Windshield?")         |
+|    Sleeper-Build Minimal UI · 2000s Encarta Manual · Theme Engine 2.0 |
+|    ui_studio.html · avs/ui/* · custom_ui/<shell>/ (arvos_client.js)   |
 +-----------------------------------------------------------------------+
-                                  |  HTTP / NDJSON SSE / X-AVS-Token
-                                  v
+                  |  🔌 ArVOS Industrial WMW Socket v1.0.0 (/api/wmw/plug)
+                  v
 +-----------------------------------------------------------------------+
-|  ArVOS v1.0.0 (AetherVault OS — Agent Kernel & Policy Stage)          |
-|  avs/kernel.py · avs/policy.py · avs/toolbox.py · avs/workbench.py    |
-|  avs/model_gallery.py · avs/model_polish.py · avs/presets/*.json      |
-|  ~250-token Dashboard · 7 Shallow Branches · S1->S2 Taint Guard       |
+| 🔵 ArVOS v1.1.0 (Agent OS Kernel & Policy Stage)                      |
+|    avs/kernel.py · avs/policy.py · avs/toolbox.py · avs/workbench.py  |
+|    avs/model_gallery.py · avs/model_polish.py · 45/45 3-Way Parity    |
 +-----------------------------------------------------------------------+
-                                  |  10 Modular FastAPI Routers
-                                  v
+                  |  13 Modular FastAPI Routers (308 Routes · 0 Cycles)
+                  v
++-----------------------------------+-----------------------------------+
+| 🟢 SPECPULSE v2.0.0 (Standalone)  | 🟢 WORLD EYE v2.0.0 (Standalone)  |
+|    Living SVG Hardware Monitor    |    3D Vector Earth + UTC Solar    |
+|    python -m avs.specpulse_ui     |    adsb.fi v3 + Flight Enrichment |
+|    avs/routers/specpulse_routes   |    NASA EONET + python -m world_eye
++-----------------------------------+-----------------------------------+
+                  |  Mounted on Portable Host + 🔴 Strongbox / Power-of-10
+                  v
 +-----------------------------------------------------------------------+
-|  SPECPULSE v2.0.0 (Modular & Standalone Hardware Telemetry Engine)    |
-|  avs/hardware_monitor.py · avs/specpulse_ui.py · specpulse_routes.py  |
-|  60-FPS Living SVG · Vulkan/VRAM Diagnostics · python -m avs.specpulse_ui
-+-----------------------------------------------------------------------+
-                                  |  Mounted on Portable Host
-                                  v
-+-----------------------------------------------------------------------+
-|  AVS RUNTIME v10.2.1 (Portable Engine Board & MYOF Foundation)        |
-|  Launch.bat · Launch.sh · manager.py · assistant_server.py            |
-|  avs/project_meta.py · avs/sqlite_wal.py · avs/strongbox.py           |
-|  avs/file_hosts.py · avs/world_feeds.py · avs/job_queue.py            |
-|  avs/workspace_rag.py · avs/mcp_bridge.py · avs/vram_guard.py         |
+| 🟣 AVS RUNTIME v11.0.1 GRANITE (Portable Engine Board & MYOF Factory) |
+|    Launch.bat · Launch.sh · manager.py · assistant_server.py          |
+|    avs/project_meta.py · avs/wmw_socket.py · avs/power10_guard.py     |
+|    MYOF/ (Hello-WMW · Fork Wizard · Fork Dyno · Sample Bootstrapper)  |
 +-----------------------------------------------------------------------+
 ```
 
@@ -38,33 +37,24 @@ AetherVault Studio uses a clean **4-module split** with independent Semantic Ver
 
 ## 1. Plain-English Module Map (`avs/` & `MYOF/`)
 
-| Module | Responsibility |
-| :--- | :--- |
-| `avs/project_meta.py` | **1-File Fork Identity & Independent Versions:** `AVS_RUNTIME_VERSION (10.2.1)`, `ARVOS_VERSION (1.0.0)`, `WINDSHIELD_VERSION (1.0.0)`, `SPECPULSE_VERSION (2.0.0)`, `UI_SHELL`, `GITHUB_REPO`, `UPSTREAM_RUNTIME_REPO`, dynamic `wmw.json` shell readout & multi-module boot banner. |
-| `avs/kernel.py` | **ArVOS Kernel (`v1.0.0`):** ~250-token post-prefix KV-safe Dashboard, 7 shallow branches (`files`, `cloud`, `search`, `memory`, `manager`, `media`, `system`), progressive `toolbox.help()`, 1-line surgical self-repair hints, and `register_branch()`. |
-| `avs/policy.py` | **Deterministic Policy Engine (PEP):** `chill` / `balanced` / `fortress` / `custom_experimental` profiles, secret denylist, canonical path jail, SSRF guard, outbound-share intent gate, and $S_1 \circ S_2$ compositional exfiltration taint tracker. |
-| `avs/model_gallery.py` & `avs/model_polish.py` | **Hugging Face Everything Box:** 27 curated LLMs across 6 open-source ecosystems (`NVIDIA Nemotron 3.5`, `Google Gemma 4`, `Alibaba Qwen 3.5`, `DeepSeek`, `Mistral/Devstral`, `Meta Llama`), live HF Hub search, local Image/LoRA (`.safetensors` + `/models/loras/`) & 7 Music/Audio engines. |
-| `avs/hardware_monitor.py` & `avs/specpulse_ui.py` | **SpecPulse (`v2.0.0`):** 64-bit Windows Registry VRAM reader, living SVG hardware dashboard, Vulkan diagnostics, CPU/disk benchmark, and 100% stdlib standalone server (`python -m avs.specpulse_ui --port 8090 --open`). |
-| `avs/theme_kit.py` | **Theme Engine 2.0:** 12 stock themes + drop-in `custom_themes/`, Window Shapes (`editorial_pill`, `sharp_bevel`, `glossy_aero`, `flat_holo`, `neon_chamfer`), Editorial/Bubble chat layouts, and OWASP-sanitized SVG backdrops. |
-| `avs/file_hosts.py` | **11-Host File Engine (Explorer 2.0):** Ephemeral drops (`Gofile`, `Litterbox`, `Pixeldrain`, `storage.to`, `Filebin`, `BuzzHeavier`, `Catbox`, `tmpfiles`) + 2-way mounts (`1Fichier`, pure-stdlib SigV4 `S3`, RFC 4918 `WebDAV`) backed by Strongbox-sealed `stock_vault/file_hosts.db`. |
-| `avs/world_feeds.py` | **World Pulse OSINT:** 0%-idle-CPU, TTL-cached public telemetry (`USGS Quakes`, `CelesTrak Satellites`, `adsb.fi Flights`, `GDELT 2.0 Events`, `Open-Meteo Weather`) + source-owner credits. |
-| `avs/workspace_rag.py` | **Isolated Per-Workspace RAG & Master Presets:** FTS5/BM25 isolated per-workspace SQLite stores + 5 cascading stock Master Presets (`avs/presets/*.json`) + 1-click Reset. |
-| `avs/strongbox.py` | **AES-256-GCM Strongbox:** Password + optional TOTP 2FA (with 100% stdlib pure-Python ISO/IEC 18004 QR SVG fallback) sealing keys, `memory_core.db`, `job_queue.db`, `vt_cache.db`, `file_hosts.db`, and `workspaces/*/rag_index.db`. |
-| `avs/error_hub.py` | **Ticketed Error Hub & Opt-In Bug Reporter:** Deterministic `AVS-TKT-*` IDs, secret scrubbing, `mailto:`, pre-filled GitHub Issues, optional BYOK SMTP, and zero-secret Cloudflare Worker relay (`deploy/bug_report_worker.js`). |
-| `avs/routers/` | **10 Modular FastAPI Routers:** `strongbox_routes`, `mcp_routes`, `workspace_routes`, `vram_routes`, `tree_routes`, `jobs_routes`, `error_ticket_routes`, `file_hosts`, `world_routes`, **`specpulse_routes`**. |
-| `MYOF/` & `MYOF_MANUAL.md` | **Make Your Own Fork Kit:** Self-contained 22-file Mini-Runtime Starter (`myof_manager.py`, `myof_runtime.py`, bundled `ArVOS v1.0.0`, `SpecPulse v2.0.0`, `Hello WMW` 4-layer canary debugger) + full exposed-wires manual. |
+| Signal | Module | Responsibility |
+| :---: | :--- | :--- |
+| 🟣 | `avs/project_meta.py` | **1-File Fork Identity & 6 Independent Versions:** `AVS_RUNTIME_VERSION (11.0.1 Granite)`, `ARVOS_VERSION (1.1.0)`, `WINDSHIELD_VERSION (1.0.0)`, `SPECPULSE_VERSION (2.0.0)`, `WORLD_EYE_VERSION (2.0.0)`, `WMW_SOCKET_VERSION (1.0.0)`. |
+| 🟣 | `avs/wmw_socket.py` | **ArVOS Industrial WMW Socket (`v1.0.0`):** Standardized `GET /api/wmw/plug` capability, endpoint, NDJSON stream, CSS Theme Token & GitHub fork contract shared identically by Full AVS and MYOF Mini-Runtime. |
+| 🔴 | `avs/power10_guard.py` | **NASA/JPL Power-of-10 Static Safety Auditor:** Enforces zero direct recursion, fixed loop bounds, concise functions, zero `eval`/`exec`/`shell=True`, and zero bare `except:` across all new/modular Granite files. |
+| 🔵 | `avs/kernel.py` & `avs/workbench.py` | **ArVOS Kernel (`v1.1.0`) & 3-Way Parity:** ~250-token KV-safe Dashboard, 7 shallow branches (`45/45` parity across `_LiveInProcessVault`, subprocess `vault.py` shim, and MYOF), progressive `toolbox.help()`, and `toolbox.help('bopit')`. |
+| 🔴 | `avs/policy.py` & `avs/strongbox.py` | **Deterministic Policy Engine & AES-256-GCM Strongbox:** Path jail, SSRF/CSRF guards, $S_1 \circ S_2$ taint tracker, pure-Python ISO/IEC 18004 QR 2FA, and pre-login `/api/wmw/plug` open access. |
+| 🔵 | `avs/model_gallery.py` & `avs/model_polish.py` | **Hugging Face Everything Box:** `27` curated LLMs across `6` open-source ecosystems + live HF search + single-file `.safetensors`/LoRA Image Gen + `7` local Music/Audio engines. |
+| 🟢 | `avs/hardware_monitor.py`, `avs/vram_guard.py` & `avs/specpulse_ui.py` | **SpecPulse (`v2.0.0` + PC Ward):** The ultimate PC safeguard & hardware monitor — living SVG telemetry, Vulkan diagnostics, and **PC Ward** (`GET/POST /api/specpulse/ward`, `check_pc_ward()`) hard-blocking OOM freezes, split-GGUF traps, `mmproj` overflows, and 0-byte disks; runnable 100% standalone (`python -m avs.specpulse_ui`). |
+| 🟢 | `avs/world_feeds.py` & `avs/world_eye_ui.py` | **World Eye (`v2.0.0`):** 3D Vector Earth with UTC solar day/night terminator, `adsb.fi v3` flights + keyless on-click enrichment (`adsbdb` + `hexdb`), military radar (`/v2/mil`), NASA EONET v3 hazards, global search, and standalone server (`python -m avs.world_eye_ui`). |
+| 🟠 | `avs/theme_kit.py` & `avs/manual_assets.py` | **Theme Engine 2.0 & 2000s Encarta Encyclopedia:** `12` stock skins + Window Shapes + OWASP SVG sanitizer; `16`-chapter EN/ES interactive 5-color Encyclopedia with clickable schematic, AI Co-Pilot build recipes & synchronized PDF. |
+| 🟣 | `avs/routers/` (`13` Modular Routers) | `strongbox_routes`, `mcp_routes`, `workspace_routes`, `vram_routes`, `tree_routes`, `jobs_routes`, `error_ticket_routes`, `file_hosts`, `world_routes`, `specpulse_routes`, **`explorer_routes`**, **`theme_routes`**, **`plugin_routes`**. |
+| 🟣 | `MYOF/` & `MYOF_MANUAL.md` | **MYOF Fork Factory (`v2.3.0`):** Self-contained 35-file `Hello-WMW` starter + `bootstrapper_sample/` + `myof_wizard.py` + `verify_my_fork.py` ("Fork Dyno") + `pack_bootstrapper.py` + `build_manifest.py` + `MYOF/AGENTS.md`. |
 
 ---
 
-## 2. Dual-Model Local Architecture & 4-Layer Fault Isolation
+## 2. Contract & Verification Gates
 
-* **Dual-Model Local Pairing:** Tuned out of the box for **NVIDIA Nemotron-3.5-Bolt-E4B** (`Q4_K_M`, `temp=1.0`, `top_p=0.95`, `top_k=64`) for tools/coding + **Google Gemma 4 E4B / Uncensored** for general chat & roleplay, backed by `avs/vram_guard.py`'s **RAM Warm Standby Preloader**.
-* **4-Layer Live Diagnostic Probe (`GET /api/system/layer_health`):** Independently verifies **`runtime`**, **`arvos`**, **`windshield`**, and **`specpulse`** in a single call—returning `ALL_LAYERS_OK` or pinpointing the exact `fault_layers` array.
-
----
-
-## 3. Contract & Verification Gates
-
-* **RPC Contracts:** `avs/schemas/rpc_contracts.json` is the single source of truth for all **82** `/workbench/rpc` methods, **22** error codes, and auto-generated `avs/ui/rpc_contracts.js` + `avs/schemas/rpc_contracts.d.ts`.
-* **Dotfile-Free Integrity Manifest:** `manifest.json` tracks SHA-256 checksums for every managed runtime file (`0` hidden dotfiles so GitHub web uploads stay 100% hash-consistent) plus `modules` independent versions and optional Ed25519 `manifest.sig`.
-* **Verification Suites:** `tests/smoke.py` (7 gates), `tests/test_v10_integration.py` (8 pillars), `tests/test_v9_integration.py`, `tests/test_dirty_upgrade.py`, and `python -m avs.specpulse_ui --self-test`.
+- **RPC Contracts:** `avs/schemas/rpc_contracts.json` — single source of truth for **82** `/workbench/rpc` methods, **22** error codes, and **120** built-in tools.
+- **Permanent Backend Wiring & Power-of-10 Gate:** `tests/test_backend_wiring.py` (auto-run inside `tests/smoke.py`) guarantees **0** import cycles across all `74` `avs/` modules, **0** unguarded 3rd-party imports, **0** duplicate routes across `308` endpoints, **100%** `ctx` wiring across `13` routers, **45/45** 3-way ArVOS parity, **100%** `manager.py` ↔ `avs/updater.py` OTA allowlist parity, **0** `MYOF/avs/*` drift, and **9/9** Power-of-10 static compliance.
+- **Dotfile-Free Manifest:** `manifest.json` tracks SHA-256 checksums for every managed runtime file (`0` hidden dotfiles, `MYOF/*` excluded) plus independent `modules` versions.

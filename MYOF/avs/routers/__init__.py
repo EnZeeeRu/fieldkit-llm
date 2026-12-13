@@ -58,9 +58,10 @@ def make_router(tags: Optional[List[str]] = None) -> Any:
 
 
 def mount_all_routers(app: Any, ctx: Dict[str, Any]) -> List[str]:
-    """Builds and mounts all 10 modular domain routers onto `app`."""
+    """Builds and mounts all 13 modular domain routers onto `app`."""
     from avs.routers import (
         error_ticket_routes,
+        explorer_routes,
         file_hosts,
         jobs_routes,
         mcp_routes,
@@ -68,7 +69,9 @@ def mount_all_routers(app: Any, ctx: Dict[str, Any]) -> List[str]:
         tree_routes,
         vram_routes,
         workspace_routes,
+        plugin_routes,
         specpulse_routes,
+        theme_routes,
         world_routes,
     )
 
@@ -83,6 +86,9 @@ def mount_all_routers(app: Any, ctx: Dict[str, Any]) -> List[str]:
         ("file_hosts", file_hosts.build_router),
         ("world_feeds", world_routes.build_router),
         ("specpulse", specpulse_routes.build_router),
+        ("explorer", explorer_routes.build_router),
+        ("themes_modes", theme_routes.build_router),
+        ("plugins_wmw", plugin_routes.build_router),
     ]
     mounted: List[str] = []
     for name, fn in builders:

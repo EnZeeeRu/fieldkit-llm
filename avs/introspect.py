@@ -11,7 +11,10 @@ import json
 import re
 from typing import Any, Dict, List, Optional
 
-import requests
+try:
+    import requests
+except ImportError:  # pragma: no cover
+    requests = None  # type: ignore[assignment]
 
 
 def inspect_target(target: Any, max_members: int = 24) -> str:

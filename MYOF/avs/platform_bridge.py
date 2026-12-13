@@ -1,0 +1,747 @@
+"""
+avs/platform_bridge.py — Cross-platform OS bridge for AetherVault Studio.
+Supports Windows, macOS, and Linux with safe fallbacks and zero hard crashes.
+"""
+import os
+import sys
+import ctypes
+import shutil
+import platform
+import subprocess
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+IS_WINDOWS = (os.name == "nt")
+IS_MAC = (sys.platform == "darwin")
+IS_LINUX = sys.platform.startswith("linux")
+
+
+def get_initial_pc_roots(base_dir: Path) -> List[str]:
+    """Returns sensible default local directories to allow file scanning."""
+    roots: List[str] = []
+    home = Path.home()
+    candidates = [
+        Path(base_dir).resolve(),
+        home / "Desktop",
+        home / "Documents",
+        home / "Downloads",
+    ]
+    if IS_WINDOWS:
+        for drv in ("G:/My Drive", "H:/My Drive", "C:/Program Files (x86)/Steam/steamapps/common", "D:/SteamLibrary/steamapps/common"):
+            candidates.append(Path(drv))
+    for p in candidates:
+        try:
+            if p.exists():
+                s = str(p.resolve())
+                if s not in roots:
+                    roots.append(s)
+        except Exception:
+            pass
+    return roots or [str(Path(base_dir).resolve())]
+
+
+def run_hidden_shell(command: str, timeout: float = 15.0) -> Dict[str, object]:
+    """Executes a background shell command without flashing a terminal window on Windows."""
+    cmd = (command or "").strip()
+    if not cmd:
+        return {"ok": False, "exit_code": -1, "output": "Empty command."}
+    try:
+        kwargs = {
+            "stdout": subprocess.PIPE,
+            "stderr": subprocess.STDOUT,
+            "text": True,
+            "encoding": "utf-8",
+            "errors": "replace",
+            "timeout": max(1.0, float(timeout)),
+        }
+        if IS_WINDOWS:
+            si = subprocess.STARTUPINFO()
+            si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            kwargs["startupinfo"] = si
+            kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+            args = ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", cmd]
+        else:
+            shell_bin = shutil.which("bash") or shutil.which("sh") or "/bin/sh"
+            args = [shell_bin, "-c", cmd]
+        proc = subprocess.run(args, **kwargs)
+        return {
+            "ok": proc.returncode == 0,
+            "exit_code": int(proc.returncode),
+            "output": (proc.stdout or "").strip(),
+        }
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "exit_code": -1, "output": f"Command timed out after {timeout}s."}
+    except Exception as e:
+        return {"ok": False, "exit_code": -1, "output": f"{type(e).__name__}: {e}"}
+
+
+def send_media_key(action: str) -> bool:
+    """Sends a cross-platform hardware/OS media key (play_pause, pause, resume, next, prev)."""
+    act = (action or "").strip().lower()
+    if IS_WINDOWS and hasattr(ctypes, "windll"):
+        vk_map = {
+            "play_pause": 0xB3,
+            "pause": 0xB3,
+            "resume": 0xB3,
+            "play": 0xB3,
+            "next": 0xB0,
+            "prev": 0xB1,
+            "previous": 0xB1,
+            "stop": 0xB2,
+        }
+        vk = vk_map.get(act)
+        if not vk:
+            return False
+        try:
+            ctypes.windll.user32.keybd_event(vk, 0, 0, 0)
+            ctypes.windll.user32.keybd_event(vk, 0, 0x0002, 0)
+            return True
+        except Exception:
+            return False
+
+    if IS_MAC:
+        script_map = {
+            "play_pause": 'tell application "Spotify" to playpause',
+            "pause": 'tell application "Spotify" to pause',
+            "resume": 'tell application "Spotify" to play',
+            "next": 'tell application "Spotify" to next track',
+            "prev": 'tell application "Spotify" to previous track',
+            "previous": 'tell application "Spotify" to previous track',
+        }
+        sc = script_map.get(act)
+        if sc and shutil.which("osascript"):
+            try:
+                r = subprocess.run(["osascript", "-e", sc], capture_output=True, timeout=4)
+                return r.returncode == 0
+            except Exception:
+                return False
+        return False
+
+    if IS_LINUX and shutil.which("playerctl"):
+        p_map = {
+            "play_pause": "play-pause",
+            "pause": "pause",
+            "resume": "play",
+            "next": "next",
+            "prev": "previous",
+            "previous": "previous",
+        }
+        arg = p_map.get(act)
+        if arg:
+            try:
+                r = subprocess.run(["playerctl", arg], capture_output=True, timeout=4)
+                return r.returncode == 0
+            except Exception:
+                return False
+    return False
+
+
+def open_path_or_uri(target: str) -> Tuple[bool, str]:
+    """Opens a local folder, file, or URI using the host OS default handler."""
+    raw = (target or "").strip()
+    if not raw:
+        return False, "Empty path or URI."
+    try:
+        if IS_WINDOWS and hasattr(os, "startfile"):
+            os.startfile(raw)
+            return True, f"Opened '{raw}'."
+        if IS_MAC:
+            subprocess.Popen(["open", raw], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True, f"Opened '{raw}'."
+        opener = shutil.which("xdg-open")
+        if opener:
+            subprocess.Popen([opener, raw], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True, f"Opened '{raw}'."
+        return False, f"No OS file opener found on {platform.system()}."
+    except Exception as e:
+        return False, f"{type(e).__name__}: {e}"
+UNGOOGLED_CHROMIUM_WIN_API = "https://api.github.com/repos/ungoogled-software/ungoogled-chromium-windows/releases/latest"
+CHROME_FOR_TESTING_API = UNGOOGLED_CHROMIUM_WIN_API
+
+
+def reveal_in_file_explorer(target: str) -> Tuple[bool, str]:
+    """Cross-platform 'Reveal / Show in File Explorer / Finder / File Manager' (Windows, macOS, Linux/Unix)."""
+    raw = (target or "").strip()
+    if not raw:
+        return False, "Empty path."
+    p = Path(raw).expanduser()
+    if not p.exists():
+        return False, f"Path does not exist: '{raw}'."
+    try:
+        res = p.resolve()
+        if IS_WINDOWS:
+            if res.is_file():
+                subprocess.Popen(["explorer", f"/select,{str(res)}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                subprocess.Popen(["explorer", str(res)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True, f"Revealed '{res.name}' in Windows Explorer."
+        if IS_MAC:
+            args = ["open", "-R", str(res)] if res.is_file() else ["open", str(res)]
+            subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True, f"Revealed '{res.name}' in Finder."
+        parent = res.parent if res.is_file() else res
+        for fm in ("xdg-open", "nautilus", "dolphin", "thunar", "nemo", "pcmanfm"):
+            bin_p = shutil.which(fm)
+            if bin_p:
+                if fm in ("nautilus", "dolphin") and res.is_file():
+                    subprocess.Popen([bin_p, "--select", str(res)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                else:
+                    subprocess.Popen([bin_p, str(parent)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return True, f"Opened '{parent}' in {fm}."
+        return False, f"No file manager found on {platform.system()}."
+    except Exception as e:
+        return False, f"{type(e).__name__}: {e}"
+
+
+def get_cft_platform_key() -> str:
+    """Maps host OS + CPU architecture to official Google Chrome for Testing platform key."""
+    mach = (platform.machine() or "").lower()
+    is_arm = any(k in mach for k in ("arm64", "aarch64"))
+    is_64 = (sys.maxsize > 2**32) or any(k in mach for k in ("64", "amd64", "x86_64", "arm64", "aarch64"))
+    if IS_WINDOWS:
+        return "win64" if is_64 else "win32"
+    if IS_MAC:
+        return "mac-arm64" if is_arm else "mac-x64"
+    return "linux-arm64" if is_arm else "linux64"
+
+
+def is_pywebview_installed(python_exe: Optional[str] = None) -> bool:
+    """Checks whether `pywebview` is importable in the active Python or `.venv` runtime."""
+    if python_exe and Path(python_exe).exists() and str(Path(python_exe).resolve()) != str(Path(sys.executable).resolve()):
+        try:
+            r = subprocess.run([str(python_exe), "-c", "import webview"], capture_output=True, timeout=6)
+            return r.returncode == 0
+        except Exception:
+            return False
+    try:
+        import importlib.util as _ilu
+        return _ilu.find_spec("webview") is not None
+    except Exception:
+        return False
+
+
+def launch_native_webview_window(
+    url: str,
+    base_dir: Path,
+    python_exe: Optional[str] = None,
+    title: str = "AetherVault Studio v7.9 Lamppost",
+    opacity_pct: int = 100,
+    backdrop: str = "none",
+) -> Tuple[bool, str]:
+    """
+    Launches AetherVault Studio inside a true native OS window via `pywebview`
+    (Windows WebView2 / macOS WebKit / Linux GTK WebKit — zero Chromium download & zero testing banner!).
+    """
+    py_bin = str(python_exe or sys.executable)
+    if IS_WINDOWS and py_bin.lower().endswith("python.exe"):
+        pyw = Path(py_bin).with_name("pythonw.exe")
+        if pyw.exists():
+            py_bin = str(pyw)
+
+    client_script = Path(base_dir).resolve() / "avs" / "desktop_client.py"
+    if not client_script.exists():
+        return False, "avs/desktop_client.py not found."
+    if not is_pywebview_installed(str(python_exe or sys.executable)):
+        return False, "pywebview is not installed in .venv yet."
+
+    try:
+        args = [
+            py_bin,
+            str(client_script),
+            "--url", str(url),
+            "--title", str(title),
+            "--opacity", str(max(65, min(100, int(opacity_pct or 100)))),
+            "--backdrop", str(backdrop or "none"),
+            "--storage", str((Path(base_dir).resolve() / "stock_vault" / "webview_storage")),
+        ]
+        kwargs: Dict[str, Any] = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "stdin": subprocess.DEVNULL, "cwd": str(base_dir)}
+        if IS_WINDOWS:
+            kwargs["creationflags"] = (
+                getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
+                | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+                | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
+            )
+        else:
+            kwargs["start_new_session"] = True
+        subprocess.Popen(args, **kwargs)
+        return True, "Launched native pywebview desktop window (zero testing banner)."
+    except Exception as e:
+        return False, f"Native pywebview launch failed: {type(e).__name__}: {e}"
+
+
+def find_portable_chromium(base_dir: Path, custom_browser_path: str = "") -> Tuple[Optional[str], str]:
+    """
+    Locates a portable Chromium-family browser (Helium, Ungoogled Chromium, Brave, Thorium, Chrome):
+      1. Explicit `portable_browser_path` (workspace_config.json, ${AVS_ROOT}-portable)
+      2. User-dropped `AVS_ROOT/portable_browser/` folder (no DLL injection; runs via --user-data-dir)
+      3. Managed `stock_vault/ungoogled_chromium/` or `stock_vault/chromium/`
+    """
+    import json as _json
+    # 1. Explicit configured executable path
+    cand_cfg = str(custom_browser_path or "").strip()
+    if not cand_cfg:
+        try:
+            cfg_p = Path(base_dir) / "workspace_config.json"
+            if cfg_p.exists():
+                raw_cfg = _json.loads(cfg_p.read_text(encoding="utf-8"))
+                cand_cfg = str(raw_cfg.get("portable_browser_path") or "").strip()
+                if cand_cfg.startswith("${AVS_ROOT}"):
+                    rel_b = cand_cfg[len("${AVS_ROOT}"):].replace("\\", "/").lstrip("/")
+                    cand_cfg = str((Path(base_dir) / rel_b).resolve())
+        except Exception:
+            cand_cfg = ""
+    if cand_cfg:
+        cp = Path(cand_cfg).expanduser()
+        if cp.is_file():
+            return str(cp.resolve()), f"Custom Portable Browser ({cp.stem})"
+
+    # 2. User-dropped `AVS_ROOT/portable_browser/` (Cross-platform: Windows .exe, macOS .app, Linux .AppImage / bin)
+    drop_dir = Path(base_dir) / "portable_browser"
+    if drop_dir.exists() and drop_dir.is_dir():
+        if IS_WINDOWS:
+            for ename in ("helium.exe", "chrome.exe", "brave.exe", "thorium.exe", "chromium.exe", "msedge.exe"):
+                for hit in drop_dir.rglob(ename):
+                    if hit.is_file():
+                        return str(hit.resolve()), f"Portable {hit.stem.title()} (AVS_ROOT/portable_browser)"
+        elif IS_MAC:
+            for app_dir in sorted(drop_dir.rglob("*.app")):
+                macos_dir = app_dir / "Contents" / "MacOS"
+                if macos_dir.is_dir():
+                    for cand in sorted(macos_dir.iterdir()):
+                        if cand.is_file() and os.access(cand, os.X_OK):
+                            return str(cand.resolve()), f"Portable {app_dir.stem} (AVS_ROOT/portable_browser)"
+            for ename in ("helium", "chrome", "brave", "chromium", "thorium"):
+                for hit in drop_dir.rglob(ename):
+                    if hit.is_file():
+                        return str(hit.resolve()), f"Portable {hit.stem.title()} (AVS_ROOT/portable_browser)"
+        else:
+            # Linux: support executable .AppImage (Helium / Ungoogled Chromium) AND extracted portable tarballs
+            for ai in sorted(drop_dir.rglob("*.AppImage")):
+                if ai.is_file():
+                    return str(ai.resolve()), f"Portable {ai.stem} AppImage (AVS_ROOT/portable_browser)"
+            for ename in ("helium", "chrome", "brave", "chromium", "chromium-browser", "thorium"):
+                for hit in drop_dir.rglob(ename):
+                    if hit.is_file():
+                        return str(hit.resolve()), f"Portable {hit.stem.title()} (AVS_ROOT/portable_browser)"
+    for sub in ("ungoogled_chromium", "chromium"):
+        cdir = Path(base_dir) / "stock_vault" / sub
+        meta_p = cdir / "current.json"
+        if meta_p.exists():
+            try:
+                meta = _json.loads(meta_p.read_text(encoding="utf-8"))
+                exe = Path(meta.get("executable") or "")
+                if exe.exists() and exe.is_file():
+                    lbl = meta.get("brand") or ("Ungoogled Chromium" if sub == "ungoogled_chromium" else "Portable Chromium")
+                    return str(exe), f"{lbl} {meta.get('version', '')}".strip()
+            except Exception:
+                pass
+        if cdir.exists():
+            hits = list(cdir.rglob("chrome.exe")) if IS_WINDOWS else [p for p in cdir.rglob("chrome") if p.is_file()]
+            for h in hits:
+                if h.is_file():
+                    return str(h.resolve()), ("Ungoogled Chromium" if sub == "ungoogled_chromium" else "Portable Chromium")
+    return None, ""
+
+
+def download_portable_chromium(
+    base_dir: Path,
+    log_fn: Optional[Callable[[str], None]] = None,
+    progress_cb: Optional[Callable[[int, float], None]] = None,
+) -> Dict[str, Any]:
+    """
+    Downloads the latest open-source portable Ungoogled Chromium ZIP from
+    `ungoogled-software/ungoogled-chromium-windows` GitHub Releases (BSD-3-Clause, zero Google telemetry,
+    zero Chrome-for-Testing warning banner) into `stock_vault/ungoogled_chromium/`.
+    """
+    import json as _json
+    import urllib.request as _ureq
+    import zipfile as _zf
+    import stat as _stat
+
+    log = log_fn or (lambda _m: None)
+    mach = (platform.machine() or "").lower()
+    is_arm = any(k in mach for k in ("arm64", "aarch64"))
+    is_64 = (sys.maxsize > 2**32) or any(k in mach for k in ("64", "amd64", "x86_64", "arm64", "aarch64"))
+    if not IS_WINDOWS and not os.environ.get("AVS_CHROMIUM_API_URL"):
+        return {"ok": False, "error": "Optional Ungoogled Chromium auto-download targets Windows portable ZIPs. On macOS/Linux, use the default Native pywebview Window or Firefox/system browser!"}
+
+    arch_tag = "windows_arm64.zip" if is_arm else ("windows_x64.zip" if is_64 else "windows_x86.zip")
+    api_url = os.environ.get("AVS_CHROMIUM_API_URL", os.environ.get("AVS_CFT_API_URL", UNGOOGLED_CHROMIUM_WIN_API)).strip()
+    cdir = Path(base_dir).resolve() / "stock_vault" / "ungoogled_chromium"
+    cdir.mkdir(parents=True, exist_ok=True)
+
+    try:
+        log(f"[UNGOOGLED] Checking latest open-source Ungoogled Chromium ({arch_tag})...")
+        req = _ureq.Request(api_url, headers={"User-Agent": "AetherVaultStudio/7.15", "Accept": "application/vnd.github+json"})
+        with _ureq.urlopen(req, timeout=20) as resp:
+            payload = _json.loads(resp.read().decode("utf-8"))
+
+        ver = str(payload.get("tag_name") or payload.get("name") or "latest").strip()
+        dl_url = ""
+        for asset in (payload.get("assets") or []):
+            aname = str(asset.get("name") or "").lower()
+            if aname.endswith(arch_tag) and asset.get("browser_download_url"):
+                dl_url = str(asset["browser_download_url"])
+                break
+        if not dl_url:
+            for asset in (payload.get("assets") or []):
+                aname = str(asset.get("name") or "").lower()
+                if aname.endswith(".zip") and "windows" in aname and asset.get("browser_download_url"):
+                    dl_url = str(asset["browser_download_url"])
+                    break
+        if not dl_url:
+            return {"ok": False, "error": f"No portable Ungoogled Chromium ZIP found for '{arch_tag}'."}
+
+        zip_tmp = cdir / f"ungoogled_{ver}.zip"
+        log(f"[UNGOOGLED] Downloading Ungoogled Chromium {ver} from GitHub Releases...")
+        dreq = _ureq.Request(dl_url, headers={"User-Agent": "AetherVaultStudio/7.15"})
+        with _ureq.urlopen(dreq, timeout=240) as r, open(zip_tmp, "wb") as out_f:
+            total = int(r.headers.get("Content-Length") or 0)
+            done = 0
+            last_pct = -1
+            while True:
+                chunk = r.read(262144)
+                if not chunk:
+                    break
+                out_f.write(chunk)
+                done += len(chunk)
+                if total > 0:
+                    pct = int((done / total) * 100)
+                    if progress_cb:
+                        progress_cb(pct, done / (1024 * 1024))
+                    if pct >= last_pct + 15:
+                        last_pct = pct
+                        log(f"[UNGOOGLED] Downloading... {pct}% ({done / (1024*1024):.1f} MB)")
+
+        ver_dir = cdir / ver
+        if ver_dir.exists():
+            shutil.rmtree(ver_dir, ignore_errors=True)
+        ver_dir.mkdir(parents=True, exist_ok=True)
+        with _zf.ZipFile(zip_tmp, "r") as zf:
+            for member in zf.infolist():
+                out_m = (ver_dir / member.filename).resolve()
+                if ver_dir.resolve() not in out_m.parents and out_m != ver_dir.resolve():
+                    continue
+                zf.extract(member, ver_dir)
+        try:
+            zip_tmp.unlink()
+        except Exception:
+            pass
+
+        cands = list(ver_dir.rglob("chrome.exe")) if IS_WINDOWS else [p for p in ver_dir.rglob("chrome") if p.is_file()]
+        exe_found = cands[0].resolve() if cands else None
+        if not exe_found or not exe_found.exists():
+            return {"ok": False, "error": "Extracted Ungoogled Chromium archive, but could not locate chrome executable."}
+        if not IS_WINDOWS:
+            try:
+                exe_found.chmod(exe_found.stat().st_mode | _stat.S_IXUSR | _stat.S_IXGRP | _stat.S_IXOTH)
+            except Exception:
+                pass
+
+        (cdir / "current.json").write_text(_json.dumps({
+            "brand": "Ungoogled Chromium",
+            "version": ver,
+            "arch": arch_tag,
+            "executable": str(exe_found),
+            "source": dl_url,
+        }, indent=2), encoding="utf-8")
+
+        for sibling in cdir.iterdir():
+            if sibling.is_dir() and sibling.name != ver:
+                shutil.rmtree(sibling, ignore_errors=True)
+
+        log(f"[UNGOOGLED OK] Ungoogled Chromium {ver} ready at {exe_found}")
+        return {"ok": True, "brand": "Ungoogled Chromium", "version": ver, "executable": str(exe_found)}
+    except Exception as e:
+        return {"ok": False, "error": f"Ungoogled Chromium download failed: {type(e).__name__}: {e}"}
+
+
+def detect_chromium_browser(base_dir: Optional[Path] = None) -> Tuple[Optional[str], str]:
+    """
+    Finds the best standalone Chromium runtime:
+      1. Portable official Google Chrome for Testing inside `stock_vault/chromium/` (zero OS browser needed!)
+      2. Already-installed system Chromium browser (Brave, Chrome, Edge, Chromium, Vivaldi) if present
+    """
+    if base_dir is not None:
+        p_exe, p_lbl = find_portable_chromium(base_dir)
+        if p_exe:
+            return p_exe, p_lbl
+
+    candidates: List[Tuple[str, str]] = []
+    if IS_WINDOWS:
+        pf = os.environ.get("PROGRAMFILES", r"C:\Program Files")
+        pf86 = os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)")
+        lad = os.environ.get("LOCALAPPDATA", "")
+        candidates = [
+            (os.path.join(pf, "Google", "Chrome", "Application", "chrome.exe"), "Google Chrome"),
+            (os.path.join(pf86, "Google", "Chrome", "Application", "chrome.exe"), "Google Chrome"),
+            (os.path.join(lad, "Google", "Chrome", "Application", "chrome.exe"), "Google Chrome"),
+            (os.path.join(pf86, "Microsoft", "Edge", "Application", "msedge.exe"), "Microsoft Edge"),
+            (os.path.join(pf, "Microsoft", "Edge", "Application", "msedge.exe"), "Microsoft Edge"),
+            (os.path.join(lad, "Chromium", "Application", "chrome.exe"), "Chromium"),
+            (os.path.join(lad, "Vivaldi", "Application", "vivaldi.exe"), "Vivaldi"),
+            (os.path.join(pf, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"), "Brave"),
+            (os.path.join(pf86, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"), "Brave"),
+            (os.path.join(lad, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"), "Brave"),
+            (os.path.join(lad, "Programs", "Opera", "opera.exe"), "Opera"),
+            (os.path.join(lad, "Programs", "Opera GX", "opera.exe"), "Opera GX"),
+        ]
+        for exe_name, label in (("chrome", "Google Chrome"), ("msedge", "Microsoft Edge"), ("chromium", "Chromium"), ("vivaldi", "Vivaldi"), ("brave", "Brave")):
+            found = shutil.which(exe_name)
+            if found:
+                candidates.append((found, label))
+    elif IS_MAC:
+        candidates = [
+            ("/Applications/Brave Browser.app/Contents/MacOS/Brave Browser", "Brave"),
+            ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "Google Chrome"),
+            ("/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge", "Microsoft Edge"),
+            ("/Applications/Chromium.app/Contents/MacOS/Chromium", "Chromium"),
+            ("/Applications/Vivaldi.app/Contents/MacOS/Vivaldi", "Vivaldi"),
+        ]
+    else:
+        for exe_name, label in (
+            ("brave-browser", "Brave"), ("brave", "Brave"),
+            ("google-chrome", "Google Chrome"), ("google-chrome-stable", "Google Chrome"),
+            ("chromium", "Chromium"), ("chromium-browser", "Chromium"),
+            ("microsoft-edge", "Microsoft Edge"), ("microsoft-edge-stable", "Microsoft Edge"),
+            ("vivaldi", "Vivaldi"),
+        ):
+            found = shutil.which(exe_name)
+            if found:
+                candidates.append((found, label))
+
+    for path_s, label in candidates:
+        try:
+            if path_s and Path(path_s).exists():
+                return str(path_s), label
+        except Exception:
+            continue
+    return None, ""
+
+
+def _seed_quiet_chromium_profile(profile_dir: Path):
+    """Pre-seeds First Run sentinel & quiet preferences so Brave/Chrome skip onboarding popups."""
+    try:
+        profile_dir.mkdir(parents=True, exist_ok=True)
+        fr = profile_dir / "First Run"
+        if not fr.exists():
+            fr.write_text("", encoding="utf-8")
+        def_dir = profile_dir / "Default"
+        def_dir.mkdir(parents=True, exist_ok=True)
+        prefs_p = def_dir / "Preferences"
+        if not prefs_p.exists():
+            import json as _json
+            prefs_p.write_text(_json.dumps({
+                "browser": {"has_seen_welcome_page": True, "check_default_browser": False},
+                "brave": {"welcome_page_shown": True, "p3a": {"enabled": False}, "today": {"opted_in": False}},
+                "distribution": {"skip_first_run_ui": True, "suppress_first_run_bubble": True},
+            }), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def apply_studio_window_transparency(opacity_pct: int = 100, backdrop: str = "none", title_match: str = "AetherVault Studio") -> Tuple[bool, str]:
+    """
+    Applies true OS-level window translucency (SetLayeredWindowAttributes, 65%-100%) and optional
+    Windows 11 DWM Titlebar Backdrop (Mica=2 / Acrylic=3) to the standalone AetherVault Studio desktop window.
+    Safe, non-destructive no-op on macOS/Linux.
+    """
+    pct = max(65, min(100, int(opacity_pct or 100)))
+    bd = (backdrop or "none").strip().lower()
+    if not IS_WINDOWS or not hasattr(ctypes, "windll"):
+        return True, f"Saved window opacity ({pct}%) — native OS window alpha is applied on Windows 10/11 desktop."
+
+    try:
+        user32 = ctypes.windll.user32
+        dwmapi = getattr(ctypes.windll, "dwmapi", None)
+        GWL_EXSTYLE = -20
+        WS_EX_LAYERED = 0x00080000
+        LWA_ALPHA = 0x00000002
+        DWMWA_USE_IMMERSIVE_DARK_MODE = 20
+        DWMWA_SYSTEMBACKDROP_TYPE = 38
+        bd_map = {"none": 1, "mica": 2, "acrylic": 3, "tabbed": 4}
+        bd_val = bd_map.get(bd, 1)
+        alpha_byte = int(round((pct / 100.0) * 255))
+
+        matched_hwnds: List[int] = []
+        WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+        def _enum_cb(hwnd, _lparam):
+            if not user32.IsWindowVisible(hwnd):
+                return True
+            length = user32.GetWindowTextLengthW(hwnd)
+            if length > 0:
+                buf = ctypes.create_unicode_buffer(length + 1)
+                user32.GetWindowTextW(hwnd, buf, length + 1)
+                if title_match.lower() in buf.value.lower():
+                    matched_hwnds.append(int(hwnd))
+            return True
+
+        user32.EnumWindows(WNDENUMPROC(_enum_cb), 0)
+        if not matched_hwnds:
+            return False, "No open AetherVault Studio desktop window found yet (will auto-apply on launch)."
+
+        for hwnd in matched_hwnds:
+            ex_style = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
+            if pct < 100:
+                user32.SetWindowLongW(hwnd, GWL_EXSTYLE, ex_style | WS_EX_LAYERED)
+                user32.SetLayeredWindowAttributes(hwnd, 0, alpha_byte, LWA_ALPHA)
+            else:
+                if ex_style & WS_EX_LAYERED:
+                    user32.SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA)
+                    user32.SetWindowLongW(hwnd, GWL_EXSTYLE, ex_style & (~WS_EX_LAYERED))
+            if dwmapi is not None:
+                try:
+                    dark_v = ctypes.c_int(1)
+                    dwmapi.DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ctypes.byref(dark_v), ctypes.sizeof(dark_v))
+                    b_v = ctypes.c_int(bd_val)
+                    dwmapi.DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ctypes.byref(b_v), ctypes.sizeof(b_v))
+                except Exception:
+                    pass
+        return True, f"Applied {pct}% window opacity & '{bd}' DWM backdrop to {len(matched_hwnds)} AetherVault window(s)!"
+    except Exception as e:
+        return False, f"Window transparency error: {type(e).__name__}: {e}"
+
+
+def launch_chromium_app_window(
+    url: str,
+    profile_dir: Path,
+    prefer_app_mode: bool = True,
+    base_dir: Optional[Path] = None,
+    prefer_portable_only: bool = False,
+    client_engine: str = "system_chromium",
+    python_exe: Optional[str] = None,
+    opacity_pct: int = 100,
+    backdrop: str = "none",
+) -> Tuple[bool, str]:
+    import webbrowser
+    target_url = (url or "").strip()
+    if not target_url:
+        return False, "Missing URL."
+    eng = (client_engine or "system_chromium").strip().lower()
+    if eng == "portable_chromium":
+        eng = "system_chromium"
+    if not prefer_app_mode or eng == "default_browser":
+        try:
+            webbrowser.open(target_url)
+            return True, "Opened in default system browser."
+        except Exception as e:
+            return False, f"Could not launch browser: {e}"
+
+    # 1. Optional Native pywebview Window (if explicitly selected)
+    if eng == "native_webview" and base_dir is not None:
+        w_ok, w_msg = launch_native_webview_window(
+            target_url, base_dir=base_dir, python_exe=python_exe, opacity_pct=opacity_pct, backdrop=backdrop
+        )
+        if w_ok:
+            return True, w_msg
+
+    # 2. Installed Chromium-Based Browser (Chrome / Edge / Chromium / Vivaldi / Brave / Opera) OR Optional Ungoogled Chromium
+    exe, label = (None, "")
+    if eng == "ungoogled_chromium" or prefer_portable_only:
+        if base_dir is not None:
+            exe, label = find_portable_chromium(base_dir)
+    else:
+        exe, label = detect_chromium_browser(base_dir)
+
+    if exe:
+        try:
+            p_dir = Path(profile_dir).resolve()
+            _seed_quiet_chromium_profile(p_dir)
+            args = [
+                exe,
+                f"--app={target_url}",
+                f"--user-data-dir={str(p_dir)}",
+                "--window-size=1360,860",
+                "--no-first-run",
+                "--no-default-browser-check",
+                "--disable-default-apps",
+                "--disable-sync",
+                "--disable-component-update",
+                "--disable-session-crashed-bubble",
+                "--disable-features=BraveNews,BraveRewards,BraveWallet,BraveVPN,BraveAIChat",
+            ]
+            kwargs: Dict[str, Any] = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+            if IS_WINDOWS:
+                kwargs["creationflags"] = getattr(subprocess, "DETACHED_PROCESS", 0x00000008) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+            else:
+                kwargs["start_new_session"] = True
+            subprocess.Popen(args, **kwargs)
+            return True, f"Launched standalone App Window via {label}."
+        except Exception:
+            pass
+    try:
+        webbrowser.open(target_url)
+        return True, "Opened in default system browser."
+    except Exception as e:
+        return False, f"Could not launch browser: {e}"
+
+
+def is_pid_running(pid: int) -> bool:
+    if not pid or pid <= 0:
+        return False
+    try:
+        if IS_WINDOWS:
+            out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, timeout=4)
+            return str(pid) in (out.stdout or "")
+        os.kill(pid, 0)
+        return True
+    except Exception:
+        return False
+
+
+def list_computer_drives_and_places() -> List[Dict[str, str]]:
+    """Cross-platform Computer-Wide Explorer root discovery (Windows drives, macOS /Volumes, Linux/Unix /mnt & /media)."""
+    places: List[Dict[str, str]] = []
+    seen_paths = set()
+    home = Path.home()
+
+    def _add(rid: str, label: str, icon: str, path_obj: Path):
+        try:
+            if not path_obj.exists() or not path_obj.is_dir():
+                return
+            res_s = str(path_obj.resolve())
+            key = res_s.lower() if IS_WINDOWS else res_s
+            if key in seen_paths:
+                return
+            seen_paths.add(key)
+            places.append({"id": rid, "label": label[:42], "icon": icon, "path": res_s})
+        except Exception:
+            pass
+
+    _add("pc_home", "Home", "🏠", home)
+    for rid, lbl, ico, folder in (
+        ("pc_desktop", "Desktop", "🖥️", "Desktop"),
+        ("pc_downloads", "Downloads", "⬇️", "Downloads"),
+        ("pc_pictures", "Pictures", "🖼️", "Pictures"),
+        ("pc_videos", "Videos", "🎬", "Movies" if IS_MAC else "Videos"),
+        ("pc_music", "Music", "🎵", "Music"),
+        ("pc_documents", "Documents", "📁", "Documents"),
+    ):
+        _add(rid, lbl, ico, home / folder)
+
+    if IS_WINDOWS:
+        import string
+        for letter in string.ascii_uppercase:
+            drv = Path(f"{letter}:\\")
+            if drv.exists():
+                _add(f"pc_drive_{letter.lower()}", f"Drive ({letter}:)", "💿", drv)
+    elif IS_MAC:
+        vols = Path("/Volumes")
+        if vols.exists():
+            for v in sorted(vols.iterdir()):
+                if v.is_dir():
+                    _add(f"pc_vol_{v.name.lower().replace(' ', '_')[:24]}", v.name, "💿", v)
+        _add("pc_root", "Macintosh HD (/)", "💿", Path("/"))
+    else:
+        for mount_base in (Path("/mnt"), Path("/media"), Path("/run/media")):
+            if mount_base.exists() and mount_base.is_dir():
+                try:
+                    for sub in sorted(mount_base.iterdir())[:12]:
+                        if sub.is_dir():
+                            _add(f"pc_mnt_{sub.name.lower().replace(' ', '_')[:24]}", f"{mount_base.name}/{sub.name}", "💿", sub)
+                except Exception:
+                    pass
+        _add("pc_root", "Filesystem (/)", "💿", Path("/"))
+
+    return places

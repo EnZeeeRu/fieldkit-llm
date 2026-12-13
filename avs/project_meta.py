@@ -28,11 +28,25 @@ UI_NAME = "Windshield"
 UI_FULL_NAME = "Windshield (WMW Visualizer — Where's My Windshield)"
 
 # --- Independent Module Version Numbers (within AVS Runtime) ---
-AVS_RUNTIME_VERSION = "10.2.1"
-AVS_RUNTIME_CODENAME = "Ether"
-ARVOS_VERSION = "1.0.0"
+AVS_RUNTIME_VERSION = "11.0.1"
+AVS_RUNTIME_CODENAME = "Granite"
+ARVOS_VERSION = "1.1.0"
 WINDSHIELD_VERSION = "1.0.0"
 SPECPULSE_VERSION = "2.0.0"
+WMW_SOCKET_VERSION = "1.0.0"
+WORLD_EYE_VERSION = "2.0.0"
+PERSONA_CORE_VERSION = "1.0.0"
+
+
+# --- Optional Plug-In Cartridges (Flip False or delete files to strip cleanly!) ---
+# 3 Core Pillars are ALWAYS active: ArVOS (Backend) · Windshield (Frontend) · SpecPulse (PC Ward)
+CARTRIDGES: Dict[str, bool] = {
+    "persona_core": True,       # PersonaCore — Custom Modes, Ruffle Vibe & Memory Graph
+    "crate_shelf": True,        # CrateShelf — Modular File Explorer & Vault Cloud
+    "world_eye": True,          # World Eye — 3D Vector Earth & Keyless OSINT Radar
+    "media_kiln": True,       # MediaKiln — Local Image, Music & Voice Studio
+    "bridge_rack": True,      # BridgeRack — MCP, Telegram, Bluesky & Coder Forge
+}
 
 # Active frontend shell served at `/`. Default is `"windshield"` (`ui_studio.html`).
 # Set to a folder name inside `custom_ui/` (e.g. `"hello_wmw"`) to serve your own WMW!
@@ -142,6 +156,9 @@ def get_module_versions(base_dir: Optional[Path] = None) -> Dict[str, Any]:
         "arvos": ARVOS_VERSION,
         "windshield": WINDSHIELD_VERSION,
         "specpulse": SPECPULSE_VERSION,
+        "wmw_socket": WMW_SOCKET_VERSION,
+        "world_eye": WORLD_EYE_VERSION,
+        "persona_core": PERSONA_CORE_VERSION,
         "active_shell_id": sh["id"],
         "active_shell_name": sh["name"],
         "active_shell_version": sh["version"],
@@ -179,8 +196,8 @@ def run_self_test() -> str:
     meta = get_public_project_meta()
     mods = get_module_versions()
     assert meta["os_name"] == "ArVOS" and meta["ui_name"] == "Windshield" and meta["ui_shell"] == "windshield"
-    assert mods["avs_runtime"] == "10.2.1" and mods["arvos"] == "1.0.0" and mods["windshield"] == "1.0.0" and mods["specpulse"] == "2.0.0"
-    assert "ArVOS v1.0.0" in mods["banner"] and "Windshield v1.0.0" in mods["banner"] and "SpecPulse v2.0.0" in mods["banner"]
+    assert mods["avs_runtime"] == "11.0.1" and mods["arvos"] == "1.1.0" and mods["windshield"] == "1.0.0" and mods["specpulse"] == "2.0.0"
+    assert "ArVOS v1.1.0" in mods["banner"] and "Windshield v1.0.0" in mods["banner"] and "SpecPulse v2.0.0" in mods["banner"]
     assert "/" in meta["github_repo"] and "@" in meta["support_email"]
     assert meta["github_issues_url"].startswith("https://github.com/")
     return "PROJECT_META_SELFTEST_OK"
