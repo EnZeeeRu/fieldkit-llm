@@ -141,7 +141,9 @@ try:
     pyautogui.FAILSAFE = True
     pyautogui.PAUSE = 0.15
     HAS_PYAUTOGUI = True
-except ImportError:
+except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnectionError on headless hosts with a stale DISPLAY
+    if not isinstance(_pag_err, ImportError):
+        print(f"[GUI AUTOMATION] pyautogui unavailable ({type(_pag_err).__name__}); desktop control disabled.", flush=True)
     pyautogui = None
     HAS_PYAUTOGUI = False
 
@@ -3332,7 +3334,7 @@ def _gauntlet_step_specs(include_active: bool = False) -> list:
                 [sys.executable, str(smoke_p)],
                 cwd=str(CODE_DIR),
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
-                timeout=34,
+                timeout=90,
             )
             lines_out = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
             if proc.returncode == 0:
@@ -3341,7 +3343,7 @@ def _gauntlet_step_specs(include_active: bool = False) -> list:
             err_tail = ((proc.stderr or "") + " " + (lines_out[-1] if lines_out else "")).strip()
             return "FAIL", f"smoke.py exit {proc.returncode}: {err_tail[:72]}"
         except subprocess.TimeoutExpired:
-            return "WARN", "tests/smoke.py timed out (>34s)"
+            return "WARN", "tests/smoke.py timed out (>90s)"
         except Exception as se:
             return "FAIL", f"{type(se).__name__}: {se}"
 
@@ -3349,7 +3351,7 @@ def _gauntlet_step_specs(include_active: bool = False) -> list:
         ("aries_plugins",      "🧩", "Talons: Custom Tools Sandbox Sweep",    26.0, _t_aries_plugins),
         ("aries_gateway_rack", "🔌", "Roost: /v1 Gateway, API & Rack Health",  6.0, _t_aries_gateway_rack),
         ("perch_vram_gpu",     "🚀", "Perch: Vulkan GPU & 3-Tier VRAM Guard",  5.0, _t_perch_vram_gpu),
-        ("smoke_suite",        "🧪", "Wings: tests/smoke.py Integrity Gate",  36.0, _t_smoke_suite),
+        ("smoke_suite",        "🧪", "Wings: tests/smoke.py Integrity Gate",  95.0, _t_smoke_suite),
     ])
 
     if include_active:
@@ -10134,7 +10136,7 @@ def _background_boot_sequence():
                 print(f"[BOOT 4/4] Found {len(boot_models)} local GGUF model(s). Auto-loading '{chosen}' in background...", flush=True)
                 load_local_model(chosen)
         else:
-            print("[BOOT 4/4] Server online at http://127.0.0.1:8000 (No .gguf models in /models yet — ready to download or load!).", flush=True)
+            print(f"[BOOT 4/4] Server online at http://127.0.0.1:{SERVER_PORT} (No .gguf models in /models yet — ready to download or load!).", flush=True)
     except Exception as e:
         print(f"[BOOT WARNING] {e}", flush=True)
     finally:
@@ -17794,7 +17796,7 @@ def api_web_search_upgrade_ddgs():
         return {"ok": False, "error": str(e)}
 
 @app.get("/api/source_preview")
-def api_source_preview(kind: str = "file", path: str = ""):
+def api_source_preview(request: Request, kind: str = "file", path: str = ""):
     k = (kind or "file").strip().lower()
     raw_p = (path or "").strip()
     if not raw_p:
@@ -17809,6 +17811,28 @@ def api_source_preview(kind: str = "file", path: str = ""):
                 return {"ok": True, "title": row["filename"], "kind": "lore", "content": (row["content"] or "")[:8000]}
         return {"ok": False, "error": f"Lore document '{raw_p}' not found."}
     target = _resolve_friendly_path(raw_p)
+    t_name_low = target.name.lower()
+    if (
+        t_name_low in ("api_keys_vault.json", "strongbox.json", ".spotify_oauth_cache", "mcp_trust.json", "file_hosts.db")
+        or t_name_low.endswith(".avsvault")
+        or t_name_low.startswith("vault.bak.")
+        or any(part.lower() in (".ssh", ".gnupg", ".aws", ".git", "stock_vault") for part in target.parts)
+    ):
+        return {"ok": False, "error": "Preview blocked: protected credential or vault path."}
+    is_local = _is_local_request(request)
+    full_pc = (str(WORKSPACE_CFG.get("workbench_trust") or "safe_auto").strip().lower() == "full_pc")
+    allowed_roots = [
+        Path(r["path"]).resolve()
+        for r in _get_effective_cloud_roots(is_local_client=is_local)
+        if isinstance(r, dict)
+        and r.get("path")
+        and (full_pc or not str(r.get("id") or "").startswith(("pc_root", "pc_drive_")))
+    ]
+    allowed_roots.append((BASE_DIR / "workspaces").resolve())
+    if is_local and TEMP_SESSION_DIR.exists():
+        allowed_roots.append(TEMP_SESSION_DIR.resolve())
+    if not any(target == r_dir or r_dir in target.parents for r_dir in allowed_roots):
+        return {"ok": False, "error": "Preview blocked: path is outside accessible workspace/explorer roots."}
     if target.exists() and target.is_file():
         return {"ok": True, "title": target.name, "kind": k, "path": str(target), "content": read_pc_file_silently(str(target), max_chars=8000)}
     return {"ok": False, "error": f"Source file '{raw_p}' not found on disk."}

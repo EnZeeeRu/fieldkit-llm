@@ -460,9 +460,13 @@
         fetch("/api/errors/recent?limit=20", { cache: "no-store" }),
         fetch("/api/specpulse/telemetry", { cache: "no-store" }).catch(function () { return null; }),
       ]);
+      if (!rPlug.ok) {
+        const plugErr = await rPlug.json().catch(function () { return null; });
+        throw new Error((plugErr && plugErr.error) ? plugErr.error : ("HTTP " + rPlug.status + " on /api/wmw/plug"));
+      }
       const plug = await rPlug.json().catch(function () { return {}; });
-      const errD = await rErr.json().catch(function () { return {}; });
-      const spD = rSp ? await rSp.json().catch(function () { return {}; }) : {};
+      const errD = rErr.ok ? await rErr.json().catch(function () { return {}; }) : {};
+      const spD = (rSp && rSp.ok) ? await rSp.json().catch(function () { return {}; }) : {};
       const carts = (plug && plug.cartridges) || {};
       if (strip) {
         const order = ["persona_core", "crate_shelf", "world_eye", "media_kiln", "bridge_rack"];

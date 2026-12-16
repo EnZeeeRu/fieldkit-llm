@@ -2587,22 +2587,28 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
     if not _can_use_tkinter(args):
         return run_cli_mode(args)
-    if any(a in args for a in ("--manager", "--control-center", "--cc")):
-        run_control_center_gui()
-        return 0
-    nxt = run_steam_splash(
-        skip_update=("--no-update" in args),
-        post_self_update=("--post-self-update" in args),
-    )
-    if nxt == "relaunch":
-        relaunch_self()
-    elif nxt == "control_center":
-        run_control_center_gui(auto_open_studio=False)
-    elif nxt == "control_center_bg":
-        if "--no-manager" in args:
-            open_studio_ui()
-        else:
-            run_control_center_gui(auto_open_studio=True)
+    try:
+        if any(a in args for a in ("--manager", "--control-center", "--cc")):
+            run_control_center_gui()
+            return 0
+        nxt = run_steam_splash(
+            skip_update=("--no-update" in args),
+            post_self_update=("--post-self-update" in args),
+        )
+        if nxt == "relaunch":
+            relaunch_self()
+        elif nxt == "control_center":
+            run_control_center_gui(auto_open_studio=False)
+        elif nxt == "control_center_bg":
+            if "--no-manager" in args:
+                open_studio_ui()
+            else:
+                run_control_center_gui(auto_open_studio=True)
+    except Exception as _gui_exc:
+        if type(_gui_exc).__name__ == "TclError":
+            print(f"[GUI FALLBACK] Display unavailable ({_gui_exc}) - switching to CLI mode.", flush=True)
+            return run_cli_mode(args)
+        raise
     return 0
 
 

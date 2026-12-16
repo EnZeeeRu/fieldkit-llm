@@ -60,7 +60,10 @@
   window.refreshCloudView = async function () {
     try {
       const r = await fetch("/api/cloud_files/roots");
-      const d = await r.json();
+      const d = await r.json().catch(() => null);
+      if (!r.ok) {
+        throw new Error((d && d.error) || `HTTP ${r.status}`);
+      }
       if (d && d.ok) {
         window.cloudState.roots = d.roots || [];
         window.cloudState.dlna = d.dlna || { enabled: false };
@@ -233,11 +236,18 @@
     box.innerHTML = '<div style="color:#9ca3af;padding:12px;">⏳ Loading files...</div>';
 
     try {
-      const url = `/api/cloud_files/list?root_id=${encodeURIComponent(window.cloudState.rootId)}&path=${encodeURIComponent(window.cloudState.relPath)}&search=${encodeURIComponent(q)}&kind=${encodeURIComponent(window.cloudState.kindFilter || "all")}&sort_by=${encodeURIComponent(window.cloudState.sortBy || "name")}&sort_dir=${encodeURIComponent(window.cloudState.sortDir || "asc")}`;
-      const res = await fetch(url);
-      const d = await res.json();
-      if (!d || !d.ok) {
-        box.innerHTML = `<div class="issue-alert">${_esc((d && d.error) || "Explorer unavailable")}</div>`;
+      const params = new URLSearchParams({
+        root_id: String(window.cloudState.rootId || ""),
+        path: String(window.cloudState.relPath || ""),
+        search: String(q || ""),
+        kind: String(window.cloudState.kindFilter || "all"),
+        sort_by: String(window.cloudState.sortBy || "name"),
+        sort_dir: String(window.cloudState.sortDir || "asc"),
+      });
+      const res = await fetch(`/api/cloud_files/list?${params.toString()}`);
+      const d = await res.json().catch(() => null);
+      if (!res.ok || !d || !d.ok) {
+        box.innerHTML = `<div class="issue-alert">${_esc((d && d.error) || (!res.ok ? `HTTP ${res.status}` : "Explorer unavailable"))}</div>`;
         return;
       }
 

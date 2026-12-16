@@ -372,7 +372,13 @@ def run_integration_suite() -> Dict[str, Any]:
     shutil.copytree(
         ROOT,
         repo,
-        ignore=shutil.ignore_patterns("__pycache__", ".temp_cache", ".git", "*.zip", "workspace_backups"),
+        ignore=shutil.ignore_patterns(
+            "__pycache__", ".temp_cache", ".git", ".venv", "*.zip", "*.gguf", "*.avsvault",
+            "models", "portable_browser", "workspace_backups", "stock_vault",
+            "downloaded_media", "generated_images", "generated_audio", "vault_files", "chat_logs", "coded_projects",
+            "memory_core.db*", "workspace_config.json", "api_keys_vault.json", "strongbox.json*",
+            "user_profile_card.json", "error_audit.log", "vault.bak.*", ".spotify_oauth_cache*",
+        ),
     )
     try:
         r = subprocess.run(

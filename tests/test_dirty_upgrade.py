@@ -4,7 +4,7 @@ tests/test_dirty_upgrade.py — Dirty Legacy Upgrade Migration Suite (v8.0 / v8.
 Boots the live v9.1.0 Compass runtime against an authentic dirty legacy workspace containing:
   1. Legacy `memory_core.db` (v8.0 schema missing `thought_trace`, `is_partial`, `token_est`, `updated_at`,
      `parent_id`, `branch_id`, and `chat_branches`) populated with existing chats, memories & PDFs.
-  2. Legacy `workspace_config.json` with hardcoded Windows USB drive paths (`D:\OldUSB\AVS\vault_files\...`),
+  2. Legacy `workspace_config.json` with hardcoded Windows USB drive paths (`D:\\OldUSB\\AVS\\vault_files\\...`),
      legacy `kv_cache_q8=True` (with `flash_attn=False`), legacy `/custom_assets/` avatar URL,
      legacy `http://localhost:8000/spotify_callback`, and inline plaintext secrets (`telegram.bot_token`,
      `spotify.client_secret`, `mcp_auth_token`).
@@ -31,25 +31,23 @@ from pathlib import Path
 from typing import Any, Dict
 
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 
 def _call_app_route(app, method: str, path: str, *args, **kwargs):
-    """Works with both stdlib stub dict app.routes and real FastAPI list[APIRoute] app.routes."""
-    routes = getattr(app, "routes", None)
-    m_up = method.upper()
-    if isinstance(routes, dict):
-        fn = routes.get((m_up, path))
-        if fn is None:
-            raise KeyError(f"Route {m_up} {path} not found")
-        return fn(*args, **kwargs)
-    for r in (routes or []):
-        r_methods = getattr(r, "methods", None) or set()
-        if getattr(r, "path", None) == path and m_up in {str(x).upper() for x in r_methods}:
-            ep = getattr(r, "endpoint", None)
-            if callable(ep):
-                return ep(*args, **kwargs)
-    raise KeyError(f"FastAPI route {m_up} {path} not found")
+    """Works with stdlib stub dict app.routes, classic FastAPI APIRoute lists, and FastAPI 0.162+ _IncludedRouter trees.
+
+    Delegates to the single shared walker in tests/test_v9_integration.py so both suites stay in sync.
+    """
+    import importlib.util
+    v9_path = Path(__file__).resolve().parent / "test_v9_integration.py"
+    spec = importlib.util.spec_from_file_location("_avs_int_route_helpers", str(v9_path))
+    assert spec and spec.loader
+    v9_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(v9_mod)
+    return v9_mod._call_app_route(app, method, path, *args, **kwargs)
 
 def _seed_legacy_memory_db(db_path: Path) -> None:
     """Creates a genuine v8.0-era SQLite memory_core.db lacking all v8.6/v9.0/v9.1 columns."""
@@ -280,7 +278,13 @@ def run_dirty_upgrade_suite() -> Dict[str, Any]:
     shutil.copytree(
         ROOT,
         repo,
-        ignore=shutil.ignore_patterns("__pycache__", ".temp_cache", ".git", "*.zip", "workspace_backups", "stock_vault", "workspaces", "presets"),
+        ignore=shutil.ignore_patterns(
+            "__pycache__", ".temp_cache", ".git", ".venv", "*.zip", "*.gguf", "*.avsvault",
+            "models", "portable_browser", "workspace_backups", "stock_vault", "workspaces", "presets",
+            "downloaded_media", "generated_images", "generated_audio", "vault_files", "chat_logs", "coded_projects",
+            "memory_core.db*", "workspace_config.json", "api_keys_vault.json", "strongbox.json*",
+            "user_profile_card.json", "error_audit.log", "vault.bak.*", ".spotify_oauth_cache*",
+        ),
     )
     try:
         r = subprocess.run(
