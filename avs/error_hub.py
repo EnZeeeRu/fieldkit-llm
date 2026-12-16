@@ -35,6 +35,7 @@ import re
 import sqlite3
 import sys
 import threading
+import threading
 import time
 import smtplib
 import urllib.error
@@ -654,6 +655,76 @@ def dispatch_bug_report(
     }
 
 
+_SWALLOW_RING_LOCK = threading.Lock()
+_SWALLOW_RING: List[Dict[str, Any]] = []
+_SWALLOW_RING_MAX = 80
+
+
+def swallow(
+    exc: BaseException,
+    where: str,
+    *,
+    level: str = "debug",
+    code: str = "ERR-SWALLOW",
+    log_path: Optional[Path] = None,
+    recorder: Optional[Callable[..., Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Centralized replacement for bare `except Exception: pass`.
+    Scrubs secrets, stamps a deterministic AVS-TKT-* ID + correlation ID, records to an
+    in-memory diagnostic ring buffer, optionally appends a scrubbed line to error_audit.log
+    or invokes `record_unified_error()`, and NEVER raises.
+    """
+    try:
+        cid = get_correlation_id(create_if_missing=True)
+        src = scrub_secrets(str(where or "unknown").strip() or "unknown")[:120]
+        msg = scrub_secrets(f"{type(exc).__name__}: {exc}")[:320]
+        lvl = str(level or "debug").strip().lower()
+        tkt = generate_ticket_id(cid, code=code, source=src)
+        rec_obj = {
+            "ticket_id": tkt,
+            "correlation_id": cid,
+            "level": lvl,
+            "code": code,
+            "where": src,
+            "message": msg,
+            "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+        }
+        with _SWALLOW_RING_LOCK:
+            _SWALLOW_RING.append(rec_obj)
+            if len(_SWALLOW_RING) > _SWALLOW_RING_MAX:
+                del _SWALLOW_RING[: len(_SWALLOW_RING) - _SWALLOW_RING_MAX]
+        if callable(recorder) and lvl in ("warn", "warning", "error", "critical"):
+            try:
+                recorder(src, msg, code=code, title=f"Handled Error ({src})", correlation_id=cid)
+            except Exception:
+                pass
+        elif log_path is not None:
+            try:
+                lp = Path(log_path)
+                lp.parent.mkdir(parents=True, exist_ok=True)
+                line = format_unified_log_line(
+                    code=code,
+                    ticket_id=tkt,
+                    correlation_id=cid,
+                    source=src,
+                    title=f"Swallowed [{lvl}]",
+                    message=msg,
+                )
+                with lp.open("a", encoding="utf-8") as fh:
+                    fh.write(line + "\n")
+            except Exception:
+                pass
+        return rec_obj
+    except Exception:
+        return {"ticket_id": "", "where": str(where), "level": str(level), "message": ""}
+
+
+def get_recent_swallowed(limit: int = 30) -> List[Dict[str, Any]]:
+    with _SWALLOW_RING_LOCK:
+        return list(_SWALLOW_RING[-max(1, int(limit)):])
+
+
 def run_self_test() -> str:
     import tempfile
 
@@ -722,6 +793,10 @@ def run_self_test() -> str:
     fb_rel = dispatch_bug_report(None, category="broken_library", target_component="llama_cpp", delivery="auto", relay_url="")
     assert fb_rel["ok"] is True and fb_rel["delivery_mode"] == "mailto_or_github"
     assert "github.com/" in fb_rel["github_issue_url"] and fb_rel["category"] == "broken_library"
+    # 6. Central swallow() helper test (scrubs secrets, stamps ticket, never raises)
+    sw_rec = swallow(RuntimeError(f"Secret leak test {canary_openai}"), "selftest.swallow", level="debug")
+    assert sw_rec.get("ticket_id", "").startswith("AVS-TKT-") and canary_openai not in sw_rec.get("message", "")
+    assert any(x.get("where") == "selftest.swallow" for x in get_recent_swallowed(10))
     return "ERROR_HUB_SELFTEST_OK"
 
 

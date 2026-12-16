@@ -88,7 +88,7 @@ def _is_protected(rel: str) -> bool:
 
 
 def hydrate_full_avs_runtime(repo_slug: str = "", local_zip: str = "", install_deps: bool = True) -> Dict[str, int]:
-    """Overlays the full AetherVault Studio runtime + Windshield without overwriting fork files, and prepares .venv."""
+    """Overlays the full Fieldkit LLM runtime + Windshield without overwriting fork files, and prepares .venv."""
     if local_zip:
         z_bytes = Path(local_zip).read_bytes()
     else:

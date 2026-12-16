@@ -32,7 +32,7 @@ OTA_ROOT_FILES = {
     "assistant_server.py", "ui_studio.html", "aethervault_logo.svg", "release_emblem.svg",
     "AetherVault_Studio_Manual.pdf", "README.md", "MYOF_MANUAL.md", "DEVELOPER_GUIDE.md", "AOCC.md",
     "manifest.json", "manifest.sig", "requirements.lock.txt", "LICENSE", "llms.txt",
-    ".gitattributes", ".gitignore", "AGENTS.md", "ARCHITECTURE.md", "SECURITY.md",
+    ".gitattributes", ".gitignore", "AGENTS.md", "ARCHITECTURE.md", "SECURITY.md", "DEVCHAT.md", "FIELDKIT_LLM_MANIFESTO.md", "WHY_WE_REBRANDED.md",
     "Launch.bat", "Launch.sh", "manager.py",
 }
 OTA_SHIPPED_CUSTOM_TOOLS = {
@@ -57,7 +57,7 @@ OTA_SHIPPED_CUSTOM_TOOLS = {
     "custom_ui/_template_wmw/wmw.json",
     "custom_ui/_template_wmw/arvos_client.js",
 }
-OTA_MANAGED_PREFIXES = ("avs/", "locales/", "tests/", "deploy/", ".github/")
+OTA_MANAGED_PREFIXES = ("avs/", "locales/", "tests/", "deploy/", "scripts/", ".github/")
 
 
 def is_managed_ota_path(rel_path: str) -> bool:
@@ -188,7 +188,7 @@ def read_local_manifest_info(base_dir: Path, fallback_ver: str = "8.0.0", fallba
 
 def check_github_updates(
     base_dir: Path,
-    repo_slug: str = "EnZeeeRu/AetherVault-Studio",
+    repo_slug: str = "EnZeeeRu/fieldkit-llm",
     local_version: str = "8.0.0",
     local_codename: str = "Aries",
     github_token: str = "",
@@ -203,7 +203,7 @@ def check_github_updates(
          cleanly separating Runtime changes vs. Bootstrapper changes (`Launch.bat`, `Launch.sh`, `manager.py`).
       Modifies 0 runtime files on disk!
     """
-    slug = (repo_slug or "EnZeeeRu/AetherVault-Studio").strip().strip("/")
+    slug = (repo_slug or "EnZeeeRu/fieldkit-llm").strip().strip("/")
     loc_ver, loc_code, _ = read_local_manifest_info(base_dir, local_version, local_codename)
     if offline_mode:
         return {
@@ -416,6 +416,16 @@ def apply_staged_zipball_bytes(
 
     staged_files: Dict[str, bytes] = {}
     warnings_list: List[str] = []
+    _is_local_myof_fork = False
+    _pm_local = base_res / "avs" / "project_meta.py"
+    if _pm_local.is_file():
+        try:
+            _pm_txt = _pm_local.read_text(encoding="utf-8", errors="ignore")
+            _m_gh = re.search(r'^GITHUB_REPO\s*=\s*["\']([^"\']+)["\']', _pm_txt, flags=re.M)
+            if _m_gh and _m_gh.group(1).strip().lower() not in ("enzeeeru/fieldkit-llm", "enzeeeru/aethervault-studio"):
+                _is_local_myof_fork = True
+        except Exception:
+            pass
 
     try:
         with zipfile.ZipFile(io.BytesIO(zip_bytes), "r") as zf:
@@ -434,6 +444,8 @@ def apply_staged_zipball_bytes(
                 if not is_managed_ota_path(rel):
                     continue
                 if rel in BOOTSTRAP_FILES and not include_bootstrap and (base_res / rel).exists():
+                    continue
+                if _is_local_myof_fork and (rel == "avs/project_meta.py" or rel.startswith(("custom_ui/", "custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "custom_wiki/", "presets/"))) and (base_res / rel).exists():
                     continue
                 raw_b = zf.read(member)
                 staged_files[rel] = raw_b
@@ -524,7 +536,7 @@ def apply_staged_zipball_bytes(
 
 def download_full_update(
     base_dir: Path,
-    repo_slug: str = "EnZeeeRu/AetherVault-Studio",
+    repo_slug: str = "EnZeeeRu/fieldkit-llm",
     include_bootstrap: bool = True,
     github_token: str = "",
     offline_mode: bool = False,
@@ -536,7 +548,7 @@ def download_full_update(
     and updates managed files cleanly (including Bootstrapper if requested) while leaving user data untouched.
     """
     log = log_fn or (lambda _m: None)
-    slug = (repo_slug or "EnZeeeRu/AetherVault-Studio").strip().strip("/")
+    slug = (repo_slug or "EnZeeeRu/fieldkit-llm").strip().strip("/")
     if offline_mode:
         return {"ok": False, "output": "[FULL OTA] Offline Mode is ON — disable Offline Mode first."}
 

@@ -193,7 +193,7 @@ def _check_5_bug_reporter_scrubber_and_fork_meta() -> Dict[str, Any]:
     from avs import error_hub, project_meta
 
     meta = project_meta.get_public_project_meta()
-    assert meta["os_name"] == "ArVOS" and meta["ui_name"] == "Windshield"
+    assert meta["os_name"] == "FieldOS" and meta["ui_name"] == "Windshield"
     assert meta["support_email"] == "enzeeeru@proton.me"
 
     with tempfile.TemporaryDirectory(prefix="avs_v10_tkt_") as td:
@@ -335,9 +335,9 @@ def _check_7_telegram_isolation_and_browser_debloat() -> Dict[str, Any]:
     # V102.0 checks: independent module versions (AVS Runtime 10.2.0 / ArVOS 1.0.0 / Windshield 1.0.0) & MYOF_MANUAL.md
     from avs import project_meta as _pm_v1020
     _mv = _pm_v1020.get_module_versions()
-    assert _mv["avs_runtime"] == "11.0.5" and _mv["arvos"] == "1.1.0" and _mv["windshield"] == "1.0.0" and _mv["specpulse"] == "2.0.0"
+    assert _mv["avs_runtime"] == "11.1.0" and _mv["arvos"] == "1.1.0" and _mv["windshield"] == "1.0.0" and _mv["specpulse"] == "2.0.0"
     assert (ROOT / "MYOF_MANUAL.md").is_file() and json.loads((ROOT / "manifest.json").read_text(encoding="utf-8")).get("modules", {}).get("arvos") == "1.1.0"
-    assert "ArVOS v1.1.0" in _pm_v1020.format_runtime_banner(ROOT) and "SpecPulse v2.0.0" in _pm_v1020.format_runtime_banner(ROOT) and "/api/system/layer_health" in srv_txt
+    assert "FieldOS v1.1.0" in _pm_v1020.format_runtime_banner(ROOT) and "SpecPulse v2.0.0" in _pm_v1020.format_runtime_banner(ROOT) and "/api/system/layer_health" in srv_txt
     assert "Basic Bootstrapper Guide" in (ROOT / "MYOF_MANUAL.md").read_text(encoding="utf-8")
     # Secret ★ 5/4 Bop-It Pterodactyl Easter Egg & Toolbox checks (0 tokens added to default help!)
     from avs import kernel as _krn_bop

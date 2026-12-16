@@ -33,6 +33,7 @@ except ImportError:  # pragma: no cover
             self.content, self.status_code, self.media_type, self.headers = content, status_code, media_type, headers or {}
 
 from avs import cloud_files as avs_cloud_files
+from avs import file_undo as avs_file_undo
 from avs import fs_ops as avs_fs_ops
 from avs import platform_bridge as avs_platform
 from avs.routers import make_router
@@ -324,5 +325,41 @@ def build_router(ctx: Dict[str, Any]) -> Any:
             media_type="audio/x-mpegurl; charset=utf-8",
             headers={"Content-Disposition": 'inline; filename="AetherVault_Media.m3u"'},
         )
+
+
+    @router.post("/api/artifacts/save")
+    def api_save_live_artifact(payload: dict) -> Dict[str, Any]:
+        p = payload or {}
+        raw_name = Path(str(p.get("filename") or "artifact.html").strip()).name
+        safe_name = "".join(ch if (ch.isalnum() or ch in ("_", "-", ".")) else "_" for ch in raw_name).strip("._") or "artifact.html"
+        kind = str(p.get("kind") or "vault_file").strip().lower()
+        content = str(p.get("content") or "")
+        if not content.strip():
+            return {"ok": False, "error": "Artifact content is empty."}
+        if kind == "custom_tool":
+            if not safe_name.endswith(".py"):
+                safe_name = f"{Path(safe_name).stem}.py"
+            dest = (base_dir / "custom_tools" / safe_name).resolve()
+        elif kind == "custom_theme":
+            slug = Path(safe_name).stem.lower()
+            dest = (base_dir / "custom_themes" / slug / ("theme.css" if safe_name.endswith(".css") else "theme.json")).resolve()
+        else:
+            dest = (base_dir / "vault_files" / safe_name).resolve()
+        res = avs_file_undo.record_file_change(base_dir, dest, content.encode("utf-8"), source="live_artifact", note=kind)
+        if res.get("ok"):
+            res["message"] = f"Saved artifact to {res['rel_path']}"
+        return res
+
+    @router.get("/api/undo/timeline")
+    def api_undo_timeline(limit: int = 25) -> Dict[str, Any]:
+        items = avs_file_undo.list_timeline(base_dir, limit=limit)
+        return {"ok": True, "count": len(items), "items": items}
+
+    @router.post("/api/undo/rollback")
+    def api_undo_rollback(payload: dict) -> Dict[str, Any]:
+        entry_id = str((payload or {}).get("entry_id") or "").strip()
+        if not entry_id:
+            return {"ok": False, "error": "Missing entry_id."}
+        return avs_file_undo.rollback_entry(base_dir, entry_id)
 
     return router

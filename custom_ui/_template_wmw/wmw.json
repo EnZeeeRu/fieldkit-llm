@@ -1,7 +1,7 @@
 {
   "id": "template_wmw",
   "name": "Starter WMW Shell (Template)",
-  "tagline": "Copy & remove the leading _ to build your own Windshield UI on top of ArVOS!",
+  "tagline": "Copy & remove the leading _ to build your own Windshield UI on top of FieldOS!",
   "author": "Your Handle",
   "version": "1.0.0",
   "api_version": "10.0.0",

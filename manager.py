@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AetherVault Studio — Evergreen Steam-Style Bootstrapper & Control Center (manager.py)
+Fieldkit LLM — Evergreen Steam-Style Bootstrapper & Control Center (manager.py)
 100% Python Standard Library (tkinter GUI + automatic CLI fallback on headless/SSH).
 - Version-agnostic across all releases (reads version/codename dynamically from manifest.json)
 - First-time new user experience: graphical splash -> GitHub auto-hydrate -> .venv & package
@@ -33,7 +33,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 BOOTSTRAPPER_TAG = "Evergreen Bootstrapper"
-DEFAULT_GITHUB_REPO = "EnZeeeRu/AetherVault-Studio"
+DEFAULT_GITHUB_REPO = "EnZeeeRu/fieldkit-llm"
 FROZEN_BOOTSTRAP_FILES = {"Launch.bat", "Launch.sh", "manager.py"}
 
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
@@ -95,7 +95,7 @@ OTA_ROOT_FILES = {
     "assistant_server.py", "ui_studio.html", "aethervault_logo.svg", "release_emblem.svg",
     "AetherVault_Studio_Manual.pdf", "README.md", "MYOF_MANUAL.md", "DEVELOPER_GUIDE.md", "AOCC.md",
     "manifest.json", "manifest.sig", "requirements.lock.txt", "LICENSE", "llms.txt", ".gitattributes", ".gitignore",
-    "AGENTS.md", "ARCHITECTURE.md", "SECURITY.md", "Launch.bat", "Launch.sh", "manager.py",
+    "AGENTS.md", "ARCHITECTURE.md", "SECURITY.md", "DEVCHAT.md", "FIELDKIT_LLM_MANIFESTO.md", "WHY_WE_REBRANDED.md", "Launch.bat", "Launch.sh", "manager.py",
 }
 OTA_SHIPPED_CUSTOM = {
     "custom_tools/README.md", "custom_tools/_hello_world.py", "custom_tools/_template_tool.py", "custom_tools/_polyglot_demo.js",
@@ -111,7 +111,7 @@ OTA_SHIPPED_CUSTOM = {
     "custom_ui/_template_wmw/wmw.json",
     "custom_ui/_template_wmw/arvos_client.js",
 }
-OTA_MANAGED_PREFIXES = ("avs/", "locales/", "tests/", "deploy/", ".github/")
+OTA_MANAGED_PREFIXES = ("avs/", "locales/", "tests/", "deploy/", "scripts/", ".github/")
 
 QUICK_MODELS = [
     ("Gemma-4-E4B-it Unsloth GGUF (~5.0 GB - Default Roleplay & Lore Brain)",
@@ -198,10 +198,10 @@ def save_workspace_cfg(cfg: Dict[str, Any]) -> None:
 
 
 def detect_module_versions(base_dir: Optional[Path] = None) -> Dict[str, str]:
-    """Reads independent AVS Runtime, ArVOS, Windshield & active custom WMW versions (100% stdlib)."""
+    """Reads independent AVS Runtime, FieldOS, Windshield & active custom WMW versions (100% stdlib)."""
     root = Path(base_dir).resolve() if base_dir is not None else ROOT_DIR
     out = {
-        "project_name": "AetherVault Studio",
+        "project_name": "Fieldkit LLM",
         "avs_runtime": detect_runtime_version(),
         "codename": detect_runtime_codename(),
         "arvos": "1.1.0",
@@ -247,7 +247,7 @@ def format_boot_module_line(base_dir: Optional[Path] = None) -> str:
         ui_lbl = f"Shell: {mv['active_shell_name']} v{mv['active_shell_version']} (Windshield v{mv['windshield']} standby)"
     else:
         ui_lbl = f"Windshield: v{mv['windshield']}"
-    return f"{mv['project_name']} | Runtime: v{mv['avs_runtime']} {mv['codename']} | ArVOS: v{mv['arvos']} | {ui_lbl} | SpecPulse: v{mv['specpulse']}"
+    return f"{mv['project_name']} | Runtime: v{mv['avs_runtime']} {mv['codename']} | FieldOS: v{mv['arvos']} | {ui_lbl} | SpecPulse: v{mv['specpulse']}"
 
 
 def _detect_myof_fork_meta(base_dir: Optional[Path] = None) -> Dict[str, str]:
@@ -265,7 +265,7 @@ def _detect_myof_fork_meta(base_dir: Optional[Path] = None) -> Dict[str, str]:
         shell = _grab("UI_SHELL")
         repo = _grab("GITHUB_REPO")
         up = _grab("UPSTREAM_RUNTIME_REPO") or DEFAULT_GITHUB_REPO
-        is_fork = bool((pname and pname != "AetherVault Studio") or (shell and shell != "windshield") or (repo and repo != DEFAULT_GITHUB_REPO))
+        is_fork = bool((pname and pname not in ("Fieldkit LLM", "Fieldkit LLM")) or (shell and shell != "windshield") or (repo and repo != DEFAULT_GITHUB_REPO))
         return {"is_fork": "1" if is_fork else "", "project_name": pname, "ui_shell": shell, "github_repo": repo, "upstream_repo": up}
     except Exception:
         return {}
@@ -528,7 +528,7 @@ def get_local_lan_ip() -> str:
 
 def _http_get_bytes(url: str, token: str = "", is_api: bool = False, timeout: float = 20.0) -> Tuple[int, bytes]:
     ver = detect_runtime_version()
-    headers = {"User-Agent": f"AetherVaultBootstrapper/{ver}"}
+    headers = {"User-Agent": f"FieldkitLLMBootstrapper/{ver}"}
     if is_api:
         headers["Accept"] = "application/vnd.github+json"
         headers["X-GitHub-Api-Version"] = "2026-03-10"
@@ -700,6 +700,7 @@ def sync_from_github_ota(
                     return {"ok": True, "updated": 0, "bootstrap_updated": 0, "manager_updated": False, "version": detect_runtime_version(), "summary": chk.get("summary", "Up to date.")}
             if progress_fn:
                 progress_fn(0.35, "Downloading verified GitHub update package...")
+            snapshot_pre_ota_user_folders(log_fn=log_fn)
             res = upd_mod.download_full_update(
                 ROOT_DIR, repo_slug=slug, include_bootstrap=include_bootstrap,
                 github_token=token, offline_mode=False, log_fn=log_fn,
@@ -724,9 +725,9 @@ def sync_from_github_ota(
     staged: Dict[str, bytes] = {}
     remote_ver = ""
 
-    log_fn(f"[BOOTSTRAP] Downloading full AetherVault Studio package from {slug}...")
+    log_fn(f"[BOOTSTRAP] Downloading full Fieldkit LLM package from {slug}...")
     if progress_fn:
-        progress_fn(0.25, f"Downloading AetherVault Studio from {slug}...")
+        progress_fn(0.25, f"Downloading Fieldkit LLM from {slug}...")
     try:
         st_z, z_bytes = _http_get_bytes(zip_url, token=token, is_api=False, timeout=45.0)
         if st_z == 200 and z_bytes[:2] == b"PK":
@@ -794,6 +795,7 @@ def sync_from_github_ota(
             return {"ok": False, "updated": 0, "bootstrap_updated": 0, "manager_updated": False, "version": detect_runtime_version(), "summary": py_err}
 
     ensure_dirs()
+    snapshot_pre_ota_user_folders(log_fn=log_fn)
     updated_rt, updated_bt = 0, 0
     for rel, raw_b in sorted(staged.items()):
         dest = (ROOT_DIR / rel).resolve()
@@ -814,7 +816,7 @@ def sync_from_github_ota(
     summary = f"[BOOTSTRAP OK] Hydrated v{ver_out} ({updated_rt} runtime, {updated_bt} bootstrapper file(s) updated)."
     log_fn(summary)
     if progress_fn:
-        progress_fn(1.0, f"AetherVault Studio v{ver_out} ready!")
+        progress_fn(1.0, f"Fieldkit LLM v{ver_out} ready!")
     return {
         "ok": True,
         "updated": updated_rt + updated_bt,
@@ -1048,10 +1050,82 @@ def is_server_alive(port: int = SERVER_PORT, timeout: float = 1.2) -> bool:
     return False
 
 
+OTA_SNAPSHOT_DIRS = (
+    "custom_tools", "custom_themes", "custom_modes", "custom_ui",
+    "custom_locales", "custom_wiki", "presets", "tag_lists",
+)
+OTA_SNAPSHOT_FILES = ("workspace_config.json", "avs/project_meta.py")
+
+
+def snapshot_pre_ota_user_folders(log_fn: Callable[[str], None] = print) -> Optional[Path]:
+    """Snapshots user-owned & fork-owned folders into stock_vault/ota_snapshots/ before any OTA apply."""
+    snap_dir = STOCK_VAULT / "ota_snapshots"
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    snap_path = snap_dir / f"pre_ota_{stamp}.zip"
+    count = 0
+    try:
+        with zipfile.ZipFile(snap_path, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+            for rel_f in OTA_SNAPSHOT_FILES:
+                fp = ROOT_DIR / rel_f
+                if fp.is_file() and not fp.is_symlink():
+                    zf.write(fp, arcname=rel_f)
+                    count += 1
+            for dname in OTA_SNAPSHOT_DIRS:
+                dp = ROOT_DIR / dname
+                if not dp.is_dir():
+                    continue
+                for fp in sorted(dp.rglob("*")):
+                    if fp.is_file() and not fp.is_symlink() and "__pycache__" not in fp.parts:
+                        if fp.stat().st_size <= 15 * 1024 * 1024:
+                            zf.write(fp, arcname=fp.relative_to(ROOT_DIR).as_posix())
+                            count += 1
+        if count == 0:
+            snap_path.unlink(missing_ok=True)
+            return None
+        snaps = sorted(snap_dir.glob("pre_ota_*.zip"))
+        for old_s in snaps[:-8]:
+            old_s.unlink(missing_ok=True)
+        log_fn(f"[OTA BACKUP] Snapshotted {count} user/fork file(s) -> {snap_path.relative_to(ROOT_DIR).as_posix()}")
+        return snap_path
+    except Exception as exc:
+        log_fn(f"[OTA BACKUP WARN] Could not create pre-OTA snapshot: {exc}")
+        snap_path.unlink(missing_ok=True)
+        return None
+
+
+def rollback_latest_ota_snapshot(log_fn: Callable[[str], None] = print) -> Dict[str, Any]:
+    """Restores the latest pre-OTA user/fork snapshot from stock_vault/ota_snapshots/."""
+    snap_dir = STOCK_VAULT / "ota_snapshots"
+    snaps = sorted(snap_dir.glob("pre_ota_*.zip")) if snap_dir.is_dir() else []
+    if not snaps:
+        msg = "No pre-OTA snapshot found yet in stock_vault/ota_snapshots/."
+        log_fn(f"[ROLLBACK] {msg}")
+        return {"ok": False, "restored": 0, "error": msg}
+    latest = snaps[-1]
+    restored = 0
+    with zipfile.ZipFile(latest, "r") as zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            norm = info.filename.replace("\\", "/").lstrip("/")
+            if not norm or ".." in norm.split("/"):
+                continue
+            dest = (ROOT_DIR / norm).resolve()
+            if ROOT_DIR not in dest.parents:
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            _write_atomic(dest, zf.read(info))
+            restored += 1
+    msg = f"Restored {restored} file(s) from {latest.name}."
+    log_fn(f"[ROLLBACK OK] {msg}")
+    return {"ok": True, "restored": restored, "snapshot": latest.name, "summary": msg}
+
+
 def start_studio_server(log_fn: Callable[[str], None] = print) -> bool:
     global _SERVER_PROC
     if is_server_alive():
-        log_fn(f"[SERVER] AetherVault Studio already running on http://127.0.0.1:{SERVER_PORT}")
+        log_fn(f"[SERVER] Fieldkit LLM already running on http://127.0.0.1:{SERVER_PORT}")
         return True
     srv_p = ROOT_DIR / "assistant_server.py"
     if not srv_p.exists():
@@ -1081,6 +1155,8 @@ def start_studio_server(log_fn: Callable[[str], None] = print) -> bool:
         kwargs["creationflags"] = 0x08000000 | 0x00000200  # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
     else:
         kwargs["start_new_session"] = True
+    if str(env.get("AVS_SAFE_MODE", "")).strip().lower() in ("1", "true", "yes", "on"):
+        log_fn("[SAFE MODE] Booting assistant_server.py with cartridges & custom_tools/ disabled!")
     log_fn(f"[SERVER] Booting assistant_server.py on port {SERVER_PORT} ({Path(py_exec).name})...")
     try:
         _SERVER_PROC = subprocess.Popen([py_exec, str(srv_p)], **kwargs)
@@ -1101,7 +1177,7 @@ def wait_for_server_ready(
     while time.time() - t0 < timeout_sec:
         if is_server_alive(timeout=1.0):
             if progress_fn:
-                progress_fn(1.0, "AetherVault Studio online!")
+                progress_fn(1.0, "Fieldkit LLM online!")
             return True
         if _SERVER_PROC is not None and _SERVER_PROC.poll() is not None:
             return False
@@ -1212,7 +1288,7 @@ def download_starter_model(repo_id: str, filename: str, log_fn=print, progress_f
     dest = MODELS_DIR / filename
     url = f"https://huggingface.co/{repo_id}/resolve/main/{filename}"
     log_fn(f"[MODEL] Downloading {filename} from {repo_id}...")
-    req = urllib.request.Request(url, headers={"User-Agent": f"AetherVaultBootstrapper/{detect_runtime_version()}"})
+    req = urllib.request.Request(url, headers={"User-Agent": f"FieldkitLLMBootstrapper/{detect_runtime_version()}"})
     tmp = dest.with_name(dest.name + ".part")
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
@@ -1240,7 +1316,7 @@ def download_starter_model(repo_id: str, filename: str, log_fn=print, progress_f
 def export_portable_workspace_zip(include_keys: bool = False, log_fn=print) -> Optional[Path]:
     ensure_dirs()
     stamp = time.strftime("%Y%m%d_%H%M%S")
-    out_p = BACKUPS_DIR / f"AetherVault_Workspace_{stamp}.zip"
+    out_p = BACKUPS_DIR / f"Fieldkit_Workspace_{stamp}.zip"
     root_files = [
         "memory_core.db", "workspace_config.json", "user_profile_card.json",
         "telegram_stickers.json", "custom_skills.json", "custom_tools_config.json",
@@ -1406,7 +1482,7 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
         "#0b0c12", "#141724", "#1d2133", "#292f47", "#7c3aed", "#38bdf8", "#e5e7eb", "#94a3b8"
     )
     root = tk.Tk()
-    root.title("AetherVault Studio - Evergreen Bootstrapper")
+    root.title("Fieldkit LLM - Evergreen Bootstrapper")
     root.configure(bg=BG)
     root.resizable(False, False)
 
@@ -1463,7 +1539,7 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
     mid = tk.Frame(root, bg=PANEL, padx=18, pady=15, highlightbackground="#252a3d", highlightthickness=1)
     mid.pack(fill="x", padx=22, pady=(0, 12))
 
-    stage_var = tk.StringVar(value="Preparing AetherVault Studio...")
+    stage_var = tk.StringVar(value="Preparing Fieldkit LLM...")
     detail_var = tk.StringVar(value="Checking local installation & environment...")
     pct_var = tk.StringVar(value="0%")
 
@@ -1593,13 +1669,13 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
                     notes = str(chk.get("release_notes") or "").strip()[:360]
                     set_prog(0.16, f"Update Available: v{rem_v} {rem_c}", "Waiting for your confirmation...")
                     prompt_body = (
-                        f"A newer version of AetherVault Studio is available!\n\n"
+                        f"A newer version of Fieldkit LLM is available!\n\n"
                         f"Installed:  v{loc_v}\n"
                         f"Available:  v{rem_v} {rem_c} ({chg_n} file(s) changed)\n"
                         + (f"\nHighlights:\n{notes}\n" if notes else "")
                         + "\nWould you like to download and install this update now?"
                     )
-                    if ask_user_yesno("AetherVault Studio - Update Available", prompt_body):
+                    if ask_user_yesno("Fieldkit LLM - Update Available", prompt_body):
                         set_prog(0.18, f"Step 1/3 · Installing v{rem_v}", "Downloading verified GitHub update...")
                         res = sync_from_github_ota(
                             include_bootstrap=True,
@@ -1640,7 +1716,7 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
             if cancel_ev.is_set():
                 return
             # STAGE 3: Boot FastAPI server & open Studio (75% -> 100%)
-            set_prog(0.78, "Step 3/3 · Launching AetherVault Studio", f"Starting local engine on port {SERVER_PORT}...")
+            set_prog(0.78, "Step 3/3 · Launching Fieldkit LLM", f"Starting local engine on port {SERVER_PORT}...")
             if not start_studio_server(log_fn=ui_log):
                 set_prog(0.78, "Server Launch Failed", "Open Command Deck or Details to inspect.")
                 _splash_after(0, lambda: (toggle_logs() if not log_visible["on"] else None))
@@ -1659,12 +1735,12 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
                 return
 
             if bool(load_workspace_cfg().get("manager_on_launch", True)):
-                set_prog(1.0, "AetherVault Studio Ready!", "Opening Studio in Browser & keeping Command Deck in background...")
+                set_prog(1.0, "Fieldkit LLM Ready!", "Opening Studio in Browser & keeping Command Deck in background...")
                 time.sleep(0.35)
                 _splash_after(0, lambda: _close_splash("control_center_bg"))
                 return
             opened_via = open_studio_ui()
-            set_prog(1.0, "AetherVault Studio Ready!", f"Opened in {opened_via}")
+            set_prog(1.0, "Fieldkit LLM Ready!", f"Opened in {opened_via}")
             time.sleep(0.8)
             _splash_after(0, lambda: _close_splash("done"))
         except Exception as exc:
@@ -1701,7 +1777,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
 
     root = tk.Tk()
     rt_v, rt_c = detect_runtime_version(), detect_runtime_codename()
-    root.title(f"AetherVault Studio - {rt_c or 'Ether'} Command Deck (v{rt_v} {rt_c})")
+    root.title(f"Fieldkit LLM - {rt_c or 'Ether'} Command Deck (v{rt_v} {rt_c})")
     root.geometry("1040x700")
     root.minsize(900, 580)
     root.configure(bg=BG)
@@ -1721,7 +1797,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
 
     hdr_mid = tk.Frame(hdr, bg=HEADER)
     hdr_mid.pack(side="left", fill="x", expand=True)
-    tk.Label(hdr_mid, text="AETHERVAULT STUDIO (ArVOS)  ·  COMMAND DECK", font=("Segoe UI", 13, "bold"), bg=HEADER, fg="#ffffff").pack(anchor="w")
+    tk.Label(hdr_mid, text="AETHERVAULT STUDIO (FieldOS)  ·  COMMAND DECK", font=("Segoe UI", 13, "bold"), bg=HEADER, fg="#ffffff").pack(anchor="w")
 
     lan_url = f"http://{get_local_lan_ip()}:{SERVER_PORT}"
     local_url = f"http://127.0.0.1:{SERVER_PORT}"
@@ -1981,7 +2057,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
                     if tail:
                         ui_log("--- server_boot.log (last 15 lines) ---")
                         ui_log("\n".join(tail))
-        run_bg("Launch & Open AetherVault Studio", _go)
+        run_bg("Launch & Open Fieldkit LLM", _go)
 
     def do_stop_server():
         def _go():
@@ -2078,13 +2154,13 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
 
             def _ask_install():
                 msg = (
-                    f"Update available for AetherVault Studio!\n\n"
+                    f"Update available for Fieldkit LLM!\n\n"
                     f"Installed:  v{loc_v}\n"
                     f"Available:  v{rem_v} {rem_c} ({chg_n} file(s) changed)\n"
                     + (f"\nHighlights:\n{notes}\n" if notes else "")
                     + "\nInstall this update now?"
                 )
-                if messagebox.askyesno("AetherVault Studio - Update Available", msg, parent=root):
+                if messagebox.askyesno("Fieldkit LLM - Update Available", msg, parent=root):
                     _apply_update_now()
                 else:
                     ui_log(f"[UPDATE] Deferred v{rem_v} by user.")
@@ -2235,7 +2311,11 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
     make_btn(sec_vault, "▲", "Export Portable Workspace .ZIP", do_export)
     make_btn(sec_vault, "▼", "Import Portable Workspace .ZIP", do_import)
     make_btn(sec_vault, "♦", "Cache Offline Stock Wheels", lambda: run_bg("Offline Stock Vault", lambda: cache_offline_stock_wheels(log_fn=ui_log)))
+    def do_rollback_ota():
+        if messagebox.askyesno("Rollback Pre-OTA Snapshot", "Restore your user/fork folders from the latest pre-OTA snapshot in stock_vault/ota_snapshots/?", parent=root):
+            run_bg("Rollback Pre-OTA Snapshot", lambda: rollback_latest_ota_snapshot(log_fn=ui_log))
     make_btn(sec_vault, "↻", "Restore Golden Backup (.good)", do_restore_good)
+    make_btn(sec_vault, "↺", "Rollback Pre-OTA Snapshot", do_rollback_ota)
 
     # Bottom Console Input Bar
     cmd_bar = tk.Frame(right, bg=HEADER, padx=10, pady=8, highlightbackground=BORDER, highlightthickness=1)
@@ -2313,7 +2393,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
     btn_run.pack(side="right")
     _bind_hover(btn_run, ACCENT, ACCENT_HOV, "#ffffff", "#ffffff")
 
-    ui_log(f"=== AetherVault Studio · {rt_c or 'Ether'} Command Deck (Runtime v{rt_v} {rt_c}) ===")
+    ui_log(f"=== Fieldkit LLM · {rt_c or 'Ether'} Command Deck (Runtime v{rt_v} {rt_c}) ===")
     ui_log(f"Localhost: {local_url}  |  LAN (Phone/Wi-Fi): {lan_url}")
     ui_log("Tip: Scroll the left Command Deck with your mouse wheel, click URL pills to copy, or type /help below.")
     def _bg_open_studio_foreground() -> None:
@@ -2358,7 +2438,7 @@ def run_cli_mode(argv: List[str]) -> int:
         ensure_venv_and_packages(prefer_vulkan=True)
         start_studio_server()
         wait_for_server_ready(40.0)
-        print(f"[READY] AetherVault Studio running at http://127.0.0.1:{SERVER_PORT} (LAN: http://{get_local_lan_ip()}:{SERVER_PORT})")
+        print(f"[READY] Fieldkit LLM running at http://127.0.0.1:{SERVER_PORT} (LAN: http://{get_local_lan_ip()}:{SERVER_PORT})")
         return 0
 
     while True:
@@ -2479,11 +2559,11 @@ def _report_bootstrap_crash(exc: BaseException) -> None:
         try:
             ctypes.windll.user32.MessageBoxW(
                 0,
-                f"AetherVault Studio Bootstrapper hit an error:\n\n{safe_msg}\n\n"
+                f"Fieldkit LLM Bootstrapper hit an error:\n\n{safe_msg}\n\n"
                 f"Ticket ID: {tkt_id}\n"
                 f"Scrubbed details saved to error_audit.log.\n"
                 f"Need help? Send your scrubbed error_audit.log with Ticket ID {tkt_id} to {support_email}.",
-                f"AetherVault Studio - Launch Error ({tkt_id})",
+                f"Fieldkit LLM - Launch Error ({tkt_id})",
                 0x10,
             )
             return
@@ -2498,6 +2578,8 @@ def _report_bootstrap_crash(exc: BaseException) -> None:
 def main(argv: Optional[List[str]] = None) -> int:
     _ensure_safe_stdio()
     args = list(sys.argv[1:] if argv is None else argv)
+    if "--safe" in args:
+        os.environ["AVS_SAFE_MODE"] = "1"
     if "--boot-check-only" in args:
         rt_v, rt_c = detect_runtime_version(), detect_runtime_codename()
         boot_stock_check()

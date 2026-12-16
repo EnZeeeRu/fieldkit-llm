@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import json
 import re
 import sys
 import tempfile
@@ -114,6 +115,8 @@ def check_routes_and_router_ctx() -> tuple[int, int]:
         consumed |= req | opt
     unused = sorted(passed - consumed)
     assert not unused, f"assistant_server.py passes unused router ctx keys: {unused}"
+    inline_cnt = sum(1 for locs in route_map.values() if any(x.startswith('assistant_server.py:') for x in locs))
+    assert inline_cnt <= 180, f'Monolith inline route ceiling exceeded ({inline_cnt} > 180): add new routes in avs/routers/!'
     return len(route_map), router_count
 
 
@@ -219,6 +222,73 @@ def check_wmw_socket_contract() -> int:
     return len(avs_wmw_socket.CANONICAL_ENDPOINTS)
 
 
+def check_frontend_fetch_verb_parity() -> int:
+    """Verifies static `/api/*` fetch() HTTP verbs in ui_studio.html & avs/ui/*.js match registered FastAPI routes."""
+    backend_routes: dict[str, set[str]] = {}
+    for pf in [ROOT / "assistant_server.py"] + sorted((ROOT / "avs/routers").glob("*.py")):
+        for line in pf.read_text(encoding="utf-8").splitlines():
+            m = re.match(r'\s*@(?:app|router)\.(get|post|put|delete|patch)\(\s*["\']([^"\']+)["\']', line)
+            if m:
+                norm_p = re.sub(r"\{[^}]+\}", "{}", m.group(2))
+                backend_routes.setdefault(norm_p, set()).add(m.group(1).upper())
+
+    def _match(url: str):
+        u = re.sub(r"\$\{[^}]+\}", "{}", url.split("?")[0]).rstrip("/") or "/"
+        if u in backend_routes:
+            return backend_routes[u]
+        up = u.split("/")
+        for bp, ms in backend_routes.items():
+            bps = bp.split("/")
+            if len(up) == len(bps) and all(a == b or b == "{}" or a == "{}" for a, b in zip(up, bps)):
+                return ms
+        return None
+
+    checked, mismatches = 0, []
+    for uf in [ROOT / "ui_studio.html"] + sorted((ROOT / "avs/ui").glob("*.js")):
+        txt = uf.read_text(encoding="utf-8")
+        for m in re.finditer(r"fetch\(\s*([`\"'])(/api/[^`\"'\n]+)\1\s*(?:,\s*([\s\S]{0,300}?))?\)", txt):
+            url, arg2 = m.group(2), (m.group(3) or "").strip()
+            if url.endswith("/") or url.endswith("=") or "+" in url:
+                continue
+            if arg2 and not arg2.startswith("{"):
+                continue
+            mm = re.search(r"method\s*:\s*['\"]([A-Za-z]+)['\"]", arg2)
+            if not mm and "method" in arg2:
+                continue
+            meth = mm.group(1).upper() if mm else "GET"
+            bms = _match(url)
+            checked += 1
+            if bms is None or meth not in bms:
+                ln = txt[:m.start()].count("\n") + 1
+                mismatches.append(f"{uf.relative_to(ROOT).as_posix()}:{ln} {meth} {url} (backend={sorted(bms) if bms else 'MISSING'})")
+    assert not mismatches, f"Frontend fetch() HTTP verb mismatches: {mismatches[:8]}"
+    return checked
+
+
+def check_openapi_contract_nonbreaking() -> int:
+    """Layer 2 Fork-Protection Lock: verifies every path+method in avs/schemas/openapi_contract.json still exists (append-only)."""
+    cp = ROOT / "avs" / "schemas" / "openapi_contract.json"
+    assert cp.is_file(), "Missing avs/schemas/openapi_contract.json!"
+    doc = json.loads(cp.read_text(encoding="utf-8"))
+    registered = set()
+    for pf in [ROOT / "assistant_server.py"] + sorted((ROOT / "avs/routers").glob("*.py")):
+        for line in pf.read_text(encoding="utf-8").splitlines():
+            m = re.match(r'\s*@(?:app|router)\.(get|post|put|delete|patch)\(\s*["\']([^"\']+)["\']', line)
+            if m:
+                registered.add((m.group(1).upper(), m.group(2)))
+    broken = []
+    locked_count = 0
+    for path, ops in (doc.get("paths") or {}).items():
+        if not isinstance(ops, dict):
+            continue
+        for meth in ops:
+            locked_count += 1
+            if (meth.upper(), path) not in registered:
+                broken.append(f"{meth.upper()} {path}")
+    assert not broken, f"BREAKING OPENAPI CONTRACT — Removed/renamed locked route(s): {broken[:10]}"
+    return locked_count
+
+
 def run_all() -> str:
     n_mods = check_zero_import_cycles()
     check_guarded_third_party_imports()
@@ -226,9 +296,11 @@ def run_all() -> str:
     n_arvos = check_arvos_three_way_parity()
     check_ota_strongbox_and_myof_sync()
     n_plug_eps = check_wmw_socket_contract()
+    n_fe_checked = check_frontend_fetch_verb_parity()
+    n_oa_locked = check_openapi_contract_nonbreaking()
     p10 = avs_p10.audit_granite_modules(ROOT)
     assert p10["ok"], f"Power-of-10 audit failed: {p10['issues']}"
-    return f"BACKEND_WIRING_GRANITE_OK (mods={n_mods}, cycles=0, routers={n_routers}, routes={n_routes}, arvos_3way={n_arvos}/{n_arvos}, power10={p10['checked']}/{p10['checked']}, plug_contract={n_plug_eps}/{n_plug_eps})"
+    return f"BACKEND_WIRING_GRANITE_OK (mods={n_mods}, cycles=0, routers={n_routers}, routes={n_routes}, arvos_3way={n_arvos}/{n_arvos}, power10={p10['checked']}/{p10['checked']}, plug_contract={n_plug_eps}/{n_plug_eps}, fe_verbs={n_fe_checked}, openapi_locked={n_oa_locked})"
 
 
 if __name__ == "__main__":

@@ -1,52 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AetherVault Studio v10.0.0 Ether Release Emblem">
-  <!-- Fang was here. If you're reading this, go drink water, check your VRAM temps, and type /quill F4NG-9X7K-2M8Q-V4UL7-8R3N-P73R0-6Z1W in the Web Terminal to claim your View-Source achievement. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Fieldkit LLM Core Emblem">
   <defs>
-    <radialGradient id="etherBg" cx="50%" cy="42%" r="62%">
-      <stop offset="0%" stop-color="#172554"/>
-      <stop offset="52%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#030712"/>
+    <radialGradient id="fkEmbBg" cx="50%" cy="48%" r="54%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="70%" stop-color="#11161f"/>
+      <stop offset="100%" stop-color="#090c11"/>
     </radialGradient>
-    <linearGradient id="etherRim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="48%" stop-color="#8b5cf6"/>
-      <stop offset="100%" stop-color="#34d399"/>
+    <linearGradient id="fkRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="50%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#10b981"/>
     </linearGradient>
-    <linearGradient id="etherCrystal" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#e0f2fe"/>
-      <stop offset="50%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#8b5cf6"/>
-    </linearGradient>
-    <filter id="etherGlow" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur stdDeviation="6" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
   </defs>
-
-  <circle cx="256" cy="256" r="244" fill="url(#etherBg)" stroke="url(#etherRim)" stroke-width="8"/>
-  <circle cx="256" cy="256" r="218" fill="none" stroke="rgba(125,211,252,0.28)" stroke-width="2" stroke-dasharray="8 6"/>
-
-  <!-- Orbital ArVOS Rings -->
-  <ellipse cx="256" cy="236" rx="148" ry="56" fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="2.6" transform="rotate(-22 256 236)"/>
-  <ellipse cx="256" cy="236" rx="148" ry="56" fill="none" stroke="rgba(167,139,250,0.45)" stroke-width="2.6" transform="rotate(22 256 236)"/>
-  <circle cx="122" cy="186" r="6" fill="#34d399" filter="url(#etherGlow)"/>
-  <circle cx="390" cy="186" r="6" fill="#38bdf8" filter="url(#etherGlow)"/>
-  <circle cx="256" cy="108" r="5" fill="#fde68a" filter="url(#etherGlow)"/>
-
-  <!-- Central Ether Octahedron Core -->
-  <g filter="url(#etherGlow)">
-    <polygon points="256,126 322,236 256,334 190,236" fill="url(#etherCrystal)" opacity="0.92"/>
-    <polygon points="256,126 322,236 256,250" fill="#e0f2fe" opacity="0.55"/>
-    <polygon points="256,126 190,236 256,250" fill="#0284c7" opacity="0.45"/>
-    <polygon points="256,334 322,236 256,250" fill="#6d28d9" opacity="0.65"/>
-    <circle cx="256" cy="236" r="14" fill="#0f172a" stroke="#e0f2fe" stroke-width="3"/>
-    <circle cx="256" cy="236" r="5" fill="#34d399"/>
-  </g>
-
-  <!-- Release Typography -->
-  <text x="256" y="388" text-anchor="middle" fill="#e0f2fe" font-family="Segoe UI,system-ui,sans-serif" font-size="30" font-weight="800" letter-spacing="4">v10.0 ETHER</text>
-  <text x="256" y="420" text-anchor="middle" fill="#a78bfa" font-family="Segoe UI,system-ui,sans-serif" font-size="16" font-weight="700" letter-spacing="3">ArVOS · WINDSHIELD</text>
-  <text x="256" y="448" text-anchor="middle" fill="#94a3b8" font-family="Segoe UI,system-ui,sans-serif" font-size="12" font-weight="600" letter-spacing="1.6">AETHERVAULT STUDIO · MIT</text>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#fkEmbBg)" stroke="#334155" stroke-width="4"/>
+  <!-- Precision Hex Shield -->
+  <polygon points="128,26 212,74 212,182 128,230 44,182 44,74" fill="none" stroke="url(#fkRing)" stroke-width="6" stroke-linejoin="round"/>
+  <polygon points="128,44 196,84 196,172 128,212 60,172 60,84" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="8 6"/>
+  <!-- Modular Hardware Pulse & Local Node -->
+  <path d="M74 132 H98 L110 104 L126 156 L142 114 L154 132 H182" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="108" y="64" width="40" height="12" rx="4" fill="#fbbf24"/>
+  <rect x="100" y="180" width="56" height="10" rx="4" fill="#64748b"/>
+  <circle cx="128" cy="128" r="56" fill="none" stroke="#d97706" stroke-opacity="0.28" stroke-width="2"/>
 </svg>

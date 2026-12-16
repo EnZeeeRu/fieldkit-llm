@@ -53,7 +53,7 @@ CANONICAL_ENDPOINTS: Dict[str, str] = {
 
 
 CORE_PILLARS: Dict[str, str] = {
-    "arvos": "ArVOS — Backend Engine, Agent Kernel, Toolbox & Policy",
+    "arvos": "FieldOS — Backend Engine, Agent Kernel, Toolbox & Policy",
     "windshield": "Windshield — Frontend Cockpit, Theme Engine 2.0 & Industrial Plug",
     "specpulse": "SpecPulse — Hardware Telemetry & PC Ward OOM Safeguard",
 }
@@ -62,7 +62,7 @@ CARTRIDGE_CATALOG: Dict[str, Dict[str, str]] = {
     "persona_core": {"name": "PersonaCore", "icon": "🎭", "role": "Custom Modes, Ruffle Roleplay Vibe & Memory Graph"},
     "crate_shelf":  {"name": "CrateShelf",  "icon": "📂", "role": "Modular File Explorer, Local Roots & Cloud Vault"},
     "world_eye":    {"name": "World Eye",   "icon": "🌍", "role": "Offline 3D Vector Earth & Keyless OSINT/Aviation Radar"},
-    "media_kiln":   {"name": "MediaKiln",   "icon": "🎨", "role": "Local Diffusers Image, 7 Music Engines & Offline Voice"},
+    "media_kiln":   {"name": "MediaKiln",   "icon": "🔥", "role": "Embedded KilnStudio (Vulkan sd-cli, Tag Forger), Diffusers, Music & Voice"},
     "bridge_rack":  {"name": "BridgeRack",  "icon": "🔌", "role": "MCP 2026-07-28, Telegram Mirror, Bluesky & Coder Forge"},
 }
 
@@ -154,11 +154,11 @@ def build_wmw_plug_manifest(
     branches = list(active_branches) if active_branches is not None else avs_kernel.list_branch_names()
     gh_repo = pub["github_repo"]
     up_repo = pub["upstream_runtime_repo"]
-    is_fork = (gh_repo != "EnZeeeRu/AetherVault-Studio") or (pub["project_name"] != "AetherVault Studio") or (pub["ui_shell"] != "windshield")
+    is_fork = (gh_repo.lower() not in ("enzeeeru/fieldkit-llm", "enzeeeru/aethervault-studio")) or (pub["project_name"] != "Fieldkit LLM") or (pub["ui_shell"] != "windshield")
 
     out: Dict[str, Any] = {
         "ok": True,
-        "socket_name": "ArVOS Industrial WMW Socket",
+        "socket_name": "FieldOS Industrial WMW Socket",
         "socket_version": WMW_SOCKET_VERSION,
         "runtime_tier": runtime_tier,
         "banner": mods["banner"],

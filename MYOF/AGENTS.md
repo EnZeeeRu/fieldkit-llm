@@ -1,6 +1,6 @@
 # MYOF/AGENTS.md — Fork Builder & Local Coder Contract (`v2.5.1`)
 
-This folder is a self-contained **MYOF ("Make Your Own Fork")** starter plugged into the **ArVOS Industrial WMW Socket (`GET /api/wmw/plug`)**.
+This folder is a self-contained **MYOF ("Make Your Own Fork")** starter plugged into the **FieldOS Industrial WMW Socket (`GET /api/wmw/plug`)**.
 
 ## 1. Where to Edit (5-Color Map)
 

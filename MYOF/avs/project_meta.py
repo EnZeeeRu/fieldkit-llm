@@ -5,7 +5,7 @@ avs/project_meta.py — Single-File Project, Module Versions & Fork Identity (AV
 FORKING UNDER THE MIT LICENSE (MYOF — Make Your Own Fork):
   Edit the constants below ONCE to rebrand your fork, set your custom UI shell,
   re-point support emails / GitHub links, and optionally keep pulling the upstream
-  AVS Runtime from EnZeeeRu/AetherVault-Studio while preserving your own files.
+  AVS Runtime from EnZeeeRu/fieldkit-llm while preserving your own files.
 
 Security invariant:
   These values live in hashed source code (never mutable workspace_config.json) so a
@@ -22,13 +22,13 @@ from typing import Any, Dict, Optional
 # --- Brand & Product Trio ---
 PROJECT_NAME = "Hello-WMW"
 PROJECT_SHORT = "MYOF"
-OS_NAME = "ArVOS"
-OS_FULL_NAME = "ArVOS (AetherVault OS)"
+OS_NAME = "FieldOS"
+OS_FULL_NAME = "FieldOS (Fieldkit OS)"
 UI_NAME = "Hello-WMW"
 UI_FULL_NAME = "Windshield (WMW Visualizer — Where's My Windshield)"
 
 # --- Independent Module Version Numbers (within AVS Runtime) ---
-AVS_RUNTIME_VERSION = "11.0.5"
+AVS_RUNTIME_VERSION = "11.1.0"
 AVS_RUNTIME_CODENAME = "Granite"
 ARVOS_VERSION = "1.1.0"
 WINDSHIELD_VERSION = "1.0.0"
@@ -55,8 +55,8 @@ MAINTAINER_HANDLE = "YourHandle"
 LICENSE_NAME = "MIT"
 
 # --- Live Source Code Repo, Upstream Runtime & Support Dispatch (edit here when forking!) ---
-GITHUB_REPO = "YourHandle/My-ArVOS-Studio"
-UPSTREAM_RUNTIME_REPO = "EnZeeeRu/AetherVault-Studio"
+GITHUB_REPO = "YourHandle/My-Fieldkit-Fork"
+UPSTREAM_RUNTIME_REPO = "EnZeeeRu/fieldkit-llm"
 SUPPORT_EMAIL = "you@example.com"
 
 BUG_REPORT_RELAY_URL = ""
@@ -144,7 +144,7 @@ def format_runtime_banner(base_dir: Optional[Path] = None) -> str:
         ui_part = f"Shell: {sh['name']} v{sh['version']} (Windshield v{WINDSHIELD_VERSION} standby)"
     else:
         ui_part = f"UI: {UI_NAME} v{WINDSHIELD_VERSION}"
-    return f"{PROJECT_NAME} | AVS Runtime v{AVS_RUNTIME_VERSION} ({AVS_RUNTIME_CODENAME}) | {OS_NAME} v{ARVOS_VERSION} | {ui_part} | SpecPulse v{SPECPULSE_VERSION}"
+    return f"{PROJECT_NAME} | Fieldkit Runtime v{AVS_RUNTIME_VERSION} ({AVS_RUNTIME_CODENAME}) | {OS_NAME} v{ARVOS_VERSION} | {ui_part} | SpecPulse v{SPECPULSE_VERSION}"
 
 
 def get_module_versions(base_dir: Optional[Path] = None) -> Dict[str, Any]:
@@ -195,9 +195,9 @@ def get_public_project_meta(base_dir: Optional[Path] = None) -> Dict[str, str]:
 def run_self_test() -> str:
     meta = get_public_project_meta()
     mods = get_module_versions()
-    assert meta["os_name"] == "ArVOS" and meta["ui_name"] == "Windshield" and meta["ui_shell"] == "windshield"
-    assert mods["avs_runtime"] == "11.0.5" and mods["arvos"] == "1.1.0" and mods["windshield"] == "1.0.0" and mods["specpulse"] == "2.0.0"
-    assert "ArVOS v1.1.0" in mods["banner"] and "Windshield v1.0.0" in mods["banner"] and "SpecPulse v2.0.0" in mods["banner"]
+    assert meta["os_name"] == "FieldOS" and meta["ui_name"] == "Windshield" and meta["ui_shell"] == "windshield"
+    assert mods["avs_runtime"] == AVS_RUNTIME_VERSION and mods["arvos"] == "1.1.0" and mods["windshield"] == "1.0.0" and mods["specpulse"] == "2.0.0"
+    assert "FieldOS v1.1.0" in mods["banner"] and "Windshield v1.0.0" in mods["banner"] and "SpecPulse v2.0.0" in mods["banner"]
     assert "/" in meta["github_repo"] and "@" in meta["support_email"]
     assert meta["github_issues_url"].startswith("https://github.com/")
     return "PROJECT_META_SELFTEST_OK"

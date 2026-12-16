@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-title AetherVault Studio - Evergreen Bootstrapper
+title Fieldkit LLM - Evergreen Bootstrapper
 cd /d "%~dp0"
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
@@ -70,7 +70,7 @@ set "PS_BOOT=%~dp0.temp_cache\avs_py_bootstrap_%RANDOM%.ps1"
 >> "%PS_BOOT%" echo Add-Type -AssemblyName System.Drawing
 >> "%PS_BOOT%" echo [System.Windows.Forms.Application]::EnableVisualStyles()
 >> "%PS_BOOT%" echo $f = New-Object System.Windows.Forms.Form
->> "%PS_BOOT%" echo $f.Text = 'AetherVault Studio - First-Time Setup'
+>> "%PS_BOOT%" echo $f.Text = 'Fieldkit LLM - First-Time Setup'
 >> "%PS_BOOT%" echo $f.Size = New-Object System.Drawing.Size(490, 225)
 >> "%PS_BOOT%" echo $f.StartPosition = 'CenterScreen'
 >> "%PS_BOOT%" echo $f.FormBorderStyle = 'FixedDialog'
@@ -78,7 +78,7 @@ set "PS_BOOT=%~dp0.temp_cache\avs_py_bootstrap_%RANDOM%.ps1"
 >> "%PS_BOOT%" echo $f.BackColor = [System.Drawing.Color]::FromArgb(13, 14, 18)
 >> "%PS_BOOT%" echo $f.ForeColor = [System.Drawing.Color]::FromArgb(229, 231, 235)
 >> "%PS_BOOT%" echo $t = New-Object System.Windows.Forms.Label
->> "%PS_BOOT%" echo $t.Text = 'AETHERVAULT STUDIO  -  INSTALLING PYTHON 3.11'
+>> "%PS_BOOT%" echo $t.Text = 'FIELDKIT LLM  -  INSTALLING PYTHON 3.11'
 >> "%PS_BOOT%" echo $t.Font = New-Object System.Drawing.Font('Segoe UI', 11, [System.Drawing.FontStyle]::Bold)
 >> "%PS_BOOT%" echo $t.ForeColor = [System.Drawing.Color]::FromArgb(167, 139, 250)
 >> "%PS_BOOT%" echo $t.Location = New-Object System.Drawing.Point(20, 18)
@@ -103,7 +103,7 @@ set "PS_BOOT=%~dp0.temp_cache\avs_py_bootstrap_%RANDOM%.ps1"
 >> "%PS_BOOT%" echo $st.Location = New-Object System.Drawing.Point(20, 134)
 >> "%PS_BOOT%" echo $st.Size = New-Object System.Drawing.Size(435, 36)
 >> "%PS_BOOT%" echo $f.Controls.Add($st)
->> "%PS_BOOT%" echo $ans = [System.Windows.Forms.MessageBox]::Show('Python 3.10+ is required to run AetherVault Studio. Install Python 3.11 automatically now?', 'AetherVault Studio Setup', [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Information)
+>> "%PS_BOOT%" echo $ans = [System.Windows.Forms.MessageBox]::Show('Python 3.10+ is required to run Fieldkit LLM. Install Python 3.11 automatically now?', 'Fieldkit LLM Setup', [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Information)
 >> "%PS_BOOT%" echo if ($ans -ne [System.Windows.Forms.DialogResult]::Yes) { exit 2 }
 >> "%PS_BOOT%" echo $f.Show()
 >> "%PS_BOOT%" echo $f.Refresh()
@@ -155,7 +155,7 @@ goto :manual_python
 
 :console_install
 echo =======================================================================
-echo  [AETHERVAULT STUDIO] Python 3.10+ was not found on this PC.
+echo  [FIELDKIT LLM] Python 3.10+ was not found on this PC.
 echo =======================================================================
 where winget >nul 2>&1
 if errorlevel 1 goto :manual_python
@@ -173,15 +173,15 @@ exit /b 1
 if exist "%~dp0manager.py" goto :check_launch_mode
 
 echo =======================================================================
-echo  [AETHERVAULT STUDIO] manager.py not found in this folder.
-echo  Downloading latest full AetherVault Studio release from GitHub...
+echo  [FIELDKIT LLM] manager.py not found in this folder.
+echo  Downloading latest full Fieldkit LLM release from GitHub...
 echo =======================================================================
 set "HYD_PY=%TEMP%\avs_hydrate_%RANDOM%.py"
 > "%HYD_PY%" echo import io, os, pathlib, sys, urllib.request, zipfile
 >> "%HYD_PY%" echo root = pathlib.Path(sys.argv[1]).resolve()
->> "%HYD_PY%" echo repo = os.environ.get("AVS_GITHUB_REPO", "EnZeeeRu/AetherVault-Studio").strip().strip("/")
+>> "%HYD_PY%" echo repo = os.environ.get("AVS_GITHUB_REPO", "EnZeeeRu/fieldkit-llm").strip().strip("/")
 >> "%HYD_PY%" echo urls = [f"https://api.github.com/repos/{repo}/zipball/main", f"https://codeload.github.com/{repo}/zip/refs/heads/main"]
->> "%HYD_PY%" echo hdrs = {"User-Agent": "AetherVaultBootstrapper/1.0"}
+>> "%HYD_PY%" echo hdrs = {"User-Agent": "FieldkitLLMBootstrapper/1.0"}
 >> "%HYD_PY%" echo raw = b""
 >> "%HYD_PY%" echo for u in urls:
 >> "%HYD_PY%" echo     try:
@@ -228,7 +228,7 @@ goto :check_launch_mode
 
 :hydrate_failed
 echo.
-echo [AETHERVAULT STUDIO] Could not download manager.py from GitHub.
+echo [FIELDKIT LLM] Could not download manager.py from GitHub.
 echo Check your internet connection or download the latest release manually.
 pause
 exit /b 1
@@ -240,6 +240,8 @@ set "USE_CONSOLE=0"
 for %%A in (%*) do if /I "%%~A"=="--cli" set "USE_CONSOLE=1"
 for %%A in (%*) do if /I "%%~A"=="--debug" set "USE_CONSOLE=1"
 for %%A in (%*) do if /I "%%~A"=="--headless" set "USE_CONSOLE=1"
+for %%A in (%*) do if /I "%%~A"=="--safe" set "AVS_SAFE_MODE=1"
+for %%A in (%*) do if /I "%%~A"=="--safe" set "USE_CONSOLE=1"
 if "%USE_CONSOLE%"=="1" goto :run_console
 if defined PYW_CMD goto :run_windowless
 
@@ -247,7 +249,7 @@ if defined PYW_CMD goto :run_windowless
 "%PY_CMD%" "%~dp0manager.py" %*
 set "AVS_RC=%errorlevel%"
 if not "%AVS_RC%"=="0" echo.
-if not "%AVS_RC%"=="0" echo [AETHERVAULT STUDIO] Launcher exited with code %AVS_RC%.
+if not "%AVS_RC%"=="0" echo [FIELDKIT LLM] Launcher exited with code %AVS_RC%.
 if not "%AVS_RC%"=="0" pause
 exit /b %AVS_RC%
 

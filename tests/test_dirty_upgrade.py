@@ -301,9 +301,85 @@ def run_dirty_upgrade_suite() -> Dict[str, Any]:
         shutil.rmtree(sandbox, ignore_errors=True)
 
 
+def run_v1105_to_v1109_fork_safe_upgrade_test() -> Dict[str, Any]:
+    """
+    AVS-1109-16: Simulates an existing v11.0.5 install + user-modified custom_tools/,
+    custom_themes/, tag_lists/, and fork-owned avs/project_meta.py upgrading to v11.0.9
+    via staged OTA zipball — asserting 0 user/fork files are clobbered while new core
+    assets (incl. avs/kiln/tag_lists/*) install cleanly.
+    """
+    import hashlib
+    import io
+    import zipfile
+    from avs import updater as avs_upd
+
+    with tempfile.TemporaryDirectory(prefix="avs_dirty_v1105_to_v1109_") as td:
+        inst_root = Path(td) / "install_v1105"
+        inst_root.mkdir(parents=True, exist_ok=True)
+        user_tool = inst_root / "custom_tools" / "my_custom_mod.py"
+        user_tool.parent.mkdir(parents=True, exist_ok=True)
+        user_tool.write_text("# user-owned custom tool v1\nVALUE = 42\n", encoding="utf-8")
+
+        user_theme = inst_root / "custom_themes" / "my_fork_skin" / "theme.json"
+        user_theme.parent.mkdir(parents=True, exist_ok=True)
+        user_theme.write_text('{"name":"MyForkSkin","accent":"#ff00aa"}\n', encoding="utf-8")
+
+        user_tags = inst_root / "tag_lists" / "my_custom_tags.txt"
+        user_tags.parent.mkdir(parents=True, exist_ok=True)
+        user_tags.write_text("custom_tag_one, custom_tag_two\n", encoding="utf-8")
+
+        fork_meta_src = 'GITHUB_REPO = "CustomOwner/My-AVS-Fork"\nPROJECT_NAME = "MyFork"\n'
+        fork_meta = inst_root / "avs" / "project_meta.py"
+        fork_meta.parent.mkdir(parents=True, exist_ok=True)
+        fork_meta.write_text(fork_meta_src, encoding="utf-8")
+
+        sample_core = [
+            "avs/kiln/tag_lists/booru_general_tags.txt",
+            "avs/kiln/tag_lists/cinematic_photo_tags.txt",
+            "avs/ui/composer.js",
+            "avs/project_meta.py",
+            "avs/power10_guard.py",
+        ]
+        zbuf = io.BytesIO()
+        man_files = {}
+        with zipfile.ZipFile(zbuf, "w", zipfile.ZIP_DEFLATED) as zf:
+            for rel in sample_core:
+                raw = (ROOT / rel).read_bytes()
+                zf.writestr(f"AetherVault-Studio-main/{rel}", raw)
+                man_files[rel] = hashlib.sha256(raw).hexdigest()
+            man_bytes = json.dumps({
+                "version": "11.0.9",
+                "codename": "Granite",
+                "files": man_files,
+            }, indent=2).encode("utf-8")
+            zf.writestr("AetherVault-Studio-main/manifest.json", man_bytes)
+
+        res = avs_upd.apply_staged_zipball_bytes(
+            inst_root,
+            zbuf.getvalue(),
+            include_bootstrap=False,
+        )
+        assert res.get("ok"), f"v11.0.5->v11.0.9 OTA apply failed: {res}"
+        assert user_tool.read_text(encoding="utf-8") == "# user-owned custom tool v1\nVALUE = 42\n"
+        assert user_theme.read_text(encoding="utf-8") == '{"name":"MyForkSkin","accent":"#ff00aa"}\n'
+        assert user_tags.read_text(encoding="utf-8") == "custom_tag_one, custom_tag_two\n"
+        assert fork_meta.read_text(encoding="utf-8") == fork_meta_src, "Fork avs/project_meta.py was overwritten by OTA!"
+        assert (inst_root / "avs/kiln/tag_lists/booru_general_tags.txt").is_file()
+        assert (inst_root / "avs/kiln/tag_lists/cinematic_photo_tags.txt").is_file()
+        assert (inst_root / "avs/ui/composer.js").is_file()
+        return {
+            "ok": True,
+            "user_and_fork_files_preserved": 4,
+            "bundled_tag_lists_installed": 2,
+            "updated_runtime": len(res.get("updated_runtime") or []),
+        }
+
+
 def test_dirty_legacy_upgrade() -> None:
     res = run_dirty_upgrade_suite()
     assert res.get("ok") is True, res
+    res11 = run_v1105_to_v1109_fork_safe_upgrade_test()
+    assert res11.get("ok") is True, res11
 
 
 if __name__ == "__main__":
@@ -311,4 +387,5 @@ if __name__ == "__main__":
         _child_dirty_upgrade_check(sys.argv[2])
         raise SystemExit(0)
     out = run_dirty_upgrade_suite()
-    print(f"[PASS] DIRTY_UPGRADE_V8_TO_V9_OK ({out})")
+    out11 = run_v1105_to_v1109_fork_safe_upgrade_test()
+    print(f"[PASS] DIRTY_UPGRADE_V8_TO_V9_AND_V1105_TO_V1109_OK (v8_v9={out}, v1105_v1109={out11})")

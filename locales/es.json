@@ -51,7 +51,7 @@
     "tab_diagnostics": "🛠️ Diagnóstico y Auto-Fix",
     "tab_manual": "📖 Manual Visual",
     "tab_about": "Acerca de y Licencias",
-    "manual_title": "📖 AetherVault Studio v9.1.0 Compass — Manual Visual Interactivo",
+    "manual_title": "📖 Fieldkit LLM v9.1.0 Compass — Manual Visual Interactivo",
     "manual_subtitle": "Guía ilustrada completa con diagramas SVG, referencia del Workbench y soluciones — ¡también indexada en tu IA vía [[SELF:manual|...]]!",
     "manual_search_ph": "🔍 Filtrar secciones del manual (ej: voz, ortografía, Argos, Bluesky, Workbench, ERR-04)...",
     "manual_open_pdf": "📄 Abrir PDF en Nueva Pestaña",
@@ -69,13 +69,13 @@
   },
   "manager": {
     "deck_subtitle": "Panel de Comando Compass",
-    "launch_studio": "Iniciar AetherVault Studio",
+    "launch_studio": "Iniciar Fieldkit LLM",
     "stop_server": "Detener Servidor",
     "check_updates": "Buscar Actualizaciones en GitHub",
     "run_smoke": "Ejecutar Auto-Test (Smoke)",
     "open_folder": "Abrir Carpeta del Espacio"
   },
-  "manual_title": "📖 AetherVault Studio v11.0.5 Granite — Enciclopedia Visual Interactiva",
+  "manual_title": "📖 Fieldkit LLM v11.1.0 Granite — Enciclopedia Visual Interactiva",
   "manual_subtitle": "Mapa de 5 Colores, esquema interactivo, Conector Industrial WMW en vivo, recetas AI Co-Pilot y Wiki Comunitaria de Addons (custom_wiki/).",
   "manual_search_ph": "🔍 Buscar en la enciclopedia y wiki de addons (ej: Granite, MYOF, World Eye, SpecPulse, custom_wiki, ERR-04)..."
 }

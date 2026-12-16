@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AetherVault Studio - Evergreen Cross-Platform Bootstrapper (macOS / Linux)
+# Fieldkit LLM - Evergreen Cross-Platform Bootstrapper (macOS / Linux)
 set -u
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
@@ -54,14 +54,14 @@ detect_install_cmd() {
 install_python_gui() {
     local cmd="$1"
     if [ "$(uname -s)" = "Darwin" ] && command -v osascript >/dev/null 2>&1; then
-        osascript -e 'display dialog "Python 3.10+ is required to run AetherVault Studio.
+        osascript -e 'display dialog "Python 3.10+ is required to run Fieldkit LLM.
 
-Install Python 3.11 automatically now?" with title "AetherVault Studio Setup" buttons {"Cancel", "Install Python"} default button "Install Python"' >/dev/null 2>&1 || return 1
-        osascript -e 'display notification "Installing Python 3.11 — Studio will launch automatically when finished." with title "AetherVault Studio"' >/dev/null 2>&1 || true
+Install Python 3.11 automatically now?" with title "Fieldkit LLM Setup" buttons {"Cancel", "Install Python"} default button "Install Python"' >/dev/null 2>&1 || return 1
+        osascript -e 'display notification "Installing Python 3.11 — Studio will launch automatically when finished." with title "Fieldkit LLM"' >/dev/null 2>&1 || true
         sh -c "$cmd"
         return $?
     elif command -v zenity >/dev/null 2>&1; then
-        zenity --question --title="AetherVault Studio Setup" --width=420 --text="Python 3.10+ was not found.
+        zenity --question --title="Fieldkit LLM Setup" --width=420 --text="Python 3.10+ was not found.
 
 Install Python 3 + Tk automatically now?" || return 1
         (
@@ -71,14 +71,14 @@ Install Python 3 + Tk automatically now?" || return 1
             else
                 sh -c "$cmd"
             fi
-        ) | zenity --progress --pulsate --auto-close --no-cancel --width=420 --title="AetherVault Studio - Installing Python" --text="Setting up Python environment..."
+        ) | zenity --progress --pulsate --auto-close --no-cancel --width=420 --title="Fieldkit LLM - Installing Python" --text="Setting up Python environment..."
         return "${PIPESTATUS[0]}"
     elif command -v kdialog >/dev/null 2>&1; then
         kdialog --yesno "Python 3.10+ was not found.
 
-Install Python 3 + Tk automatically now?" --title "AetherVault Studio Setup" || return 1
+Install Python 3 + Tk automatically now?" --title "Fieldkit LLM Setup" || return 1
         local dbus_ref
-        dbus_ref="$(kdialog --progressbar "Installing Python 3.10+ for AetherVault Studio..." 0 --title "AetherVault Studio Setup" 2>/dev/null || true)"
+        dbus_ref="$(kdialog --progressbar "Installing Python 3.10+ for Fieldkit LLM..." 0 --title "Fieldkit LLM Setup" 2>/dev/null || true)"
         if command -v pkexec >/dev/null 2>&1 && echo "$cmd" | grep -q "^sudo "; then
             pkexec sh -c "$(echo "$cmd" | sed 's/sudo //g')"
         else
@@ -94,7 +94,7 @@ Install Python 3 + Tk automatically now?" --title "AetherVault Studio Setup" || 
 PY_CMD=""
 if ! find_python; then
     echo "======================================================================="
-    echo " [AETHERVAULT STUDIO BOOTSTRAPPER] Python 3.10+ was not found."
+    echo " [FIELDKIT LLM BOOTSTRAPPER] Python 3.10+ was not found."
     echo "======================================================================="
     INSTALL_CMD="$(detect_install_cmd)"
     if [ -n "$INSTALL_CMD" ]; then
@@ -125,14 +125,14 @@ fi
 
 if [ ! -f "$ROOT_DIR/manager.py" ]; then
     echo "======================================================================="
-    echo " [AETHERVAULT STUDIO] manager.py not found in this folder."
-    echo " Downloading latest full AetherVault Studio release from GitHub..."
+    echo " [FIELDKIT LLM] manager.py not found in this folder."
+    echo " Downloading latest full Fieldkit LLM release from GitHub..."
     echo "======================================================================="
     "$PY_CMD" - "$ROOT_DIR" <<'PYEOF'
 import io, os, pathlib, sys, urllib.request, zipfile
 
 root = pathlib.Path(sys.argv[1]).resolve()
-repo = os.environ.get("AVS_GITHUB_REPO", "EnZeeeRu/AetherVault-Studio").strip().strip("/")
+repo = os.environ.get("AVS_GITHUB_REPO", "EnZeeeRu/fieldkit-llm").strip().strip("/")
 urls = [
     f"https://api.github.com/repos/{repo}/zipball/main",
     f"https://codeload.github.com/{repo}/zip/refs/heads/main",
@@ -140,7 +140,7 @@ urls = [
 raw = b""
 for u in urls:
     try:
-        req = urllib.request.Request(u, headers={"User-Agent": "AetherVaultBootstrapper/1.0"})
+        req = urllib.request.Request(u, headers={"User-Agent": "FieldkitLLMBootstrapper/1.0"})
         with urllib.request.urlopen(req, timeout=45) as r:
             raw = r.read()
         if raw:
@@ -184,4 +184,9 @@ PYEOF
     fi
 fi
 
+for _avs_arg in "$@"; do
+    if [ "$_avs_arg" = "--safe" ]; then
+        export AVS_SAFE_MODE=1
+    fi
+done
 exec "$PY_CMD" "$ROOT_DIR/manager.py" "$@"

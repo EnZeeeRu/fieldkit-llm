@@ -12,6 +12,7 @@
     const cloudView = document.getElementById("view-cloud");
     const tgView = document.getElementById("view-telegram");
     const worldView = document.getElementById("view-world");
+    const kilnView = document.getElementById("view-kiln");
 
     const isChat = (viewName === "chat");
     if (chatBox) chatBox.style.display = isChat ? "flex" : "none";
@@ -21,6 +22,7 @@
     if (cloudView) cloudView.classList.toggle("active", viewName === "cloud");
     if (tgView) tgView.classList.toggle("active", viewName === "telegram");
     if (worldView) worldView.classList.toggle("active", viewName === "world");
+    if (kilnView) kilnView.classList.toggle("active", viewName === "kiln");
 
     document.querySelectorAll(".avs-view-btn").forEach(b => {
       b.classList.toggle("active", b.getAttribute("data-view") === viewName);
@@ -31,6 +33,18 @@
     if (viewName === "telegram" && typeof window.renderTelegramMirror === "function") window.renderTelegramMirror();
     if (viewName === "world" && typeof window.openWorldPulseView === "function") window.openWorldPulseView();
     if (viewName !== "world" && typeof window.pauseWorldPulseView === "function") window.pauseWorldPulseView();
+    const kFrame = document.getElementById("kiln-studio-iframe");
+    if (viewName === "kiln") {
+      if (kFrame && kFrame.dataset.loaded !== "1") {
+        if (typeof window.reloadKilnPaneUI === "function") window.reloadKilnPaneUI();
+        else { kFrame.src = kFrame.dataset.src || "/kiln?embed=1"; kFrame.dataset.loaded = "1"; }
+      }
+      if (kFrame && kFrame.contentWindow) {
+        try { kFrame.contentWindow.postMessage({ type: "avs-kiln-visibility", active: true }, window.location.origin); } catch (_) {}
+      }
+    } else if (kFrame && kFrame.dataset.loaded === "1" && kFrame.contentWindow) {
+      try { kFrame.contentWindow.postMessage({ type: "avs-kiln-visibility", active: false }, window.location.origin); } catch (_) {}
+    }
     if (typeof closeAllMobileSidebars === "function") closeAllMobileSidebars();
   };
 
@@ -164,23 +178,23 @@
     const box = document.getElementById("chat-box");
     if (!box || box.children.length > 1) return;
     if (box.querySelector(".avs-welcome-stage")) return;
-    const aiName = (window.workspaceConfig || {}).ai_name || "Aether";
+    const aiName = (window.workspaceConfig || {}).ai_name || "Fieldkit";
     const stage = document.createElement("div");
     stage.className = "avs-welcome-stage avs-sleeper-stage";
     stage.innerHTML = `
       <div class="avs-sleeper-hero">
         <div class="avs-sleeper-brand-row">
-          <img src="/logo.svg" class="avs-sleeper-logo" alt="AVS">
-          <span class="avs-sleeper-badge">AVS v11.0.0 Granite · ArVOS</span>
+          <img src="/logo.svg" class="avs-sleeper-logo" alt="Fieldkit LLM">
+          <span class="avs-sleeper-badge" id="avs-welcome-ver-badge">Fieldkit LLM v11.1.0 Granite · FieldOS</span>
           <button type="button" class="avs-sleeper-dismiss" onclick="this.closest('.avs-welcome-stage').remove()" title="Dismiss welcome stage">✕</button>
         </div>
         <h2 class="avs-sleeper-title">Good to see you. What are we building with ${escapeHtml(aiName)}?</h2>
-        <p class="avs-sleeper-sub">Private local workspace — drop files, run tools, or tap a quick action below. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> for the full Command Deck.</p>
+        <p class="avs-sleeper-sub">Pack it, boot it, own it — offline-first local AI workbench with zero telemetry. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> for the full Command Deck.</p>
       </div>
-      <div class="avs-quickstart-strip">
-        <button type="button" class="avs-qs-step" onclick="openStudioModal('tab-models')"><span>1</span> Choose Brain</button>
-        <button type="button" class="avs-qs-step" onclick="openStudioModal('tab-theme')"><span>2</span> Theme &amp; Look</button>
-        <button type="button" class="avs-qs-step" onclick="openStudioModal('tab-manual')"><span>3</span> Interactive Encyclopedia</button>
+      <div class="avs-quickstart-strip" id="avs-qs-live-strip">
+        <button type="button" class="avs-qs-step" id="avs-qs-hw" onclick="openStudioModal('tab-diagnostics')"><span>1</span> 🩺 Hardware Ready</button>
+        <button type="button" class="avs-qs-step" id="avs-qs-model" onclick="openStudioModal('tab-models')"><span>2</span> 🧠 Select Brain</button>
+        <button type="button" class="avs-qs-step" id="avs-qs-vault" onclick="openStudioModal('tab-smartapi')"><span>3</span> 🔐 Vault Verified</button>
       </div>
       <div class="avs-starter-grid">
         <div class="avs-starter-card" onclick="runQuickStarterPrompt('Check my PC specs, RAM, and GPU status.')">
@@ -189,7 +203,7 @@
           <div class="avs-starter-desc">Inspect live CPU, RAM, Vulkan &amp; VRAM telemetry.</div>
         </div>
         <div class="avs-starter-card" onclick="runQuickStarterPrompt('Search today\'s top open-source AI news and summarize the highlights.')">
-          <div class="avs-starter-kicker" style="color:#38bdf8;">ArVOS · Web Grounding</div>
+          <div class="avs-starter-kicker" style="color:#38bdf8;">FieldOS · Web Grounding</div>
           <div class="avs-starter-title">Brief me on today&apos;s AI news</div>
           <div class="avs-starter-desc">Zero-key web search with grounded inline citations.</div>
         </div>
@@ -205,8 +219,15 @@
         </div>
       </div>`;
     box.appendChild(stage);
+    fetch("/status", { cache: "no-store" }).then(r => r.json()).then(d => {
+      const mEl = document.getElementById("avs-qs-model");
+      const vEl = document.getElementById("avs-qs-vault");
+      if (mEl && d && d.current_model) mEl.innerHTML = "<span>2</span> ✅ " + escapeHtml(String(d.current_model).slice(0, 22));
+      if (vEl && d) vEl.innerHTML = "<span>3</span> " + (d.strongbox_enabled ? "🔒 Strongbox Active" : "✅ Vault Ready");
+    }).catch(() => {});
   };
-  setInterval(() => {
+  const _syncComposerPills = () => {
+    if (document.hidden) return;
     const mPill = document.getElementById("leo-model-pill");
     const modePill = document.getElementById("leo-mode-pill");
     const topModel = document.getElementById("active-model-label");
@@ -223,7 +244,12 @@
       sPill.innerText = isStr ? "🌊 Stream" : "📋 Status";
       sPill.style.borderColor = isStr ? "#38bdf8" : "var(--accent-soft)";
     }
-  }, 1500);
+  };
+  if (window.AvsVisibilityPoller) {
+    window.AvsVisibilityPoller.register("composer_pills", _syncComposerPills, 1500, { runOnResume: true });
+  } else {
+    setInterval(_syncComposerPills, 1500);
+  }
 
   try {
     const savedDrawer = localStorage.getItem("avs_drawer_collapsed");
@@ -240,10 +266,103 @@
     }
   });
 })();
-  window.applyQuickModelSwitch = function (modeVal) {
-    const bm = document.getElementById("brain-mode-select");
-    if (bm && modeVal) {
-      bm.value = modeVal;
-      if (typeof window.changeBrainMode === "function") window.changeBrainMode();
+window.applyQuickModelSwitch = function (modeVal) {
+  const bm = document.getElementById("brain-mode-select");
+  if (bm && modeVal) {
+    bm.value = modeVal;
+    if (typeof window.changeBrainMode === "function") window.changeBrainMode();
+  }
+};
+
+window.setKilnPaneStateUI = function (state, detail) {
+  const box = document.getElementById("kiln-pane-state");
+  const msg = document.getElementById("kiln-pane-state-msg");
+  const kFrame = document.getElementById("kiln-studio-iframe");
+  if (!box) return;
+  if (state === "ready") {
+    box.style.display = "none";
+    if (kFrame) kFrame.style.visibility = "visible";
+    return;
+  }
+  box.style.display = "flex";
+  if (kFrame) kFrame.style.visibility = "hidden";
+  if (msg) {
+    if (state === "loading") msg.textContent = "⏳ Loading MediaKiln Studio...";
+    else if (state === "offline") msg.textContent = "🔌 MediaKiln Studio is offline or cartridge is disabled." + (detail ? " (" + detail + ")" : "");
+    else msg.textContent = "⚠️ MediaKiln Studio failed to load." + (detail ? " (" + detail + ")" : "");
+  }
+};
+
+window.reloadKilnPaneUI = async function () {
+  const kFrame = document.getElementById("kiln-studio-iframe");
+  if (!kFrame) return;
+  window.setKilnPaneStateUI("loading");
+  try {
+    const chk = await fetch("/api/kiln/status", { cache: "no-store" });
+    if (!chk.ok) {
+      window.setKilnPaneStateUI("offline", "HTTP " + chk.status);
+      return;
     }
-  };
+  } catch (err) {
+    window.setKilnPaneStateUI("offline", String(err));
+    return;
+  }
+  kFrame.onload = function () { window.setKilnPaneStateUI("ready"); };
+  kFrame.onerror = function () { window.setKilnPaneStateUI("error", "iframe load error"); };
+  kFrame.src = "/kiln?embed=1&t=" + Date.now();
+  kFrame.dataset.loaded = "1";
+};
+
+async function _probeFreeVramGb() {
+  try {
+    const r = await fetch("/api/specpulse/telemetry", { cache: "no-store" });
+    const d = await r.json();
+    const g = (d && d.gpu) || {};
+    if (g.vram_total_gb > 0 && g.vram_used_gb != null) {
+      return { free: Math.max(0, Number(g.vram_total_gb) - Number(g.vram_used_gb)), total: Number(g.vram_total_gb) };
+    }
+  } catch (_) {}
+  return null;
+}
+
+window.freeLlmVramForKiln = async function () {
+  const btn = document.getElementById("kiln-free-vram-btn");
+  const banner = document.getElementById("kiln-vram-banner");
+  if (btn) btn.disabled = true;
+  try {
+    const before = await _probeFreeVramGb();
+    const r = await fetch("/unload_model", { method: "POST" });
+    const d = await r.json().catch(function () { return {}; });
+    const after = await _probeFreeVramGb();
+    let vramMsg = "";
+    if (before && after) {
+      const delta = Math.max(0, after.free - before.free);
+      vramMsg = "VRAM Free: " + before.free.toFixed(1) + " GB -> " + after.free.toFixed(1) + " GB / " + after.total.toFixed(1) + " GB" + (delta > 0.05 ? " (+" + delta.toFixed(1) + " GB freed)" : "");
+      if (banner) {
+        banner.textContent = "🟢 " + vramMsg;
+        banner.style.display = "inline-flex";
+      }
+    }
+    if (typeof window.showToast === "function") {
+      window.showToast(vramMsg ? ("🧹 " + vramMsg) : ((d && (d.message || d.status)) || "🧹 Unloaded active local LLM — GPU VRAM freed for MediaKiln!"));
+    }
+    if (typeof window.refreshStatus === "function") window.refreshStatus();
+  } catch (e) {
+    if (typeof window.showToast === "function") window.showToast("⚠️ Could not unload LLM: " + e);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
+
+// Auto-hide MediaKiln nav button cleanly if CARTRIDGES["media_kiln"] is disabled or stripped!
+(async function syncMediaKilnCartridgeNav() {
+  try {
+    const r = await fetch("/api/wmw/plug", { cache: "no-store" });
+    const plug = await r.json();
+    const mkEnabled = Boolean(plug && plug.cartridges && plug.cartridges.media_kiln && plug.cartridges.media_kiln.enabled);
+    const navBtn = document.getElementById("nav-btn-kiln");
+    if (navBtn && plug && plug.cartridges) {
+      navBtn.style.display = mkEnabled ? "" : "none";
+    }
+  } catch (_) {}
+})();

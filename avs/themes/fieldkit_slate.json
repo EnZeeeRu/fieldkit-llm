@@ -1,0 +1,27 @@
+{
+  "id": "fieldkit_slate",
+  "name": "Fieldkit Slate",
+  "icon": "🧰",
+  "category": "classic",
+  "featured": true,
+  "order": 0,
+  "tagline": "Utilitarian matte slate, crisp hardware telemetry & signal amber",
+  "author": "Enzeru (EnZeeeRu)",
+  "preview_gradient": "linear-gradient(135deg,#0e1116 0%,#1a202c 62%,#d97706 100%)",
+  "preview_text_color": "#f8fafc",
+  "colors": {
+    "bg": "#0e1116",
+    "sidebar": "#141820",
+    "panel": "#1a202c",
+    "accent": "#d97706",
+    "accent_soft": "#fbbf24",
+    "text": "#e2e8f0",
+    "border": "#2a3342"
+  },
+  "window_shape": "editorial_pill",
+  "chat_layout": "editorial",
+  "tokens": {
+    "hud_style": "uefi_dark",
+    "hud_accent": "#fbbf24"
+  }
+}

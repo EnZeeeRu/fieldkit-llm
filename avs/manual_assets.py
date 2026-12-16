@@ -4,7 +4,7 @@ Powers the in-app Visual Interactive Manual (EN + ES) and AI self-orientation vi
 """
 from __future__ import annotations
 
-SVG_ARCHITECTURE = """<svg viewBox="0 0 720 205" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AetherVault Studio Layered Architecture">
+SVG_ARCHITECTURE = """<svg viewBox="0 0 720 205" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fieldkit LLM Layered Architecture">
   <defs>
     <linearGradient id="bgGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0b1020"/><stop offset="100%" stop-color="#17122b"/>
@@ -20,7 +20,7 @@ SVG_ARCHITECTURE = """<svg viewBox="0 0 720 205" width="100%" xmlns="http://www.
     </linearGradient>
   </defs>
   <rect x="2" y="2" width="716" height="201" rx="12" fill="url(#bgGrad1)" stroke="#2e334d" stroke-width="1.5"/>
-  <text x="20" y="26" fill="#a78bfa" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">AETHERVAULT STUDIO v10.0.0 ETHER (ArVOS) :: 3-LAYER PORTABLE ARCHITECTURE</text>
+  <text x="20" y="26" fill="#a78bfa" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">AETHERVAULT STUDIO v10.0.0 ETHER (FieldOS) :: 3-LAYER PORTABLE ARCHITECTURE</text>
 
   <!-- Layer 1: Frozen Bootstrapper -->
   <rect x="18" y="42" width="196" height="142" rx="10" fill="#14182a" stroke="#7c3aed" stroke-width="1.5"/>
@@ -184,7 +184,7 @@ SVG_BRIDGES = """<svg viewBox="0 0 720 180" width="100%" xmlns="http://www.w3.or
   <text x="20" y="25" fill="#a78bfa" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">BRIDGES, OPEN APIs &amp; SPECPULSE TELEMETRY HUB</text>
 
   <rect x="260" y="64" width="200" height="66" rx="12" fill="#1e1538" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="360" y="92" text-anchor="middle" fill="#ffffff" font-family="Segoe UI,sans-serif" font-size="11.5" font-weight="700">AetherVault Core</text>
+  <text x="360" y="92" text-anchor="middle" fill="#ffffff" font-family="Segoe UI,sans-serif" font-size="11.5" font-weight="700">Fieldkit LLM Core</text>
   <text x="360" y="110" text-anchor="middle" fill="#c4b5fd" font-family="Consolas,monospace" font-size="9">127.0.0.1:8000 | LAN</text>
 
   <!-- Left 3 Bridges -->
@@ -249,7 +249,7 @@ SVG_SELFHEAL = """<svg viewBox="0 0 720 140" width="100%" xmlns="http://www.w3.o
 </svg>"""
 
 
-SVG_ARIES_PLATFORM = """<svg viewBox="0 0 720 200" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AetherVault Studio v8.5.6 Aries Architecture and 3-Tier VRAM Pipeline">
+SVG_ARIES_PLATFORM = """<svg viewBox="0 0 720 200" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fieldkit LLM v8.5.6 Aries Architecture and 3-Tier VRAM Pipeline">
   <rect x="2" y="2" width="716" height="196" rx="14" fill="#080c17" stroke="#3b2f63" stroke-width="1.4"/>
   <text x="20" y="24" fill="#f9a8d4" font-family="Segoe UI,sans-serif" font-size="11.5" font-weight="800" letter-spacing="0.8">♈ AETHERVAULT STUDIO v8.5.6 ARIES — PLUGIN SDK, RACK OPS &amp; 3-TIER MEMORY GUARD</text>
 
@@ -288,7 +288,7 @@ SVG_ARIES_PLATFORM = """<svg viewBox="0 0 720 200" width="100%" xmlns="http://ww
 </svg>"""
 
 
-SVG_COMPASS_ECOSYSTEM = """<svg viewBox="0 0 720 225" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AetherVault Studio v10.0.0 Ether (ArVOS + Windshield) Modular Ecosystem">
+SVG_COMPASS_ECOSYSTEM = """<svg viewBox="0 0 720 225" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fieldkit LLM v10.0.0 Ether (FieldOS + Windshield) Modular Ecosystem">
   <defs>
     <linearGradient id="cmpBg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#071022"/><stop offset="100%" stop-color="#170f2e"/>
@@ -354,7 +354,7 @@ MANUAL_SECTIONS_EN = [
         "summary": "How the permanent 3-file bootstrapper, modular avs/ runtime, and portable local vaults fit together.",
         "svg": SVG_ARCHITECTURE,
         "body": (
-            "AetherVault Studio v10.0.0 Ether (ArVOS + Windshield) is a 100% portable, zero-footprint local AI, Python Workbench, AT Protocol bridge, and hardware telemetry workstation.\n"
+            "Fieldkit LLM v10.0.0 Ether (FieldOS + Windshield) is a 100% portable, zero-footprint local AI, Python Workbench, AT Protocol bridge, and hardware telemetry workstation.\n"
             "FROZEN 3-FILE BOOTSTRAPPER (ENTRY LAYER):\n"
             "- Launch.bat (Windows) & Launch.sh (macOS/Linux): Detect Python 3.10+, offer automatic install (winget/brew/apt/dnf/pacman), and launch manager.py.\n"
             "- manager.py: Permanent Bootstrapper & Control Center (tkinter GUI + automatic CLI fallback). Dynamically reads runtime version from manifest.json, builds the isolated .venv, auto-hydrates missing runtime files on first boot, and pulls SHA-256-verified GitHub OTA updates without overwriting your frozen bootstrapper or personal data.\n"
@@ -477,7 +477,7 @@ MANUAL_SECTIONS_EN = [
         "summary": "Zero-overhead on-demand vector hardware schematic with spinning CPU/GPU fans, animated data buses, 64-bit VRAM detection, and live Vulkan offload checks.",
         "svg": "",
         "body": (
-            "SpecPulse 2.0 is embedded directly inside AetherVault Studio and pauses telemetry automatically whenever closed or hidden (0% background CPU).\n"
+            "SpecPulse 2.0 is embedded directly inside Fieldkit LLM and pauses telemetry automatically whenever closed or hidden (0% background CPU).\n"
             "- Living SVG Hardware Architecture: Detailed vector components — metallic CPU cooler with load-paced spinning fan, dual counter-spinning axial GPU card with live GDDR VRAM bar, DDR RAM DIMMs, M.2 NVMe stick with R/W activity LED, and animated CPU-to-component data buses (PCIe x16, DDR, NVMe, GGUF). Click any component to inspect full specs.\n"
             "- Live Vulkan vs. System RAM Banner: Automatically checks llama_supports_gpu_offload(), ggml-vulkan.dll, AMD Shared-RAM fix (GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM=1), VRAM-First (use_mmap=False), and 3-Tier Warm Standby status — with 1-click Unload VRAM and Copy Vulkan Fix buttons.\n"
             "- True 64-Bit GPU VRAM Reader & Mini-Benchmark Reactor: Reads HardwareInformation.qwMemorySize from Windows Registry (bypassing the 4 GB WMI cap) and stress-tests CPU, RAM, and 128 MB storage inside isolated .temp_cache.\n"
@@ -556,7 +556,7 @@ MANUAL_SECTIONS_EN = [
         "id": "lamppost_flagship_systems",
         "badge": "LAMPPOST v7.8–v7.15",
         "title": "11. Dual-Model Torch Relay, Telegram Pocket Remote, Multimedia Explorer & Versioning",
-        "summary": "Specialist model handoffs, in-place Telegram control, modular media playback, Context Crusher CCR, and AetherVault's MAJOR.MINOR.PATCH release standard.",
+        "summary": "Specialist model handoffs, in-place Telegram control, modular media playback, Context Crusher CCR, and Fieldkit LLM's MAJOR.MINOR.PATCH release standard.",
         "svg": "",
         "body": (
             "DUAL-MODEL SPECIALIST PINS & 0ms TORCH RELAY:\n"
@@ -651,15 +651,15 @@ MANUAL_SECTIONS_EN = [
 {
         "id": "ether_v10",
         "badge": "ETHER v10.0.0",
-        "title": "14. v10.0.0 Ether: ArVOS Kernel, Policy Engine, Multi-Host Explorer 2.0, World Pulse OSINT & Custom WMW Fork SDK",
-        "subtitle": "AVS (Board) · ArVOS (OS Stage) · Windshield (WMW Frontend) — built for 4B-12B local models and effortless MIT forks.",
+        "title": "14. v10.0.0 Ether: FieldOS Kernel, Policy Engine, Multi-Host Explorer 2.0, World Pulse OSINT & Custom WMW Fork SDK",
+        "subtitle": "AVS (Board) · FieldOS (OS Stage) · Windshield (WMW Frontend) — built for 4B-12B local models and effortless MIT forks.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "paragraphs": [
-            "ArVOS (avs/kernel.py) replaces verbose tool dumps with a ~250-token post-prefix KV-safe Dashboard, 7 shallow driver branches (files, cloud, search, memory, manager, media, system), on-demand toolbox.help(branch), and 1-line surgical self-repair hints.",
+            "FieldOS (avs/kernel.py) replaces verbose tool dumps with a ~250-token post-prefix KV-safe Dashboard, 7 shallow driver branches (files, cloud, search, memory, manager, media, system), on-demand toolbox.help(branch), and 1-line surgical self-repair hints.",
             "avs/policy.py enforces deterministic permission profiles (chill, balanced, fortress, custom_experimental), unconditional secret denylists, canonical path jails, SSRF protection, and S1 -> S2 compositional exfiltration taint tracking across both native calls and the quarantined avs/legacy_compat.py door.",
             "Explorer 2.0 (avs/file_hosts.py) adds 11 file hosting providers (Gofile, Litterbox, Pixeldrain, storage.to, Filebin, BuzzHeavier, Catbox, tmpfiles, 1Fichier, pure-stdlib SigV4 S3, and RFC 4918 WebDAV) backed by Strongbox-sealed stock_vault/file_hosts.db and checkpointed job_queue.py streaming transfers.",
             "World Pulse (avs/world_feeds.py + avs/ui/world_pulse.js) adds a 0%-idle-CPU 2D Leaflet + optional 3D Globe public OSINT view (USGS Quakes, CelesTrak Satellites, adsb.fi Flights, GDELT 2.0 Events, Open-Meteo Weather) with Telegram /world parity and full source-owner credits.",
-            "Forking under MIT takes 60 seconds: edit avs/project_meta.py (GITHUB_REPO, SUPPORT_EMAIL, UI_SHELL, BUG_REPORT_RELAY_URL), drop a custom frontend in custom_ui/<name>/ using arvos_client.js, or extend ArVOS via kernel.register_branch()."
+            "Forking under MIT takes 60 seconds: edit avs/project_meta.py (GITHUB_REPO, SUPPORT_EMAIL, UI_SHELL, BUG_REPORT_RELAY_URL), drop a custom frontend in custom_ui/<name>/ using arvos_client.js, or extend FieldOS via kernel.register_branch()."
         ],
         "bullets": [
             "Dual-Model Local Pairing: NVIDIA Nemotron-3.5-Bolt-E4B (temp 1.0, top_p 0.95) for tools & scripts + Google Gemma 4 E4B / Uncensored for general chat & roleplay.",
@@ -671,32 +671,32 @@ MANUAL_SECTIONS_EN = [
         "id": "ether_v102",
         "badge": "ETHER v10.2.1",
         "title": "15. v10.2.1 Ether: Theme Engine 2.0, HF Everything Box, Scrollable HUD, MYOF & 3-Layer Diagnostics",
-        "subtitle": "AVS Runtime v10.2.1 · ArVOS v1.0.0 · Windshield v1.0.0 · SpecPulse v2.0.0 — independent module versions, streamlined UX, and effortless MIT forking.",
+        "subtitle": "AVS Runtime v10.2.1 · FieldOS v1.0.0 · Windshield v1.0.0 · SpecPulse v2.0.0 — independent module versions, streamlined UX, and effortless MIT forking.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "paragraphs": [
             "Dynamic Theme Engine 2.0 (avs/theme_kit.py) adds SillyTavern-style Window Shapes (editorial_pill, sharp_bevel, glossy_aero, flat_holo, neon_chamfer), Editorial vs. Bubble chat layouts, and an OWASP-hardened stdlib SVG sanitizer powering Vaporwave, Frutiger Aero, and custom theme backdrops.",
             "The Hugging Face Everything Box (avs/model_gallery.py + avs/ui/v10_hf_gallery.js) organizes 27 curated LLMs across 6 open-source ecosystems (NVIDIA Nemotron 3.5, Google Gemma 4, Alibaba Qwen 3.5, DeepSeek, Mistral/Devstral, Meta Llama), adds live HF Hub search, runs single-file .safetensors/.ckpt checkpoints + /models/loras/ LoRAs in Image Gen, and adds 7 Suno-class Music/Audio engines (ACE-Step 1.5, MusicGen, Stable Audio Open, YuE, Bark).",
             "Windshield v1.0.0 ships a zero-clip scrollable UEFI/Game HUD rail (< / > buttons + touch swipe + mouse wheel), a Gemini-style collapsible right sidebar, a streamlined 3-button footer + Tools popover, Ctrl+K Command Palette, and mobile iOS/Android touch polish.",
-            "MYOF (Make Your Own Fork — MYOF_MANUAL.md) exposes 6 clean wires (avs/project_meta.py, custom_ui/, arvos_client.js, custom_tools/, custom_themes/, presets/) with fork-preserving runtime hydration in manager.py and GET /api/system/layer_health to isolate AVS Runtime vs. ArVOS vs. Windshield issues."
+            "MYOF (Make Your Own Fork — MYOF_MANUAL.md) exposes 6 clean wires (avs/project_meta.py, custom_ui/, arvos_client.js, custom_tools/, custom_themes/, presets/) with fork-preserving runtime hydration in manager.py and GET /api/system/layer_health to isolate AVS Runtime vs. FieldOS vs. Windshield issues."
         ],
         "bullets": [
-            "Independent Module Versions: AVS Runtime v10.2.1 | ArVOS v1.0.0 | Windshield v1.0.0 (plus dynamic custom wmw.json shell versions printed on boot and in /status).",
+            "Independent Module Versions: AVS Runtime v10.2.1 | FieldOS v1.0.0 | Windshield v1.0.0 (plus dynamic custom wmw.json shell versions printed on boot and in /status).",
             "Minimal 10-File Hello World Fork (MYOF_HelloWorld_Debugger_v1.0.0.zip): Doubles as a zero-bloat fork starter AND a live 3-layer canary debugger.",
             "Dual License Clarity: 100% MIT License ('AS IS', zero warranty/liability) on source code; CC BY-NC 4.0 on personal brand artwork and manuals."
         ],
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.0.5",
-        "title": "16. v11.0.5 Granite: Power-of-10 Hardening, 13 Modular Routers, World Eye 2.0 & MYOF Fork Factory",
-        "summary": "AVS Runtime v11.0.5 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
+        "badge": "GRANITE v11.1.0",
+        "title": "16. v11.1.0 Granite: Power-of-10 Hardening, 13 Modular Routers, World Eye 2.0 & MYOF Fork Factory",
+        "summary": "AVS Runtime v11.1.0 (Granite) · FieldOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "AetherVault Studio v11.0.5 Granite locks the entire platform onto an all-terrain, cycle-free modular architecture governed by NASA/JPL Power-of-10 safety rules:\n"
+            "Fieldkit LLM v11.1.0 Granite locks the entire platform onto an all-terrain, cycle-free modular architecture governed by NASA/JPL Power-of-10 safety rules:\n"
             "- 13 Modular FastAPI Routers (312 Routes, 0 Duplicates, 0 Cycles): Carved Explorer & Vault Cloud (explorer_routes.py), Theme Studio & Modes (theme_routes.py), and Plugin Forge + Industrial Plug (plugin_routes.py) cleanly out of assistant_server.py alongside SpecPulse 2.0 and World Eye 2.0.\n"
-            "- Power-of-10 Static Gate (avs/power10_guard.py) & Permanent Wiring Gate (tests/test_backend_wiring.py): Enforces zero direct recursion, fixed loop bounds, concise functions, zero eval/exec/shell=True, zero import cycles, and 45/45 3-way ArVOS parity across in-process, subprocess, and MYOF runtimes.\n"
+            "- Power-of-10 Static Gate (avs/power10_guard.py) & Permanent Wiring Gate (tests/test_backend_wiring.py): Enforces zero direct recursion, fixed loop bounds, concise functions, zero eval/exec/shell=True, zero import cycles, and 45/45 3-way FieldOS parity across in-process, subprocess, and MYOF runtimes.\n"
             "- World Eye v2.0.0 (avs/world_feeds.py + avs/world_eye_ui.py + avs/ui/world_pulse.js): Offline 3D Vector Earth with 20 continent polygons, live UTC solar day/night terminator, night city lights, adsb.fi v3 flights, keyless on-click flight enrichment (airline, origin->dest route, owner, photo via adsbdb + hexdb), global military radar, NASA EONET v3 natural hazards, global city/callsign search, and standalone CLI mode (python -m avs.world_eye_ui).\n"
-            "- ArVOS Industrial WMW Plug (GET /api/wmw/plug + arvos_client.js v1.2.0) & MYOF Fork Factory v2.3.0: Ships a self-contained 34-file MYOF/ starter with Hello-WMW ('Where's My Windshield?'), 60-second myof_wizard.py, 6-gate verify_my_fork.py ('Fork Dyno'), pack_bootstrapper.py, build_manifest.py, and a standalone 4-file permanent fork bootstrapper sample."
+            "- FieldOS Industrial WMW Plug (GET /api/wmw/plug + arvos_client.js v1.2.0) & MYOF Fork Factory v2.3.0: Ships a self-contained 34-file MYOF/ starter with Hello-WMW ('Where's My Windshield?'), 60-second myof_wizard.py, 6-gate verify_my_fork.py ('Fork Dyno'), pack_bootstrapper.py, build_manifest.py, and a standalone 4-file permanent fork bootstrapper sample."
         ),
         "tip": "Click any of the 5 color-coded layers in the Encarta schematic above to filter chapters, or press 'Copy AI Prompt' below to have your local coder model build a custom plugin, theme, or fork automatically!"
     },
@@ -710,7 +710,7 @@ MANUAL_SECTIONS_ES = [
         "summary": "Cómo se conectan el lanzador permanente de 3 archivos, el runtime modular avs/ y tus bóvedas locales portables.",
         "svg": SVG_ARCHITECTURE,
         "body": (
-            "AetherVault Studio v10.0.0 Ether (ArVOS + Windshield) es una estación de trabajo 100% portable y sin rastros de IA local, Python Workbench, puente AT Protocol y telemetría de hardware.\n"
+            "Fieldkit LLM v10.0.0 Ether (FieldOS + Windshield) es una estación de trabajo 100% portable y sin rastros de IA local, Python Workbench, puente AT Protocol y telemetría de hardware.\n"
             "BOOTSTRAPPER DE 3 ARCHIVOS (CAPA DE ENTRADA CONGELADA):\n"
             "- Launch.bat (Windows) y Launch.sh (macOS/Linux): Detectan Python 3.10+, ofrecen instalación automática y ejecutan manager.py.\n"
             "- manager.py: Centro de Control permanente (GUI tkinter + modo CLI automático). Lee la versión del runtime desde manifest.json, arma el entorno aislado .venv, auto-hidrata archivos faltantes al arrancar y descarga actualizaciones OTA verificadas con SHA-256 sin pisar tus datos personales.\n"
@@ -828,7 +828,7 @@ MANUAL_SECTIONS_ES = [
         "summary": "Panel vectorial interactivo con ventiladores giratorios, buses de datos animados, lectura VRAM de 64 bits y diagnóstico Vulkan/RAM en vivo.",
         "svg": "",
         "body": (
-            "SpecPulse 2.0 está integrado en AetherVault Studio y pausa la telemetría automáticamente cuando está cerrado u oculto (0% CPU en segundo plano).\n"
+            "SpecPulse 2.0 está integrado en Fieldkit LLM y pausa la telemetría automáticamente cuando está cerrado u oculto (0% CPU en segundo plano).\n"
             "- Arquitectura SVG Viva: CPU con ventilador dinámico, placa de video dedicada con doble ventilador y barra GDDR VRAM en vivo, módulos DDR RAM, disco M.2 NVMe y buses de datos animados desde la CPU.\n"
             "- Diagnóstico Vulkan vs. RAM en Vivo: Verifica ggml-vulkan.dll, el parche AMD Shared-RAM (GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM=1), VRAM-First (use_mmap=False) y Warm Standby, con botón ❄️ Unload VRAM de 1 clic.\n"
             "- Lector VRAM 64-bit y Mini-Benchmark: Lee HardwareInformation.qwMemorySize del Registro de Windows y mide CPU, RAM y SSD en .temp_cache.\n"
@@ -994,11 +994,11 @@ MANUAL_SECTIONS_ES = [
 {
         "id": "ether_v10",
         "badge": "ETHER v10.0.0",
-        "title": "14. v10.0.0 Ether: Kernel ArVOS, Motor de Políticas, Explorer 2.0 Multi-Host, World Pulse OSINT y SDK WMW",
-        "subtitle": "AVS (Placa Base) · ArVOS (Escenario OS) · Windshield (Frontend WMW) — diseñado para modelos locales 4B-12B y forks MIT sin fricción.",
+        "title": "14. v10.0.0 Ether: Kernel FieldOS, Motor de Políticas, Explorer 2.0 Multi-Host, World Pulse OSINT y SDK WMW",
+        "subtitle": "AVS (Placa Base) · FieldOS (Escenario OS) · Windshield (Frontend WMW) — diseñado para modelos locales 4B-12B y forks MIT sin fricción.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "paragraphs": [
-            "ArVOS (avs/kernel.py) inyecta un Dashboard compacto de ~250 tokens compatible con caché KV, 7 ramas claras (files, cloud, search, memory, manager, media, system), ayuda progresiva toolbox.help() y sugerencias quirúrgicas de autocorrección en 1 línea.",
+            "FieldOS (avs/kernel.py) inyecta un Dashboard compacto de ~250 tokens compatible con caché KV, 7 ramas claras (files, cloud, search, memory, manager, media, system), ayuda progresiva toolbox.help() y sugerencias quirúrgicas de autocorrección en 1 línea.",
             "avs/policy.py aplica perfiles deterministas (chill, balanced, fortress, custom_experimental), lista negra de secretos, jaula de rutas, protección SSRF y bloqueo composicional S1 -> S2.",
             "Explorer 2.0 (avs/file_hosts.py) integra 11 proveedores (Gofile, Litterbox, Pixeldrain, storage.to, Filebin, BuzzHeavier, Catbox, tmpfiles, 1Fichier, S3 SigV4 y WebDAV) con sellado Strongbox en stock_vault/file_hosts.db.",
             "World Pulse (avs/world_feeds.py) ofrece telemetría pública OSINT con 0% CPU en reposo (USGS, CelesTrak, adsb.fi, GDELT 2.0, Open-Meteo), mapa 2D Leaflet + Globo 3D y comando /world en Telegram.",
@@ -1014,30 +1014,30 @@ MANUAL_SECTIONS_ES = [
         "id": "ether_v102",
         "badge": "ETHER v10.2.1",
         "title": "15. v10.2.1 Ether: Motor de Temas 2.0, Hugging Face Everything Box, HUD Desplazable, MYOF y Diagnóstico en 3 Capas",
-        "subtitle": "AVS Runtime v10.2.1 · ArVOS v1.0.0 · Windshield v1.0.0 · SpecPulse v2.0.0 — versiones independientes por módulo, UX simplificada y forks MIT sin fricción.",
+        "subtitle": "AVS Runtime v10.2.1 · FieldOS v1.0.0 · Windshield v1.0.0 · SpecPulse v2.0.0 — versiones independientes por módulo, UX simplificada y forks MIT sin fricción.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "paragraphs": [
             "El Motor de Temas 2.0 (avs/theme_kit.py) incorpora formas de ventana (editorial_pill, sharp_bevel, glossy_aero, flat_holo, neon_chamfer), diseño de lectura Editorial o Burbujas y un sanitizador SVG OWASP 100% stdlib para Vaporwave, Frutiger Aero y temas personalizados.",
             "Hugging Face Everything Box (avs/model_gallery.py) organiza 27 LLMs en 6 ecosistemas (NVIDIA Nemotron 3.5, Google Gemma 4, Alibaba Qwen 3.5, DeepSeek, Mistral/Devstral, Meta Llama), búsqueda en vivo en HF Hub, checkpoints .safetensors + LoRAs en /models/loras/ y 7 motores de música local (ACE-Step 1.5, MusicGen, Stable Audio Open, YuE, Bark).",
             "Windshield v1.0.0 estrena una barra HUD superior desplazable sin recortes (< / > para PC y móvil), barra lateral derecha colapsable, pie simplificado de 3 botones + menú Herramientas, paleta Ctrl+K y mejoras táctiles para iOS y Android.",
-            "MYOF (MYOF_MANUAL.md) documenta los 6 cables expuestos con hidratación segura de forks en manager.py y GET /api/system/layer_health para diagnosticar si un fallo está en AVS Runtime, ArVOS o Windshield."
+            "MYOF (MYOF_MANUAL.md) documenta los 6 cables expuestos con hidratación segura de forks en manager.py y GET /api/system/layer_health para diagnosticar si un fallo está en AVS Runtime, FieldOS o Windshield."
         ],
         "bullets": [
-            "Versionado Independiente: AVS Runtime v10.2.1 | ArVOS v1.0.0 | Windshield v1.0.0 (más versión dinámica de wmw.json al arrancar).",
+            "Versionado Independiente: AVS Runtime v10.2.1 | FieldOS v1.0.0 | Windshield v1.0.0 (más versión dinámica de wmw.json al arrancar).",
             "Ejemplo Mínimo MYOF (10 archivos): Sirve tanto de plantilla inicial sin relleno como de herramienta canario de diagnóstico de 3 capas.",
             "Licencia Dual Clara: Código fuente bajo MIT ('AS IS', sin garantía ni responsabilidad); arte de marca y manuales bajo CC BY-NC 4.0."
         ],
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.0.5",
-        "title": "16. v11.0.5 Granite: Endurecimiento Power-of-10, 13 Routers Modulares, World Eye 2.0 y Fábrica MYOF",
-        "summary": "AVS Runtime v11.0.5 (Granite) · ArVOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
+        "badge": "GRANITE v11.1.0",
+        "title": "16. v11.1.0 Granite: Endurecimiento Power-of-10, 13 Routers Modulares, World Eye 2.0 y Fábrica MYOF",
+        "summary": "AVS Runtime v11.1.0 (Granite) · FieldOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "AetherVault Studio v11.0.5 Granite consolida toda la plataforma sobre una arquitectura modular todoterreno sin ciclos guiada por las reglas Power-of-10 de NASA/JPL:\n"
+            "Fieldkit LLM v11.1.0 Granite consolida toda la plataforma sobre una arquitectura modular todoterreno sin ciclos guiada por las reglas Power-of-10 de NASA/JPL:\n"
             "- 13 Routers Modulares FastAPI (308 rutas, 0 duplicados, 0 ciclos): Se separaron Explorer & Vault Cloud (explorer_routes.py), Theme Studio & Modes (theme_routes.py) y Plugin Forge + Conector Industrial (plugin_routes.py) junto a SpecPulse 2.0 y World Eye 2.0.\n"
-            "- Auditoría Power-of-10 (avs/power10_guard.py) y Gate de Cableado (tests/test_backend_wiring.py): Garantiza 0 recursión directa, bucles acotados, funciones concisas, 0 eval/exec/shell=True, 0 ciclos de importación y paridad 45/45 en ArVOS (in-process, subproceso y MYOF).\n"
+            "- Auditoría Power-of-10 (avs/power10_guard.py) y Gate de Cableado (tests/test_backend_wiring.py): Garantiza 0 recursión directa, bucles acotados, funciones concisas, 0 eval/exec/shell=True, 0 ciclos de importación y paridad 45/45 en FieldOS (in-process, subproceso y MYOF).\n"
             "- World Eye v2.0.0 (avs/world_feeds.py + avs/world_eye_ui.py + avs/ui/world_pulse.js): Globo 3D vectorial sin conexión con 20 continentes/islas, terminador solar día/noche en UTC, luces nocturnas, vuelos adsb.fi v3 con enriquecimiento al clic (aerolínea, ruta origen->destino, dueño y foto), radar militar global, alertas NASA EONET v3, búsqueda global y modo independiente (python -m avs.world_eye_ui).\n"
             "- Conector Industrial WMW (GET /api/wmw/plug) y Fábrica MYOF v2.3.0: Incluye Hello-WMW ('Where's My Windshield?'), asistente myof_wizard.py de 60 segundos, verificador verify_my_fork.py, empaquetador pack_bootstrapper.py y bootstrapper permanente de ejemplo."
         ),
@@ -1048,7 +1048,7 @@ MANUAL_SECTIONS_ES = [
 
 ENCARTA_SIGNAL_PALETTE = {
     "violet":  {"id": "violet",  "label": "AVS Runtime & Forking",   "color": "#a78bfa", "bg": "rgba(124,58,237,0.16)", "emoji": "🟣"},
-    "cyan":    {"id": "cyan",    "label": "ArVOS Kernel & Tools",    "color": "#38bdf8", "bg": "rgba(2,132,199,0.16)",  "emoji": "🔵"},
+    "cyan":    {"id": "cyan",    "label": "FieldOS Kernel & Tools",    "color": "#38bdf8", "bg": "rgba(2,132,199,0.16)",  "emoji": "🔵"},
     "amber":   {"id": "amber",   "label": "Windshield & Themes",     "color": "#fbbf24", "bg": "rgba(217,119,6,0.16)",  "emoji": "🟠"},
     "emerald": {"id": "emerald", "label": "SpecPulse & World Eye",   "color": "#34d399", "bg": "rgba(16,185,129,0.16)", "emoji": "🟢"},
     "rose":    {"id": "rose",    "label": "Security & Strongbox",    "color": "#fb7185", "bg": "rgba(225,29,72,0.16)",  "emoji": "🔴"},
@@ -1074,7 +1074,7 @@ _SECTION_SIGNAL_MAP = {
 }
 
 _SECTION_COPILOT_PROMPTS = {
-    "overview": "Inspect `avs/project_meta.py` and `ARCHITECTURE.md`, then walk me through how AVS Runtime, ArVOS, Windshield, SpecPulse, and World Eye connect.",
+    "overview": "Inspect `avs/project_meta.py` and `ARCHITECTURE.md`, then walk me through how AVS Runtime, FieldOS, Windshield, SpecPulse, and World Eye connect.",
     "brain_modes": "Check my current RAM/VRAM with SpecPulse and recommend the best local GGUF + BYOK hybrid setup for my PC.",
     "workbench_guide": "Read `AOCC.md` and `custom_tools/_hello_world.py`, then build me a clean `@pomodoro` plugin inside `custom_tools/` and verify it with the sandbox test.",
     "multilanguage_spellcheck": "Help me create a drop-in translation file in `custom_locales/` and test offline proofreading on a sample paragraph.",
@@ -1083,7 +1083,7 @@ _SECTION_COPILOT_PROMPTS = {
     "specpulse_telemetry": "Run a live SpecPulse hardware check (`toolbox.system.pc_info()`) and tell me how many GPU layers fit comfortably in my VRAM.",
     "console_commands": "Show me the 10 most useful Web Terminal commands (`/wings`, `/status`, `/specs`, `/unload`, `/update`) for daily local AI power use.",
     "errors_selfheal": "Run `python tests/smoke.py` and `python tests/test_backend_wiring.py` logic checks and explain how `GET /api/system/layer_health` isolates faults.",
-    "portable_privacy_license": "Explain AetherVault's split license (MIT code vs. CC BY-NC 4.0 artwork/manuals) and how Strongbox AES-256-GCM protects my local databases.",
+    "portable_privacy_license": "Explain Fieldkit LLM's split license (MIT code vs. CC BY-NC 4.0 artwork/manuals) and how Strongbox AES-256-GCM protects my local databases.",
     "lamppost_flagship_systems": "Show me how to pin a custom `.safetensors` image checkpoint or LoRA in `/models/loras/` and generate a local soundtrack.",
     "aries_v8_platform": "Read `custom_tools/_template_tool.py` and build a custom `@avs_tool` plugin with a `CONFIG_SCHEMA` popup.",
     "compass_v9_ecosystem": "Explain how to connect a local MCP server safely through Aries Script Shield and run a Split-Chat A/B benchmark between two models.",
@@ -1331,9 +1331,9 @@ def get_manual_sections(lang: str = "en", *, base_dir=None, include_custom_wiki:
     return normalized
 
 
-def generate_manual_pdf(output_path, *, version: str = "11.0.5", codename: str = "Granite", lang: str = "en"):
+def generate_manual_pdf(output_path, *, version: str = "11.1.0", codename: str = "Granite", lang: str = "en"):
     """
-    Generates a clean, printable `AetherVault_Studio_Manual.pdf` directly from `MANUAL_SECTIONS_*`
+    Generates a clean, printable `Fieldkit LLM_Studio_Manual.pdf` directly from `MANUAL_SECTIONS_*`
     using ReportLab so the downloadable PDF and in-app Visual Manual stay 100% synchronized.
     """
     from pathlib import Path as _Path
@@ -1375,7 +1375,7 @@ def generate_manual_pdf(output_path, *, version: str = "11.0.5", codename: str =
     )
 
     story = [
-        Paragraph(_xml_esc(f"AetherVault Studio v{version} {codename} — Official User Manual"), title_st),
+        Paragraph(_xml_esc(f"Fieldkit LLM v{version} {codename} — Official User Manual"), title_st),
         Paragraph(
             _xml_esc(
                 "100% Portable Cross-Platform Local AI, Modular Cockpit, MCP 2026-07-28, Isolated Workspaces, "
@@ -1391,7 +1391,7 @@ def generate_manual_pdf(output_path, *, version: str = "11.0.5", codename: str =
     def _pdf_3layer_diagram():
         d = Drawing(490, 128)
         d.add(Rect(0, 0, 490, 128, rx=8, ry=8, fillColor=colors.HexColor("#0f172a"), strokeColor=colors.HexColor("#334155"), strokeWidth=1))
-        d.add(String(12, 113, "AETHERVAULT STUDIO v11.0.5 GRANITE (ArVOS) :: 3-FILE TO FULL STUDIO ARCHITECTURE", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#7dd3fc")))
+        d.add(String(12, 113, "AETHERVAULT STUDIO v11.1.0 GRANITE (FieldOS) :: 3-FILE TO FULL STUDIO ARCHITECTURE", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#7dd3fc")))
         boxes = [
             (10, 14, 142, 90, "#7c3aed", "1. 3-FILE BOOTSTRAPPER", ["Launch.bat / Launch.sh", "manager.py (GUI + CLI)", "requirements.lock.txt", "Auto-hydrates via manifest"]),
             (174, 14, 152, 90, "#0284c7", "2. MODULAR RUNTIME", ["assistant_server.py", "avs/routers/ (13 routers)", "avs/ui/ (13 JS/CSS)", "rpc_contracts (82 RPCs)"]),
@@ -1411,7 +1411,7 @@ def generate_manual_pdf(output_path, *, version: str = "11.0.5", codename: str =
     def _pdf_compass_diagram():
         d = Drawing(490, 132)
         d.add(Rect(0, 0, 490, 132, rx=8, ry=8, fillColor=colors.HexColor("#0b1120"), strokeColor=colors.HexColor("#475569"), strokeWidth=1))
-        d.add(String(12, 117, "v11.0.5 GRANITE :: ArVOS KERNEL, EXPLORER 2.0 & WORLD EYE 2.0 + SINGLE-SOURCE FOUNDATION", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#bae6fd")))
+        d.add(String(12, 117, "v11.1.0 GRANITE :: FieldOS KERNEL, EXPLORER 2.0 & WORLD EYE 2.0 + SINGLE-SOURCE FOUNDATION", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#bae6fd")))
         cols = [
             (10, "#0891b2", "MCP 2026-07-28", ["HTTP + stdio Gate", "SHA-256 Tool Pins", "SSRF + OAuth 2.1", "Panic Ctrl+Shift+L"]),
             (130, "#059669", "WORKSPACES", ["Isolated RAG DBs", "0 Cross-WS Leaks", "Bundled Presets", "Strongbox Sealed"]),
@@ -1460,7 +1460,7 @@ def generate_manual_pdf(output_path, *, version: str = "11.0.5", codename: str =
         rightMargin=0.7 * inch,
         topMargin=0.7 * inch,
         bottomMargin=0.7 * inch,
-        title=f"AetherVault Studio v{version} {codename} Manual",
+        title=f"Fieldkit LLM v{version} {codename} Manual",
         author="Enzeru (EnZeeeRu)",
     )
     doc.build(story)

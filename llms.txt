@@ -1,10 +1,10 @@
-# AetherVault Studio (v11.0.5 — Granite)
+# Fieldkit LLM (v11.1.0 — Granite)
 
-> 100% portable, MIT-licensed local AI workstation, modular agent OS (ArVOS), browser cockpit (Windshield), standalone hardware telemetry & PC Ward OOM safeguard (SpecPulse 2.0), keyless OSINT & aviation radar (World Eye 2.0), and fork factory (MYOF). Designed as a structured "mech suit" so compact 4B–14B local models and human builders of any skill level can build, mod, and ship reliably.
+> 100% portable, MIT-licensed local AI workstation, modular agent OS (FieldOS), browser cockpit (Windshield), standalone hardware telemetry & PC Ward OOM safeguard (SpecPulse 2.0), keyless OSINT & aviation radar (World Eye 2.0), and fork factory (MYOF). Designed as a structured "mech suit" so compact 4B–14B local models and human builders of any skill level can build, mod, and ship reliably.
 
 ## Core Agent & Architecture Entry Points
 - [AGENTS.md](AGENTS.md): Compact progressive-disclosure operating contract & mandatory verification commands for coding agents.
-- [ARCHITECTURE.md](ARCHITECTURE.md): 6-module system map (AVS Runtime v11.0.5, ArVOS v1.1.0, Windshield v1.0.0, SpecPulse v2.0.0, World Eye v2.0.0, WMW Socket v1.0.0) and 13 modular FastAPI routers.
+- [ARCHITECTURE.md](ARCHITECTURE.md): 6-module system map (AVS Runtime v11.1.0, FieldOS v1.1.0, Windshield v1.0.0, SpecPulse v2.0.0, World Eye v2.0.0, WMW Socket v1.0.0) and 13 modular FastAPI routers.
 - [SECURITY.md](SECURITY.md): Threat model, deterministic policy boundaries, SSRF/CSRF/Strongbox protection, and vulnerability reporting.
 - [README.md](README.md): Project overview, Quick Start, features, and complete release changelog.
 
@@ -16,8 +16,8 @@
 - [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md): Deep technical reference for Python/polyglot plugins, hooks, modes, themes, and RPC schemas.
 
 ## Key Machine-Readable Contracts & Gates
-- [avs/wmw_socket.py](avs/wmw_socket.py): ArVOS Industrial WMW Socket v1.0.0 (`GET /api/wmw/plug`) capability, endpoint, stream, and CSS token schema.
+- [avs/wmw_socket.py](avs/wmw_socket.py): FieldOS Industrial WMW Socket v1.0.0 (`GET /api/wmw/plug`) capability, endpoint, stream, and CSS token schema.
 - [avs/project_meta.py](avs/project_meta.py): 1-file fork identity & independent module version registry.
 - [avs/power10_guard.py](avs/power10_guard.py): NASA/JPL Power-of-10 static safety auditor for modular Granite modules.
 - [avs/schemas/rpc_contracts.json](avs/schemas/rpc_contracts.json): Single source of truth for all 82 `/workbench/rpc` methods and 22 error codes.
-- [tests/test_backend_wiring.py](tests/test_backend_wiring.py): Permanent backend modularity, cycle-free DAG, 13-router `ctx`, and 3-way ArVOS parity gate.
+- [tests/test_backend_wiring.py](tests/test_backend_wiring.py): Permanent backend modularity, cycle-free DAG, 13-router `ctx`, and 3-way FieldOS parity gate.

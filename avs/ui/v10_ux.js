@@ -204,7 +204,7 @@
     if (inp) {
       inp.addEventListener("input", function () { renderCmdList(inp.value); });
       inp.addEventListener("keydown", function (ev) {
-        if (ev.key === "Escape") { window.closeCommandPalette(); return; }
+        if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); window.closeCommandPalette(); return; }
         if (ev.key === "Enter") {
           const first = bg.querySelector(".avs-cmd-row");
           if (first) first.click();

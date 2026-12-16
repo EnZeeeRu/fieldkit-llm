@@ -419,7 +419,7 @@ def scan_installed_media_models(base_dir: Path) -> Dict[str, Any]:
                     "path": str(p),
                     "size_mb": 0.0,
                 })
-            elif p.is_file() and p.suffix.lower() in (".safetensors", ".ckpt"):
+            elif p.is_file() and p.suffix.lower() in (".safetensors", ".ckpt", ".gguf"):
                 sz_mb = round(p.stat().st_size / (1024 * 1024), 1)
                 arch_guess = "sdxl" if sz_mb >= 4200 else "sd15"
                 image_models.append({
@@ -460,14 +460,28 @@ def scan_installed_media_models(base_dir: Path) -> Dict[str, Any]:
                     "path": str(p),
                 })
 
+    catalog_items: List[Dict[str, Any]] = []
+    cat_p = base / "models" / "catalog.json"
+    if cat_p.is_file():
+        try:
+            raw_cat = json.loads(cat_p.read_text(encoding="utf-8"))
+            cval = raw_cat.get("catalog") if isinstance(raw_cat, dict) else {}
+            if isinstance(cval, dict):
+                catalog_items = [dict(v) for v in cval.values() if isinstance(v, dict)]
+            elif isinstance(cval, list):
+                catalog_items = [dict(v) for v in cval if isinstance(v, dict)]
+        except Exception:
+            catalog_items = []
     return {
         "image_models": image_models,
         "loras": loras,
         "music_models": music_models,
+        "catalog": catalog_items,
         "counts": {
             "image": len(image_models),
             "loras": len(loras),
             "music": len(music_models),
+            "catalog": len(catalog_items),
         },
     }
 

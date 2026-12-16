@@ -1,8 +1,8 @@
 # 🦉 AOCC — *Any Owl Can Code*
-### The Official Open-Source Modding Blueprint & AI-Ready Specification for AetherVault Studio (`v11.0.0 — Granite` · AVS · ArVOS · Windshield · SpecPulse · World Eye · WMW Socket)
+### The Official Open-Source Modding Blueprint & AI-Ready Specification for Fieldkit LLM (`v11.0.0 — Granite` · AVS · FieldOS · Windshield · SpecPulse · World Eye · WMW Socket)
 
 > **License Notice (MIT — Source Code & Blueprints):**  
-> Unlike the **AetherVault Studio User Manual** (which teaches how to *use* AVS and is licensed under **CC BY-NC 4.0**), **`AOCC.md` is part of the source code and is released under the MIT License**. Copy it, remix it, fork it, or feed this entire file straight into any local or cloud AI model to build custom tools, lifecycle hooks, and theme packs with zero copyright friction.  
+> Unlike the **Fieldkit LLM User Manual** (which teaches how to *use* AVS and is licensed under **CC BY-NC 4.0**), **`AOCC.md` is part of the source code and is released under the MIT License**. Copy it, remix it, fork it, or feed this entire file straight into any local or cloud AI model to build custom tools, lifecycle hooks, and theme packs with zero copyright friction.  
 > **AS-IS Disclaimer:** Provided *"as is"*, without warranty of any kind. You are 100% responsible for the mods you write, generate, and execute.
 
 ---
@@ -19,7 +19,7 @@
 
 ### 🎨 5-Color Quick-Route for Beginners & Local AI Coders
 - 🟣 **Forking & Repo Setup:** Read [`MYOF_MANUAL.md`](MYOF_MANUAL.md) or run `python MYOF/scripts/myof_wizard.py`.
-- 🔵 **Plugins & ArVOS Tools:** Drop a `.py` file in `custom_tools/` (start from [`_hello_world.py`](custom_tools/_hello_world.py)) — test via Toolset Forge or `python tests/smoke.py`.
+- 🔵 **Plugins & FieldOS Tools:** Drop a `.py` file in `custom_tools/` (start from [`_hello_world.py`](custom_tools/_hello_world.py)) — test via Toolset Forge or `python tests/smoke.py`.
 - 🟠 **Themes & Custom WMW Shells:** Drop skins in `custom_themes/` or plug a custom UI into `GET /api/wmw/plug` (`avs/wmw_socket.py`).
 - 🟢 **Standalone Telemetry / Radar:** Run `python -m avs.specpulse_ui` or `python -m avs.world_eye_ui`.
 - 🔴 **Safety & Power-of-10 Gate:** Keep modular code free of `eval()`/`exec()`/`shell=True`/recursion and run `python tests/test_backend_wiring.py`.
@@ -38,7 +38,7 @@ flowchart LR
   TH --> CSSG["Zero-Telemetry CSS Sanitizer"]
   MD --> MODE["Mode Validator"]
   LC --> I18N["Fallback Merge over locales/en.json"]
-  SHIELD --> LIVE["Live AetherVault Studio (@tag · /codename · HOOKS · vault.*)"]
+  SHIELD --> LIVE["Live Fieldkit LLM (@tag · /codename · HOOKS · vault.*)"]
   CSSG --> LIVE
   MODE --> LIVE
   I18N --> LIVE
@@ -71,7 +71,7 @@ PLUGIN_META = {"title": "Hello World (AOCC Starter)", "codename": "Hello", "tag"
 
 @avs_tool(name="hello_world", description="Say hello and confirm custom_tools/ auto-detection works.", tag="hello")
 def hello_world(name: str = "World") -> dict:
-    msg = f"🦉 Hello, {name}! AetherVault Studio's Aries Toolbox auto-loaded this custom tool."
+    msg = f"🦉 Hello, {name}! Fieldkit LLM's Aries Toolbox auto-loaded this custom tool."
     return {"ok": True, "summary": msg}
 
 def self_test() -> str:
@@ -283,7 +283,7 @@ Drop any `.json` file into `custom_modes/` (or create one visually in **Settings
 Paste this + `AOCC.md` into AVS or any AI assistant:
 
 ```text
-You are helping me build a mod for AetherVault Studio v9.1.0 Compass using the AOCC specification above.
+You are helping me build a mod for Fieldkit LLM v9.1.0 Compass using the AOCC specification above.
 Follow all 5 Golden Rules strictly:
 - If I ask for a Theme: output a valid `theme.json` (all 7 hex color keys with >=4.5:1 text contrast) and an optional Zero-Telemetry `theme.css` (no @import, no http/https URLs).
 - If I ask for a Tool/Plugin: output a single complete Python file for `custom_tools/` with PLUGIN_META (including codename & tag), optional CONFIG_SCHEMA, @avs_tool(...), optional HOOKS, and an offline self_test() function.
@@ -328,10 +328,10 @@ Here is what I want to build: [DESCRIBE YOUR THEME OR TOOL IDEA HERE]
 
 ---
 
-## 7. ArVOS `v10.0.0 — Ether` Native SDK: Custom Branches & Custom WMW Shells
+## 7. FieldOS `v10.0.0 — Ether` Native SDK: Custom Branches & Custom WMW Shells
 
-### 7.1. Shallow ArVOS Toolbox Branches (`avs/kernel.py`)
-Every AI agent in ArVOS drives 7 shallow, self-documenting branches instead of flat legacy calls:
+### 7.1. Shallow FieldOS Toolbox Branches (`avs/kernel.py`)
+Every AI agent in FieldOS drives 7 shallow, self-documenting branches instead of flat legacy calls:
 - `toolbox.files` (`list`, `read`, `write`, `write_desktop`, `tree`)
 - `toolbox.cloud` (`roots`, `hosts`, `share`, `drops`, `browse`, `pull`, `delete_drop`)
 - `toolbox.search` (`web`, `open`, `docs`, `weather`, `world`)
@@ -342,8 +342,8 @@ Every AI agent in ArVOS drives 7 shallow, self-documenting branches instead of f
 
 Call `toolbox.help('<branch>')` to load exact signatures on demand. Every branch call automatically passes through **`avs/policy.py`** (secret denylist, path jail, SSRF guard, and $S_1 \circ S_2$ compositional exfiltration taint tracking).
 
-### 7.2. Registering Your Own ArVOS Branch (`kernel.register_branch`)
-Extend ArVOS cleanly without editing `avs/kernel.py`:
+### 7.2. Registering Your Own FieldOS Branch (`kernel.register_branch`)
+Extend FieldOS cleanly without editing `avs/kernel.py`:
 ```python
 from avs import kernel
 
@@ -364,7 +364,7 @@ kernel.register_branch(
 ### 7.3. Building Your Own Windshield (WMW) Shell (`custom_ui/`)
 Build a completely custom frontend (plain HTML/JS, React, Svelte, or mobile web app) without touching `ui_studio.html`:
 1. Copy `custom_ui/_template_wmw/` to `custom_ui/my_wmw/`.
-2. Edit `custom_ui/my_wmw/wmw.json` and `custom_ui/my_wmw/index.html` using the bundled zero-dependency **`arvos_client.js`** SDK (`new window.ArVOSClient("")`).
+2. Edit `custom_ui/my_wmw/wmw.json` and `custom_ui/my_wmw/index.html` using the bundled zero-dependency **`arvos_client.js`** SDK (`new window.FieldOSClient("")`).
 3. Set `UI_SHELL = "my_wmw"` in `avs/project_meta.py` (or set `AVS_UI_SHELL=my_wmw`).
 4. Restart AVS and visit `http://127.0.0.1:8000/`. Stock Windshield always stays reachable at `/windshield`.
 
@@ -373,7 +373,7 @@ Build a completely custom frontend (plain HTML/JS, React, Svelte, or mobile web 
 ## 8. GitHub Source Hydration, Forking & Integrations (MIT)
 
 ### 8.1. Fork & Rebrand in 60 Seconds (1-File Fork Identity)
-1. Fork `EnZeeeRu/AetherVault-Studio` on GitHub under the **MIT License**.
+1. Fork `EnZeeeRu/fieldkit-llm` on GitHub under the **MIT License**.
 2. Edit **`avs/project_meta.py`** once:
    - `GITHUB_REPO = "YourHandle/Your-Fork"`
    - `SUPPORT_EMAIL = "you@yourdomain.com"`
@@ -384,9 +384,9 @@ Build a completely custom frontend (plain HTML/JS, React, Svelte, or mobile web 
 4. Distribute just the 3-file bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`)—users automatically hydrate straight from your repo's `main` branch.
 
 ### 8.2. Conflict-Free Upstream Sync (`Upstream + Overlay` Pattern)
-Keep your custom tools in `custom_tools/`, custom UI in `custom_ui/`, and presets in `presets/`. When upstream ships a new ArVOS engine release:
+Keep your custom tools in `custom_tools/`, custom UI in `custom_ui/`, and presets in `presets/`. When upstream ships a new FieldOS engine release:
 ```bash
-git remote add upstream https://github.com/EnZeeeRu/AetherVault-Studio.git
+git remote add upstream https://github.com/EnZeeeRu/fieldkit-llm.git
 git fetch upstream
 git merge upstream/main
 python tests/smoke.py
@@ -402,6 +402,6 @@ python tests/smoke.py
 > ### ⚠️ Appendix: Deprecated Compatibility Door (`avs/legacy_compat.py`)
 >
 > Legacy flat `vault.<method>()` calls (e.g., `vault.read_file()`, `vault.web()`, `vault.cloud_share()`) and `get_vault()` remain supported strictly through **`avs/legacy_compat.py` (`DeprecatedVaultDoor`)** during the `v10.0.0 — Ether` transition.
-> - **Zero Security Bypass:** Every legacy call is translated directly onto native `ArVOSKernel` (`toolbox.<branch>.<method>`) and still passes through `avs/policy.py` (secret denylist, path jail, SSRF, and $S_1 \circ S_2$ taint guard).
-> - **Invisible to the LLM:** Legacy flat names are hidden from the ArVOS Dashboard and `toolbox.help()` so compact models always emit modern `toolbox.<branch>` calls.
+> - **Zero Security Bypass:** Every legacy call is translated directly onto native `FieldOSKernel` (`toolbox.<branch>.<method>`) and still passes through `avs/policy.py` (secret denylist, path jail, SSRF, and $S_1 \circ S_2$ taint guard).
+> - **Invisible to the LLM:** Legacy flat names are hidden from the FieldOS Dashboard and `toolbox.help()` so compact models always emit modern `toolbox.<branch>` calls.
 > - **Sunset Plan:** Migrate custom scripts to `get_toolbox()` and `toolbox.<branch>.<method>()`; `avs/legacy_compat.py` is designed as a single removable module for a future major release.

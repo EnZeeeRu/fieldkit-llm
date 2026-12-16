@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="aethervault_logo.svg" alt="AetherVault Studio Logo" width="126" />&nbsp;&nbsp;<img src="release_emblem.svg" alt="v10.0.0 Ether Release Emblem" width="126" />
+  <img src="aethervault_logo.svg" alt="Fieldkit LLM Logo" width="126" />&nbsp;&nbsp;<img src="release_emblem.svg" alt="Fieldkit LLM Core Emblem" width="126" />
 
-  <h1>AetherVault Studio v11.0.5 — Granite (AVS · ArVOS · Windshield · SpecPulse · World Eye)</h1>
+  <h1>Fieldkit LLM v11.1.0 — Granite (AVS · FieldOS · Windshield · SpecPulse · World Eye)</h1>
   <p><strong>100% Portable, Zero-Footprint Local AI, Vault Cloud &amp; DLNA Media Server, PC Workbench &amp; Hardware Telemetry Workstation</strong></p>
 
   <p>
-    <a href="https://github.com/EnZeeeRu/AetherVault-Studio/releases">
-      <img src="https://img.shields.io/badge/Release-v11.0.5%20Granite-64748b?style=for-the-badge&logo=github" alt="Release v11.0.5 Granite" />
+    <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases">
+      <img src="https://img.shields.io/badge/Release-v11.1.0%20Granite-64748b?style=for-the-badge&logo=github" alt="Release v11.1.0 Granite" />
     </a>
     <img src="https://img.shields.io/badge/Python-3.10%2B-38bdf8?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=for-the-badge" alt="Windows | macOS | Linux" />
@@ -15,11 +15,11 @@
   </p>
 
   <p>
-    <a href="https://github.com/EnZeeeRu/AetherVault-Studio/releases/tag/Bootstrapper">
+    <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper">
       <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20Bootstrapper%20(3--File%20Launcher)-7c3aed?style=for-the-badge" alt="Download Bootstrapper" />
     </a>
     &nbsp;
-    <a href="https://github.com/EnZeeeRu/AetherVault-Studio/raw/main/AetherVault_Studio_Manual.pdf">
+    <a href="https://github.com/EnZeeeRu/fieldkit-llm/raw/main/AetherVault_Studio_Manual.pdf">
       <img src="https://img.shields.io/badge/%F0%9F%93%96%20Download%20Manual%20(PDF)-0284c7?style=for-the-badge" alt="Download Manual PDF" />
     </a>
     &nbsp;
@@ -31,7 +31,7 @@
       <img src="https://img.shields.io/badge/%F0%9F%A7%A9%20Plugin%20Dev%20Guide-ec4899?style=for-the-badge" alt="Plugin Developer Guide" />
     </a>
     &nbsp;
-    <a href="https://github.com/EnZeeeRu/AetherVault-Studio/releases/tag/MYOF">
+    <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF">
       <img src="https://img.shields.io/badge/%F0%9F%9B%A0%EF%B8%8F%20Download%20MYOF%20Starter%20(Mini--Runtime)-f59e0b?style=for-the-badge" alt="Download MYOF Mini-Runtime Starter" />
     </a>
   </p>
@@ -65,12 +65,12 @@
 
 ---
 
-## 🪨 What's New in `v11.0.5 — Granite` (`AVS v11.0.5` · `ArVOS v1.1.0` · `Windshield v1.0.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `WMW Socket v1.0.0`)
+## 🪨 What's New in `v11.1.0 — Granite` (`AVS v11.1.0` · `FieldOS v1.1.0` · `Windshield v1.0.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `WMW Socket v1.0.0`)
 
-AetherVault Studio `v11.0.5 — Granite` is the all-terrain modular **"mech suit" for smaller local LLMs and builders of every skill level** — corporate-clean and minimal on the surface, Jarvis-grade underneath, and MIT-licensed to be hacked, modded, and forked:
+Fieldkit LLM `v11.1.0 — Granite` is the all-terrain modular **"mech suit" for smaller local LLMs and builders of every skill level** — corporate-clean and minimal on the surface, Jarvis-grade underneath, and MIT-licensed to be hacked, modded, and forked:
 
-* 🟣 **AVS Runtime (`v11.0.5 Granite`) & Permanent Bootstrapper:** `13` modular FastAPI routers (`308` routes, `0` duplicates, `0` import cycles across `74` `avs/` modules), fork-safe permanent 3-file self-updating bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`), dotfile-free `manifest.json`, and standardized **ArVOS Industrial WMW Plug (`GET /api/wmw/plug`)**.
-* 🔵 **ArVOS (`v1.1.0`) & `100%` 3-Way Parity:** `45/45` ArVOS branch methods wired identically across in-process Workbench, isolated subprocess `vault.py` shim, and `MYOF/`; Hugging Face Everything Box (`27` curated LLMs + `.safetensors`/LoRAs + `7` music engines); and the secret `★ 5/4` `/bopit` green ASCII pterodactyl Easter egg.
+* 🟣 **AVS Runtime (`v11.1.0 Granite`) & Permanent Bootstrapper:** `16` modular FastAPI routers (`13` core + `3` modular/cartridge, `354` routes, `0` duplicates, `0` import cycles across `74` `avs/` modules), fork-safe permanent 3-file self-updating bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`), dotfile-free `manifest.json`, and standardized **FieldOS Industrial WMW Plug (`GET /api/wmw/plug`)**.
+* 🔵 **FieldOS (`v1.1.0`) & `100%` 3-Way Parity:** `45/45` FieldOS branch methods wired identically across in-process Workbench, isolated subprocess `vault.py` shim, and `MYOF/`; Hugging Face Everything Box (`27` curated LLMs + `.safetensors`/LoRAs + `7` music engines); and the secret `★ 5/4` `/bopit` green ASCII pterodactyl Easter egg.
 * 🟠 **Windshield (`v1.0.0`) — Sleeper-Build Surface & 2000s Encarta Encyclopedia:** Minimal, calm landing page with floating composer + `Ctrl+K` Command Deck, backed by a **2-pane searchable Visual Encyclopedia** (`16` EN/ES chapters, clickable 5-color schematic, live Industrial Plug readout, and 1-click **Copy / Send to Chat** AI Co-Pilot build recipes) + **Dynamic Theme Engine 2.0**.
 * 🟢 **SpecPulse (`v2.0.0` — Ultimate PC Safeguard & Hardware Monitor):** Unifies live SVG hardware telemetry, Vulkan diagnostics, and **PC Ward** (`GET/POST /api/specpulse/ward` & `specpulse_ui.check_pc_ward()`) to hard-block OOM freezes, split-GGUF traps, `mmproj` overflows, and 0-byte disks — runnable 100% standalone (`python -m avs.specpulse_ui`) or dropped into any LLM runtime.
 * 🧩 **5 Optional Plug-In Cartridges (Snap In or Strip Out via `CARTRIDGES` in `avs/project_meta.py`):** **🎭 `PersonaCore`** (Custom Modes, Ruffle Roleplay Vibe & Memory Graph) · **📂 `CrateShelf`** (Modular Explorer, `11`-Host Cloud Vault & DLNA) · **🌍 `World Eye v2.0.0`** (Offline 3D Vector Earth, `adsb.fi v3` keyless flight enrichment, military radar, NASA EONET & standalone `python -m avs.world_eye_ui`) · **🎨 `MediaKiln`** (Local Image, Music & Offline Voice) · **🔌 `BridgeRack`** (MCP `2026-07-28`, Telegram, Bluesky & Coder Forge).
@@ -82,10 +82,10 @@ AetherVault Studio `v11.0.5 — Granite` is the all-terrain modular **"mech suit
 | Signal | Document / Folder | Purpose |
 | :---: | :--- | :--- |
 | 🟣 | **[`MYOF/`](MYOF/README.md)** | **Self-Contained MYOF Fork Factory (`v2.5.1`)** — `Hello-WMW`, `myof_wizard.py`, `verify_my_fork.py`, `pack_bootstrapper.py`, `bootstrapper_sample/`, `SpecPulse 2.0` & `World Eye 2.0` |
-| 🟣 | **[`MYOF_MANUAL.md`](MYOF_MANUAL.md)** | **Make Your Own Fork Manual** — **3-Pillar Forking Guide** (invoke **Windshield** from your own runtime, **ArVOS** alone, or **SpecPulse + PC Ward** safeguard; keep **World Eye** optional), zero-to-hero GitHub walkthrough & AI Co-Pilot prompts |
+| 🟣 | **[`MYOF_MANUAL.md`](MYOF_MANUAL.md)** | **Make Your Own Fork Manual** — **3-Pillar Forking Guide** (invoke **Windshield** from your own runtime, **FieldOS** alone, or **SpecPulse + PC Ward** safeguard; keep **World Eye** optional), zero-to-hero GitHub walkthrough & AI Co-Pilot prompts |
 | 🔵 | **[`AGENTS.md`](AGENTS.md)** & **[`llms.txt`](llms.txt)** | **Progressive AI Agent Kit** — compact operating contract & directory index built for local 4B–14B coder models and cloud coding assistants |
 | 🔵 | **[`AOCC.md`](AOCC.md)** | *Any Owl Can Code* — MIT plugin SDK, polyglot tools, custom WMW shells, 5-color quick-route & Deprecated Door appendix |
-| 🟠 | **[`ARCHITECTURE.md`](ARCHITECTURE.md)** | 6-module **AVS · ArVOS · Windshield · SpecPulse · World Eye · WMW Socket** map, `13` modular routers, `308` routes & `82` RPCs |
+| 🟠 | **[`ARCHITECTURE.md`](ARCHITECTURE.md)** | 6-module **AVS · FieldOS · Windshield · SpecPulse · World Eye · WMW Socket** map, `13` modular routers, `308` routes & `82` RPCs |
 | 🔵 | **[`DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md)** | Deep technical reference for Python/Polyglot tools, hooks, themes, modes & RPC contracts |
 | 🔴 | **[`SECURITY.md`](SECURITY.md)** | Explicit threat model, Power-of-10 & deterministic boundaries, VM/container scope & vulnerability reporting |
 | 🟣 | **[`avs/project_meta.py`](avs/project_meta.py)** & **[`avs/wmw_socket.py`](avs/wmw_socket.py)** | 1-file fork identity & standardized `GET /api/wmw/plug` Industrial Socket contract |
@@ -140,7 +140,7 @@ flowchart LR
 ```
 
 
-AetherVault Studio `v9.1.0 Compass` cleanly separates its **3-File Bootstrapper** (`Launch.bat`, `Launch.sh`, `manager.py`) from its **Live Runtime** (`assistant_server.py`, `ui_studio.html`, `avs/ui/*`, and the modular `avs/` Python engines):
+Fieldkit LLM `v9.1.0 Compass` cleanly separates its **3-File Bootstrapper** (`Launch.bat`, `Launch.sh`, `manager.py`) from its **Live Runtime** (`assistant_server.py`, `ui_studio.html`, `avs/ui/*`, and the modular `avs/` Python engines):
 
 * **[`custom_tools/`](custom_tools/README.md) &amp; [`DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md)** — Hot-reload Aries Plugin SDK (`avs/tool_sdk.py`), starter template ([`_template_tool.py`](custom_tools/_template_tool.py)), 5-agent Council ([`council.py`](custom_tools/council.py)), and optional LAN FTP drop ([`ftp_drop.py`](custom_tools/ftp_drop.py)).
 * **`avs/rack_ops.py` / `webdav.py` / `specpulse_ui.py` / `vram_guard.py` / `vibe_state.py`** — Headless Server-Rack hardening (`deploy/` templates), toggleable WebDAV Level 1 drive mount, SpecPulse 2.0 living SVG hardware architecture, 3-Tier VRAM failsafe &amp; Warm Standby preloader, and opt-in Roleplay Vibe state.
@@ -159,7 +159,7 @@ AetherVault Studio `v9.1.0 Compass` cleanly separates its **3-File Bootstrapper*
 <a id="specpulse"></a>
 ## 📊 SpecPulse 2.0 :: Living SVG Hardware Architecture &amp; VRAM Guard
 
-Built directly into AetherVault Studio as a **zero-overhead on-demand overlay** (pauses automatically via `document.hidden` for **0% background CPU/GPU** when closed):
+Built directly into Fieldkit LLM as a **zero-overhead on-demand overlay** (pauses automatically via `document.hidden` for **0% background CPU/GPU** when closed):
 
 * **Living Vector Hardware Rig (`avs/specpulse_ui.py`):** Interactive PCB architecture with realistic SVG hardware — metallic CPU package with dynamic spinning cooler fan, dual counter-spinning axial GPU card with live GDDR VRAM bar, DDR RAM DIMMs, M.2 NVMe stick with activity LED, and animated CPU-to-component data buses (`PCIe x16`, `DDR`, `NVMe`, `GGUF`). Click any component to inspect specs.
 * **Live Vulkan vs. System RAM Diagnostics &amp; 3-Tier VRAM Guard (`avs/vram_guard.py`):** Automatically probes `ggml-vulkan.dll`, sets `GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM=1` on Windows AMD GPUs, defaults **🚀 VRAM-First (`use_mmap=False`)**, steps down partial GPU layers safely on tight 8 GB cards, and offers 1-click **❄️ Unload VRAM** (`llama.close()`) + **📋 Copy Vulkan Fix**.
@@ -171,7 +171,7 @@ Built directly into AetherVault Studio as a **zero-overhead on-demand overlay** 
 <a id="quick-start"></a>
 ## 🚀 Quick Start (Windows, macOS &amp; Linux / Unix)
 
-1. Download the **3-File Bootstrapper** (`Launch.bat`, `Launch.sh`, `manager.py`) from the [**Bootstrapper Release**](https://github.com/EnZeeeRu/AetherVault-Studio/releases/tag/Bootstrapper) — it automatically self-updates and hydrates the latest `main` runtime on launch (or grab the self-contained [**MYOF Mini-Runtime Starter**](https://github.com/EnZeeeRu/AetherVault-Studio/releases/tag/MYOF) / browse [`MYOF/`](MYOF/README.md) to build your own fork).
+1. Download the **3-File Bootstrapper** (`Launch.bat`, `Launch.sh`, `manager.py`) from the [**Bootstrapper Release**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper) — it automatically self-updates and hydrates the latest `main` runtime on launch (or grab the self-contained [**MYOF Mini-Runtime Starter**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF) / browse [`MYOF/`](MYOF/README.md) to build your own fork).
 2. Extract into any portable folder.
 3. Launch using the command for your operating system:
 
@@ -181,7 +181,7 @@ Built directly into AetherVault Studio as a **zero-overhead on-demand overlay** 
 | **🍎 macOS** | Open Terminal and run:<br>`chmod +x Launch.sh && ./Launch.sh` | Auto-detects Python 3.10+ (or offers `brew install python@3.11`) and launches `manager.py`. |
 | **🐧 Linux / Unix** | Open Terminal and run:<br>`chmod +x Launch.sh && ./Launch.sh` | Supports `apt`, `dnf`, `pacman`, and `zypper`. On headless servers/SSH, run `./Launch.sh --cli`. |
 
-4. Click **1. Launch AetherVault Server**—`manager.py` auto-hydrates any missing runtime files from GitHub, builds `.venv`, and prints your ready-to-click URLs:
+4. Click **1. Launch Fieldkit LLM Server**—`manager.py` auto-hydrates any missing runtime files from GitHub, builds `.venv`, and prints your ready-to-click URLs:
    * **💻 This PC (Click to Open/Re-Open):** `http://127.0.0.1:8000`
    * **📱 Phone / Tablet on Same Wi-Fi:** `http://<LAN_IP>:8000` *(also shown anytime via the **📱 LAN / PC** topbar chip & QR code)*
 5. Run `python tests/smoke.py` (or Option `9` in `manager.py`) anytime to run the full automated integrity suite.
@@ -215,7 +215,7 @@ Built directly into AetherVault Studio as a **zero-overhead on-demand overlay** 
 <a id="hack-and-mod"></a>
 ## 🛠️ Hack It, Mod It, Make It Yours
 
-**AetherVault Studio is built to be torn open, customized, modularized, and remixed.**  
+**Fieldkit LLM is built to be torn open, customized, modularized, and remixed.**  
 Want a brand-new AI tool, a custom theme from the 90s/2000s/2010s, or a lifecycle hook that intercepts prompts and replies? You never need to fork core engine code to start modding:
 
 * **🧰 Aries Toolbox (`custom_tools/`):** Drop any `.py` file with `@avs_tool(...)`, optional `PLUGIN_META["tag"]` &amp; `codename`, `CONFIG_SCHEMA` auto-popups, and v8.1 **`HOOKS`** (`before_prompt_build`, `after_model_reply`, `on_tool_result`). Test offline with `python -m avs.tool_sdk test custom_tools/<your_tool>.py`.
@@ -230,35 +230,35 @@ Want a brand-new AI tool, a custom theme from the 90s/2000s/2010s, or a lifecycl
 <a id="changelog"></a>
 ## 📜 Changelog
 
-### 🪨 `v11.0.5 — Granite` (All-Terrain Backend Robustification, Power-of-10 Gate, `13` Routers, `World Eye v2.0.0`, 3D Vector Earth, Sleeper UI + Encarta Manual & MYOF Fork Factory)
-* **🪨 Zero-Cycle Modularity & NASA/JPL Power-of-10 Gate (`avs/power10_guard.py`, `tests/test_backend_wiring.py`):** Eliminated the SpecPulse import cycle (`0` cycles across `74` `avs/` modules), guarded all remaining top-level `requests` imports, wired `45/45` 3-way ArVOS parity into `avs/workbench.py`'s subprocess shim, synced `manager.py` ↔ `avs/updater.py` `OTA_ROOT_FILES`, opened pre-login `/api/wmw/plug` in Strongbox, and locked an automated Power-of-10 + wiring gate directly into `tests/smoke.py`.
+### 🪨 `v11.1.0 — Granite` (All-Terrain Backend Robustification, Power-of-10 Gate, `13` Routers, `World Eye v2.0.0`, 3D Vector Earth, Sleeper UI + Encarta Manual & MYOF Fork Factory)
+* **🪨 Zero-Cycle Modularity & NASA/JPL Power-of-10 Gate (`avs/power10_guard.py`, `tests/test_backend_wiring.py`):** Eliminated the SpecPulse import cycle (`0` cycles across `74` `avs/` modules), guarded all remaining top-level `requests` imports, wired `45/45` 3-way FieldOS parity into `avs/workbench.py`'s subprocess shim, synced `manager.py` ↔ `avs/updater.py` `OTA_ROOT_FILES`, opened pre-login `/api/wmw/plug` in Strongbox, and locked an automated Power-of-10 + wiring gate directly into `tests/smoke.py`.
 * **🧩 `13`-Router Lego-Brick Split (`explorer_routes.py`, `theme_routes.py`, `plugin_routes.py`):** Carved `34` inline routes out of `assistant_server.py` into 3 Power-of-10 routers (`308` routes, `0` duplicates, `0` unused/missing `ctx` keys), adding bounded `4096`-chunk uploads, `0`-byte streaming safety, protected-file rename guards, and `/api/cloud_files/audit` across local roots + `11` cloud storage hosts.
 * **🌍 `World Eye v2.0.0` & Offline 3D Vector Earth (`avs/world_feeds.py`, `avs/world_eye_ui.py`, `avs/ui/world_pulse.js`):** Replaced the blank wireframe sphere with `20` closed vector continent/island polygons, live UTC solar day/night terminator, night city lights, HiDPI zoom & mobile touch-drag (`0%` idle CPU); upgraded to `adsb.fi v3` flights + keyless on-click route/airline/owner/photo enrichment (`adsbdb` + `hexdb`), global military radar (`/v2/mil`), NASA EONET v3 natural hazards, global city/callsign search, and standalone mode (`python -m avs.world_eye_ui`).
 * **✨ Sleeper-Build Main Surface & 2000s Encarta Encyclopedia (`avs/ui/composer.js`, `avs/ui/studio.css`, `avs/manual_assets.py`, `ui_studio.html`):** Minimal, corporate-clean front page backed by a 2-pane searchable **16-chapter** EN/ES Visual Encyclopedia featuring a clickable 5-color architecture schematic, live Industrial WMW Plug metrics, per-chapter AI Co-Pilot build recipes (Copy / Send to Chat), and regenerated `AetherVault_Studio_Manual.pdf`.
-* **🛡️ PC Ward OOM Circuit Breaker (`avs/vram_guard.py`, `avs/kernel.py`, `assistant_server.py`):** Added multi-shard split-GGUF total sizing (`*-00001-of-00003.gguf`), `mmproj` vision accounting, a strict **System RAM + VRAM Hard-Block** preserving a `2.0 GB` OS safety floor, safe `use_mmap=True` CPU fallback + OS core reserve, `2.0 GB` disk-headroom pre-flight on GGUF & specialist downloads, and live hardware limits injected straight into the ArVOS Dashboard (`- Host PC Ward: ...`).
+* **🛡️ PC Ward OOM Circuit Breaker (`avs/vram_guard.py`, `avs/kernel.py`, `assistant_server.py`):** Added multi-shard split-GGUF total sizing (`*-00001-of-00003.gguf`), `mmproj` vision accounting, a strict **System RAM + VRAM Hard-Block** preserving a `2.0 GB` OS safety floor, safe `use_mmap=True` CPU fallback + OS core reserve, `2.0 GB` disk-headroom pre-flight on GGUF & specialist downloads, and live hardware limits injected straight into the FieldOS Dashboard (`- Host PC Ward: ...`).
 * **🏭 MYOF Fork Factory `v2.5.1` & Progressive AI Agent Kit (`MYOF/`, `AGENTS.md`, `MYOF/AGENTS.md`, `llms.txt`, `MYOF_MANUAL.md`):** Added standalone 4-file `bootstrapper_sample/`, 60-second `myof_wizard.py`, 6-gate `verify_my_fork.py` (Fork Dyno), `pack_bootstrapper.py`, `World Eye 2.0` inside MYOF, 5-color signal polish on `Hello-WMW`, compact progressive-disclosure `AGENTS.md` + `llms.txt`, and a zero-to-hero GitHub & Forking walkthrough.
 
-### ✨ `v10.2.3 — Ether` (ArVOS Industrial WMW Plug `v1.0.0`, "Where's My Windshield?" `Hello-WMW v2.2.0` & Permanent Bootstrapper Sync)
-* **🔌 Industrial WMW Plug Contract (`avs/wmw_socket.py`, `GET /api/wmw/plug`, `arvos_client.js`):** Replaced loose internal routes with a standardized, self-describing Industrial Socket manifest exposing live capability pins, canonical endpoints, NDJSON stream events, CSS Theme Tokens, active ArVOS branches, and fork GitHub metadata identically across Full AVS and MYOF Mini-Runtime.
-* **🪟 Full-Integration `Hello-WMW` (*"Where's My Windshield?"* · `MYOF/` `v2.2.0`):** Upgraded MYOF's barebones starter with an interactive **🔌 Industrial Plug & GitHub** inspector, live CSS Theme Token switcher, own-fork GitHub OTA checks (`myof_manager.py --update-fork`), `scripts/build_manifest.py` (1-command dotfile-free `manifest.json` generator), 34/34 ArVOS branch method parity, AST workbench guard, and SSRF/CSRF hardening.
-* **🚀 Permanent Self-Updating Bootstrapper (`manager.py`) & GitHub Forking Playbook (`MYOF_MANUAL.md`):** Hardened fork-safe zipball hydration & dynamic fork support email in `manager.py`, refreshed `AetherVault_Studio_Bootstrapper_v10.2.3.zip`, and expanded `MYOF_MANUAL.md` with a complete step-by-step guide to hosting your own MIT fork on GitHub with your own permanent bootstrapper, `manifest.json`, and CI.
+### ✨ `v10.2.3 — Ether` (FieldOS Industrial WMW Plug `v1.0.0`, "Where's My Windshield?" `Hello-WMW v2.2.0` & Permanent Bootstrapper Sync)
+* **🔌 Industrial WMW Plug Contract (`avs/wmw_socket.py`, `GET /api/wmw/plug`, `arvos_client.js`):** Replaced loose internal routes with a standardized, self-describing Industrial Socket manifest exposing live capability pins, canonical endpoints, NDJSON stream events, CSS Theme Tokens, active FieldOS branches, and fork GitHub metadata identically across Full AVS and MYOF Mini-Runtime.
+* **🪟 Full-Integration `Hello-WMW` (*"Where's My Windshield?"* · `MYOF/` `v2.2.0`):** Upgraded MYOF's barebones starter with an interactive **🔌 Industrial Plug & GitHub** inspector, live CSS Theme Token switcher, own-fork GitHub OTA checks (`myof_manager.py --update-fork`), `scripts/build_manifest.py` (1-command dotfile-free `manifest.json` generator), 34/34 FieldOS branch method parity, AST workbench guard, and SSRF/CSRF hardening.
+* **🚀 Permanent Self-Updating Bootstrapper (`manager.py`) & GitHub Forking Playbook (`MYOF_MANUAL.md`):** Hardened fork-safe zipball hydration & dynamic fork support email in `manager.py`, refreshed `Fieldkit LLM_Studio_Bootstrapper_v10.2.3.zip`, and expanded `MYOF_MANUAL.md` with a complete step-by-step guide to hosting your own MIT fork on GitHub with your own permanent bootstrapper, `manifest.json`, and CI.
 * **🎛️ Secret `★ 5/4` Bop-It Easter Egg (`avs/kernel.py`, `/bopit`, `ui_studio.html`):** Added the 1:1 ASCII pterodactyl (*Hack it. Mod it. Fork it!*) with a dedicated VS-Code green zero-wrap terminal renderer and `toolbox.help('bopit')` builder secret.
 
-### ✨ `v10.2.2 — Ether` (`ArVOS v1.1.0` Forking SDK Fixes & Real Models/Tools in `MYOF Mini-Runtime v2.1.0`)
-* **🔧 Fixed ArVOS Custom-WMW Streaming Contract (`custom_ui/_template_wmw/arvos_client.js`, `index.html`):** Fixed the `streamChat()` dual-signature bug (now cleanly accepts both `(sessionId, message, onEvent)` and `({session_id, message}, onEvent)`), fixed `_template_wmw/index.html` missing `ev.type === 'done'` replies, added auto `/api/auth/token` recovery, and added built-in `selectModel()`, `downloadModel()`, `setBrainMode()`, `saveApiSlot()`, `hfGallery()`, and `layerHealth()` SDK helpers.
-* **🧠 Real Local GGUF, Hugging Face Downloads, BYOK Streaming & Basic ArVOS Tools in `MYOF/` (`v2.1.0`):** Upgraded `MYOF/myof_runtime.py` + `Hello WMW` with real `llama-cpp-python` `.gguf` loading, curated 27-model HF downloader, UI-configurable Ollama/llama-server/Gemini/Groq/OpenRouter SSE streaming, real policy-gated ArVOS tools (`toolbox.files`, `toolbox.search`, `toolbox.memory`, `toolbox.system`, `@web`, `@weather`, `@files`, `@mem`, `@specs`, `@hello`, plus ` ```workbench ` execution), and `.venv` auto-setup in `myof_manager.py` (`--install-gguf`, `--hydrate-avs`).
+### ✨ `v10.2.2 — Ether` (`FieldOS v1.1.0` Forking SDK Fixes & Real Models/Tools in `MYOF Mini-Runtime v2.1.0`)
+* **🔧 Fixed FieldOS Custom-WMW Streaming Contract (`custom_ui/_template_wmw/arvos_client.js`, `index.html`):** Fixed the `streamChat()` dual-signature bug (now cleanly accepts both `(sessionId, message, onEvent)` and `({session_id, message}, onEvent)`), fixed `_template_wmw/index.html` missing `ev.type === 'done'` replies, added auto `/api/auth/token` recovery, and added built-in `selectModel()`, `downloadModel()`, `setBrainMode()`, `saveApiSlot()`, `hfGallery()`, and `layerHealth()` SDK helpers.
+* **🧠 Real Local GGUF, Hugging Face Downloads, BYOK Streaming & Basic FieldOS Tools in `MYOF/` (`v2.1.0`):** Upgraded `MYOF/myof_runtime.py` + `Hello WMW` with real `llama-cpp-python` `.gguf` loading, curated 27-model HF downloader, UI-configurable Ollama/llama-server/Gemini/Groq/OpenRouter SSE streaming, real policy-gated FieldOS tools (`toolbox.files`, `toolbox.search`, `toolbox.memory`, `toolbox.system`, `@web`, `@weather`, `@files`, `@mem`, `@specs`, `@hello`, plus ` ```workbench ` execution), and `.venv` auto-setup in `myof_manager.py` (`--install-gguf`, `--hydrate-avs`).
 
 ### ✨ `v10.2.1 — Ether` (Modular `SpecPulse v2.0.0` Router & Standalone Mode, 4-Layer Fault Isolation & Self-Contained MYOF Mini-Runtime)
 * **📊 First-Class Modular `SpecPulse v2.0.0` (`avs/routers/specpulse_routes.py`, `avs/specpulse_ui.py`):** Unburied SpecPulse from hardcoded routes in `assistant_server.py` into a mountable 10th modular router, added a 100% stdlib standalone server (`python -m avs.specpulse_ui --port 8090 --open`), and added `SpecPulse v2.0.0` to independent module versions, boot banners, and 4-layer `GET /api/system/layer_health` (`runtime · arvos · windshield · specpulse`).
-* **🚀 Self-Contained MYOF Mini-Runtime Starter (`MYOF_MiniRuntime_Starter_v2.1.0.zip`):** Replaced the empty-shell example with its own clean `myof_manager.py` + `myof_runtime.py` + bundled `ArVOS v1.1.0` + `SpecPulse v2.0.0` + `Hello WMW` 4-layer debugger — works offline out of the box (even with zero pip packages via stdlib HTTP fallback!) and can optionally hydrate full AVS/Windshield via `--hydrate-avs`.
+* **🚀 Self-Contained MYOF Mini-Runtime Starter (`MYOF_MiniRuntime_Starter_v2.1.0.zip`):** Replaced the empty-shell example with its own clean `myof_manager.py` + `myof_runtime.py` + bundled `FieldOS v1.1.0` + `SpecPulse v2.0.0` + `Hello WMW` 4-layer debugger — works offline out of the box (even with zero pip packages via stdlib HTTP fallback!) and can optionally hydrate full AVS/Windshield via `--hydrate-avs`.
 
-### ✨ `v10.2.0 — Ether` (Independent Module Versions: `ArVOS v1.1.0` · `Windshield v1.0.0`, `MYOF_MANUAL.md` & Hello-World Fork Kit)
-* **🔢 Independent Module Versioning (`avs/project_meta.py`, `avs/kernel.py`, `manifest.json`, `/status`):** Separated module versions cleanly inside **AVS Runtime `v10.2.0`** — **`ArVOS v1.1.0`** (Agent OS Kernel) and **`Windshield v1.0.0`** (WMW UI Shell) now version independently and surface in `/status` (`module_versions`) and the studio HUD footer.
+### ✨ `v10.2.0 — Ether` (Independent Module Versions: `FieldOS v1.1.0` · `Windshield v1.0.0`, `MYOF_MANUAL.md` & Hello-World Fork Kit)
+* **🔢 Independent Module Versioning (`avs/project_meta.py`, `avs/kernel.py`, `manifest.json`, `/status`):** Separated module versions cleanly inside **AVS Runtime `v10.2.0`** — **`FieldOS v1.1.0`** (Agent OS Kernel) and **`Windshield v1.0.0`** (WMW UI Shell) now version independently and surface in `/status` (`module_versions`) and the studio HUD footer.
 * **🛠️ MYOF (Make Your Own Fork) Exposed-Wires Manual & Minimal Hello-World Release (`MYOF_MANUAL.md`, `manager.py`):** Added `MYOF_MANUAL.md` documenting every exposed wire (`avs/project_meta.py`, `custom_ui/`, `arvos_client.js`, `custom_tools/`, `kernel.register_branch()`, `/v1`, `/mcp`), added fork-preserving runtime hydration (`UPSTREAM_RUNTIME_REPO` + `hydrate_myof_from_runtime_zip`) to `manager.py`, and shipped the standalone 10-file **`MYOF_HelloWorld_Example_v1.0.0.zip`** release asset alongside the 3-File Bootstrapper and Example AVS Runtime ZIP.
 * **📜 Clear Dual Licensing (`LICENSE`, `MYOF_MANUAL.md`):** Kept all source code strictly under the **MIT License** (*"AS IS"*, no warranty/liability) and brand artwork + manuals under **CC BY-NC 4.0**.
 
 ### ✨ `v10.1.5 — Ether` (Streamlined Self-Explanatory UX & Dotfile-Free GitHub OTA Sync)
-* **✨ Ether Welcome Stage & 3-Step Quick Start (`avs/ui/composer.js`):** Replaced the legacy Lamppost welcome card with an **AetherVault Studio · Ether** onboarding stage featuring a **1 → 2 → 3 Quick Start** bar and 4 clickable 1-click starter prompts (*Check My PC Specs*, *Search Today's News*, *Generate an Image*, *Compose a Lo-Fi Track*).
+* **✨ Ether Welcome Stage & 3-Step Quick Start (`avs/ui/composer.js`):** Replaced the legacy Lamppost welcome card with an **Fieldkit LLM · Ether** onboarding stage featuring a **1 → 2 → 3 Quick Start** bar and 4 clickable 1-click starter prompts (*Check My PC Specs*, *Search Today's News*, *Generate an Image*, *Compose a Lo-Fi Track*).
 * **🧭 Streamlined Navigation & Plain-English Settings (`ui_studio.html`, `avs/ui/studio.css`, `avs/ui/v10_ux.js`):** Collapsed the 8-button left footer into **3 clear buttons** (**⚙️ Settings**, **📊 SpecPulse**, **⋯ Tools** popover) + Safe Shut Down; de-cluttered the right sidebar by tucking raw repo/file inputs into a collapsible manual drawer beneath a prominent **🤗 Open Hugging Face Everything Box →** button; regrouped Settings into **Everyday Setup**, **Keys & Backups**, and **Power Tools**; and replaced internal jargon (`Perch`, `Ruffle`, `Talons`, `Roost`, `Anti-Ouroboros`) with clear plain-English titles.
 * **🔄 Dotfile-Free `manifest.json` Web-Upload Parity (`manifest.json`, `tests/smoke.py`):** Stopped tracking GitHub-only hidden dotfiles (`.gitignore`, `.gitattributes`, `.github/workflows/smoke.yml`) in `manifest.json` so GitHub web drag-and-drop uploads stay 100% hash-consistent with zero missing-file ghost OTA diffs.
 
@@ -271,7 +271,7 @@ Want a brand-new AI tool, a custom theme from the 90s/2000s/2010s, or a lifecycl
 * **🤗 Hugging Face Everything Box & Ecosystem Catalog (`avs/model_gallery.py`, `avs/ui/v10_hf_gallery.js`):** Expanded curated LLMs to **27 models across 6 ecosystems** (NVIDIA Nemotron 3.5 Bolt E2B/E4B & Lightning 30B-A3B, Google Gemma 4 E2B/E4B/12B/26B-A4B/31B QAT + Uncensored, Alibaba Qwen 3.5 & Coder, DeepSeek R1/Coder, Mistral/Devstral/Small-4, Meta Llama & Community RP) plus live Hugging Face Hub search (`/api/hf/search`, `/api/hf/gallery`, `/api/hf/inspect`) across GGUFs, Diffusers, single-file `.safetensors` checkpoints, LoRAs, and Music/Audio.
 * **🎨 Universal Image & LoRA Engine (`assistant_server.py`):** Upgraded `generate_image_tool()` to run BOTH Diffusers repos (Tiny-SD, SD-Turbo, SDXL-Turbo, SDXL 1.0, SD 3.5 Medium, Z-Image Turbo, FLUX.1-schnell) **and** ANY drop-in single-file `.safetensors`/`.ckpt` community checkpoint (SD 1.5, SDXL, Pony, Illustrious, NoobAI, Animagine, etc.) via `from_single_file()`, plus drop-in `/models/loras/*.safetensors` LoRAs, negative prompts, seed, custom resolution, and automatic CUDA/MPS fp16 GPU acceleration.
 * **🎵 Suno-Class Local Music Studio (`avs/model_gallery.py`, `assistant_server.py`):** Expanded local Music/Audio library to 7 open-source engines (**ACE-Step 1.5**, ACE-Step v1 3.5B, MusicGen Small & Stereo-Large, Stable Audio Open, YuE-7B vocal songwriter, Suno Bark) with optional lyrics/section tags, up to 120s duration, and GPU auto-detection.
-* **🧠 Universal ArVOS Model Adapter & Media Awareness (`avs/model_polish.py`, `avs/kernel.py`):** Auto-tunes sampling, `<|channel>thought` / `<think>` stripping, and prompt hints for every open-source model family, injects installed Image/LoRA/Music models directly into the live ArVOS Dashboard (`- Media Studio: ...`), and exposes `toolbox.media.models()`, upgraded `toolbox.media.image(...)`, and `toolbox.media.music(...)` (**82/82 RPCs, 0 parity issues**).
+* **🧠 Universal FieldOS Model Adapter & Media Awareness (`avs/model_polish.py`, `avs/kernel.py`):** Auto-tunes sampling, `<|channel>thought` / `<think>` stripping, and prompt hints for every open-source model family, injects installed Image/LoRA/Music models directly into the live FieldOS Dashboard (`- Media Studio: ...`), and exposes `toolbox.media.models()`, upgraded `toolbox.media.image(...)`, and `toolbox.media.music(...)` (**82/82 RPCs, 0 parity issues**).
 
 ### ✨ `v10.1.2 — Ether` (Zero-Clip UEFI / Game HUD Top Bar, Gemini-Style Collapsible Right Sidebar & Theme HUD Polish)
 * **🎮 3-Zone Zero-Clip UEFI / Game HUD Top Bar (`ui_studio.html`, `avs/ui/studio.css`, `avs/ui/v10_ux.js`):** Replaced the overflowing single-row topbar with a 3-zone BIOS/Game HUD (`Left`: live monospace CPU/RAM/GPU telemetry + LAN + Brain pill; `Center`: cleanly scrollable Master Preset, Mode, Workspace, X-Ray, Split, Theme; `Right`: permanently pinned `⌘K` + `🎛️ HUD` drawer toggle that never clips off-screen).
@@ -284,11 +284,11 @@ Want a brand-new AI tool, a custom theme from the 90s/2000s/2010s, or a lifecycl
 * **📦 Customizable Workspace Backups vs. Modular Mod Packs (`avs/modpack.py`, `assistant_server.py`):** Separated Workspace customization exports/imports (8 granular checkboxes: Chats, Memories, Lore, Persona, Themes/Modes/WMW, Plugins, Presets, Media) from `.avspack.zip` Functionality Mod Packs (Tools, Themes, Modes, Custom WMW UIs, Locales, optional Presets, and an `include_defaults` failsafe toggle).
 * **🛡️ Historical Corroboration & 100% OTA Parity (`avs/updater.py`, `manager.py`, `avs/kernel.py`, `avs/workspace_rag.py`):** Synced both OTA allowlists to accept 100% of `manifest.json` files (zero skipped files on 3-file bootstrapper hydration), restored all 4 Compass 1-click UI actions (`applyRecommendedVramPlanUI`, `runBackgroundJobUI`, `cancelBackgroundJobUI`, `continueFromSplitBranchUI`), added `sampling` + `fallback_models` preset compatibility, and added a compact **Quick Routing (Similar Actions)** map in `avs/kernel.py` for 4B–12B models.
 
-### ✨ `v10.1.0 — Ether` (4-Sweep Bugfix, Explorer 2.0 Root Resolution & Telegram ArVOS Parity)
-* Fixed Explorer 2.0 `☁️ Share Online` path resolution across all roots (`root_id` + `path`), added `Launch.bat` Python `3.12 → 3.11 → 3.10 → 3` preference + `--only-binary=llama-cpp-python` wheel guards, achieved `44/44` ArVOS kernel ↔ workbench parity (`81` RPCs, `0` issues), wired ArVOS Dashboard + active preset samplers + recurrent-chat clock into Telegram, and aligned `pc_operator` / `cloud_research` presets to `Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf`.
+### ✨ `v10.1.0 — Ether` (4-Sweep Bugfix, Explorer 2.0 Root Resolution & Telegram FieldOS Parity)
+* Fixed Explorer 2.0 `☁️ Share Online` path resolution across all roots (`root_id` + `path`), added `Launch.bat` Python `3.12 → 3.11 → 3.10 → 3` preference + `--only-binary=llama-cpp-python` wheel guards, achieved `44/44` FieldOS kernel ↔ workbench parity (`81` RPCs, `0` issues), wired FieldOS Dashboard + active preset samplers + recurrent-chat clock into Telegram, and aligned `pc_operator` / `cloud_research` presets to `Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf`.
 
-### ✨ `v10.0.0 — Ether` (ArVOS Agent OS, Windshield WMW, Explorer 2.0 Multi-Host, World Pulse OSINT & MIT Fork SDK)
-* Formalized the 3-layer **AVS · ArVOS · Windshield** stack: ~250-token KV-safe ArVOS Dashboard + 7 shallow branches (`avs/kernel.py`), deterministic Policy Engine + $S_1 \circ S_2$ compositional exfiltration taint guard (`avs/policy.py`), 11-host Explorer 2.0 + Strongbox-sealed `file_hosts.db` (`avs/file_hosts.py`), 0%-idle-CPU World Pulse 2D/3D OSINT map + Telegram `/world` (`avs/world_feeds.py`), opt-in secret-scrubbed Bug Reporter (`deploy/bug_report_worker.js`), Custom WMW Fork SDK (`custom_ui/_template_wmw/`, `arvos_client.js`, `UI_SHELL`, `kernel.register_branch()`), SillyTavern-style default-browser launch, and dual-model **Nemotron-3.5-Bolt-E4B** + **Gemma 4 E4B** support.
+### ✨ `v10.0.0 — Ether` (FieldOS Agent OS, Windshield WMW, Explorer 2.0 Multi-Host, World Pulse OSINT & MIT Fork SDK)
+* Formalized the 3-layer **AVS · FieldOS · Windshield** stack: ~250-token KV-safe FieldOS Dashboard + 7 shallow branches (`avs/kernel.py`), deterministic Policy Engine + $S_1 \circ S_2$ compositional exfiltration taint guard (`avs/policy.py`), 11-host Explorer 2.0 + Strongbox-sealed `file_hosts.db` (`avs/file_hosts.py`), 0%-idle-CPU World Pulse 2D/3D OSINT map + Telegram `/world` (`avs/world_feeds.py`), opt-in secret-scrubbed Bug Reporter (`deploy/bug_report_worker.js`), Custom WMW Fork SDK (`custom_ui/_template_wmw/`, `arvos_client.js`, `UI_SHELL`, `kernel.register_branch()`), SillyTavern-style default-browser launch, and dual-model **Nemotron-3.5-Bolt-E4B** + **Gemma 4 E4B** support.
 
 ### 🧭 `v9.1.0 — Compass` (Full-Stack Wiring, Modular Routers & Cockpit UI, Proofreader, Drop-In i18n, Ticketed Error Hub & Cross-Platform Lockfile)
 * **🧱 Modular Backend & Frontend Split (`avs/routers/*.py`, `avs/ui/v9_*.js`, `avs/ui/error_tickets.js`):** Extracted 52 FastAPI routes into 7 focused `APIRouter` modules with zero route changes, extracted `AvsTokenEstimator` & new v9 panels into zero-build vanilla JS IIFEs, collapsed duplicate `@media (max-width: 960px)` CSS rules, and suspended background timers on hidden tabs (`AvsVisibilityPoller`).
@@ -500,7 +500,7 @@ Want a brand-new AI tool, a custom theme from the 90s/2000s/2010s, or a lifecycl
 <a id="transparency"></a>
 ## 🛡️ Privacy, Zero Telemetry, Anti-Remote-Hijack &amp; MIT "AS-IS" Disclaimer
 
-**AetherVault Studio is built to be 100% yours — hackable locally, locked down remotely, and auditable down to the last byte.**
+**Fieldkit LLM is built to be 100% yours — hackable locally, locked down remotely, and auditable down to the last byte.**
 
 * **Zero Telemetry Back Home (`GET /api/transparency`):** There are **zero** analytics, tracking pixels, crash reporters, license servers, or phone-home connections to the creator (`EnZeeeRu`) or anyone else. Flip **Offline Mode** ON to sever 100% of outbound traffic.
 * **100% User-Owned Key Custody (`api_keys_vault.json`):** Every API key and service credential (Cloud LLMs, Spotify, Telegram, Bluesky, Brave, VirusTotal, WebDAV/GDrive, GitHub, MCP, Plugin Secrets) stays strictly on your device inside local `api_keys_vault.json` (excluded from default `.ZIP` exports) and is **never** shared with the author or any telemetry endpoint.
@@ -523,7 +523,7 @@ Want a brand-new AI tool, a custom theme from the 90s/2000s/2010s, or a lifecycl
   > OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
   > DEALINGS IN THE SOFTWARE.
   > ```
-  > Because AetherVault Studio is open-source, hackable software capable of running local code, host automation (`full_pc`), and community mods, **you are 100% responsible for how you configure, modify, and direct it.** The author (`Enzeru / EnZeeeRu`) makes **no guarantees** and accepts **zero responsibility or liability** for misuse, mishandling, data loss, unintended actions, or third-party scripts/mods.
+  > Because Fieldkit LLM is open-source, hackable software capable of running local code, host automation (`full_pc`), and community mods, **you are 100% responsible for how you configure, modify, and direct it.** The author (`Enzeru / EnZeeeRu`) makes **no guarantees** and accepts **zero responsibility or liability** for misuse, mishandling, data loss, unintended actions, or third-party scripts/mods.
 
 ---
 
@@ -533,7 +533,7 @@ Want a brand-new AI tool, a custom theme from the 90s/2000s/2010s, or a lifecycl
 <a id="credits"></a>
 ## 🙏 Source-Owner Credits, Open-Source Attribution &amp; Goodwill Statement
 
-AetherVault Studio (`AVS / ArVOS / Windshield`) is built in **goodwill** for education, personal productivity, creative writing, and open-source exploration. Every external model, library, and public telemetry feed remains the property of its respective authors and maintainers:
+Fieldkit LLM (`AVS / FieldOS / Windshield`) is built in **goodwill** for education, personal productivity, creative writing, and open-source exploration. Every external model, library, and public telemetry feed remains the property of its respective authors and maintainers:
 
 | Category | Source Owners &amp; Projects | License / Terms |
 | :--- | :--- | :--- |
@@ -552,7 +552,7 @@ AetherVault Studio (`AVS / ArVOS / Windshield`) is built in **goodwill** for edu
 * **Source Code &amp; [`AOCC.md`](AOCC.md) (*Any Owl Can Code* Modding Blueprint):** Licensed under the **[MIT License](LICENSE)** — free to fork, hack, remix, or feed into AI models to build custom tools and themes.
 * **Branding, Artwork (`aethervault_logo.svg`, `release_emblem.svg`), Stock Themes (`avs/themes/`), Manual PDF &amp; Documentation:** Licensed under **[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)** — free to share, remix, and showcase in videos/Reels (including monetized creator channels) as long as you give clear credit.
   > **🎬 Making a Video, Reel, or Showcase?** You are welcome to feature AVS, its UI, logos, and themes! Copy-paste credit:  
-  > `AetherVault Studio by Enzeru (EnZeeeRu) — https://github.com/EnZeeeRu/AetherVault-Studio (CC BY 4.0 / MIT)`
+  > `Fieldkit LLM by Enzeru (EnZeeeRu) — https://github.com/EnZeeeRu/fieldkit-llm (CC BY 4.0 / MIT)`
 * **Third-Party Packages &amp; Models:** All Python libraries, APIs, and downloaded `.gguf` weights remain the property of their respective authors and license holders.
 
 <div align="center">

@@ -58,6 +58,7 @@
   };
 
   window.refreshHfEverythingBoxUI = async function () {
+    if (typeof window.refreshKilnStatusUI === 'function') window.refreshKilnStatusUI();
     const imgSel = byId("avs-active-image-model");
     const loraSel = byId("avs-active-lora-model");
     const musSel = byId("avs-active-music-model");
@@ -178,10 +179,14 @@
         + files.slice(0, 20).map(function (f) {
           const fn = escHtml(f.filename);
           const sz = f.size_mb ? (f.size_mb + " MB") : "";
-          const dlType = fn.toLowerCase().endsWith(".gguf") ? (f.is_vision ? "vision" : "llm") : (mtype || "image");
+          const dlType = (mtype === "image" || mtype === "lora" || mtype === "music") ? mtype : (fn.toLowerCase().endsWith(".gguf") ? (f.is_vision ? "vision" : "llm") : (mtype || "image"));
+          const szGb = f.size_mb ? (Number(f.size_mb) / 1024).toFixed(2) : "0";
           return "<div style='display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:0.72rem;'>"
             + "<span style='word-break:break-all;'><code>" + fn + "</code> <span style='color:#94a3b8;'>" + escHtml(sz) + "</span></span>"
+            + "<span style='display:inline-flex;gap:4px;flex-shrink:0;'>"
+            + "<button class='secondary small-btn' onclick=\"bookmarkHfModelUI('" + escHtml(repoId) + "', '" + escHtml(dlType) + "', '" + fn + "', " + szGb + ")\" title='Save 0-MB bookmark to models/catalog.json'>📌 Save</button>"
             + "<button class='small-btn' onclick=\"pullHfGalleryRepoUI('" + escHtml(repoId) + "', '" + escHtml(dlType) + "', '" + fn + "')\">⬇️ Get</button>"
+            + "</span>"
             + "</div>";
         }).join("");
     } catch (e) {
@@ -224,5 +229,91 @@
       if (dlBox) dlBox.style.borderColor = "#ef4444";
       if (dlStats) dlStats.innerText = "Download error: " + e;
     }
+  };
+
+  window.refreshKilnStatusUI = async function () {
+    const sdB = byId("kiln-sd-badge");
+    const scB = byId("kiln-sidecar-badge");
+    const listEl = byId("kiln-catalog-list");
+    try {
+      const r = await fetch("/api/kiln/status");
+      const d = await r.json();
+      if (!d || !d.ok) return;
+      if (sdB) {
+        sdB.textContent = d.sd_cli_installed ? "Vulkan sd-cli: Ready" : "Vulkan sd-cli: Not Installed";
+        sdB.style.color = d.sd_cli_installed ? "#6ee7b7" : "#fde68a";
+      }
+      if (scB) {
+        const llmCnt = (d.local_llms || []).length;
+        scB.textContent = d.llama_installed ? ("Tag Forger llama.cpp: Ready (" + llmCnt + " GGUF)") : "Tag Forger llama.cpp: Not Installed";
+        scB.style.color = d.llama_installed ? "#6ee7b7" : "#fde68a";
+      }
+      const st = d.settings || {};
+      if (byId("kiln-cfg-vae-cpu")) byId("kiln-cfg-vae-cpu").checked = Boolean(st.kiln_vae_on_cpu);
+      if (byId("kiln-cfg-hires")) byId("kiln-cfg-hires").checked = Boolean(st.kiln_hires_fix);
+      if (byId("kiln-cfg-url") && document.activeElement !== byId("kiln-cfg-url")) byId("kiln-cfg-url").value = st.kiln_url || "http://127.0.0.1:7865";
+      if (listEl) {
+        const items = d.catalog || [];
+        if (!items.length) {
+          listEl.innerHTML = "<div style='opacity:0.7;'>📌 Saved Pullable Catalog (0 bookmarks) — click <b>📌 Save</b> on any Hugging Face file to bookmark without using SSD space!</div>";
+        } else {
+          listEl.innerHTML = "<div style='color:#7dd3fc;font-weight:700;'>📌 Saved 0-MB Pullable Model Bookmarks (" + items.length + ") — bundled in Unified .avspack.zip exports:</div>"
+            + items.map(function (c) {
+              const rep = escHtml(c.repo_id || "");
+              const fn = escHtml(c.filename || "");
+              const al = escHtml(c.alias || "");
+              const mt = escHtml(c.model_type || "image");
+              return "<div style='display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 6px;border-radius:6px;background:rgba(0,0,0,0.22);'>"
+                + "<span style='word-break:break-all;'><b>" + al + "</b> · <code>" + rep + (fn ? ("/" + fn) : "") + "</code>" + (c.size_gb ? (" (" + c.size_gb + " GB)") : "") + "</span>"
+                + "<span style='display:inline-flex;gap:4px;flex-shrink:0;'>"
+                + "<button class='small-btn' style='padding:2px 7px;font-size:0.68rem;' onclick=\"pullHfGalleryRepoUI('" + rep + "', '" + mt + "', '" + fn + "')\">⬇️ Pull</button>"
+                + "<button class='secondary small-btn' style='padding:2px 7px;font-size:0.68rem;' onclick=\"removeKilnCatalogUI('" + al + "')\">✕</button>"
+                + "</span></div>";
+            }).join("");
+        }
+      }
+    } catch (_) {}
+  };
+
+  window.installKilnLlamaEngineUI = async function () {
+    const r = await fetch('/api/kiln/install-llama', { method: 'POST' });
+    const d = await r.json();
+    if (typeof window.showToast === 'function') window.showToast(d && d.ok ? (d.message || 'Downloading CPU llama.cpp...') : ('⚠️ ' + ((d && d.message) || 'Install failed')));
+  };
+
+  window.installKilnVulkanEngineUI = async function () {
+    const r = await fetch("/api/kiln/install_sd", { method: "POST" });
+    const d = await r.json();
+    if (typeof window.showToast === "function") {
+      window.showToast(d && d.ok ? "⬇️ Downloading latest Vulkan stable-diffusion.cpp engine..." : ("⚠️ " + ((d && d.error) || "Install failed")));
+    }
+    if (typeof window.refreshStatus === "function") window.refreshStatus();
+  };
+
+  window.saveKilnSettingsUI = async function () {
+    const payload = {
+      kiln_vae_on_cpu: Boolean(byId("kiln-cfg-vae-cpu") && byId("kiln-cfg-vae-cpu").checked),
+      kiln_hires_fix: Boolean(byId("kiln-cfg-hires") && byId("kiln-cfg-hires").checked),
+      kiln_url: (byId("kiln-cfg-url") && byId("kiln-cfg-url").value) || "http://127.0.0.1:7865",
+    };
+    await fetch("/api/kiln/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    window.refreshKilnStatusUI();
+  };
+
+  window.bookmarkHfModelUI = async function (repoId, mtype, filename, sizeGb) {
+    const r = await fetch("/api/kiln/catalog/save", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ repo_id: repoId, type: mtype || "image", filename: filename || "", size_gb: Number(sizeGb || 0) }),
+    });
+    const d = await r.json();
+    if (typeof window.showToast === "function") {
+      window.showToast(d && d.ok ? ("📌 Saved 0-MB bookmark '" + d.alias + "' to models/catalog.json!") : ("⚠️ " + ((d && d.error) || "Bookmark failed")));
+    }
+    window.refreshKilnStatusUI();
+  };
+
+  window.removeKilnCatalogUI = async function (alias) {
+    await fetch("/api/kiln/catalog/remove", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ alias: alias }) });
+    window.refreshKilnStatusUI();
   };
 })();

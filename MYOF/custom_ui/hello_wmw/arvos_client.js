@@ -143,4 +143,5 @@
   }
 
   global.ArVOSClient = ArVOSClient;
+  global.FieldOSClient = ArVOSClient;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello-WMW — "Where's My Windshield?" · ArVOS Industrial Plug</title>
+  <title>Hello-WMW — "Where's My Windshield?" · FieldOS Industrial Plug</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -57,7 +57,7 @@
   <header>
     <div>
       <strong>🪟 Hello-WMW</strong>
-      <span class="sub-joke"><em>"Where&apos;s My Windshield?"</em> — <span id="banner">Connecting to ArVOS Industrial Plug...</span></span>
+      <span class="sub-joke"><em>"Where&apos;s My Windshield?"</em> — <span id="banner">Connecting to FieldOS Industrial Plug...</span></span>
     </div>
     <div class="row">
       <button type="button" class="sm-btn primary" onclick="toggleDrawer('brain-panel')">🧠 Brain &amp; Models</button>
@@ -72,7 +72,7 @@
 
   <div class="diag-bar">
     <span class="pill" id="p-runtime">⏳ Runtime</span>
-    <span class="pill" id="p-arvos">⏳ ArVOS</span>
+    <span class="pill" id="p-arvos">⏳ FieldOS</span>
     <span class="pill" id="p-windshield">⏳ WMW</span>
     <span class="pill" id="p-specpulse">⏳ SpecPulse</span>
     <span class="pill" id="p-brain">🧠 Standby</span>
@@ -166,7 +166,7 @@
   <div id="plug-panel" class="drawer">
     <div class="grid2">
       <div class="box">
-        <h4>🔌 ArVOS Industrial WMW Socket (<code id="plug-ver">v1.0.0</code>)</h4>
+        <h4>🔌 FieldOS Industrial WMW Socket (<code id="plug-ver">v1.0.0</code>)</h4>
         <div id="plug-caps" class="cap-grid"></div>
         <div class="row" style="margin-top:4px;">
           <label for="theme-sel" style="font-size:0.73rem;">🎨 Live Theme Token Plug:</label>
@@ -201,7 +201,7 @@
   <pre id="diag-detail"></pre>
 
   <main id="log">
-    <div class="msg ai">🪟 <b>Where&apos;s My Windshield?</b> — Welcome to <b>Hello-WMW</b>! No chrome dashboard yet — just the barebones steering wheel plugged cleanly into the <b>ArVOS Industrial WMW Socket v1.0.0</b> (Local GGUF + HF 27-Model Gallery + BYOK APIs + ArVOS Tools + Theme Tokens + SpecPulse 2.0 + GitHub Fork OTA). Click <b>🧠 Brain &amp; Models</b> or <b>🔌 Industrial Plug &amp; GitHub</b> above to inspect every pin, or build your own studio on top!</div>
+    <div class="msg ai">🪟 <b>Where&apos;s My Windshield?</b> — Welcome to <b>Hello-WMW</b>! No chrome dashboard yet — just the barebones steering wheel plugged cleanly into the <b>FieldOS Industrial WMW Socket v1.0.0</b> (Local GGUF + HF 27-Model Gallery + BYOK APIs + FieldOS Tools + Theme Tokens + SpecPulse 2.0 + GitHub Fork OTA). Click <b>🧠 Brain &amp; Models</b> or <b>🔌 Industrial Plug &amp; GitHub</b> above to inspect every pin, or build your own studio on top!</div>
   </main>
 
   <form id="chat-form">
@@ -511,7 +511,7 @@
         const L = h.layers || {};
         const rt = L.runtime || {}, ar = L.arvos || {}, ws = L.windshield || {}, sp = L.specpulse || {};
         setPill("p-runtime", rt.ok ? "sig-violet" : "bad", (rt.ok ? "🟣" : "🔴") + " Runtime " + (rt.version || ""));
-        setPill("p-arvos", ar.ok ? "sig-cyan" : "bad", (ar.ok ? "🔵" : "🔴") + " ArVOS v" + (ar.version || "?"));
+        setPill("p-arvos", ar.ok ? "sig-cyan" : "bad", (ar.ok ? "🔵" : "🔴") + " FieldOS v" + (ar.version || "?"));
         const shName = (ws.active_shell && ws.active_shell.is_custom) ? ws.active_shell.id : ("Windshield v" + (ws.version || "?"));
         setPill("p-windshield", ws.ok ? "sig-amber" : "warn", (ws.ok ? "🟠" : "🟡") + " " + shName);
         setPill("p-specpulse", sp.ok ? "sig-emerald" : "bad", (sp.ok ? "🟢" : "🔴") + " SpecPulse v" + (sp.version || "?"));
@@ -519,7 +519,7 @@
       } catch (err) {
         bannerEl.textContent = "Runtime Unreachable";
         setPill("p-runtime", "bad", "🔴 Runtime Offline");
-        setPill("p-arvos", "warn", "⚪ ArVOS Unknown");
+        setPill("p-arvos", "warn", "⚪ FieldOS Unknown");
         setPill("p-windshield", "warn", "⚪ WMW Unknown");
         setPill("p-specpulse", "warn", "⚪ SpecPulse Unknown");
         detailEl.textContent = "FAULT ISOLATION: Runtime server did not respond.\n" + err;

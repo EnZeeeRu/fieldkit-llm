@@ -1,11 +1,11 @@
 {
   "id": "aether_violet",
-  "name": "Aether Violet",
+  "name": "Obsidian Violet",
   "icon": "⚡",
   "category": "classic",
   "featured": true,
   "order": 1,
-  "tagline": "Flagship dark glass cockpit",
+  "tagline": "Classic dark violet glass cockpit (legacy default)",
   "author": "Enzeru (EnZeeeRu)",
   "preview_gradient": "linear-gradient(135deg,#0d0e12,#7c3aed)",
   "preview_text_color": "#ffffff",

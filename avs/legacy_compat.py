@@ -233,6 +233,69 @@ def upgrade_legacy_preset_dict(raw: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+# =====================================================================
+# TWO-STEP HTTP ROUTE DEPRECATION PROTOCOL (RFC 9745 / RFC 8594)
+# =====================================================================
+def build_deprecation_headers(
+    sunset_date: str,
+    replacement_path: str = "",
+    *,
+    deprecated_ts: Optional[int] = None,
+) -> Dict[str, str]:
+    """Builds standard RFC 9745 (`Deprecation`) and RFC 8594 (`Sunset`) HTTP headers."""
+    ts = int(deprecated_ts) if deprecated_ts is not None else 1765843200
+    hdrs: Dict[str, str] = {
+        "Deprecation": f"@{ts}",
+        "Sunset": str(sunset_date or "Wed, 31 Dec 2027 23:59:59 GMT"),
+    }
+    if replacement_path:
+        hdrs["Link"] = f'<{replacement_path}>; rel="successor-version"'
+    return hdrs
+
+
+def log_deprecated_route_once(
+    old_path: str,
+    new_path: str,
+    *,
+    log_fn: Optional[Callable[[str], None]] = None,
+) -> bool:
+    """Emits a deduplicated `[COMPAT]` log line once per deprecated HTTP route per session."""
+    key = f"route:{old_path}->{new_path}"
+    with _WARN_LOCK:
+        if key in _EMITTED_WARNINGS:
+            return False
+        _EMITTED_WARNINGS.add(key)
+    msg = f"[COMPAT] Route {old_path} is deprecated. Forwarding to {new_path}."
+    if callable(log_fn):
+        log_fn(msg)
+    else:
+        print(msg, flush=True)
+    return True
+
+
+def make_deprecated_route_wrapper(
+    old_path: str,
+    new_path: str,
+    handler: Callable[..., Any],
+    *,
+    sunset_date: str = "Wed, 31 Dec 2027 23:59:59 GMT",
+    log_fn: Optional[Callable[[str], None]] = None,
+) -> Callable[..., Any]:
+    """Wraps a forwarded route handler so it logs `[COMPAT]` and attaches RFC 9745/8594 headers."""
+    hdrs = build_deprecation_headers(sunset_date, new_path)
+
+    def _wrapped(*args: Any, **kwargs: Any) -> Any:
+        log_deprecated_route_once(old_path, new_path, log_fn=log_fn)
+        res = handler(*args, **kwargs)
+        if hasattr(res, "headers") and isinstance(res.headers, dict):
+            res.headers.update(hdrs)
+        return res
+
+    _wrapped.__name__ = f"compat_forward_{getattr(handler, '__name__', 'route')}"
+    _wrapped._deprecation_headers = hdrs  # type: ignore[attr-defined]
+    return _wrapped
+
+
 def run_self_test() -> str:
     reset_deprecation_notices()
 
@@ -268,6 +331,17 @@ def run_self_test() -> str:
     upgraded = upgrade_legacy_preset_dict({"id": "tabletop_dm", "base_engine": "roleplay", "temperature": 0.88})
     assert upgraded["policy_profile"] == "chill" and upgraded["sampler"]["temperature"] == 0.88
     assert upgraded["allowed_branches"] == ["memory", "media"]
+
+    # 5. RFC 9745 / 8594 Two-Step HTTP route deprecation headers & wrapper
+    dh = build_deprecation_headers("Wed, 31 Dec 2027 23:59:59 GMT", "/api/v2/demo", deprecated_ts=1765843200)
+    assert dh["Deprecation"] == "@1765843200" and "2027" in dh["Sunset"] and 'rel="successor-version"' in dh["Link"]
+    rlogs: List[str] = []
+    class _DummyResp:
+        def __init__(self): self.headers = {}
+    fwd = make_deprecated_route_wrapper("/api/v1/demo", "/api/v2/demo", lambda: _DummyResp(), log_fn=rlogs.append)
+    resp1 = fwd()
+    resp2 = fwd()
+    assert resp1.headers["Deprecation"] == "@1765843200" and len(rlogs) == 1 and "[COMPAT]" in rlogs[0]
 
     reset_deprecation_notices()
     return "LEGACY_COMPAT_SELFTEST_OK"

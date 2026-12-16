@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 myof_runtime.py — Real, Self-Contained MYOF Mini-Runtime (v2.1.0, MIT License).
-Speaks the EXACT SAME API & NDJSON event contract as full AetherVault Studio (`assistant_server.py`),
+Speaks the EXACT SAME API & NDJSON event contract as full Fieldkit LLM (`assistant_server.py`),
 so any custom WMW shell built here runs unchanged on both MYOF Mini-Runtime and Full AVS!
 
 Included out of the box (100% Python stdlib baseline; optional `llama-cpp-python` for local GGUF):
@@ -1120,7 +1120,7 @@ def build_layer_health() -> Dict[str, Any]:
     try:
         dash = avs_kernel.build_dashboard(active_model=STATE.get("current_model") or "standby")
         pol = avs_policy.PolicyEngine(profile="balanced", trust_tier="safe_auto")
-        ar_ok = bool("ArVOS" in dash and (getattr(pol, "profile_id", None) or getattr(pol, "profile", None) or callable(getattr(pol, "evaluate", None))))
+        ar_ok = bool(avs_kernel.OS_NAME in dash and (getattr(pol, "profile_id", None) or getattr(pol, "profile", None) or callable(getattr(pol, "evaluate", None))))
     except Exception as exc:
         ar_ok = False
         ar_issues.append(str(exc))
@@ -1220,7 +1220,7 @@ def check_fork_github_ota() -> Dict[str, Any]:
             "configured": False,
             "repo": slug,
             "upstream_repo": up_slug,
-            "summary": "Placeholder GITHUB_REPO ('YourHandle/My-ArVOS-Studio'). Edit avs/project_meta.py to connect your own GitHub repo!",
+            "summary": "Placeholder GITHUB_REPO ('YourHandle/My-Fieldkit-Fork'). Edit avs/project_meta.py to connect your own GitHub repo!",
         }
     url = f"https://raw.githubusercontent.com/{slug}/main/manifest.json?t={int(time.time())}"
     try:

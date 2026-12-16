@@ -32,6 +32,17 @@ GRANITE_AUDITED_FILES: Tuple[str, ...] = (
     "avs/routers/plugin_routes.py",
 )
 
+OPTIONAL_CARTRIDGE_AUDIT_FILES: Tuple[str, ...] = (
+    "avs/routers/media_kiln_routes.py",
+    "avs/routers/lang_skills_routes.py",
+    "avs/routers/inference_routes.py",
+    "avs/unified_bundle.py",
+    "avs/media_kiln.py",
+    "avs/file_undo.py",
+    "avs/inference_boost.py",
+    "avs/llama_sidecar.py",
+)
+
 
 def _is_direct_recursive(fn_node: ast.AST, fn_name: str) -> bool:
     for node in ast.walk(fn_node):
@@ -89,7 +100,12 @@ def audit_granite_modules(
     max_func_lines: int = MAX_FUNC_LINES_DEFAULT,
 ) -> Dict[str, object]:
     root = Path(root_dir).resolve()
-    targets = list(rel_paths)[:MAX_AUDITED_FILES]
+    targets = list(rel_paths)
+    if tuple(rel_paths) == GRANITE_AUDITED_FILES:
+        for opt_rel in OPTIONAL_CARTRIDGE_AUDIT_FILES:
+            if (root / opt_rel).is_file():
+                targets.append(opt_rel)
+    targets = targets[:MAX_AUDITED_FILES]
     all_issues: List[str] = []
     checked = 0
     for rel in targets:

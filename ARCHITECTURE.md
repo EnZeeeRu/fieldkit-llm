@@ -1,6 +1,6 @@
-# Architecture — AetherVault Studio (`v11.0.5 — Granite`)
+# Architecture — Fieldkit LLM (`v11.1.0 — Granite`)
 
-AetherVault Studio is organized into **3 Independent Forkable Core Pillars** (**🔵 ArVOS** backend · **🟠 Windshield** frontend/themes/mods · **🟢 SpecPulse** hardware telemetry & **PC Ward** safeguard) plus **5 Optional Plug-In Cartridges** (**🎭 `PersonaCore`** · **📂 `CrateShelf`** · **🌍 `World Eye`** · **🎨 `MediaKiln`** · **🔌 `BridgeRack`**), built on a **5-color signal architecture** governed by NASA/JPL **Power-of-10** safety checks (`avs/power10_guard.py`) so humans, fork maintainers, and compact 4B–14B local coder models can reason about and extend every layer without friction:
+Fieldkit LLM is organized into **3 Independent Forkable Core Pillars** (**🔵 FieldOS** backend · **🟠 Windshield** frontend/themes/mods · **🟢 SpecPulse** hardware telemetry & **PC Ward** safeguard) plus **5 Optional Plug-In Cartridges** (**🎭 `PersonaCore`** · **📂 `CrateShelf`** · **🌍 `World Eye`** · **🎨 `MediaKiln`** · **🔌 `BridgeRack`**), built on a **5-color signal architecture** governed by NASA/JPL **Power-of-10** safety checks (`avs/power10_guard.py`) so humans, fork maintainers, and compact 4B–14B local coder models can reason about and extend every layer without friction:
 
 ```text
 +-----------------------------------------------------------------------+
@@ -8,14 +8,14 @@ AetherVault Studio is organized into **3 Independent Forkable Core Pillars** (**
 |    Sleeper-Build Minimal UI · 2000s Encarta Manual · Theme Engine 2.0 |
 |    ui_studio.html · avs/ui/* · custom_ui/<shell>/ (arvos_client.js)   |
 +-----------------------------------------------------------------------+
-                  |  🔌 ArVOS Industrial WMW Socket v1.0.0 (/api/wmw/plug)
+                  |  🔌 FieldOS Industrial WMW Socket v1.0.0 (/api/wmw/plug)
                   v
 +-----------------------------------------------------------------------+
-| 🔵 ArVOS v1.1.0 (Agent OS Kernel & Policy Stage)                      |
+| 🔵 FieldOS v1.1.0 (Agent OS Kernel & Policy Stage)                      |
 |    avs/kernel.py · avs/policy.py · avs/toolbox.py · avs/workbench.py  |
 |    avs/model_gallery.py · avs/model_polish.py · 45/45 3-Way Parity    |
 +-----------------------------------------------------------------------+
-                  |  13 Modular FastAPI Routers (312 Routes · 0 Cycles)
+                  |  16 Modular FastAPI Routers (354 Routes · 0 Cycles)
                   v
 +-----------------------------------+-----------------------------------+
 | 🟢 SPECPULSE v2.0.0 (Standalone)  | 🟢 WORLD EYE v2.0.0 (Standalone)  |
@@ -26,7 +26,7 @@ AetherVault Studio is organized into **3 Independent Forkable Core Pillars** (**
                   |  Mounted on Portable Host + 🔴 Strongbox / Power-of-10
                   v
 +-----------------------------------------------------------------------+
-| 🟣 AVS RUNTIME v11.0.5 GRANITE (Portable Engine Board & MYOF Factory) |
+| 🟣 AVS RUNTIME v11.1.0 GRANITE (Portable Engine Board & MYOF Factory) |
 |    Launch.bat · Launch.sh · manager.py · assistant_server.py          |
 |    avs/project_meta.py · avs/wmw_socket.py · avs/power10_guard.py     |
 |    MYOF/ (Hello-WMW · Fork Wizard · Fork Dyno · Sample Bootstrapper)  |
@@ -39,10 +39,10 @@ AetherVault Studio is organized into **3 Independent Forkable Core Pillars** (**
 
 | Signal | Module | Responsibility |
 | :---: | :--- | :--- |
-| 🟣 | `avs/project_meta.py` | **1-File Fork Identity & 6 Independent Versions:** `AVS_RUNTIME_VERSION (11.0.5 Granite)`, `ARVOS_VERSION (1.1.0)`, `WINDSHIELD_VERSION (1.0.0)`, `SPECPULSE_VERSION (2.0.0)`, `WORLD_EYE_VERSION (2.0.0)`, `WMW_SOCKET_VERSION (1.0.0)`. |
-| 🟣 | `avs/wmw_socket.py` | **ArVOS Industrial WMW Socket (`v1.0.0`):** Standardized `GET /api/wmw/plug` capability, endpoint, NDJSON stream, CSS Theme Token & GitHub fork contract shared identically by Full AVS and MYOF Mini-Runtime. |
+| 🟣 | `avs/project_meta.py` | **1-File Fork Identity & 6 Independent Versions:** `AVS_RUNTIME_VERSION (11.1.0 Granite)`, `ARVOS_VERSION (1.1.0)`, `WINDSHIELD_VERSION (1.0.0)`, `SPECPULSE_VERSION (2.0.0)`, `WORLD_EYE_VERSION (2.0.0)`, `WMW_SOCKET_VERSION (1.0.0)`. |
+| 🟣 | `avs/wmw_socket.py` | **FieldOS Industrial WMW Socket (`v1.0.0`):** Standardized `GET /api/wmw/plug` capability, endpoint, NDJSON stream, CSS Theme Token & GitHub fork contract shared identically by Full AVS and MYOF Mini-Runtime. |
 | 🔴 | `avs/power10_guard.py` | **NASA/JPL Power-of-10 Static Safety Auditor:** Enforces zero direct recursion, fixed loop bounds, concise functions, zero `eval`/`exec`/`shell=True`, and zero bare `except:` across all new/modular Granite files. |
-| 🔵 | `avs/kernel.py` & `avs/workbench.py` | **ArVOS Kernel (`v1.1.0`) & 3-Way Parity:** ~250-token KV-safe Dashboard, 7 shallow branches (`45/45` parity across `_LiveInProcessVault`, subprocess `vault.py` shim, and MYOF), progressive `toolbox.help()`, and `toolbox.help('bopit')`. |
+| 🔵 | `avs/kernel.py` & `avs/workbench.py` | **FieldOS Kernel (`v1.1.0`) & 3-Way Parity:** ~250-token KV-safe Dashboard, 7 shallow branches (`45/45` parity across `_LiveInProcessVault`, subprocess `vault.py` shim, and MYOF), progressive `toolbox.help()`, and `toolbox.help('bopit')`. |
 | 🔴 | `avs/policy.py` & `avs/strongbox.py` | **Deterministic Policy Engine & AES-256-GCM Strongbox:** Path jail, SSRF/CSRF guards, $S_1 \circ S_2$ taint tracker, pure-Python ISO/IEC 18004 QR 2FA, and pre-login `/api/wmw/plug` open access. |
 | 🔵 | `avs/model_gallery.py` & `avs/model_polish.py` | **Hugging Face Everything Box:** `27` curated LLMs across `6` open-source ecosystems + live HF search + single-file `.safetensors`/LoRA Image Gen + `7` local Music/Audio engines. |
 | 🟢 | `avs/hardware_monitor.py`, `avs/vram_guard.py` & `avs/specpulse_ui.py` | **SpecPulse (`v2.0.0` + PC Ward):** The ultimate PC safeguard & hardware monitor — living SVG telemetry, Vulkan diagnostics, and **PC Ward** (`GET/POST /api/specpulse/ward`, `check_pc_ward()`) hard-blocking OOM freezes, split-GGUF traps, `mmproj` overflows, and 0-byte disks; runnable 100% standalone (`python -m avs.specpulse_ui`). |
@@ -56,5 +56,5 @@ AetherVault Studio is organized into **3 Independent Forkable Core Pillars** (**
 ## 2. Contract & Verification Gates
 
 - **RPC Contracts:** `avs/schemas/rpc_contracts.json` — single source of truth for **82** `/workbench/rpc` methods, **22** error codes, and **120** built-in tools.
-- **Permanent Backend Wiring & Power-of-10 Gate:** `tests/test_backend_wiring.py` (auto-run inside `tests/smoke.py`) guarantees **0** import cycles across all `74` `avs/` modules, **0** unguarded 3rd-party imports, **0** duplicate routes across `308` endpoints, **100%** `ctx` wiring across `13` routers, **45/45** 3-way ArVOS parity, **100%** `manager.py` ↔ `avs/updater.py` OTA allowlist parity, **0** `MYOF/avs/*` drift, and **9/9** Power-of-10 static compliance.
+- **Permanent Backend Wiring & Power-of-10 Gate:** `tests/test_backend_wiring.py` (auto-run inside `tests/smoke.py`) guarantees **0** import cycles across all `74` `avs/` modules, **0** unguarded 3rd-party imports, **0** duplicate routes across `308` endpoints, **100%** `ctx` wiring across `13` routers, **45/45** 3-way FieldOS parity, **100%** `manager.py` ↔ `avs/updater.py` OTA allowlist parity, **0** `MYOF/avs/*` drift, and **9/9** Power-of-10 static compliance.
 - **Dotfile-Free Manifest:** `manifest.json` tracks SHA-256 checksums for every managed runtime file (`0` hidden dotfiles, `MYOF/*` excluded) plus independent `modules` versions.

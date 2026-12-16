@@ -1,0 +1,6 @@
+# General photographic & cinematic composition vocabulary (drop any .txt or .csv in tag_lists/)
+cinematic lighting, dramatic shadows, golden hour, volumetric fog, rim lighting, neon reflections
+35mm lens, shallow depth of field, bokeh, wide angle shot, low angle view, close-up portrait
+ultra detailed, crisp focus, film grain, moody atmosphere, rainy street, overcast sky
+cyberpunk cityscape, retro 80s aesthetic, dark studio backdrop, warm tungsten light, cool cyan glow
+dynamic pose, candid expression, detailed fabric texture, weathered metal, glossy wet surfaces

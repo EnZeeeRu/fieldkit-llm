@@ -1,10 +1,10 @@
-# Security Policy & Threat Model — AetherVault Studio (AVS) / ArVOS
+# Security Policy & Threat Model — Fieldkit LLM (AVS) / FieldOS
 
-AetherVault Studio (`v10.0.0 — Ether`) is a local-first, portable AI workstation distributed under the **MIT License ("AS IS")**. Security boundaries are enforced deterministically in Python at the execution edge rather than relying solely on LLM prompt instructions.
+Fieldkit LLM (`v10.0.0 — Ether`) is a local-first, portable AI workstation distributed under the **MIT License ("AS IS")**. Security boundaries are enforced deterministically in Python at the execution edge rather than relying solely on LLM prompt instructions.
 
 ---
 
-## 1. What ArVOS Protects Against
+## 1. What FieldOS Protects Against
 
 | Boundary | Module | Enforcement Mechanism |
 | :--- | :--- | :--- |

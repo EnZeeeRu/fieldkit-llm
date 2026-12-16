@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Custom WMW — ArVOS Starter Shell</title>
+  <title>Custom WMW — FieldOS Starter Shell</title>
   <style>
     :root { --bg:#0b0f19; --panel:#131a2a; --accent:#38bdf8; --text:#e2e8f0; --muted:#94a3b8; --border:rgba(148,163,184,0.18); }
     * { box-sizing:border-box; }
@@ -23,7 +23,7 @@
 <body>
   <header>
     <div style="display:flex;align-items:center;gap:10px;">
-      <strong>ArVOS Custom WMW Starter</strong>
+      <strong>FieldOS Custom WMW Starter</strong>
       <span id="wmw-cap-pill" class="pill">Connecting...</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
@@ -33,7 +33,7 @@
   </header>
   <main id="wmw-chat"></main>
   <footer>
-    <input id="wmw-input" style="flex:1;" placeholder="Message ArVOS..." onkeydown="if(event.key==='Enter') sendWmwMsg()">
+    <input id="wmw-input" style="flex:1;" placeholder="Message FieldOS..." onkeydown="if(event.key==='Enter') sendWmwMsg()">
     <button onclick="sendWmwMsg()">Send</button>
   </footer>
   <script src="/custom_ui/_template_wmw/arvos_client.js"></script>
@@ -53,7 +53,7 @@
     async function bootWmw() {
       try {
         const cap = await arvos.capabilities();
-        document.getElementById("wmw-cap-pill").textContent = (cap.os_name || "ArVOS") + " v" + (cap.version || "10.0.0") + " · " + (cap.policy_profile || "balanced");
+        document.getElementById("wmw-cap-pill").textContent = (cap.os_name || "FieldOS") + " v" + (cap.version || "10.0.0") + " · " + (cap.policy_profile || "balanced");
         const pr = await arvos.listPresets();
         const sel = document.getElementById("wmw-preset-sel");
         sel.innerHTML = (pr.presets || []).map(function (p) {

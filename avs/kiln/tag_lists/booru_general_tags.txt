@@ -1,0 +1,7 @@
+# Generic booru-style composition, lighting, angle & clothing tags (starter pack)
+masterpiece, best quality, highres, detailed background, intricate details, clean lineart, cel shading, painterly
+solo, duo, group, full body, upper body, portrait, cowboy shot, from behind, from side, from above, from below
+looking at viewer, looking away, smile, grin, serious, confident, dynamic angle, action pose, standing, sitting
+jacket, hoodie, leather jacket, denim, scarf, boots, gloves, headphones, glasses, backpack, casual wear
+night, sunset, twilight, starry sky, rain, snow, indoors, bedroom, neon lights, cityscape, forest, alley, rooftop
+backlighting, dramatic lighting, lens flare, depth of field, atmospheric perspective, vibrant colors, moody palette

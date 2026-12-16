@@ -50,9 +50,9 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from avs import contracts
 
-PRODUCT_NAME = "AetherVault Studio (AVS)"
-OS_NAME = "ArVOS"
-OS_FULL_NAME = "ArVOS (AetherVault OS)"
+PRODUCT_NAME = "Fieldkit LLM"
+OS_NAME = "FieldOS"
+OS_FULL_NAME = "FieldOS (Fieldkit OS)"
 UI_NAME = "Windshield"
 UI_FULL_NAME = "Windshield (WMW Visualizer — Where's My Windshield)"
 OS_VERSION = "1.1.0"
@@ -668,7 +668,7 @@ def run_self_test() -> str:
     h_root = format_progressive_help()
     h_files = format_progressive_help("files")
     h_typo = format_progressive_help("filse")
-    assert "ArVOS TOOLBOX" in h_root and "toolbox.cloud" in h_root
+    assert f"{OS_NAME} TOOLBOX" in h_root and "toolbox.cloud" in h_root
     assert "toolbox.files.read(path)" in h_files
     assert "Did you mean: files" in h_typo
 

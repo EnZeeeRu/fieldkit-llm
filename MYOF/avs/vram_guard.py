@@ -14,6 +14,7 @@ Hard Failsafes:
 from __future__ import annotations
 
 import re
+import struct
 import shutil
 import threading
 import time
@@ -587,6 +588,152 @@ def preflight_vram_kv_advisor(
     }
 
 
+
+# =====================================================================
+# PURE-PYTHON GGUF v2/v3 HEADER & MoE EXPERT OFFLOAD ADVISOR (AVS-1110-08)
+# =====================================================================
+GGUF_MAGIC = b"GGUF"
+_GGUF_SCALAR_SIZES: Dict[int, int] = {
+    0: 1, 1: 1, 2: 2, 3: 2, 4: 4, 5: 4, 6: 4, 7: 1, 10: 8, 11: 8, 12: 8,
+}
+
+
+def _gguf_read_str(fh: Any, max_len: int = 256) -> str:
+    raw_len = fh.read(8)
+    if len(raw_len) < 8:
+        raise EOFError("Truncated GGUF string length")
+    n = struct.unpack("<Q", raw_len)[0]
+    if n > 4 * 1024 * 1024:
+        raise ValueError(f"GGUF string length exceeds safety bound: {n}")
+    if n <= max_len:
+        data = fh.read(n)
+        return data.decode("utf-8", errors="replace")
+    head = fh.read(max_len)
+    fh.seek(n - max_len, 1)
+    return head.decode("utf-8", errors="replace")
+
+
+def _gguf_read_or_skip_val(fh: Any, vtype: int, keep: bool) -> Any:
+    if vtype == 8:
+        return _gguf_read_str(fh) if keep else (_gguf_read_str(fh, max_len=0), None)[1]
+    if vtype == 9:
+        hdr = fh.read(12)
+        if len(hdr) < 12:
+            raise EOFError("Truncated GGUF array header")
+        elem_t, count = struct.unpack("<IQ", hdr)
+        if count > 2_000_000:
+            raise ValueError("GGUF array count exceeds safety bound")
+        if elem_t in _GGUF_SCALAR_SIZES:
+            fh.seek(_GGUF_SCALAR_SIZES[elem_t] * count, 1)
+            return None
+        if elem_t == 8:
+            for _ in range(min(count, 2_000_000)):
+                _gguf_read_str(fh, max_len=0)
+            return None
+        raise ValueError(f"Unsupported nested GGUF array element type: {elem_t}")
+    sz = _GGUF_SCALAR_SIZES.get(vtype)
+    if sz is None:
+        raise ValueError(f"Unknown GGUF value type: {vtype}")
+    raw = fh.read(sz)
+    if len(raw) < sz:
+        raise EOFError("Truncated GGUF scalar value")
+    if not keep:
+        return None
+    fmt_map = {0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i", 6: "<f", 7: "<?", 10: "<Q", 11: "<q", 12: "<d"}
+    return struct.unpack(fmt_map[vtype], raw)[0]
+
+
+def parse_gguf_header_metadata(gguf_path: Path, max_kv: int = 512) -> Dict[str, Any]:
+    """Reads GGUF v2/v3 header & architecture/MoE KV pairs using 100% Python stdlib."""
+    p = Path(gguf_path)
+    if not p.is_file():
+        return {"ok": False, "error": f"GGUF file not found: {p.name}"}
+    want_suffixes = (
+        "general.architecture", "general.name", ".block_count",
+        ".expert_count", ".expert_used_count", ".embedding_length",
+        ".context_length", ".attention.head_count", ".attention.head_count_kv",
+    )
+    meta: Dict[str, Any] = {}
+    try:
+        with p.open("rb") as fh:
+            if fh.read(4) != GGUF_MAGIC:
+                return {"ok": False, "error": "Not a valid GGUF binary header."}
+            ver = struct.unpack("<I", fh.read(4))[0]
+            if ver not in (2, 3):
+                return {"ok": False, "error": f"Unsupported GGUF version: {ver}"}
+            tensor_cnt, kv_cnt = struct.unpack("<QQ", fh.read(16))
+            for _ in range(min(kv_cnt, max_kv)):
+                key = _gguf_read_str(fh, max_len=160)
+                vt_b = fh.read(4)
+                if len(vt_b) < 4:
+                    break
+                vtype = struct.unpack("<I", vt_b)[0]
+                keep = any(key == s or key.endswith(s) for s in want_suffixes)
+                val = _gguf_read_or_skip_val(fh, vtype, keep=keep)
+                if keep and val is not None:
+                    meta[key] = val
+    except Exception as exc:
+        return {"ok": False, "error": f"GGUF header parse error: {exc}"}
+    arch = str(meta.get("general.architecture") or "unknown").strip()
+    return {
+        "ok": True,
+        "gguf_version": ver,
+        "tensor_count": int(tensor_cnt),
+        "kv_count": int(kv_cnt),
+        "architecture": arch,
+        "model_name": str(meta.get("general.name") or p.name),
+        "block_count": int(meta.get(f"{arch}.block_count") or 0),
+        "expert_count": int(meta.get(f"{arch}.expert_count") or 0),
+        "expert_used_count": int(meta.get(f"{arch}.expert_used_count") or 0),
+        "embedding_length": int(meta.get(f"{arch}.embedding_length") or 0),
+        "context_length": int(meta.get(f"{arch}.context_length") or 0),
+        "meta": meta,
+    }
+
+
+def inspect_gguf_moe_profile(
+    gguf_path: Path,
+    *,
+    free_vram_gb: Optional[float] = None,
+) -> Dict[str, Any]:
+    """Classifies Core Tensors (VRAM-pinned) vs Sparse Experts (RAM-offloadable) for MoE GGUFs."""
+    hdr = parse_gguf_header_metadata(gguf_path)
+    if not hdr.get("ok"):
+        return hdr
+    total_gb = round(get_gguf_total_size_gb(Path(gguf_path)), 2)
+    n_exp = int(hdr.get("expert_count") or 0)
+    n_used = int(hdr.get("expert_used_count") or 0)
+    is_moe = n_exp > 1
+    core_ratio = 0.24 if is_moe else 1.0
+    core_vram_gb = round(total_gb * core_ratio, 2)
+    sparse_ram_gb = round(max(0.0, total_gb - core_vram_gb), 2)
+    vram_avail = float(free_vram_gb) if free_vram_gb is not None else 0.0
+    should_offload_experts = bool(is_moe and (vram_avail <= 0.0 or total_gb > max(0.5, vram_avail - 0.8)))
+    cli_args: List[str] = []
+    strategy = "dense_standard"
+    if is_moe:
+        if should_offload_experts:
+            strategy = "moe_pin_core_offload_cold_experts"
+            cli_args = ["-ot", r"blk\.[0-9]+\.ffn_(up|down|gate)_exps\.weight=CPU"]
+        else:
+            strategy = "moe_full_vram_fit"
+    return {
+        "ok": True,
+        "file": Path(gguf_path).name,
+        "architecture": hdr["architecture"],
+        "is_moe": is_moe,
+        "expert_count": n_exp,
+        "expert_used_count": n_used,
+        "block_count": hdr["block_count"],
+        "total_size_gb": total_gb,
+        "core_tensors_vram_gb": core_vram_gb,
+        "sparse_experts_ram_gb": sparse_ram_gb,
+        "strategy": strategy,
+        "offload_experts_to_cpu": should_offload_experts,
+        "llama_cpp_args": cli_args,
+    }
+
+
 def run_self_test() -> str:
     g = preflight_vram_kv_advisor(model_name="gemma-4-E4B.gguf", model_size_gb=4.9, n_ctx=4096, kv_quant="q8_0", total_vram_gb=8.0, used_vram_mb=700, free_ram_gb=16.0)
     assert g["ok"] and g["status"] == "green", g
@@ -596,4 +743,25 @@ def run_self_test() -> str:
     assert ward_ok["allowed"] is True and ward_ok["blocked"] is False
     r = preflight_vram_kv_advisor(model_name="huge-27B.gguf", model_size_gb=16.0, n_ctx=16384, kv_quant="fp16", total_vram_gb=8.0, used_vram_mb=900, free_ram_gb=16.0)
     assert r["ok"] and r["status"] == "red" and len(r["recommendations"]) >= 1, r
+    import tempfile as _tf_vg
+    with _tf_vg.TemporaryDirectory(prefix="vg_moe_") as _td:
+        mp = Path(_td) / "demo_moe.gguf"
+        kvs = [
+            ("general.architecture", 8, "qwen3moe"),
+            ("qwen3moe.block_count", 4, 32),
+            ("qwen3moe.expert_count", 4, 64),
+            ("qwen3moe.expert_used_count", 4, 8),
+        ]
+        buf = bytearray(b"GGUF" + struct.pack("<IQQ", 3, 128, len(kvs)))
+        for k, vt, val in kvs:
+            kb = k.encode("utf-8")
+            buf.extend(struct.pack("<Q", len(kb)) + kb + struct.pack("<I", vt))
+            if vt == 8:
+                vb = val.encode("utf-8")
+                buf.extend(struct.pack("<Q", len(vb)) + vb)
+            else:
+                buf.extend(struct.pack("<I", val))
+        mp.write_bytes(bytes(buf))
+        prof = inspect_gguf_moe_profile(mp, free_vram_gb=8.0)
+        assert prof["ok"] and prof["is_moe"] is True and prof["expert_count"] == 64 and prof["expert_used_count"] == 8, prof
     return "VRAM_GUARD_SELFTEST_OK"

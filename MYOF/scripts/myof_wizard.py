@@ -94,7 +94,7 @@ def apply_fork_identity(
             "project_name": name,
             "project_short": short.upper()[:10],
             "github_repo": repo_clean,
-            "upstream_runtime_repo": "EnZeeeRu/AetherVault-Studio",
+            "upstream_runtime_repo": "EnZeeeRu/fieldkit-llm",
             "support_email": email.strip(),
             "entry_script": "myof_manager.py",
         }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
@@ -118,18 +118,18 @@ def main(argv: list[str] | None = None) -> int:
     ns = ap.parse_args(argv)
 
     if ns.non_interactive:
-        name = ns.name or "My ArVOS Studio"
+        name = ns.name or "My FieldOS Studio"
         short = ns.short or re.sub(r"[^A-Za-z0-9]", "", name)[:6] or "MYOF"
-        repo = ns.repo or "YourHandle/My-ArVOS-Studio"
+        repo = ns.repo or "YourHandle/My-Fieldkit-Fork"
         shell = ns.shell or "hello_wmw"
         accent = ns.accent or "cyan"
         email = ns.email or "you@example.com"
     else:
         print("\n=== 🛠️ MYOF 60-Second Fork Setup Wizard ===")
-        name = ns.name or (input("1. Studio Name [My ArVOS Studio]: ").strip() or "My ArVOS Studio")
+        name = ns.name or (input("1. Studio Name [My FieldOS Studio]: ").strip() or "My FieldOS Studio")
         default_short = re.sub(r"[^A-Za-z0-9]", "", name)[:6].upper() or "MYOF"
         short = ns.short or (input(f"2. Short Code [{default_short}]: ").strip() or default_short)
-        repo = ns.repo or (input("3. Your GitHub Repo (owner/repo) [YourHandle/My-ArVOS-Studio]: ").strip() or "YourHandle/My-ArVOS-Studio")
+        repo = ns.repo or (input("3. Your GitHub Repo (owner/repo) [YourHandle/My-Fieldkit-Fork]: ").strip() or "YourHandle/My-Fieldkit-Fork")
         shell = ns.shell or (input("4. Custom WMW Shell Folder [hello_wmw]: ").strip() or "hello_wmw")
         accent = ns.accent or (input("5. Accent Color (violet|cyan|emerald|amber|rose|#hex) [cyan]: ").strip() or "cyan")
         email = ns.email or (input("6. Support Email [you@example.com]: ").strip() or "you@example.com")

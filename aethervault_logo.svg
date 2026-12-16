@@ -1,81 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AetherVault Studio Official Logo">
-  <!-- Fang was here. If you're reading this, go drink water, check your VRAM temps, and type /quill F4NG-9X7K-2M8Q-V4UL7-8R3N-P73R0-6Z1W in the Web Terminal to claim your View-Source achievement. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Fieldkit LLM Logo">
   <defs>
-    <radialGradient id="avsBgGrad" cx="50%" cy="44%" r="60%">
-      <stop offset="0%" stop-color="#261c63"/>
-      <stop offset="56%" stop-color="#111322"/>
-      <stop offset="100%" stop-color="#06070d"/>
-    </radialGradient>
-    <linearGradient id="avsRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="50%" stop-color="#8b5cf6"/>
-      <stop offset="100%" stop-color="#ec4899"/>
+    <linearGradient id="fkChassis" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b2230"/>
+      <stop offset="100%" stop-color="#0e1116"/>
     </linearGradient>
-    <linearGradient id="featherBodyGrad" x1="15%" y1="88%" x2="88%" y2="14%">
-      <stop offset="0%" stop-color="#5b21b6"/>
-      <stop offset="44%" stop-color="#8b5cf6"/>
-      <stop offset="80%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#f0f9ff"/>
+    <linearGradient id="fkAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
     </linearGradient>
-    <linearGradient id="caretAGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="55%" stop-color="#e0f2fe"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
-    </linearGradient>
-    <filter id="featherGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="5" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-    <filter id="caretGlow" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
   </defs>
-
-  <!-- Canonical Hexagonal Vault Shield -->
-  <polygon points="256,22 462,139 462,373 256,490 50,373 50,139"
-           fill="url(#avsBgGrad)" stroke="url(#avsRimGrad)" stroke-width="11" stroke-linejoin="round"/>
-  <polygon points="256,44 442,150 442,362 256,468 70,362 70,150"
-           fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-opacity="0.34"/>
-  <circle cx="256" cy="256" r="144" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-opacity="0.35" stroke-dasharray="10 8"/>
-  <circle cx="256" cy="256" r="118" fill="none" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.22"/>
-
-  <!-- 6 Cardinal Vault Lock Bolts -->
-  <circle cx="256" cy="44" r="5.5" fill="#38bdf8"/>
-  <circle cx="442" cy="150" r="5.5" fill="#a78bfa"/>
-  <circle cx="442" cy="362" r="5.5" fill="#ec4899"/>
-  <circle cx="256" cy="468" r="5.5" fill="#ec4899"/>
-  <circle cx="70" cy="362" r="5.5" fill="#a78bfa"/>
-  <circle cx="70" cy="150" r="5.5" fill="#38bdf8"/>
-
-  <!-- Bioluminescent Primary Feather / Quill -->
-  <g filter="url(#featherGlow)">
-    <path d="M 118 408
-             C 134 334, 182 226, 256 150
-             C 314 92, 370 74, 408 72
-             C 400 134, 374 224, 318 298
-             C 272 356, 210 374, 164 366
-             L 182 340
-             L 150 346
-             C 136 366, 124 388, 118 408 Z"
-          fill="url(#featherBodyGrad)" stroke="#e0f2fe" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M 102 428 L 396 90" stroke="#f8fafc" stroke-width="6.5" stroke-linecap="round"/>
-    <path d="M 228 242 L 194 226 M 266 202 L 236 174 M 304 164 L 284 132 M 254 256 L 286 286 M 294 216 L 324 242"
-          stroke="#e0f2fe" stroke-width="2.4" stroke-linecap="round" opacity="0.65"/>
-  </g>
-
-  <!-- Central Luminous Aether 'A' Apex -->
-  <g filter="url(#caretGlow)">
-    <path d="M 174 348 L 256 164 L 338 348" fill="none" stroke="#06070d" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" opacity="0.82"/>
-    <line x1="202" y1="292" x2="310" y2="292" stroke="#06070d" stroke-width="17" stroke-linecap="round" opacity="0.82"/>
-    <path d="M 174 348 L 256 164 L 338 348" fill="none" stroke="url(#caretAGrad)" stroke-width="13.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="202" y1="292" x2="310" y2="292" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
-    <circle cx="256" cy="164" r="8.5" fill="#ffffff" stroke="#38bdf8" stroke-width="3.2"/>
-  </g>
+  <!-- Rugged Field Case Chassis -->
+  <rect x="14" y="14" width="228" height="228" rx="44" fill="url(#fkChassis)" stroke="#2e394a" stroke-width="6"/>
+  <rect x="28" y="28" width="200" height="200" rx="32" fill="none" stroke="#263041" stroke-width="2" stroke-dasharray="10 6"/>
+  <!-- Top Case Handle & Latches -->
+  <path d="M96 54 V42 C96 36 101 32 108 32 H148 C155 32 160 36 160 42 V54" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+  <rect x="52" y="64" width="152" height="128" rx="18" fill="#11161f" stroke="#475569" stroke-width="5"/>
+  <!-- Case Ribbing & Status LEDs -->
+  <line x1="54" y1="98" x2="202" y2="98" stroke="#2a3342" stroke-width="4"/>
+  <rect x="74" y="88" width="20" height="20" rx="4" fill="#d97706"/>
+  <rect x="162" y="88" width="20" height="20" rx="4" fill="#d97706"/>
+  <circle cx="76" cy="78" r="4.5" fill="#10b981"/>
+  <circle cx="92" cy="78" r="4.5" fill="#fbbf24"/>
+  <!-- Monogram / Modular Core Signal -->
+  <path d="M84 124 H120 M84 124 V168 M84 146 H112" fill="none" stroke="url(#fkAmber)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M138 124 V168 M172 124 L142 146 L172 168" fill="none" stroke="#e2e8f0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Corner Hardware Rivets -->
+  <circle cx="42" cy="42" r="4" fill="#475569"/>
+  <circle cx="214" cy="42" r="4" fill="#475569"/>
+  <circle cx="42" cy="214" r="4" fill="#475569"/>
+  <circle cx="214" cy="214" r="4" fill="#475569"/>
 </svg>

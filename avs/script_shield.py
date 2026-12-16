@@ -725,6 +725,59 @@ def scan_asset_file(
     }
 
 
+def scan_source_text(
+    src: str,
+    filename: str = "script.py",
+    asset_kind: str = "tool",
+    base_dir: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """Zero-write static Aries Script Shield scan on in-memory source text (used by .avspack.zip inspector)."""
+    text = str(src or "")
+    fname = Path(str(filename or "script.py")).name
+    suffix = Path(fname).suffix.lower()
+    kind = str(asset_kind or "tool").strip().lower()
+    if kind == "theme":
+        findings, caps = _scan_rules(text, THEME_HAZARD_RULES, strip_css_comments=(suffix == ".css"))
+    elif kind == "mode":
+        findings, caps = _scan_rules(text, MODE_INJECTION_RULES, strip_css_comments=False)
+    else:
+        if suffix == ".py":
+            findings, caps = _scan_python_ast(text, fname)
+        else:
+            findings, caps = _scan_rules(text, POLYGLOT_RULES, strip_css_comments=False)
+        inst_f, inst_c = _scan_tool_instruction_fields(text)
+        findings.extend(inst_f)
+        caps.update(inst_c)
+
+    raw_bytes = text.encode("utf-8", errors="replace")
+    sha = hashlib.sha256(raw_bytes).hexdigest()
+    if base_dir is not None:
+        hit_reason = (load_threat_db(base_dir).get("hashes") or {}).get(sha)
+        if hit_reason:
+            findings.append({
+                "rule_id": "SHIELD-THREAT-DB",
+                "severity": "CRITICAL",
+                "capability": "malware_hash",
+                "line": 1,
+                "message": f"SHA-256 matches known threat DB ({hit_reason})!",
+            })
+            caps.add("malware_hash")
+
+    risk = "CLEAN"
+    for f in findings:
+        risk = _max_risk(risk, str(f.get("severity") or "CLEAN"))
+    return {
+        "ok": True,
+        "kind": kind,
+        "file": fname,
+        "sha256": sha,
+        "risk_level": risk,
+        "capabilities": sorted(caps),
+        "findings": findings[:30],
+        "finding_count": len(findings),
+    }
+
+
 def scan_script_file(file_path: Path, base_dir: Optional[Path] = None, strongbox: Any = None) -> Dict[str, Any]:
     return scan_asset_file(file_path, asset_kind="tool", base_dir=base_dir, strongbox=strongbox)
 

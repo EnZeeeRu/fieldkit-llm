@@ -31,6 +31,21 @@
     return "<span class='avs-tkt-chip' onclick=\"openSupportTicketDrawer('" + tid + "')\" title='Inspect scrubbed support ticket'>🎫 " + tid + "</span>";
   }
 
+  let _lastNotifiedTicketId = "";
+
+  window.notifyErrorTicketToast = function (ticketId, title, autoCopy) {
+    const tid = String(ticketId || "").trim();
+    if (!tid || (!autoCopy && tid === _lastNotifiedTicketId)) return;
+    _lastNotifiedTicketId = tid;
+    if (autoCopy !== false && navigator.clipboard && document.hasFocus && document.hasFocus()) {
+      navigator.clipboard.writeText(tid).catch(function () {});
+    }
+    if (typeof window.showToast === "function") {
+      const lbl = title ? (" — " + String(title).slice(0, 48)) : "";
+      window.showToast("🎫 " + tid + " copied" + lbl + " (open Diagnostics -> Tickets)");
+    }
+  };
+
   window.AvsErrorTickets = {
     get supportEmail() { return _supportEmail; },
     get relayConfigured() { return _relayConfigured; },

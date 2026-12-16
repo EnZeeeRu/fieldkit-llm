@@ -404,7 +404,7 @@ def main() -> int:
     from avs import workspace_rag as _wr_smk
     assert _wr_smk.run_self_test() == "WORKSPACE_RAG_SELFTEST_OK"
     from avs import kernel as _krn_smk, policy as _pol_smk, legacy_compat as _lc_smk
-    assert _krn_smk.UI_NAME == "Windshield" and _krn_smk.OS_NAME == "ArVOS"
+    assert _krn_smk.UI_NAME == "Windshield" and _krn_smk.OS_NAME == "FieldOS"
     assert _krn_smk.run_self_test() == "KERNEL_SELFTEST_OK"
     assert _pol_smk.run_self_test() == "POLICY_SELFTEST_OK"
     assert _lc_smk.run_self_test() == "LEGACY_COMPAT_SELFTEST_OK"
@@ -424,7 +424,8 @@ def main() -> int:
     assert _wf_smk.run_self_test() == "WORLD_FEEDS_SELFTEST_OK"
     assert (ROOT / "avs" / "routers" / "world_routes.py").is_file(), "Missing avs/routers/world_routes.py!"
     assert (ROOT / "avs" / "routers" / "specpulse_routes.py").is_file(), "Missing avs/routers/specpulse_routes.py!"
-    assert 'APP_VERSION = "11.0.5"' in _srv_src_chk and 'APP_CODENAME = "Granite"' in _srv_src_chk
+    from avs import project_meta as _pm_smk
+    assert f'APP_VERSION = "{_pm_smk.AVS_RUNTIME_VERSION}"' in _srv_src_chk and f'APP_CODENAME = "{_pm_smk.AVS_RUNTIME_CODENAME}"' in _srv_src_chk
     assert "stock_vault/file_hosts.db" in _srv_src_chk and "low_t == \"/world\"" in _srv_src_chk
     assert "HauhauCS/Gemma-4-E4B-Uncensored" in (ROOT / "avs" / "model_gallery.py").read_text(encoding="utf-8") and "MODEL_BAG = avs_model_gallery.CURATED_LLM_MODELS" in _srv_src_chk
     for _wmw_f in ("custom_ui/README.md", "custom_ui/_template_wmw/index.html", "custom_ui/_template_wmw/wmw.json", "custom_ui/_template_wmw/arvos_client.js"):
@@ -433,7 +434,8 @@ def main() -> int:
     for _doc_f in ("MYOF_MANUAL.md", "SECURITY.md", "ARCHITECTURE.md", "AGENTS.md", "DEVELOPER_GUIDE.md", "AOCC.md"):
         assert (ROOT / _doc_f).is_file(), f"Missing MIT dev/hygiene file: {_doc_f}"
     assert "Deprecated Compatibility Door" in (ROOT / "AOCC.md").read_text(encoding="utf-8")
-    assert "v10.0 ETHER" in (ROOT / "release_emblem.svg").read_text(encoding="utf-8")
+    _emblem_txt = (ROOT / "release_emblem.svg").read_text(encoding="utf-8")
+    assert "Fieldkit LLM Core Emblem" in _emblem_txt and "<text" not in _emblem_txt, "release_emblem.svg must be valid timeless core emblem"
     assert "Source-Owner Credits" in (ROOT / "README.md").read_text(encoding="utf-8")
     assert "about-source-credits-card" in (ROOT / "ui_studio.html").read_text(encoding="utf-8")
     for _v1011_f in ("avs/ui/v10_ux.js", "avs/ui/v10_hf_gallery.js", "avs/model_gallery.py", "avs/themes/vaporwave.css", "avs/themes/frutiger_aero.css"):
@@ -446,8 +448,25 @@ def main() -> int:
     assert not _bad_u and not _bad_m, f"Manifest files rejected by OTA allowlist! updater={_bad_u}, manager={_bad_m}"
     _dot_in_man = [f for f in _man_ota_chk if f.startswith(".") or "/." in f]
     assert not _dot_in_man, f"Hidden repo dotfiles should not be tracked in manifest.json: {_dot_in_man}"
+    assert (ROOT / "avs" / "schemas" / "openapi_contract.json").is_file(), "Missing avs/schemas/openapi_contract.json!"
+    assert (ROOT / "scripts" / "release_check.py").is_file() and (ROOT / "DEVCHAT.md").is_file() and (ROOT / "FIELDKIT_LLM_MANIFESTO.md").is_file() and (ROOT / "WHY_WE_REBRANDED.md").is_file() and (ROOT / "avs" / "themes" / "fieldkit_slate.json").is_file(), "Missing Phase 4 release_check.py or DEVCHAT.md!"
+    if (ROOT / "MYOF" / "avs").is_dir():
+        for _myof_shared in ("avs/power10_guard.py", "avs/model_gallery.py", "avs/wmw_socket.py", "avs/routers/__init__.py"):
+            assert (ROOT / _myof_shared).read_bytes() == (ROOT / "MYOF" / _myof_shared).read_bytes(), f"MYOF parity drift in {_myof_shared}!"
 
     assert rack_ops.is_aries_privileged_mutation("/api/workspaces/create", "POST") and rack_ops.is_aries_privileged_mutation("/api/presets/save", "POST")
+    assert rack_ops.is_aries_privileged_mutation("/api/kiln/generate", "POST") and rack_ops.is_aries_privileged_mutation("/api/bundle/install", "POST")
+    assert not rack_ops.is_aries_privileged_mutation("/api/kiln/status", "GET") and not rack_ops.is_aries_privileged_mutation("/api/bundle/character_card", "GET")
+    from avs import unified_bundle as _ub_smk
+    assert _ub_smk.run_self_test() == "UNIFIED_BUNDLE_SELFTEST_OK"
+    from avs import file_undo as _fu_smk
+    assert _fu_smk.run_self_test() == "FILE_UNDO_SELFTEST_OK"
+    from avs import inference_boost as _ib_smk, llama_sidecar as _ls_smk
+    assert _ib_smk.run_self_test() == "INFERENCE_BOOST_SELFTEST_OK"
+    assert _ls_smk.run_self_test() == "LLAMA_SIDECAR_SELFTEST_OK"
+    assert (ROOT / "avs" / "ui" / "settings_core.js").is_file() and (ROOT / "avs" / "ui" / "responsive.css").is_file()
+    assert (ROOT / "scripts" / "myof_init.py").is_file() and (ROOT / "avs" / "schemas" / "tools.json").is_file()
+    assert (ROOT / "avs" / "ui" / "artifacts.js").is_file(), "Missing avs/ui/artifacts.js!"
     assert "API_VAULT_PATH.write_text(" not in _srv_src_chk and "CONFIG_PATH.write_text(" not in _srv_src_chk, "Non-atomic vault/config write detected!"
     assert "if token != expected:" not in _srv_src_chk and "if tok_hdr != avs_security.BOOT_SESSION_TOKEN:" not in _srv_src_chk, "Non-constant-time token check detected!"
     from avs import mcp_bridge as _mcp_smk

@@ -413,6 +413,90 @@
       const isExp = Boolean(statusData.experimental_custom) || String(statusData.policy_profile || "") === "custom_experimental";
       expBtn.style.display = isExp ? "inline-flex" : "none";
     }
+    const lastIss = statusData.last_issue || (statusData.last_debug && statusData.last_debug.last_issue);
+    if (lastIss && lastIss.ticket_id && typeof window.notifyErrorTicketToast === "function") {
+      window.notifyErrorTicketToast(lastIss.ticket_id, lastIss.title || lastIss.code || "", false);
+    }
+    window.updateTopbarVramFitBadge(statusData);
+  };
+
+  window.updateTopbarVramFitBadge = function (statusData) {
+    const badge = byId("hud-vram-fit-badge");
+    if (!badge) return;
+    const hw = (statusData && (statusData.hardware || statusData.vram_status)) || {};
+    const vFree = Number(hw.vram_free_gb ?? hw.gpu_vram_free_gb ?? -1);
+    const vTot = Number(hw.vram_total_gb ?? hw.gpu_vram_total_gb ?? -1);
+    const ramFree = Number(hw.ram_free_gb ?? -1);
+    if (vTot > 0 && vFree >= 0) {
+      const pctFree = vFree / vTot;
+      if (pctFree >= 0.30) {
+        badge.className = "topbar-chip avs-vram-green";
+        badge.textContent = "🟢 VRAM " + vFree.toFixed(1) + "G";
+        badge.title = "Model fits comfortably in dedicated GPU VRAM (" + vFree.toFixed(1) + " / " + vTot.toFixed(1) + " GB free)";
+      } else if (pctFree >= 0.12) {
+        badge.className = "topbar-chip avs-vram-yellow";
+        badge.textContent = "🟡 VRAM " + vFree.toFixed(1) + "G";
+        badge.title = "Tight VRAM headroom — partial RAM spill possible (" + vFree.toFixed(1) + " / " + vTot.toFixed(1) + " GB free)";
+      } else {
+        badge.className = "topbar-chip avs-vram-red";
+        badge.textContent = "🔴 VRAM " + vFree.toFixed(1) + "G";
+        badge.title = "VRAM nearly full — unload LLM or reduce context/layers (" + vFree.toFixed(1) + " / " + vTot.toFixed(1) + " GB free)";
+      }
+      badge.style.display = "inline-flex";
+    } else if (ramFree > 0) {
+      badge.className = ramFree >= 4 ? "topbar-chip avs-vram-green" : "topbar-chip avs-vram-yellow";
+      badge.textContent = (ramFree >= 4 ? "🟢" : "🟡") + " RAM " + ramFree.toFixed(1) + "G";
+      badge.style.display = "inline-flex";
+    }
+  };
+
+  window.refreshCartridgeAndHealthDashboardUI = async function () {
+    const strip = byId("avs-cartridge-status-strip");
+    const healthBox = byId("avs-unified-health-summary");
+    if (!strip && !healthBox) return;
+    try {
+      const [rPlug, rErr, rSp] = await Promise.all([
+        fetch("/api/wmw/plug", { cache: "no-store" }),
+        fetch("/api/errors/recent?limit=20", { cache: "no-store" }),
+        fetch("/api/specpulse/telemetry", { cache: "no-store" }).catch(function () { return null; }),
+      ]);
+      const plug = await rPlug.json().catch(function () { return {}; });
+      const errD = await rErr.json().catch(function () { return {}; });
+      const spD = rSp ? await rSp.json().catch(function () { return {}; }) : {};
+      const carts = (plug && plug.cartridges) || {};
+      if (strip) {
+        const order = ["persona_core", "crate_shelf", "world_eye", "media_kiln", "bridge_rack"];
+        strip.innerHTML = order.map(function (cid) {
+          const c = carts[cid] || { name: cid, icon: "🧩", enabled: false, role: "Cartridge not reported" };
+          const on = Boolean(c.enabled);
+          const pillCls = on ? "avs-pill-green" : "avs-pill-amber";
+          const stTxt = on ? "ON" : (c.missing ? "MISSING" : "OFF");
+          const reason = on ? (c.role || "Active") : (c.reason || "Disabled via CARTRIDGES['" + cid + "'] or stripped");
+          return "<div class='avs-cart-chip' title='" + escHtml(reason) + "'>"
+            + "<div style='display:flex;justify-content:space-between;align-items:center;gap:6px;'>"
+            + "<strong style='font-size:0.75rem;color:#f1f5f9;'>" + escHtml((c.icon || "🧩") + " " + (c.name || cid)) + "</strong>"
+            + "<span class='" + pillCls + "' style='font-size:0.64rem;'>" + stTxt + "</span></div>"
+            + "<div style='font-size:0.67rem;color:#94a3b8;margin-top:2px;'>" + escHtml(reason) + "</div></div>";
+        }).join("");
+      }
+      if (healthBox) {
+        const timers = window.AvsVisibilityPoller ? window.AvsVisibilityPoller.list() : [];
+        const errCnt = (errD.error_history || []).length;
+        const swCnt = (errD.swallowed_recent || []).length;
+        const ramPct = (spD && spD.ram && spD.ram.percent != null) ? (spD.ram.percent + "%") : "--";
+        const vramTxt = (spD && spD.gpu && spD.gpu.vram_used_gb != null && spD.gpu.vram_total_gb)
+          ? (Number(spD.gpu.vram_used_gb).toFixed(1) + " / " + Number(spD.gpu.vram_total_gb).toFixed(1) + " GB")
+          : "CPU/N/A";
+        healthBox.innerHTML =
+          "<div class='avs-health-grid'>"
+          + "<div class='avs-health-stat'><span>⏱️ Active Pollers</span><strong>" + timers.length + " (" + escHtml(timers.join(", ") || "idle") + ")</strong></div>"
+          + "<div class='avs-health-stat'><span>🎫 Error Tickets (Last 20)</span><strong>" + errCnt + " errors · " + swCnt + " handled</strong></div>"
+          + "<div class='avs-health-stat'><span>🧠 RAM / GPU VRAM</span><strong>RAM " + escHtml(ramPct) + " · VRAM " + escHtml(vramTxt) + "</strong></div>"
+          + "</div>";
+      }
+    } catch (e) {
+      if (strip) strip.innerHTML = "<div style='color:#fca5a5;font-size:0.74rem;'>⚠️ Could not probe cartridges: " + escHtml(e) + "</div>";
+    }
   };
 
   window.applyRecommendedVramPlanUI = async function () {

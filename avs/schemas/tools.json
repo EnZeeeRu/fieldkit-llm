@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AetherVault ArVOS Tool Call Payload",
+  "type": "object",
+  "required": [
+    "action",
+    "args"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[a-zA-Z0-9_.:-]+$"
+    },
+    "args": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

@@ -40,6 +40,7 @@ def build_router(ctx: Dict[str, Any]) -> Any:
             "last_issue": avs_error_hub.scrub_payload((state.get("last_debug") or {}).get("last_issue")),
             "error_history": avs_error_hub.scrub_payload(list(state.get("error_history") or [])[:lim]),
             "log_tail": log_tail,
+            "swallowed_recent": avs_error_hub.get_recent_swallowed(20),
         }
 
     @router.get("/api/errors/ticket/{ticket_id}")

@@ -59,7 +59,10 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import quote
 
-import requests
+try:
+    import requests
+except ImportError:
+    requests = None
 try:
     import pymupdf as fitz  # Modern PyMuPDF API (no deprecation warning)
 except ImportError:
@@ -145,7 +148,7 @@ except ImportError:
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "11.0.5"
+APP_VERSION = "11.1.0"
 APP_CODENAME = "Granite"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from avs import platform_bridge as avs_platform
@@ -175,6 +178,10 @@ from avs import tool_sdk as avs_tool_sdk
 from avs import theme_kit as avs_theme_kit
 from avs import mode_kit as avs_mode_kit
 from avs import script_shield as avs_script_shield
+try:
+    from avs import media_kiln as avs_media_kiln
+except Exception:
+    avs_media_kiln = None
 from avs import modpack as avs_modpack
 from avs import strongbox as avs_strongbox
 from avs import sandbox_lab as avs_sandbox_lab
@@ -200,6 +207,7 @@ from avs import legacy_compat as avs_legacy_compat
 from avs import file_hosts as avs_file_hosts
 from avs import world_feeds as avs_world_feeds
 from avs import project_meta as avs_project_meta
+from avs import inference_boost as avs_inference_boost, llama_sidecar as avs_llama_sidecar
 WARM_STANDBY_PRELOADER = avs_vram_guard.WarmStandbyPreloader()
 import signal
 RACK_ENV = avs_rack.get_env_overrides()
@@ -318,6 +326,16 @@ def _atomic_write_text(target: Path, text: str, encoding: str = "utf-8", newline
 # =====================================================================
 PREDETERMINED_ERRORS = avs_rpc_contracts.get_predetermined_errors()
 
+SAFE_MODE = str(os.environ.get("AVS_SAFE_MODE", "")).strip().lower() in ("1", "true", "yes", "on") or ("--safe" in sys.argv[1:])
+
+
+def _swallow(exc: BaseException, where: str, level: str = "debug") -> dict:
+    """Centralized replacement for bare `except Exception: pass` on critical runtime paths."""
+    rec = globals().get("record_unified_error") if level in ("warn", "warning", "error", "critical") else None
+    lp = globals().get("ERROR_AUDIT_LOG_PATH") if level not in ("debug",) else None
+    return avs_error_hub.swallow(exc, where, level=level, log_path=lp, recorder=rec)
+
+
 def record_unified_error(
     source: str,
     message: str,
@@ -434,7 +452,7 @@ You are {ai_name}, a sharp, grounded, autonomous local AI companion and desktop 
 
 DEFAULT_CONFIG = {
     "app_title": "AetherVault Studio",
-    "ai_name": "Aether",
+    "ai_name": "Fieldkit",
     "user_name": "Creator",
     "greeting_message": "System online. Reflex Fast-Gear engaged, anti-delirium filters active, and all local APIs standing by. What are we tearing into today?",
     "persona_prompt": DEFAULT_CORE_TEMPLATE.strip(),
@@ -450,7 +468,7 @@ DEFAULT_CONFIG = {
     "wallpaper_url": "",
     "wallpaper_opacity": 0.15,
     "wallpaper_blur": 0,
-    "theme_preset": "aether_violet",
+    "theme_preset": "fieldkit_slate",
     "theme_colors": {
         "bg": "#0d0e12",
         "sidebar": "#14151c",
@@ -567,6 +585,7 @@ DEFAULT_CONFIG = {
 
 BYOK_VAULT_FILE = BASE_DIR / "api_keys_vault.json"
 STRONGBOX = avs_strongbox.StrongboxManager(BASE_DIR)
+LLAMA_SIDECAR = avs_llama_sidecar.LlamaSidecarSupervisor(BASE_DIR)
 avs_script_shield.set_default_strongbox_provider(lambda: STRONGBOX)
 avs_error_hub.register_strongbox_scrubber(STRONGBOX.scrub_unlocked_secrets)
 
@@ -594,8 +613,8 @@ def _iter_active_vault_secrets():
                         ak = sl.get("api_key")
                         if isinstance(ak, str) and len(ak.strip()) >= 6:
                             out.append(ak.strip())
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "vault.iter_active_secrets.slots")
     try:
         cfg = globals().get("WORKSPACE_CFG")
         if isinstance(cfg, dict):
@@ -603,8 +622,8 @@ def _iter_active_vault_secrets():
                 cv = cfg.get(ck)
                 if isinstance(cv, str) and len(cv.strip()) >= 6:
                     out.append(cv.strip())
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "vault.iter_active_secrets.cfg")
     return out
 
 
@@ -639,8 +658,8 @@ def _read_service_secrets_from_vault() -> dict:
             d = json.loads(BYOK_VAULT_FILE.read_text(encoding="utf-8"))
             if isinstance(d, dict) and isinstance(d.get("service_secrets"), dict):
                 return dict(d["service_secrets"])
-        except Exception:
-            pass
+        except Exception as _e:
+            _swallow(_e, "vault.read_service_secrets", level="warn")
     return {}
 
 
@@ -651,8 +670,8 @@ def _write_service_secrets_to_vault(updates: dict) -> dict:
             d = json.loads(BYOK_VAULT_FILE.read_text(encoding="utf-8"))
             if isinstance(d, dict):
                 cur_vault = d
-        except Exception:
-            pass
+        except Exception as _e:
+            _swallow(_e, "vault.write_service_secrets.read", level="warn")
     sec = dict(cur_vault.get("service_secrets") or {})
     for k, v in (updates or {}).items():
         if v is None:
@@ -662,8 +681,8 @@ def _write_service_secrets_to_vault(updates: dict) -> dict:
     _atomic_write_text(BYOK_VAULT_FILE, json.dumps(cur_vault, indent=2, ensure_ascii=False))
     try:
         STRONGBOX.sync_encrypted_keys_mirror()
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "strongbox.sync_keys_mirror.service", level="warn")
     return sec
 
 
@@ -1504,7 +1523,7 @@ def _osm_nominatim_request(endpoint: str, params: dict) -> dict:
             f"https://nominatim.openstreetmap.org/{endpoint}",
             params={**params, "format": "jsonv2"},
             headers={
-                "User-Agent": f"AetherVaultStudio/{APP_VERSION} (Local Portable Desktop AI Workstation)",
+                "User-Agent": f"FieldkitLLM/{APP_VERSION} (Local Portable Desktop AI Workstation)",
                 "Accept-Language": (WORKSPACE_CFG.get("ui_language") or "en")
             },
             timeout=10
@@ -2442,6 +2461,7 @@ STATE.setdefault("spotify_readonly_turn", False)
 STATE.setdefault("spotify_mutated_this_turn", "")
 
 THEME_PRESETS_BACKEND = {
+    "fieldkit_slate": {"bg": "#0e1116", "sidebar": "#141820", "panel": "#1a202c", "accent": "#d97706", "accent_soft": "#fbbf24", "text": "#e2e8f0", "border": "#2a3342"},
     "aether_violet":  {"bg": "#0d0e12", "sidebar": "#14151c", "panel": "#1b1d27", "accent": "#7c3aed", "accent_soft": "#a78bfa", "text": "#e5e7eb", "border": "#2b2e3d"},
     "visor_cyan":     {"bg": "#071018", "sidebar": "#0c1926", "panel": "#112436", "accent": "#0284c7", "accent_soft": "#38bdf8", "text": "#e0f2fe", "border": "#1e3a5f"},
     "emerald_matrix": {"bg": "#06100b", "sidebar": "#0a1912", "panel": "#11261b", "accent": "#059669", "accent_soft": "#34d399", "text": "#ecfdf5", "border": "#1b4332"},
@@ -2816,14 +2836,14 @@ def apply_studio_toggle(setting: str, value) -> str:
         _hit_th = _tm_all.get_theme(val_str)
         matched_t = _hit_th["id"] if _hit_th else next((tk for tk in _all_t_colors if tk in val_str or val_str in tk), None)
         if not matched_t:
-            alias_t = {"violet": "aether_violet", "purple": "aether_violet", "cyan": "visor_cyan", "blue": "visor_cyan",
+            alias_t = {"slate": "fieldkit_slate", "fieldkit": "fieldkit_slate", "amber": "fieldkit_slate", "violet": "aether_violet", "purple": "aether_violet", "cyan": "visor_cyan", "blue": "visor_cyan",
                        "green": "emerald_matrix", "matrix": "emerald_matrix", "red": "noir_crimson", "crimson": "noir_crimson",
                        "synth": "synth_sunset", "pink": "synth_sunset", "80s": "synth_sunset", "light": "daylight_studio", "day": "daylight_studio", "vapor": "vaporwave", "retro": "vaporwave", "aero": "frutiger_aero", "frutiger": "frutiger_aero", "vista": "frutiger_aero", "2007": "frutiger_aero", "glass": "crystal_glass", "crystal": "crystal_glass", "transparent": "crystal_glass"}
             matched_t = next((v for k, v in alias_t.items() if k in val_str), None)
         if not matched_t:
             return f"Unknown theme '{value}'. Available themes: {', '.join(sorted(_all_t_colors.keys()))}."
         WORKSPACE_CFG["theme_preset"] = matched_t
-        WORKSPACE_CFG["theme_colors"] = dict(_all_t_colors.get(matched_t) or THEME_PRESETS_BACKEND.get(matched_t) or THEME_PRESETS_BACKEND["aether_violet"])
+        WORKSPACE_CFG["theme_colors"] = dict(_all_t_colors.get(matched_t) or THEME_PRESETS_BACKEND.get(matched_t) or THEME_PRESETS_BACKEND["fieldkit_slate"])
         save_workspace_config(WORKSPACE_CFG)
         STATE["ui_sync_needed"] = True
         return f"Switched Studio Theme -> '{matched_t}'."
@@ -3025,7 +3045,7 @@ def get_current_studio_toggles() -> dict:
         "brain_mode": WORKSPACE_CFG.get("brain_mode", "local_only"),
         "performance_mode": STATE.get("performance_mode", "Balanced"),
         "osworld_enabled": bool(WORKSPACE_CFG.get("osworld_enabled", True)),
-        "theme_preset": WORKSPACE_CFG.get("theme_preset", "aether_violet"),
+        "theme_preset": WORKSPACE_CFG.get("theme_preset", "fieldkit_slate"),
         "voice_profile": WORKSPACE_CFG.get("voice_profile", "af_nicole_river"),
         "auto_web_search": bool(WORKSPACE_CFG.get("auto_web_search", True)),
         "unrestricted_tokens": bool(WORKSPACE_CFG.get("unrestricted_tokens", True)),
@@ -4087,6 +4107,11 @@ def _aries_brain_is_parallel_safe() -> bool:
 def reload_custom_tools() -> dict:
     """Hot-reloads all .py plugins in custom_tools/, wiring @avs_tool blades into UNIFIED_TOOL_REGISTRY."""
     global CUSTOM_PLUGINS, CUSTOM_PLUGINS_MANIFEST
+    if SAFE_MODE:
+        CUSTOM_PLUGINS = {}
+        CUSTOM_PLUGINS_MANIFEST = []
+        print("[SAFE MODE] Skipping custom_tools/ plugin loading (--safe active).", flush=True)
+        return {"ok": True, "safe_mode": True, "plugins": []}
     rt = _get_plugin_runtime()
     manifest = rt.reload()
     CUSTOM_PLUGINS = rt.namespace
@@ -4160,7 +4185,7 @@ def inspect_huggingface_repo(repo_id: str) -> dict:
         r = requests.get(
             f"https://huggingface.co/api/models/{rid}",
             params={"blobs": "true"},
-            headers={"User-Agent": f"AetherVaultStudio/{APP_VERSION}"},
+            headers={"User-Agent": f"FieldkitLLM/{APP_VERSION}"},
             timeout=12,
         )
         r.raise_for_status()
@@ -5729,15 +5754,18 @@ def extract_inline_tool_calls(text: str) -> tuple:
     return calls, cleaned
 
 def _recent_turns_had_tool_context(recent_turns: list) -> bool:
-    """Checks the last 4 messages so the router remembers an active API/PC/Spotify thread across follow-ups!"""
+    """Checks the last 6 messages so the router remembers active API/PC/Spotify OR dev/coding threads across follow-ups!"""
     if not recent_turns:
         return False
     tool_markers = (
         "spotify", "liked song", "profile", "vault.", "workbench", "weather",
         "web search", "browser", "private tab", "desktop", "hostname", "pc_info",
-        "playing ", "queue", "track", "song", "music", "open_app", "screenshot", "toggle"
+        "playing ", "queue", "track", "song", "music", "open_app", "screenshot", "toggle",
+        "```", "traceback", "syntaxerror", "exception", "router", "endpoint", "/api/",
+        "assistant_server", "ui_studio", "composer.js", "smoke.py", "manifest.json",
+        "def ", "class ", "import ", "function ", "patch", "refactor", "debug", "bugfix"
     )
-    tail_text = " ".join((t.get("content") or "").lower() for t in recent_turns[-4:])
+    tail_text = " ".join((t.get("content") or "").lower() for t in recent_turns[-6:])
     return any(m in tail_text for m in tool_markers)
 
 def classify_task_gear(user_msg: str, attached_name: str = "", recent_turns: list = None) -> tuple:
@@ -5763,12 +5791,20 @@ def classify_task_gear(user_msg: str, attached_name: str = "", recent_turns: lis
         _mode_is_assistant = False
     elif _rp_bal <= 20 and _mode_wb_on:
         _mode_is_assistant = True
+    _sticky_followups = (
+        "again", "try", "still", "broken", "fix", "fixed", "router", "bug", "error",
+        "what about", "did not", "didn't", "doesn't", "failed", "failing", "same",
+        "check", "why", "line ", "patch", "next", "continue", "keep going", "that one"
+    )
     if _mode_is_assistant:
-        # Evergreen-Speed Fast-Path: keep quick casual chat in instant Gear 1 Reflex (auto-escalates if model calls a tool!)
+        _has_active_thread = bool(recent_turns and len(recent_turns) >= 2 and any(c in low for c in _sticky_followups))
+        # Evergreen-Speed Fast-Path: keep quick casual greetings in instant Gear 1 Reflex,
+        # but keep iterative dev/follow-up turns in full Operator/Deep context!
         if (
             routing != "always_deep"
             and STATE["performance_mode"] != "Turbo (Max Threads)"
             and not attached_name
+            and not _has_active_thread
             and len(words) <= 14
             and len(user_msg) <= 110
             and not is_operator_or_system_query(user_msg)
@@ -5831,9 +5867,9 @@ def build_reflex_persona_digest(full_core_text: str, ai_name: str, user_name: st
             continue
         essential.append(ln)
         char_total += len(ln)
-        if char_total >= 550:
+        if char_total >= 1100:
             break
-    digest = "\n".join(essential)[:600]
+    digest = "\n".join(essential)[:1200]
     return (
         f"You are {ai_name} talking directly with {user_name}.\n"
         f"{digest}\n"
@@ -6773,7 +6809,7 @@ def search_google_news_rss(query: str, max_results: int = 5) -> list:
     _lang_meta = avs_lang.SUPPORTED_UI_LOCALES.get((WORKSPACE_CFG.get("ui_language") or "en")[:2], avs_lang.SUPPORTED_UI_LOCALES["en"])
     url = f"https://news.google.com/rss/search?q={quote(q)}&hl={_lang_meta['news_hl']}&gl={_lang_meta['news_gl']}&ceid={_lang_meta['news_ceid']}"
     try:
-        r = requests.get(url, headers={"User-Agent": f"AetherVaultStudio/{APP_VERSION}"}, timeout=8)
+        r = requests.get(url, headers={"User-Agent": f"FieldkitLLM/{APP_VERSION}"}, timeout=8)
         if r.status_code != 200 or not r.text:
             return []
         root = ET.fromstring(r.content)
@@ -6904,7 +6940,7 @@ def search_web(query: str) -> str:
         wk_r = requests.get(
             "https://en.wikipedia.org/w/api.php",
             params={"action": "query", "list": "search", "srsearch": q, "srlimit": 3, "utf8": 1, "format": "json"},
-            headers={"User-Agent": f"AetherVaultStudio/{APP_VERSION} (Local Desktop Assistant)"},
+            headers={"User-Agent": f"FieldkitLLM/{APP_VERSION} (Local Desktop Assistant)"},
             timeout=8
         )
         if wk_r.status_code == 200:
@@ -7350,8 +7386,12 @@ def unload_local_model(reason: str = "Manual unload") -> dict:
         return {"ok": False, "message": "Model is currently busy loading or generating."}
     try:
         WARM_STANDBY_PRELOADER.cancel()
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "model.unload.cancel_preloader")
+    try:
+        LLAMA_SIDECAR.stop()
+    except Exception as _e:
+        _swallow(_e, 'model.unload.stop_sidecar')
     with LLM_LOCK:
         _release_local_models()
         if prev_name:
@@ -7360,8 +7400,8 @@ def unload_local_model(reason: str = "Manual unload") -> dict:
         STATE["idle_sleeping"] = True
     try:
         avs_sqlite_wal.wal_checkpoint_truncate(DB_PATH, reason="idle_sleep")
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "model.unload.wal_checkpoint", level="warn")
     if prev_name:
         print(f"[IDLE SLEEP] Unloaded '{prev_name}' ({reason}) -> RAM/VRAM freed!", flush=True)
     return {"ok": True, "unloaded": prev_name, "reason": reason}
@@ -7631,7 +7671,7 @@ def download_worker(repo_id: str, filename: str):
     temp_path = MODEL_DIR / (Path(filename).name + ".part")
     try:
         url = hf_hub_url(repo_id=repo_id, filename=filename)
-        headers = {"User-Agent": f"AetherVaultStudio/{APP_VERSION}", "Accept": "*/*"}
+        headers = {"User-Agent": f"FieldkitLLM/{APP_VERSION}", "Accept": "*/*"}
         t_start = time.time()
         with requests.get(url, headers=headers, stream=True, allow_redirects=True, timeout=(12, 25)) as r:
             r.raise_for_status()
@@ -7762,7 +7802,7 @@ def format_memories_for_prompt(limit: int = 12) -> str:
         return "- [active_state] Standard Workspace & Companion Mode."
     return "\n".join([f"- [{m['category']}] {m['fact'][:300]}" for m in mems])
 
-def build_safe_messages(static_sys_prompt: str, dynamic_turn_context: str, recent_turns: list, max_turns: int = 6) -> list:
+def build_safe_messages(static_sys_prompt: str, dynamic_turn_context: str, recent_turns: list, max_turns: int = 12) -> list:
     uncapped = is_unrestricted_tokens_enabled()
     b_mode = WORKSPACE_CFG.get("brain_mode", "local_only")
     has_api = bool([s for s in load_api_vault().get("slots", []) if s.get("enabled", True)]) and not STATE.get("offline_mode")
@@ -7771,16 +7811,21 @@ def build_safe_messages(static_sys_prompt: str, dynamic_turn_context: str, recen
         char_budget = 64000
         per_turn_cap = 14000
     else:
-        act_ctx = 4096
+        cfg_ctx = max(4096, min(32768, int(WORKSPACE_CFG.get("local_ctx_size") or 4096)))
+        act_ctx = cfg_ctx
         if STATE.get("llm") is not None and hasattr(STATE["llm"], "n_ctx") and callable(STATE["llm"].n_ctx):
             try:
-                act_ctx = int(STATE["llm"].n_ctx())
+                act_ctx = max(2048, int(STATE["llm"].n_ctx()))
             except Exception:
-                act_ctx = 4096
+                act_ctx = cfg_ctx
         elif uncapped:
-            act_ctx = get_governor_settings("deep").get("n_ctx", 8192)
-        char_budget = max(9500, int(act_ctx * 2.9)) if uncapped else 9500
-        per_turn_cap = max(1400, int(char_budget * 0.35)) if uncapped else 1400
+            act_ctx = max(cfg_ctx, int(get_governor_settings("deep").get("n_ctx", 8192)))
+        usable_ctx = max(3584, act_ctx - 512)
+        char_budget = max(12000, int(usable_ctx * 3.1))
+        per_turn_cap = max(2400, int(char_budget * 0.35))
+        if using_cloud and not uncapped:
+            char_budget = max(char_budget, 28000)
+            per_turn_cap = max(per_turn_cap, 6000)
 
     cleaned = []
     for t in recent_turns[-max_turns:]:
@@ -8160,7 +8205,7 @@ def _bsky_ensure_session(force_refresh: bool = False) -> dict:
     r = requests.post(
         f"{pds}/xrpc/com.atproto.server.createSession",
         json={"identifier": handle, "password": app_pw},
-        headers={"User-Agent": f"AetherVaultStudio/{APP_VERSION}"},
+        headers={"User-Agent": f"FieldkitLLM/{APP_VERSION}"},
         timeout=15,
     )
     if r.status_code != 200:
@@ -8194,7 +8239,7 @@ def post_to_bluesky(text: str, reply_uri: str = "", reply_cid: str = "") -> dict
             headers={
                 "Authorization": f"Bearer {sess['accessJwt']}",
                 "Content-Type": "application/json",
-                "User-Agent": f"AetherVaultStudio/{APP_VERSION}",
+                "User-Agent": f"FieldkitLLM/{APP_VERSION}",
             },
             json={
                 "repo": sess["did"],
@@ -8210,7 +8255,7 @@ def post_to_bluesky(text: str, reply_uri: str = "", reply_cid: str = "") -> dict
                 headers={
                     "Authorization": f"Bearer {sess['accessJwt']}",
                     "Content-Type": "application/json",
-                    "User-Agent": f"AetherVaultStudio/{APP_VERSION}",
+                    "User-Agent": f"FieldkitLLM/{APP_VERSION}",
                 },
                 json={"repo": sess["did"], "collection": "app.bsky.feed.post", "record": record},
                 timeout=15,
@@ -8482,16 +8527,16 @@ def load_api_vault() -> dict:
             data = json.loads(API_VAULT_PATH.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 default_vault.update(data)
-        except Exception:
-            pass
+        except Exception as _e:
+            _swallow(_e, "vault.load_api_vault", level="warn")
     return default_vault
 
 def save_api_vault(vault: dict):
     _atomic_write_text(API_VAULT_PATH, json.dumps(vault, indent=2, ensure_ascii=False))
     try:
         STRONGBOX.sync_encrypted_keys_mirror()
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "strongbox.sync_keys_mirror.api_vault", level="warn")
 
 # Boot-load Aries custom_tools/ once UNIFIED_TOOL_REGISTRY, _LiveInProcessVault & load_api_vault are all defined!
 reload_custom_tools()
@@ -8721,6 +8766,26 @@ def dispatch_brain_stream(messages: list, max_tokens: int = 1024, temperature: f
         API_LIVE_TELEMETRY["last_hop_reason"] = all_dry_msg
         if b_mode == "smart_api" and not list_local_models():
             raise RuntimeError("All configured Smart API slots are dry/rate-limited and no local .gguf failsafe model is downloaded in /models.")
+
+    # Optional Native C++ llama-server Sidecar Engine (AVS-1110-07 + AVS-1110-08 Lazy GBNF)
+    if str(WORKSPACE_CFG.get("local_engine_mode") or "embedded_python").strip().lower() == "native_sidecar":
+        if LLAMA_SIDECAR.health(timeout=0.6).get("online"):
+            STATE["active_api_label"] = "⚡ Native llama-server Sidecar"
+            for _sc_chunk in LLAMA_SIDECAR.stream_chat_completion(
+                messages=messages,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                top_p=top_p,
+                min_p=min_p,
+                repeat_penalty=repeat_penalty,
+                stop=stop or [],
+                lazy_gbnf=bool(WORKSPACE_CFG.get("lazy_gbnf_tools", False)),
+                cache_prompt=bool(WORKSPACE_CFG.get("llama_sidecar_kv_cache", True)),
+            ):
+                if STATE.get("stop_requested"):
+                    break
+                yield _sc_chunk
+            return
 
     # Local GGUF Execution (either local_only mode OR Hybrid/SmartAPI Safety Net)
     STATE["active_api_label"] = ""
@@ -9113,7 +9178,7 @@ def generate_sync_reply_for_telegram(user_text: str, session_id: str = "telegram
             mem_short = format_memories_for_prompt(limit=3)
             digest = PRIORITY_CACHE["reflex_core_digest"] or build_reflex_persona_digest(WORKSPACE_CFG["persona_prompt"], ai_n, usr_n)
             static_sys = f"{digest}\n\n=== SESSION STATE ===\n{mem_short}" + (f"\n{_tg_time_note}" if _tg_time_note else "")
-            messages = build_safe_messages(static_sys, "", recent_turns, max_turns=3)
+            messages = build_safe_messages(static_sys, "", recent_turns, max_turns=6)
             cfg = get_governor_settings("reflex", sum(len(m["content"]) for m in messages))
             _g1_parts = []
             _g1_toks = 0
@@ -9193,7 +9258,7 @@ def generate_sync_reply_for_telegram(user_text: str, session_id: str = "telegram
                     _rec_tg("workbench_io", tool="weather", code=f"vault.weather({wcity!r})", output=w_out[:1000])
                     dyn_ctx += f"\n[REAL LIVE WEATHER DATA]:\n{w_out}"
 
-            messages = build_safe_messages(static_sys, dyn_ctx, recent_turns, max_turns=6)
+            messages = build_safe_messages(static_sys, dyn_ctx, recent_turns, max_turns=12)
             cfg = get_governor_settings("deep", sum(len(m["content"]) for m in messages))
             reply = ""
             max_rounds = avs_turn_pipeline.bounded_rounds(4 if is_unrestricted_tokens_enabled() else 2)
@@ -10024,14 +10089,14 @@ def _background_boot_sequence():
             _rec_jobs = JOB_QUEUE.resume_all_pending(background=True)
             if _rec_jobs.get('recovered_count'):
                 print(f"[JOB QUEUE] Recovered & resumed {_rec_jobs['recovered_count']} interrupted job(s) from SQLite checkpoints.", flush=True)
-        except Exception:
-            pass
+        except Exception as _e:
+            _swallow(_e, "boot.job_queue_resume", level="warn")
         def _quiet_startup_update_check():
             time.sleep(6.0)
             if STATE.get("offline_mode") or not bool(WORKSPACE_CFG.get("auto_check_updates", True)):
                 return
             try:
-                slug = (WORKSPACE_CFG.get("github_repo") or "EnZeeeRu/AetherVault-Studio").strip().strip("/")
+                slug = (WORKSPACE_CFG.get("github_repo") or "EnZeeeRu/fieldkit-llm").strip().strip("/")
                 gh_tok = (os.environ.get("AVS_GITHUB_TOKEN") or WORKSPACE_CFG.get("github_token") or "").strip()
                 res = avs_updater.check_github_updates(
                     CODE_DIR, repo_slug=slug, local_version=APP_VERSION, local_codename=APP_CODENAME,
@@ -10041,8 +10106,8 @@ def _background_boot_sequence():
                     STATE["ota_check"] = res
                     if res.get("update_available"):
                         print(f"[OTA CHECK] {res.get('summary')}", flush=True)
-            except Exception:
-                pass
+            except Exception as _e:
+                _swallow(_e, "boot.startup_ota_check")
         threading.Thread(target=_quiet_startup_update_check, daemon=True).start()
         if bool((WORKSPACE_CFG.get("vault_cloud") or {}).get("dlna_enabled", False)):
             DLNA_SERVER.start((WORKSPACE_CFG.get("vault_cloud") or {}).get("dlna_name") or "AetherVault Media")
@@ -10412,74 +10477,7 @@ def _collect_lore_whitelist_words() -> set:
 def run_lore_safe_spellcheck(text: str, lang: str = "auto") -> dict:
     return avs_lang.spellcheck_text(text, lang=lang, custom_words=_collect_lore_whitelist_words())
 
-@app.get("/api/lang/status")
-def api_lang_status():
-    caps = avs_lang.get_language_capabilities(model_dir=MODEL_DIR, locales_dir=LOCALES_DIR, custom_locales_dir=CUSTOM_LOCALES_DIR)
-    caps.update({
-        "ui_language": WORKSPACE_CFG.get("ui_language", "en"),
-        "speech_locale": WORKSPACE_CFG.get("speech_locale", "en-US"),
-        "spellcheck_enabled": bool(WORKSPACE_CFG.get("spellcheck_enabled", True)),
-        "translate_bridge_mode": WORKSPACE_CFG.get("translate_bridge_mode", "native"),
-        "languagetool_url": str(WORKSPACE_CFG.get("languagetool_url") or ""),
-        "custom_dictionary_count": len(avs_lang.load_custom_dictionary(BASE_DIR)),
-        "lore_whitelist_size": len(_collect_lore_whitelist_words()),
-    })
-    return caps
-
-@app.get("/api/lang/locales")
-def api_list_locales():
-    return {
-        "ok": True,
-        "active": str(WORKSPACE_CFG.get("ui_language") or "en"),
-        "locales": avs_lang.list_available_locales(LOCALES_DIR, CUSTOM_LOCALES_DIR),
-    }
-
-@app.get("/api/lang/template")
-def api_export_locale_template(code: str = "pt"):
-    return avs_lang.export_locale_template(LOCALES_DIR, target_code=code)
-
-@app.get("/api/lang/locale/{lang_code}")
-def api_get_locale_pack(lang_code: str):
-    return avs_lang.load_locale_pack(LOCALES_DIR, lang_code, custom_locales_dir=CUSTOM_LOCALES_DIR)
-
-@app.post("/api/lang/spellcheck")
-def api_lang_spellcheck(payload: dict):
-    txt = str(payload.get("text") or "")
-    lang = str(payload.get("lang") or "auto")
-    return run_lore_safe_spellcheck(txt, lang=lang)
-
-@app.post("/api/lang/proofread")
-def api_lang_proofread(payload: dict):
-    p = payload or {}
-    txt = str(p.get("text") or "")
-    lang = str(p.get("lang") or WORKSPACE_CFG.get("ui_language") or "auto")
-    lt_url = str(p.get("languagetool_url") if p.get("languagetool_url") is not None else (WORKSPACE_CFG.get("languagetool_url") or "")).strip()
-    return avs_lang.proofread_text(
-        txt,
-        lang=lang,
-        custom_words=_collect_lore_whitelist_words(),
-        base_dir=BASE_DIR,
-        languagetool_url=lt_url,
-        offline_mode=bool(STATE.get("offline_mode", False)),
-    )
-
-@app.post("/api/lang/dictionary/add")
-def api_lang_dictionary_add(payload: dict):
-    word = str((payload or {}).get("word") or "").strip()
-    return avs_lang.add_custom_dictionary_word(BASE_DIR, word)
-
-@app.post("/api/lang/translate")
-def api_lang_translate(payload: dict):
-    txt = str(payload.get("text") or "")
-    to_lang = str(payload.get("to") or WORKSPACE_CFG.get("ui_language") or "en")
-    from_lang = str(payload.get("from") or "auto")
-    return avs_lang.translate_text(txt, to_lang=to_lang, from_lang=from_lang, model_dir=MODEL_DIR)
-
-@app.post("/api/lang/install_pack")
-def api_lang_install_pack(payload: dict):
-    fc = str(payload.get("from_code") or "en")
-    tc = str(payload.get("to_code") or "es")
-    return avs_lang.install_argos_language_pair(fc, tc, model_dir=MODEL_DIR, offline_mode=bool(STATE.get("offline_mode")))
+# [AVS-1110-06] /api/lang/* (9 routes) extracted to avs/routers/lang_skills_routes.py
 
 @app.get("/api/hardware_specs")
 def api_hardware_specs():
@@ -11080,7 +11078,7 @@ def _write_bytes_atomic(dest: Path, raw_bytes: bytes):
 @app.get("/api/ota/check")
 def api_ota_check(force: int = 0):
     """Read-only GitHub Version, Release & File-Diff Checker (zero files modified)."""
-    slug = (WORKSPACE_CFG.get("github_repo") or "EnZeeeRu/AetherVault-Studio").strip().strip("/")
+    slug = (WORKSPACE_CFG.get("github_repo") or "EnZeeeRu/fieldkit-llm").strip().strip("/")
     gh_tok = (os.environ.get("AVS_GITHUB_TOKEN") or WORKSPACE_CFG.get("github_token") or "").strip()
     res = avs_updater.check_github_updates(
         CODE_DIR,
@@ -11099,7 +11097,7 @@ def api_ota_check(force: int = 0):
 def _run_ota_full_download(payload: Optional[dict] = None):
     pl = payload if isinstance(payload, dict) else {}
     include_boot = bool(pl.get("include_bootstrap", True))
-    slug = (WORKSPACE_CFG.get("github_repo") or "EnZeeeRu/AetherVault-Studio").strip().strip("/")
+    slug = (WORKSPACE_CFG.get("github_repo") or "EnZeeeRu/fieldkit-llm").strip().strip("/")
     gh_tok = (os.environ.get("AVS_GITHUB_TOKEN") or WORKSPACE_CFG.get("github_token") or "").strip()
     res = avs_updater.download_full_update(
         CODE_DIR,
@@ -11134,13 +11132,13 @@ def _run_ota_update(payload: Optional[dict] = None):
     Commit-Pinned GitHub Tree Sync + ETag 304 + Python Syntax Gate + CRLF-Safe Manifest Fallback.
     Works with zero API tokens on public repos (optional github_token / AVS_GITHUB_TOKEN raises rate limit to 5,000/hr).
     """
-    slug = (WORKSPACE_CFG.get("github_repo") or "EnZeeeRu/AetherVault-Studio").strip().strip("/")
+    slug = (WORKSPACE_CFG.get("github_repo") or "EnZeeeRu/fieldkit-llm").strip().strip("/")
     api_base = os.environ.get("AVS_GITHUB_API_BASE", "https://api.github.com").rstrip("/")
     raw_base = os.environ.get("AVS_GITHUB_RAW_BASE", "https://raw.githubusercontent.com").rstrip("/")
     gh_token = (os.environ.get("AVS_GITHUB_TOKEN") or WORKSPACE_CFG.get("github_token") or "").strip()
 
-    api_headers = {"User-Agent": f"AetherVaultStudio/{APP_VERSION}", "Accept": "application/vnd.github+json"}
-    raw_headers = {"User-Agent": f"AetherVaultStudio/{APP_VERSION}", "Cache-Control": "no-cache", "Pragma": "no-cache"}
+    api_headers = {"User-Agent": f"FieldkitLLM/{APP_VERSION}", "Accept": "application/vnd.github+json"}
+    raw_headers = {"User-Agent": f"FieldkitLLM/{APP_VERSION}", "Cache-Control": "no-cache", "Pragma": "no-cache"}
     if gh_token:
         api_headers["Authorization"] = f"Bearer {gh_token}"
         raw_headers["Authorization"] = f"Bearer {gh_token}"
@@ -11474,12 +11472,12 @@ def api_system_layer_health():
     ar_issues = []
     try:
         _dash_chk = build_arvos_dashboard_for_turn("layer health probe")
-        ar_checks["dashboard_ok"] = bool(_dash_chk and "ArVOS" in _dash_chk)
+        ar_checks["dashboard_ok"] = bool(_dash_chk and avs_kernel.OS_NAME in _dash_chk)
         if not ar_checks["dashboard_ok"]:
-            ar_issues.append("ArVOS dashboard returned empty")
+            ar_issues.append(f"{avs_kernel.OS_NAME} dashboard returned empty")
     except Exception as _ke:
         ar_checks["dashboard_ok"] = False
-        ar_issues.append(f"ArVOS kernel dashboard error: {_ke}")
+        ar_issues.append(f"{avs_kernel.OS_NAME} kernel dashboard error: {_ke}")
     try:
         _pol_chk = build_turn_policy_engine("layer health probe")
         ar_checks["policy_profile"] = str(getattr(_pol_chk, "profile", "balanced"))
@@ -11598,7 +11596,7 @@ def api_hf_search(q: str = "", category: str = "all", limit: int = 20):
         category=category,
         limit=limit,
         offline_mode=bool(STATE.get("offline_mode", False)),
-        user_agent=f"AetherVaultStudio/{APP_VERSION}",
+        user_agent=f"FieldkitLLM/{APP_VERSION}",
     )
 
 
@@ -11792,7 +11790,7 @@ def api_get_byok_credentials():
                 "gdrive_api_key": _entry("gdrive_api_key"),
                 "gdrive_access_token": _entry("gdrive_access_token"),
             },
-            "github_ota": {"repo": str(WORKSPACE_CFG.get("github_repo") or "EnZeeeRu/AetherVault-Studio"), "token": _entry("github_token")},
+            "github_ota": {"repo": str(WORKSPACE_CFG.get("github_repo") or "EnZeeeRu/fieldkit-llm"), "token": _entry("github_token")},
             "mcp": {"token": _entry("mcp_token")},
         },
         "plugin_secrets": plugin_secrets_summary,
@@ -11962,8 +11960,8 @@ def _after_strongbox_unseal_refresh():
         if "DLNA_SERVER" in globals() and vc.get("dlna_enabled"):
             DLNA_SERVER.start(vc.get("dlna_name") or "AetherVault Media")
         STATE["active_task_label"] = "Ready"
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "strongbox.after_unseal_refresh", level="warn")
 
 
 # [MODULAR ROUTER] Strongbox routes mounted via avs/routers/strongbox_routes.py
@@ -12221,8 +12219,8 @@ def update_config(payload: dict):
                 if first_row:
                     c.execute("UPDATE chat_messages SET content = ? WHERE id = ?", (new_greeting, first_row["id"]))
                     conn.commit()
-        except Exception:
-            pass
+        except Exception as _e:
+            _swallow(_e, "config.update.sync_greeting", level="warn")
 
     if "persona_prompt" in payload or "ai_name" in payload or "user_name" in payload:
         formatted_persona = (
@@ -13382,7 +13380,7 @@ async def chat_stream(request: Request, payload: dict):
                         reflex_web_ctx = f"{reflex_web_ctx}\n{_g1_hpre['extra_context']}".strip()
                 except Exception:
                     pass
-                messages = build_safe_messages(reflex_sys, reflex_web_ctx, recent_turns, max_turns=3)
+                messages = build_safe_messages(reflex_sys, reflex_web_ctx, recent_turns, max_turns=6)
                 prompt_chars = sum(len(m["content"]) for m in messages)
                 STATE["last_debug"]["prompt_chars"] = prompt_chars
                 STATE["last_xray"] = {
@@ -13964,7 +13962,7 @@ async def chat_stream(request: Request, payload: dict):
             if is_operator:
                 static_sys_prompt = build_assistant_workbench_system_prompt(ai_name, user_name, mem_context)
                 record_temp_gear_cache("operator", static_sys_prompt)
-                messages = build_safe_messages(static_sys_prompt, dynamic_turn_context, recent_turns, max_turns=6)
+                messages = build_safe_messages(static_sys_prompt, dynamic_turn_context, recent_turns, max_turns=12)
             else:
                 core_rules = PRIORITY_CACHE["core_rules_text"] or (
                     WORKSPACE_CFG["persona_prompt"].replace("{ai_name}", ai_name).replace("{user_name}", user_name)
@@ -13988,7 +13986,7 @@ async def chat_stream(request: Request, payload: dict):
                     except Exception:
                         pass
                 record_temp_gear_cache("deep", static_sys_prompt)
-                messages = build_safe_messages(static_sys_prompt, dynamic_turn_context, recent_turns, max_turns=6)
+                messages = build_safe_messages(static_sys_prompt, dynamic_turn_context, recent_turns, max_turns=12)
             prompt_chars = sum(len(m["content"]) for m in messages)
             STATE["last_debug"]["prompt_chars"] = prompt_chars
             STATE["last_xray"] = {
@@ -14889,8 +14887,8 @@ def on_shutdown():
     try:
         if STRONGBOX.is_enabled() and STRONGBOX.is_unlocked():
             STRONGBOX.lock_vault()
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "shutdown.strongbox_lock", level="warn")
     cleanup_session_temp_cache()
 
 _TEMP_CACHE_STATS_MEM = {"ts": 0.0, "data": None}
@@ -15299,6 +15297,20 @@ def generate_image_tool(
                 chosen_lora = lo
                 break
 
+    # Tier 1: Native MediaKiln Vulkan `sd-cli` (.safetensors/.gguf/.ckpt + LoRAs) OR live KilnStudio sidecar
+    if avs_media_kiln is not None and avs_project_meta.CARTRIDGES.get("media_kiln", True):
+      try:
+        _kiln_res = avs_media_kiln.generate_with_media_kiln(
+            BASE_DIR, GEN_IMG_DIR, WORKSPACE_CFG,
+            prompt=clean_p, negative_prompt=clean_neg,
+            chosen_img=chosen_img, chosen_lora=chosen_lora, lora_scale=lora_scale,
+            steps=steps, guidance=guidance, width=width, height=height, seed=seed,
+        )
+        if _kiln_res and _kiln_res.get("ok"):
+            return _kiln_res
+      except Exception as _ke:
+        print(f"[MEDIAKILN FALLBACK] {_ke}", flush=True)
+
     has_diffusers = importlib.util.find_spec("diffusers") is not None
     if chosen_img and has_diffusers:
         def _run_hf_image():
@@ -15483,7 +15495,7 @@ def api_download_specialist_model(payload: dict):
                 hf_tok = str(sec_d.get("huggingface_token") or sec_d.get("hf_token") or os.environ.get("HF_TOKEN") or "").strip()
             except Exception:
                 hf_tok = str(os.environ.get("HF_TOKEN") or "").strip()
-            req_hdrs = {"User-Agent": f"AetherVaultStudio/{APP_VERSION}", "Accept": "*/*"}
+            req_hdrs = {"User-Agent": f"FieldkitLLM/{APP_VERSION}", "Accept": "*/*"}
             if hf_tok:
                 req_hdrs["Authorization"] = f"Bearer {hf_tok}"
 
@@ -16818,13 +16830,13 @@ def api_safe_save_and_shutdown():
             if "DLNA_SERVER" in globals():
                 DLNA_SERVER.stop()
             avs_sqlite_wal.wal_checkpoint_truncate(DB_PATH, reason="safe_shutdown")
-        except Exception:
-            pass
+        except Exception as _e:
+            _swallow(_e, "shutdown.safe_wal_checkpoint", level="warn")
         for _pf in (BASE_DIR / "stock_vault" / "server.pid", BASE_DIR / "stock_vault" / "server.port"):
             try:
                 _pf.unlink(missing_ok=True)
-            except Exception:
-                pass
+            except Exception as _e:
+                _swallow(_e, "shutdown.unlink_pid_file")
         cleanup_session_temp_cache()
         os._exit(0)
 
@@ -17010,36 +17022,7 @@ def load_custom_skills() -> list:
 def save_custom_skills(skills: list):
     SKILLS_PATH.write_text(json.dumps(skills, indent=2, ensure_ascii=False), encoding="utf-8")
 
-@app.get("/api/skills")
-def api_get_skills():
-    return {"ok": True, "skills": load_custom_skills()}
-
-@app.post("/api/skills/save")
-def api_save_skill(payload: dict):
-    label = str(payload.get("label") or "").strip()[:60]
-    category = str(payload.get("category") or "Custom").strip()[:40]
-    prompt = str(payload.get("prompt") or "").strip()
-    if not label or not prompt:
-        return {"ok": False, "error": "Both label and prompt are required."}
-    sid = str(payload.get("id") or re.sub(r"[^a-zA-Z0-9_-]", "_", label.lower()) + "_" + str(int(time.time()))[-4:])
-    skills = load_custom_skills()
-    replaced = False
-    for i, s in enumerate(skills):
-        if s.get("id") == sid:
-            skills[i] = {"id": sid, "category": category, "label": label, "prompt": prompt}
-            replaced = True
-            break
-    if not replaced:
-        skills.append({"id": sid, "category": category, "label": label, "prompt": prompt})
-    save_custom_skills(skills)
-    return {"ok": True, "skills": skills}
-
-@app.post("/api/skills/delete")
-def api_delete_skill(payload: dict):
-    sid = str(payload.get("id") or "").strip()
-    skills = [s for s in load_custom_skills() if s.get("id") != sid]
-    save_custom_skills(skills)
-    return {"ok": True, "skills": skills}
+# [AVS-1110-06] /api/skills/* (3 routes) extracted to avs/routers/lang_skills_routes.py
 
 TELEGRAM_STICKER_TURNS_SINCE = {}
 
@@ -17253,20 +17236,7 @@ async def webdav_mount_endpoint(request: Request, full_path: str = ""):
     vc = WORKSPACE_CFG.get("vault_cloud") or {}
     return await avs_webdav.handle_webdav_request(request=request, full_path=full_path, get_roots_fn=lambda: _get_effective_cloud_roots(is_local_client=False), enabled=bool(vc.get("webdav_enabled", False)))
 
-@app.get("/health/live")
-def api_health_live():
-    return {"ok": True, "status": "draining" if avs_rack.is_draining() else "alive", "version": APP_VERSION, "codename": APP_CODENAME, "headless": HEADLESS_MODE, "uptime_sec": round(max(0.0, time.time() - float(STATE.get("boot_time") or time.time())), 1)}
-
-@app.get("/health/ready")
-def api_health_ready():
-    if avs_rack.is_draining():
-        return JSONResponse(status_code=503, content={"ok": False, "ready": False, "reason": "Server is draining for graceful shutdown."})
-    try:
-        with get_db() as conn:
-            conn.execute("SELECT 1").fetchone()
-    except Exception:
-        return JSONResponse(status_code=503, content={"ok": False, "ready": False, "reason": "SQLite memory database not ready."})
-    return {"ok": True, "ready": True, "version": APP_VERSION, "headless": HEADLESS_MODE, "active_model": STATE.get("current_model") or "", "brain_mode": WORKSPACE_CFG.get("brain_mode", "local_only"), "inference_guard": LOCAL_INFERENCE_GUARD.stats()}
+# [AVS-1110-06] /health/live & /health/ready (2 routes) extracted to avs/routers/lang_skills_routes.py
 
 @app.get("/api/rack/status")
 def api_rack_status():
@@ -17948,8 +17918,8 @@ def api_cached_osm_map_tile(z: int, x: int, y: int):
         r = requests.get(
             tile_url,
             headers={
-                "User-Agent": f"AetherVaultStudio/{APP_VERSION} (+https://github.com/EnZeeeRu/AetherVault-Studio)",
-                "Referer": "https://github.com/EnZeeeRu/AetherVault-Studio",
+                "User-Agent": f"FieldkitLLM/{APP_VERSION} (+https://github.com/EnZeeeRu/fieldkit-llm)",
+                "Referer": "https://github.com/EnZeeeRu/fieldkit-llm",
                 "Accept": "image/png,image/*;q=0.9,*/*;q=0.5",
             },
             timeout=10,
@@ -18275,23 +18245,23 @@ def _handle_rack_shutdown_signal(signum, _frame):
     avs_rack.begin_drain(f"signal {signum}")
     try:
         WARM_STANDBY_PRELOADER.cancel()
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "shutdown.signal.cancel_preloader")
     try:
         if "DLNA_SERVER" in globals():
             DLNA_SERVER.stop()
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "shutdown.signal.dlna_stop")
     try:
         avs_sqlite_wal.wal_checkpoint_truncate(DB_PATH, reason="atexit_shutdown")
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "shutdown.signal.wal_checkpoint", level="warn")
     try:
         with LLM_LOCK:
             _release_local_models()
             STATE["current_model"] = None
-    except Exception:
-        pass
+    except Exception as _e:
+        _swallow(_e, "shutdown.signal.release_models")
 
 # =====================================================================
 # MODULAR FASTAPI ROUTER MOUNT (AVS-910-A5: avs/routers/*.py)
@@ -18345,7 +18315,76 @@ _MOUNTED_ROUTERS = avs_routers.mount_all_routers(app, {
     "create_and_verify_custom_tool": create_and_verify_custom_tool,
     "read_service_secrets": _read_service_secrets_from_vault,
     "get_mounted_routers": lambda: globals().get("_MOUNTED_ROUTERS", []),
+    "model_dir": MODEL_DIR,
+    "locales_dir": LOCALES_DIR,
+    "custom_locales_dir": CUSTOM_LOCALES_DIR,
+    "collect_lore_whitelist_words": _collect_lore_whitelist_words,
+    "load_custom_skills": load_custom_skills,
+    "save_custom_skills": save_custom_skills,
+    "local_inference_guard": LOCAL_INFERENCE_GUARD,
+    "llama_sidecar": LLAMA_SIDECAR,
 })
+
+# [AVS-1110-06/07/08] Mount Router #15 (lang_skills_routes) & Router #16 (inference_routes)
+# outside core avs/routers/__init__.py so MYOF/avs/routers/__init__.py stays 100% byte-identical!
+_EXTRA_ROUTER_CTX = {
+    "base_dir": BASE_DIR,
+    "state": STATE,
+    "get_cfg": lambda: WORKSPACE_CFG,
+    "save_cfg": save_workspace_config,
+    "app_version": APP_VERSION,
+    "app_codename": APP_CODENAME,
+    "headless_mode": HEADLESS_MODE,
+    "get_db": get_db,
+    "resolve_local_model_path": resolve_local_model_path,
+    "model_dir": MODEL_DIR,
+    "locales_dir": LOCALES_DIR,
+    "custom_locales_dir": CUSTOM_LOCALES_DIR,
+    "collect_lore_whitelist_words": _collect_lore_whitelist_words,
+    "load_custom_skills": load_custom_skills,
+    "save_custom_skills": save_custom_skills,
+    "local_inference_guard": LOCAL_INFERENCE_GUARD,
+    "llama_sidecar": LLAMA_SIDECAR,
+}
+for _ext_name, _ext_mod_name in (("lang_skills_health", "lang_skills_routes"), ("inference_boost", "inference_routes")):
+    _ext_mod = __import__(f"avs.routers.{_ext_mod_name}", fromlist=["build_router"])
+    _ext_rtr = _ext_mod.build_router(_EXTRA_ROUTER_CTX)
+    if isinstance(_ext_rtr, avs_routers._CompatRouter):
+        if hasattr(app, "routes") and isinstance(app.routes, dict):
+            app.routes.update(_ext_rtr.routes)
+        if hasattr(app, "include_router"):
+            app.include_router(_ext_rtr)
+    else:
+        app.include_router(_ext_rtr)
+    _MOUNTED_ROUTERS.append(_ext_name)
+
+# Optional MediaKiln & Unified Bundle Cartridge Router (#14) — mounted outside core avs/routers/__init__.py
+# so MYOF/avs/routers/__init__.py remains 100% byte-identical for stripped forks.
+if SAFE_MODE:
+    print("[SAFE MODE] Optional MediaKiln cartridge disabled (--safe active).", flush=True)
+else:
+    try:
+        from avs.routers import media_kiln_routes as _mk_routes
+        _mk_rtr = _mk_routes.build_router({
+            "base_dir": BASE_DIR,
+            "get_cfg": lambda: WORKSPACE_CFG,
+            "save_cfg": save_workspace_config,
+            "reload_custom_tools": reload_custom_tools,
+            "get_theme_manager": _get_theme_manager,
+            "get_mode_manager": _get_mode_manager,
+            "sync_priority_files": sync_priority_files,
+            "record_unified_error": record_unified_error,
+        })
+        if isinstance(_mk_rtr, avs_routers._CompatRouter):
+            if hasattr(app, "routes") and isinstance(app.routes, dict):
+                app.routes.update(_mk_rtr.routes)
+            if hasattr(app, "include_router"):
+                app.include_router(_mk_rtr)
+        else:
+            app.include_router(_mk_rtr)
+        _MOUNTED_ROUTERS.append("media_kiln_bundle")
+    except Exception as _mk_err:
+        _swallow(_mk_err, "boot.mount_media_kiln_router", level="warn")
 
 
 if __name__ == "__main__":

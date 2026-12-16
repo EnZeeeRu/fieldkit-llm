@@ -104,7 +104,8 @@ def verify_fork(base_dir: Path = ROOT, strict_repo: bool = False) -> str:
         lh = json.loads(urllib.request.urlopen(base + "/api/system/layer_health", timeout=8).read().decode("utf-8"))
         assert lh["ok"] and lh["verdict"] == "ALL_LAYERS_OK", lh
         assert "<svg" in urllib.request.urlopen(base + "/specpulse", timeout=8).read().decode("utf-8")
-        assert "World Eye v2.0.0" in urllib.request.urlopen(base + "/worldeye", timeout=8).read().decode("utf-8")
+        if bool(((plug.get("cartridges") or {}).get("world_eye") or {}).get("enabled", True)):
+            assert "World Eye v2.0.0" in urllib.request.urlopen(base + "/worldeye", timeout=8).read().decode("utf-8")
         pf = json.loads(urllib.request.urlopen(base + "/api/vram/preflight?size_gb=4.5", timeout=8).read().decode("utf-8"))
         assert pf["ok"] and "pc_ward" in pf
         spw = json.loads(urllib.request.urlopen(base + "/api/specpulse/ward?size_gb=4.5", timeout=8).read().decode("utf-8"))
