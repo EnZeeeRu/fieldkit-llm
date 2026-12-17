@@ -1,0 +1,198 @@
+name: Verify & Publish Release ZIPs
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "manifest.json"
+      - "Launch.bat"
+      - "Launch.sh"
+      - "manager.py"
+      - "avs/project_meta.py"
+      - "MYOF/**"
+      - ".github/workflows/publish-release-zips.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-release-zips
+  cancel-in-progress: false
+
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Fieldkit LLM Release Gates
+        run: |
+          python3 scripts/release_check.py
+          bash Launch.sh --boot-check-only
+          python3 -m avs.specpulse_ui --self-test
+          python3 -m avs.world_eye_ui --self-test
+          python3 -m avs.rpc_contracts audit
+
+      - name: Build and verify Bootstrapper & MYOF ZIPs
+        id: build_zips
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, re, shutil, subprocess, sys, zipfile
+          from pathlib import Path
+
+          sys.path.insert(0, ".")
+          from avs import project_meta
+
+          avs_ver = project_meta.AVS_RUNTIME_VERSION
+          codename = project_meta.AVS_RUNTIME_CODENAME
+          fieldos_ver = project_meta.ARVOS_VERSION
+          windshield_ver = project_meta.WINDSHIELD_VERSION
+
+          m_myof = re.search(
+              r'MYOF_RUNTIME_VERSION\s*=\s*"([^"]+)"',
+              Path("MYOF/myof_runtime.py").read_text(encoding="utf-8"),
+          )
+          assert m_myof, "Could not detect MYOF_RUNTIME_VERSION"
+          myof_ver = m_myof.group(1)
+
+          out_dir = Path("dist_releases")
+          shutil.rmtree(out_dir, ignore_errors=True)
+          out_dir.mkdir(parents=True)
+
+          def add_file(zf, src: Path, arcname: str, executable: bool = False):
+              data = src.read_bytes()
+              zi = zipfile.ZipInfo(arcname)
+              zi.compress_type = zipfile.ZIP_DEFLATED
+              zi.create_system = 3
+              mode = 0o100755 if executable else 0o100644
+              zi.external_attr = (mode & 0xFFFF) << 16
+              zf.writestr(zi, data)
+
+          boot_name = f"Fieldkit_LLM_Bootstrapper_v{avs_ver}.zip"
+          boot_zip = out_dir / boot_name
+          with zipfile.ZipFile(boot_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+              for fname, is_exec in [("Launch.bat", False), ("Launch.sh", True), ("manager.py", False)]:
+                  add_file(zf, Path(fname), fname, executable=is_exec)
+
+          with zipfile.ZipFile(boot_zip, "r") as zf:
+              assert zf.testzip() is None
+              assert zf.namelist() == ["Launch.bat", "Launch.sh", "manager.py"]
+              bat = zf.read("Launch.bat")
+              assert b"\r\n" in bat and b"\n" not in bat.replace(b"\r\n", b"")
+              assert b"\r" not in zf.read("Launch.sh")
+              assert all(ord(c) <= 0xFFFF for c in zf.read("manager.py").decode("utf-8"))
+
+          myof_files = subprocess.check_output(["git", "ls-files", "MYOF/"], text=True).splitlines()
+          assert len(myof_files) >= 40, f"Unexpected MYOF file count: {len(myof_files)}"
+          myof_name = f"Fieldkit_MYOF_MiniMainframe_v{myof_ver}.zip"
+          myof_zip = out_dir / myof_name
+          with zipfile.ZipFile(myof_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+              for rel in sorted(myof_files):
+                  arc = rel[len("MYOF/"):]
+                  add_file(zf, Path(rel), arc, executable=arc.endswith(".sh"))
+
+          with zipfile.ZipFile(myof_zip, "r") as zf:
+              assert zf.testzip() is None
+              for bat_name in ["Launch.bat", "bootstrapper_sample/Launch.bat"]:
+                  raw = zf.read(bat_name)
+                  assert b"\r\n" in raw and b"\n" not in raw.replace(b"\r\n", b"")
+              for sh_name in ["Launch.sh", "bootstrapper_sample/Launch.sh"]:
+                  assert b"\r" not in zf.read(sh_name)
+
+          ext_dir = out_dir / "myof_verify"
+          with zipfile.ZipFile(myof_zip, "r") as zf:
+              zf.extractall(ext_dir)
+          subprocess.run(["python3", "scripts/verify_my_fork.py"], cwd=ext_dir, check=True)
+          shutil.rmtree(ext_dir)
+
+          boot_sha = hashlib.sha256(boot_zip.read_bytes()).hexdigest()
+          myof_sha = hashlib.sha256(myof_zip.read_bytes()).hexdigest()
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"avs_ver={avs_ver}\n")
+              fh.write(f"codename={codename}\n")
+              fh.write(f"fieldos_ver={fieldos_ver}\n")
+              fh.write(f"windshield_ver={windshield_ver}\n")
+              fh.write(f"myof_ver={myof_ver}\n")
+              fh.write(f"boot_name={boot_name}\n")
+              fh.write(f"myof_name={myof_name}\n")
+              fh.write(f"boot_sha={boot_sha}\n")
+              fh.write(f"myof_sha={myof_sha}\n")
+              fh.write(f"myof_count={len(myof_files)}\n")
+          PY
+
+      - name: Publish Bootstrapper & MYOF Release Assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVS_VER: ${{ steps.build_zips.outputs.avs_ver }}
+          CODENAME: ${{ steps.build_zips.outputs.codename }}
+          FIELDOS_VER: ${{ steps.build_zips.outputs.fieldos_ver }}
+          WINDSHIELD_VER: ${{ steps.build_zips.outputs.windshield_ver }}
+          MYOF_VER: ${{ steps.build_zips.outputs.myof_ver }}
+          BOOT_NAME: ${{ steps.build_zips.outputs.boot_name }}
+          MYOF_NAME: ${{ steps.build_zips.outputs.myof_name }}
+          BOOT_SHA: ${{ steps.build_zips.outputs.boot_sha }}
+          MYOF_SHA: ${{ steps.build_zips.outputs.myof_sha }}
+          MYOF_COUNT: ${{ steps.build_zips.outputs.myof_count }}
+        run: |
+          # Ensure releases exist
+          gh release view Bootstrapper >/dev/null 2>&1 || gh release create Bootstrapper --title "Fieldkit LLM Bootstrapper (v${AVS_VER} ${CODENAME})" --notes "Portable Bootstrapper & Manager for Fieldkit LLM."
+          gh release view MYOF >/dev/null 2>&1 || gh release create MYOF --title "MYOF Mini-Mainframe Starter Kit (v${MYOF_VER} — ${CODENAME})" --notes "Standalone Make-Your-Own-Fork (MYOF) Mini-Mainframe starter kit."
+
+          # Upload fresh ZIPs
+          gh release upload Bootstrapper "dist_releases/${BOOT_NAME}" --clobber
+          gh release upload MYOF "dist_releases/${MYOF_NAME}" --clobber
+
+          # Prune superseded Bootstrapper ZIP assets
+          for old in $(gh release view Bootstrapper --json assets --jq '.assets[].name'); do
+            if [[ "$old" == Fieldkit_LLM_Bootstrapper_v*.zip && "$old" != "$BOOT_NAME" ]]; then
+              gh release delete-asset Bootstrapper "$old" -y
+            fi
+          done
+
+          # Prune superseded MYOF ZIP assets
+          for old in $(gh release view MYOF --json assets --jq '.assets[].name'); do
+            if [[ "$old" == Fieldkit_MYOF_MiniMainframe_v*.zip && "$old" != "$MYOF_NAME" ]]; then
+              gh release delete-asset MYOF "$old" -y
+            fi
+          done
+
+          # Update release titles and notes
+          gh release edit Bootstrapper \
+            --title "Fieldkit LLM Bootstrapper (v${AVS_VER} ${CODENAME})" \
+            --notes "Portable 3-file Bootstrapper & Manager for **Fieldkit LLM v${AVS_VER} — ${CODENAME}** (\`FieldOS v${FIELDOS_VER}\` · \`Windshield v${WINDSHIELD_VER}\` · \`SpecPulse v2.0.0\`).
+
+          ### What's Inside
+          - \`Launch.bat\` (Windows, strict CRLF)
+          - \`Launch.sh\` (Linux / macOS, strict LF, executable)
+          - \`manager.py\` (Stdlib Manager & OTA Bootstrapper, BMP-safe with headless/CLI fallback)
+
+          ### Highlights
+          - Auto-hydrates the complete SHA-256 verified runtime from \`main/manifest.json\` and self-updates cleanly across releases.
+          - Polyglot Workbench (\`vault.mjs\` + 8 languages), small local LLM 3-dialect JSON tool parsing & REPL auto-print, 62-icon inline SVG UI with zero-CDN boot purity, and 16 modular routers (354 routes, 0 import cycles, 18/18 Power-of-10 audit).
+
+          **SHA-256 (\`${BOOT_NAME}\`):** \`${BOOT_SHA}\`"
+
+          gh release edit MYOF \
+            --title "MYOF Mini-Mainframe Starter Kit (v${MYOF_VER} — ${CODENAME})" \
+            --notes "Standalone **Make-Your-Own-Fork (MYOF) Mini-Mainframe v${MYOF_VER}** starter kit (${MYOF_COUNT} files) synced to **Fieldkit LLM v${AVS_VER} — ${CODENAME}** (\`FieldOS v${FIELDOS_VER}\` · \`Windshield v${WINDSHIELD_VER}\` · \`SpecPulse v2.0.0\`).
+
+          ### Highlights
+          - Byte-identical parity across all shared \`avs/\` modules (\`kernel.py\`, \`model_polish.py\`, \`world_feeds.py\`, \`power10_guard.py\`, \`policy.py\`, \`wmw_socket.py\`, \`specpulse_ui.py\`, \`world_eye_ui.py\`, and more).
+          - Upgraded \`custom_ui/hello_wmw\` reference shell with inline SVG iconography and zero-CDN boot purity.
+          - Includes \`scripts/myof_wizard.py\`, \`scripts/build_manifest.py\`, \`scripts/pack_bootstrapper.py\`, and \`scripts/verify_my_fork.py\` (\`FORK_DYNO_OK\`).
+
+          **SHA-256 (\`${MYOF_NAME}\`):** \`${MYOF_SHA}\`"
