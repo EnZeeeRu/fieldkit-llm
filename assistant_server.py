@@ -70,7 +70,10 @@ except ImportError:
         import fitz
     except ImportError:
         fitz = None
-from PIL import Image, ImageGrab, ImageOps
+try:
+    from PIL import Image, ImageGrab, ImageOps
+except ImportError:
+    Image = ImageGrab = ImageOps = None
 try:
     from bs4 import BeautifulSoup
 except ImportError:

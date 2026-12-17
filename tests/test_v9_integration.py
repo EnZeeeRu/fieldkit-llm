@@ -187,6 +187,7 @@ def _install_compat_stubs() -> None:
     _stub("fitz", {"open": lambda *a, **k: None})
     _stub("pymupdf", {"open": lambda *a, **k: None})
     _stub("huggingface_hub", {"hf_hub_url": lambda r, f: f"https://huggingface.co/{r}/resolve/main/{f}"})
+    _stub("PIL", {"Image": object, "ImageGrab": object, "ImageOps": object})
 
     class _SpO:
         def __init__(self, *a: Any, **k: Any) -> None: pass

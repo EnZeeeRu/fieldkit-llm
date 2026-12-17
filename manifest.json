@@ -43,7 +43,7 @@
     "SECURITY.md": "ba1cc5f23355b07600115ee3e9e8166d108183df31194767b0a85a7f91f74853",
     "WHY_WE_REBRANDED.md": "abea6292a38c38012d6309c78a394f7b65e354ea3e1f690b0bc9a87f08ff103c",
     "aethervault_logo.svg": "c4d47182f5d35009041d8c83982f11521f1c77bcc5543303c110a2168f305dba",
-    "assistant_server.py": "81ded4267f07dd11595ec7b3487d88eb8ef7483c9976146c18f2babdfdd0baf1",
+    "assistant_server.py": "a58415056d8c0f3e29754bb950682cc3d4986c1b6bd4c5191700158038641350",
     "avs/__init__.py": "3ffda96f621ff8f5886a97e8962c45e9a122067412cecc15e4de7f3734c10cad",
     "avs/api_gateway.py": "ee7f991ee1fb5e31f34d25a6bc9158b1d8d1d3da2e53ef7187d51c2aafab4b9f",
     "avs/bridges.py": "41509220961a4d80e0e51c78ee166d09a44643edc4df8fb4fb41a4c7f5ceaede",
@@ -227,7 +227,7 @@
     "tests/test_backend_wiring.py": "0b2e5ddb263e5b5e13ea75ecdee2d9ef0b28de297fdc21589c8c2dcba7438bf7",
     "tests/test_dirty_upgrade.py": "dabd9846c4478d5ec0d3f0e221de2821eaff6875921a01bb801c4bfc7ca7eeae",
     "tests/test_v10_integration.py": "4df606ce061b3e2b277043ee25d21aab19c5e515ecc87d47c4275f7ad11b079e",
-    "tests/test_v9_integration.py": "dc83f34a34e1166cecc1e064718db12bccf8eaf530518eb86084c4b522fbe09f",
+    "tests/test_v9_integration.py": "e2ca204737a7cc484651631579cdd033ed477ba65b04baf176495ab9fd8f9780",
     "ui_studio.html": "b144ec50dceecbad1a8ed019121e329ceeacde1b385618d25af273b37143cdba"
   },
   "modules": {
