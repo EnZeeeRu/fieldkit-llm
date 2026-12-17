@@ -2,20 +2,8 @@ name: Verify & Publish Release ZIPs
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "manifest.json"
-      - "Launch.bat"
-      - "Launch.sh"
-      - "manager.py"
-      - "avs/project_meta.py"
-      - "MYOF/**"
-      - ".github/workflows/publish-release-zips.yml"
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: publish-release-zips
@@ -23,10 +11,15 @@ concurrency:
 
 jobs:
   verify-and-publish:
+    if: github.repository == 'EnZeeeRu/fieldkit-llm' && github.actor == 'EnZeeeRu' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
