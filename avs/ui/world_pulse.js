@@ -666,8 +666,21 @@
     if (b2) b2.classList.toggle("active", _state.mode === "2d");
     if (b3) b3.classList.toggle("active", _state.mode === "3d");
     if (_state.mode === "2d") {
-      _ensureLeafletMap();
-      _render2DMarkers();
+      if (typeof window.L !== "undefined") {
+        _ensureLeafletMap();
+        _render2DMarkers();
+      } else if (typeof window.ensureLeafletLoaded === "function") {
+        window.ensureLeafletLoaded().then(function (ok) {
+          if (ok && _state.mode === "2d") {
+            _ensureLeafletMap();
+            _render2DMarkers();
+          } else if (_state.mode === "2d") {
+            window.toggleWorldPulseMode("3d");
+          }
+        });
+      } else {
+        window.toggleWorldPulseMode("3d");
+      }
     } else {
       _bindGlobeEventsOnce();
       _draw3DGlobe();

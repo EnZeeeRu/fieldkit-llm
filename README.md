@@ -1,12 +1,12 @@
 <div align="center">
   <img src="aethervault_logo.svg" alt="Fieldkit LLM Logo" width="126" />&nbsp;&nbsp;<img src="release_emblem.svg" alt="Fieldkit LLM Core Emblem" width="126" />
 
-  <h1>Fieldkit LLM v11.1.0 — Granite (AVS · FieldOS · Windshield · SpecPulse · World Eye)</h1>
-  <p><strong>100% Portable, Zero-Footprint Local AI, Vault Cloud &amp; DLNA Media Server, PC Workbench &amp; Hardware Telemetry Workstation</strong></p>
+  <h1>Fieldkit LLM v11.2.0 — Granite (AVS · FieldOS · Windshield · SpecPulse · World Eye)</h1>
+  <p><strong>100% Portable, Zero-Telemetry Local AI Workstation, Polyglot Workbench, Vault Cloud &amp; DLNA Media Server, and Modular Fork Factory</strong></p>
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases">
-      <img src="https://img.shields.io/badge/Release-v11.1.0%20Granite-64748b?style=for-the-badge&logo=github" alt="Release v11.1.0 Granite" />
+      <img src="https://img.shields.io/badge/Release-v11.2.0%20Granite-d97706?style=for-the-badge&logo=github" alt="Release v11.2.0 Granite" />
     </a>
     <img src="https://img.shields.io/badge/Python-3.10%2B-38bdf8?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=for-the-badge" alt="Windows | macOS | Linux" />
@@ -16,23 +16,23 @@
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper">
-      <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download%20Bootstrapper%20(3--File%20Launcher)-7c3aed?style=for-the-badge" alt="Download Bootstrapper" />
-    </a>
-    &nbsp;
-    <a href="https://github.com/EnZeeeRu/fieldkit-llm/raw/main/AetherVault_Studio_Manual.pdf">
-      <img src="https://img.shields.io/badge/%F0%9F%93%96%20Download%20Manual%20(PDF)-0284c7?style=for-the-badge" alt="Download Manual PDF" />
-    </a>
-    &nbsp;
-    <a href="AOCC.md">
-      <img src="https://img.shields.io/badge/%F0%9F%A6%89%20AOCC%20Modding%20Bible%20(MIT)-10b981?style=for-the-badge" alt="AOCC Any Owl Can Code (MIT)" />
-    </a>
-    &nbsp;
-    <a href="DEVELOPER_GUIDE.md">
-      <img src="https://img.shields.io/badge/%F0%9F%A7%A9%20Plugin%20Dev%20Guide-ec4899?style=for-the-badge" alt="Plugin Developer Guide" />
+      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v11.2.0%20(3--File%20Launcher)-7c3aed?style=for-the-badge" alt="Download Bootstrapper v11.2.0" />
     </a>
     &nbsp;
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF">
-      <img src="https://img.shields.io/badge/%F0%9F%9B%A0%EF%B8%8F%20Download%20MYOF%20Starter%20(Mini--Runtime)-f59e0b?style=for-the-badge" alt="Download MYOF Mini-Runtime Starter" />
+      <img src="https://img.shields.io/badge/Download%20MYOF%20Mini--Runtime%20v2.9.0-d97706?style=for-the-badge" alt="Download MYOF Mini-Runtime v2.9.0" />
+    </a>
+    &nbsp;
+    <a href="https://github.com/EnZeeeRu/fieldkit-llm/raw/main/AetherVault_Studio_Manual.pdf">
+      <img src="https://img.shields.io/badge/Download%20Manual%20(PDF)-0284c7?style=for-the-badge" alt="Download Manual PDF" />
+    </a>
+    &nbsp;
+    <a href="AOCC.md">
+      <img src="https://img.shields.io/badge/AOCC%20Modding%20Bible%20(MIT)-10b981?style=for-the-badge" alt="AOCC Any Owl Can Code (MIT)" />
+    </a>
+    &nbsp;
+    <a href="FIELDKIT_LLM_MANIFESTO.md">
+      <img src="https://img.shields.io/badge/Engineering%20Manifesto-475569?style=for-the-badge" alt="Fieldkit LLM Manifesto" />
     </a>
   </p>
 
@@ -41,13 +41,13 @@
     &nbsp;•&nbsp;
     <a href="#architecture">Modular Architecture</a>
     &nbsp;•&nbsp;
+    <a href="FIELDKIT_LLM_MANIFESTO.md">Manifesto</a>
+    &nbsp;•&nbsp;
     <a href="MYOF/README.md">MYOF Fork Kit</a>
     &nbsp;•&nbsp;
     <a href="MYOF_MANUAL.md">MYOF Manual</a>
     &nbsp;•&nbsp;
     <a href="DEVELOPER_GUIDE.md">Plugin Dev Guide</a>
-    &nbsp;•&nbsp;
-    <a href="custom_tools/README.md">Custom Tools</a>
     &nbsp;•&nbsp;
     <a href="#specpulse">SpecPulse</a>
     &nbsp;•&nbsp;
@@ -65,55 +65,65 @@
 
 ---
 
-## 🪨 What's New in `v11.1.0 — Granite` (`AVS v11.1.0` · `FieldOS v1.1.0` · `Windshield v1.0.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `WMW Socket v1.0.0`)
+## Release Downloads (`GitHub Releases`)
 
-Fieldkit LLM `v11.1.0 — Granite` is the all-terrain modular **"mech suit" for smaller local LLMs and builders of every skill level** — corporate-clean and minimal on the surface, Jarvis-grade underneath, and MIT-licensed to be hacked, modded, and forked:
+| Package | Version | What's Inside | Direct Download |
+| :--- | :---: | :--- | :--- |
+| **3-File Bootstrapper** *(Full Fieldkit LLM)* | **`v11.2.0`** | `Launch.bat`, `Launch.sh`, `manager.py` — auto-hydrates the complete verified runtime from `main`, builds `.venv`, and self-updates via SHA-256 `manifest.json`. | [**Download Bootstrapper (`Fieldkit_LLM_Bootstrapper_v11.2.0.zip`)**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper) |
+| **MYOF Mini-Runtime** *(Make Your Own Fork)* | **`v2.9.0`** | Self-contained `Hello-WMW` fork factory (`47` files), `myof_wizard.py`, `verify_my_fork.py`, `pack_bootstrapper.py`, selective module picker (`--modules`), SpecPulse `2.0`, World Eye `2.0`. | [**Download MYOF Starter (`Fieldkit_MYOF_MiniMainframe_v2.9.0.zip`)**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF) |
 
-* 🟣 **AVS Runtime (`v11.1.0 Granite`) & Permanent Bootstrapper:** `16` modular FastAPI routers (`13` core + `3` modular/cartridge, `354` routes, `0` duplicates, `0` import cycles across `74` `avs/` modules), fork-safe permanent 3-file self-updating bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`), dotfile-free `manifest.json`, and standardized **FieldOS Industrial WMW Plug (`GET /api/wmw/plug`)**.
-* 🔵 **FieldOS (`v1.1.0`) & `100%` 3-Way Parity:** `45/45` FieldOS branch methods wired identically across in-process Workbench, isolated subprocess `vault.py` shim, and `MYOF/`; Hugging Face Everything Box (`27` curated LLMs + `.safetensors`/LoRAs + `7` music engines); and the secret `★ 5/4` `/bopit` green ASCII pterodactyl Easter egg.
-* 🟠 **Windshield (`v1.0.0`) — Sleeper-Build Surface & 2000s Encarta Encyclopedia:** Minimal, calm landing page with floating composer + `Ctrl+K` Command Deck, backed by a **2-pane searchable Visual Encyclopedia** (`16` EN/ES chapters, clickable 5-color schematic, live Industrial Plug readout, and 1-click **Copy / Send to Chat** AI Co-Pilot build recipes) + **Dynamic Theme Engine 2.0**.
-* 🟢 **SpecPulse (`v2.0.0` — Ultimate PC Safeguard & Hardware Monitor):** Unifies live SVG hardware telemetry, Vulkan diagnostics, and **PC Ward** (`GET/POST /api/specpulse/ward` & `specpulse_ui.check_pc_ward()`) to hard-block OOM freezes, split-GGUF traps, `mmproj` overflows, and 0-byte disks — runnable 100% standalone (`python -m avs.specpulse_ui`) or dropped into any LLM runtime.
-* 🧩 **5 Optional Plug-In Cartridges (Snap In or Strip Out via `CARTRIDGES` in `avs/project_meta.py`):** **🎭 `PersonaCore`** (Custom Modes, Ruffle Roleplay Vibe & Memory Graph) · **📂 `CrateShelf`** (Modular Explorer, `11`-Host Cloud Vault & DLNA) · **🌍 `World Eye v2.0.0`** (Offline 3D Vector Earth, `adsb.fi v3` keyless flight enrichment, military radar, NASA EONET & standalone `python -m avs.world_eye_ui`) · **🎨 `MediaKiln`** (Local Image, Music & Offline Voice) · **🔌 `BridgeRack`** (MCP `2026-07-28`, Telegram, Bluesky & Coder Forge).
-* 🔴 **NASA/JPL Power-of-10 Safety Gate & Hardened Explorer:** Automated `avs/power10_guard.py` + `tests/test_backend_wiring.py` gate enforcing zero recursion, bounded loops, concise functions, zero `eval`/`exec`/`shell=True`, Strongbox AES-256-GCM (with pre-login `/api/wmw/plug`), and hardened Explorer + 11-Host Cloud Storage (`/api/cloud_files/audit`).
-* 🛠️ **MYOF Fork Factory ([`MYOF/`](MYOF/README.md) · `v2.5.1` · `35` Files):** Self-contained `Hello-WMW` (*"Where's My Windshield?"*) starter with **60-second `myof_wizard.py`**, **6-gate `verify_my_fork.py` ("Fork Dyno")**, **`pack_bootstrapper.py`**, a permanent 4-file **`bootstrapper_sample/`**, and a zero-to-hero GitHub forking manual.
+---
 
-### 🧭 Developer, Forking & AI Agent Documentation Map
+## What's New in `v11.2.0 — Granite` (`AVS v11.2.0` · `FieldOS v1.2.0` · `Windshield v1.1.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `MYOF v2.9.0`)
+
+Fieldkit LLM `v11.2.0 — Granite` follows the permanent rules in [`FIELDKIT_LLM_MANIFESTO.md`](FIELDKIT_LLM_MANIFESTO.md) — **Offline-First Always, Zero Data Gathering, Portable, Built for Mid-Tier PCs, and Hackable from the Ground Up** — turning compact 2B–9B local models into capable, reliable daily assistants:
+
+* 🟣 **AVS Runtime (`v11.2.0 Granite`) & Permanent 3-File Bootstrapper:** `16` modular FastAPI routers (`13` core + `3` modular/cartridge, `354` locked OpenAPI routes, `0` duplicates, `0` import cycles across `74` `avs/` modules), hardened `/api/source_preview` secret/boundary isolation, headless X11 & Tkinter `TclError` CLI fallbacks, and dynamic `project_meta` defaults across `updater.py`, `error_hub.py`, and `world_feeds.py`.
+* 🔵 **FieldOS (`v1.2.0`) — Polyglot Workbench & Small-LLM Parity:** Fixed subprocess `vault.py` shim gaps (`_rpc_long`, `web(engine, max_results)`, `generate_image`, `generate_music`, callable `vault.coder`), added REPL auto-print so small models omitting `print()` never lose tool output, shipped **Polyglot Workbench** (`Python`, `Node/JS/TS` with auto-generated zero-dep `vault.mjs` RPC bridge, `Bash`, `PowerShell`, `Ruby`, `PHP`, `Lua`, `Perl`), bridged **Lazy-GBNF** 3-dialect JSON tool calls & dotted FieldOS actions directly into `extract_inline_tool_calls()`, and protected code blocks & math in `avs/model_polish.py`.
+* 🟠 **Windshield (`v1.1.0`) — Zero-CDN Inline SVG UI & Offline Purity:** Eliminated eager third-party `unpkg.com` Leaflet loads and Google favicon tracking URLs (now opt-in lazy Leaflet with automatic offline 3D Vector Earth fallback + deterministic local SVG domain badges); replaced prototype chrome emojis across sidebar, HUD, composer, drawers, view headers, and all 13 Settings tabs with a cohesive inline `<svg>` symbol sprite (`avs/ui/icons.js`), locale-safe SVG label preservation (`EN`/`ES`), and bottom-anchored non-overlapping toasts.
+* 🟢 **SpecPulse (`v2.0.0` — PC Ward Safeguard) & World Eye (`v2.0.0`):** Living SVG hardware telemetry, Vulkan diagnostics, **PC Ward** OOM/split-GGUF/`mmproj`/disk circuit breaker (`python -m avs.specpulse_ui`), plus offline 3D Vector Earth with UTC solar terminator, `adsb.fi v3` keyless flight enrichment, military radar, and NASA EONET hazards (`python -m avs.world_eye_ui`).
+* 🧩 **5 Optional Plug-In Cartridges (Toggle via `CARTRIDGES` in `avs/project_meta.py`):** **`PersonaCore`** (Custom Modes, Ruffle Vibe & Memory Graph) · **`CrateShelf`** (Modular Explorer, `11`-Host Cloud Vault & DLNA) · **`World Eye v2.0.0`** · **`MediaKiln`** (Vulkan `sd-cli` + Offline Tag Forger + Music/Voice) · **`BridgeRack`** (MCP `2026-07-28`, Telegram, Bluesky & Coder Forge).
+* 🔴 **NASA/JPL Power-of-10 Safety Gate & Encrypted Strongbox:** Automated `avs/power10_guard.py` + `tests/test_backend_wiring.py` + `scripts/release_check.py` release gate enforcing zero recursion, bounded loops, concise functions, zero `eval`/`exec`/`shell=True`, `84/84` RPC schema parity, `122` built-in tools, Strongbox AES-256-GCM + 2FA, and dotfile-free `manifest.json`.
+* 🛠️ **MYOF Fork Factory ([`MYOF/`](MYOF/README.md) · `v2.9.0` · `47` Files):** Self-contained `Hello-WMW` (*"Where's My Windshield?"*) starter with inline SVG header, `EnZeeeRu/fieldkit-llm` bootstrapper defaults, complete `media_kiln` cartridge file manifest, headless CLI fallback in `myof_manager.py --modules`, 60-second `myof_wizard.py`, 6-gate `verify_my_fork.py`, and `pack_bootstrapper.py`.
+
+### Developer, Forking & AI Agent Documentation Map
 
 | Signal | Document / Folder | Purpose |
 | :---: | :--- | :--- |
-| 🟣 | **[`MYOF/`](MYOF/README.md)** | **Self-Contained MYOF Fork Factory (`v2.5.1`)** — `Hello-WMW`, `myof_wizard.py`, `verify_my_fork.py`, `pack_bootstrapper.py`, `bootstrapper_sample/`, `SpecPulse 2.0` & `World Eye 2.0` |
-| 🟣 | **[`MYOF_MANUAL.md`](MYOF_MANUAL.md)** | **Make Your Own Fork Manual** — **3-Pillar Forking Guide** (invoke **Windshield** from your own runtime, **FieldOS** alone, or **SpecPulse + PC Ward** safeguard; keep **World Eye** optional), zero-to-hero GitHub walkthrough & AI Co-Pilot prompts |
+| 🟣 | **[`FIELDKIT_LLM_MANIFESTO.md`](FIELDKIT_LLM_MANIFESTO.md)** | **Permanent Engineering Directives** — Offline-first, zero telemetry, portable, mid-tier PCs, hackable, lean deps |
+| 🟣 | **[`MYOF/`](MYOF/README.md)** | **Self-Contained MYOF Fork Factory (`v2.9.0`)** — `Hello-WMW`, `myof_wizard.py`, `verify_my_fork.py`, `pack_bootstrapper.py`, `bootstrapper_sample/`, `SpecPulse 2.0` & `World Eye 2.0` |
+| 🟣 | **[`MYOF_MANUAL.md`](MYOF_MANUAL.md)** | **Make Your Own Fork Manual** — **3-Pillar Forking Guide** (`FieldOS`, `Windshield`, `SpecPulse + PC Ward`, plus optional `World Eye` & cartridges), zero-to-hero GitHub walkthrough & AI Co-Pilot prompts |
 | 🔵 | **[`AGENTS.md`](AGENTS.md)** & **[`llms.txt`](llms.txt)** | **Progressive AI Agent Kit** — compact operating contract & directory index built for local 4B–14B coder models and cloud coding assistants |
 | 🔵 | **[`AOCC.md`](AOCC.md)** | *Any Owl Can Code* — MIT plugin SDK, polyglot tools, custom WMW shells, 5-color quick-route & Deprecated Door appendix |
-| 🟠 | **[`ARCHITECTURE.md`](ARCHITECTURE.md)** | 6-module **AVS · FieldOS · Windshield · SpecPulse · World Eye · WMW Socket** map, `13` modular routers, `308` routes & `82` RPCs |
+| 🟠 | **[`ARCHITECTURE.md`](ARCHITECTURE.md)** | 6-module **AVS · FieldOS · Windshield · SpecPulse · World Eye · WMW Socket** map, `16` modular routers, `354` routes & `84` RPCs |
 | 🔵 | **[`DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md)** | Deep technical reference for Python/Polyglot tools, hooks, themes, modes & RPC contracts |
 | 🔴 | **[`SECURITY.md`](SECURITY.md)** | Explicit threat model, Power-of-10 & deterministic boundaries, VM/container scope & vulnerability reporting |
 | 🟣 | **[`avs/project_meta.py`](avs/project_meta.py)** & **[`avs/wmw_socket.py`](avs/wmw_socket.py)** | 1-file fork identity & standardized `GET /api/wmw/plug` Industrial Socket contract |
+
 ---
 
 <a id="features"></a>
-## ✨ Key Features (`v9.1.0 Compass`)
+## Key Features (`v11.2.0 Granite`)
 
 | Module | What It Does |
 | :--- | :--- |
-| **🧭 Modular Cockpit, MCP `2026-07-28` &amp; Isolated Workspaces** | Connects external HTTP/stdio MCP servers through **Aries Script Shield** (canonical SHA-256 anti-poisoning pins, strict `server_id::tool` namespaces, SSRF guard, OAuth 2.1/PKCE, zero LLM key passthrough). Physically isolated per-workspace SQLite WAL/FTS5 + sparse vector RAG (`workspaces/<id>/rag_index.db`) and secret-stripped exportable **Model Presets** (`presets/`). |
-| **🚦 VRAM Pre-Flight, ⑂ Branching Trees &amp; ⚖️ Split-Chat Diff** | Pure-Python GGUF v2/v3 header parser + live `🟢/🟡/🔴` VRAM/KV-cache fit advisor (`Q4_0`/`Q8_0`/`FP16`); parent-linked SQLite conversation forks (`⑂ Fork`, `◀ 1/2 ▶` sibling switcher, `< 15 ms` inline single-row edits) and concurrent side-by-side two-provider Split-Chat evaluation (`tok/s`, TTFT, latency &amp; tool-call diff). |
-| **✍️ Proofreader, 🌐 Drop-In Locales &amp; 🎫 Ticketed Error Hub** | LanguageTool-style multi-language proofreader (offline EN/ES/PT/FR/DE + Lore dictionary + optional local LanguageTool server), pluggable drop-in `custom_locales/*.json` i18n, crash-resilient SQLite background job queue (`avs/job_queue.py`), and 100% secret-scrubbed **`AVS-TKT-*`** support ticket bundles (opt-in email to `enzeeeru@proton.me`, zero background telemetry). |
-| **🧩 Aries Plugin SDK &amp; 🏛️ 5-Agent Council** | Drop any `.py` plugin with `@avs_tool` and declarative `CONFIG_SCHEMA` into [`custom_tools/`](custom_tools/README.md) to get auto-generated **⚙️ Configure** popups, lazy 4B discovery, lock-safe `vault.complete()`, and a 1-command CLI sandbox verifier. Ships with the 5-agent [`council.py`](custom_tools/council.py) debate plugin, [`_template_tool.py`](custom_tools/_template_tool.py), and the full [**Developer Guide**](DEVELOPER_GUIDE.md). |
-| **🖥️ Headless Rack, 📊 SpecPulse 2.0 &amp; 🛡️ 3-Tier VRAM Guard** | Run headless via `AVS_HEADLESS=1` with Bearer/Basic keyfile auth, `/health/live` &amp; `/health/ready`, dedicated `dlna_media/` Drop Folder (+ Roku `.srt` XML), and toggleable `/webdav/` drive mounting. Features **SpecPulse 2.0** living SVG hardware telemetry (spinning fans &amp; animated CPU data buses), AMD Vulkan VRAM-first protection (`avs/vram_guard.py`), Stepped Partial Offload, and throttled SSD→OS Cache Warm Standby. |
-| **✨ Modern Leo × Claude/Gemini UI (`avs/ui/`)** | Modular zero-build vanilla JS/CSS interface featuring a floating glassmorphic composer over your custom wallpaper, `/` Quick Actions &amp; custom `/skills` (`+ New`), unified `📎` media popover, inline multi-file thumbnail staging, full-window drag-and-drop + `Ctrl+V` paste, collapsible right controls drawer, and interactive zero-manual walkthroughs. |
-| **🖼️ Full-Res Lossless Media &amp; Lightbox** | Preserves untouched full-resolution chat &amp; generated images in SQLite + `/custom_assets/chat_media/` across reloads, opens any image in a zoomable Media Lightbox, and upgrades Avatar (`512×512`) &amp; Wallpaper (`1920×1080+`) croppers with a **✨ Use Original** lossless bypass. |
-| **☁️ Vault Cloud &amp; 📺 DLNA Media Server** | Built-in Nextcloud-style LAN file manager (`avs/cloud_files.py`) with Grid/List views, HTTP `206` byte-range streaming for every phone (iPhone Safari + Android Chrome), 1-click **Attach to Chat / Core / Lore**, and a toggleable pure-Python **DLNA / UPnP** server (`avs/dlna_server.py`) for **Roku Media Player** &amp; **VLC** (plus `.m3u` playlist fallback)—controllable from UI, Telegram, `manager.py`, or directly by the AI (`vault.toggle("dlna_enabled", True)`). |
-| **✈️ Argo-Style Telegram Hub, Typing &amp; Stickers** | Guided 3-step setup (`Test &amp; Connect` + `Detect My Chat ID`), separated **✈️ Telegram Read-Only Mirror** (+ **↗️ Fork to Web Chat**), Argo-inspired compact in-place paginated menu &amp; chat switcher, 4-second context-aware `sendChatAction` animations (`typing`, `upload_photo`, `upload_document`, `record_voice`), emotion-mapped **Stickers** (`getStickerSet` pack import, `/addsticker`, anti-spam cooldown), and on-demand `🧠 Show Thought Process`. |
-| **🧰 Robust FS Ops, App Relocation &amp; Introspect** | Cross-drive multi-threaded `robocopy`/`rsync` file ops (`avs/fs_ops.py`: `copy`, `move`, `rename`, `trash`, `relocate_app` with NTFS `mklink /J` junctions &amp; Windows `.lnk` shortcut rewriter) + live Workbench introspection (`avs/introspect.py`: `vault.inspect()`, `vault.api_probe()`, and automatic signature/method hints on errors). |
-| **🧠 Evergreen-Speed Zero-Drop Brain** | Runs local `.gguf` models (**Gemma 4 E4B** default, native FP16 KV cache, static KV prefix lock, ~2.2 KB lean Operator prompt, post-turn background sync, Gear 1 Reflex) **or** BYOK Cloud API waterfall (Gemini, Groq, HF Router, OpenRouter, DeepSeek, Mistral, OpenAI, LAN rigs) with automatic local failsafe &amp; Idle Sleep RAM unloading. |
-| **🌐 Cloud Lore Sync, i18n &amp; SpecPulse** | Sync `/priority_pdfs` via Nextcloud/WebDAV, Google Drive API v3, Google Doc/Drive URL pull, or local mirror; instant EN/ES localization + Lore-safe offline spellcheck + Argos Translate; and 60-FPS **SpecPulse** hardware telemetry + benchmark suite. |
-| **🔄 Frozen 3-File Bootstrapper &amp; OTA Sync** | Distribute just 3 files (`Launch.bat`, `Launch.sh`, `manager.py`) with commit-pinned GitHub Tree Sync (ETag 304 + CRLF-safe + Python syntax gate) and SHA-256 `manifest.json` fallback. |
+| **FieldOS Polyglot Workbench & Small-LLM Boost** | Executes Python (`vault.*` with REPL auto-print) and polyglot scripts (`Node/JS/TS` via zero-dep `vault.mjs`, `Bash`, `PowerShell`, `Ruby`, `PHP`, `Lua`, `Perl`) under two-tier Safe Auto / Full PC gating. Pairs Lazy-GBNF 3-dialect tool decoding (`avs/inference_boost.py`), KV-safe static prefix locking, and optional native `llama-server` disk KV slot caching (`avs/llama_sidecar.py`) so 2B–9B models stay fast and reliable. |
+| **Windshield `v1.1.0` Zero-CDN SVG Cockpit** | Zero-build vanilla JS/CSS (`avs/ui/`, `20` modules) with inline SVG icon sprite (`avs/ui/icons.js`), Fieldkit Slate utilitarian default + `12` additional Theme Engine 2.0 skins, `Ctrl+K` Command Palette, Sandboxed Live Artifact Side-Pane, File Action Undo Timeline, 16-chapter EN/ES Visual Encyclopedia, and zero external CDN calls at startup. |
+| **MCP `2026-07-28`, Isolated Workspaces & Presets** | Connects external HTTP/stdio MCP servers through **Aries Script Shield** (canonical SHA-256 anti-poisoning pins, strict `server_id::tool` namespaces, SSRF guard, OAuth 2.1/PKCE, zero LLM key passthrough). Physically isolated per-workspace SQLite WAL/FTS5 + sparse vector RAG (`workspaces/<id>/rag_index.db`) and secret-stripped exportable **Model Presets** (`presets/`). |
+| **VRAM Pre-Flight, Branching Trees & Split-Chat Diff** | Pure-Python GGUF v2/v3 header & MoE parser + live VRAM/KV-cache fit advisor (`Q4_0`/`Q8_0`/`FP16`) with automatic cold-expert RAM offloading; parent-linked SQLite conversation forks (`< 15 ms` inline single-row edits) and concurrent side-by-side two-provider Split-Chat evaluation (`tok/s`, TTFT, latency & tool-call diff). |
+| **MediaKiln Studio & Hugging Face Everything Box** | Dedicated local Vulkan `sd-cli` image generation + 0-MB-VRAM Offline Tag Forger + `27` curated open-source LLMs across `6` ecosystems + `.safetensors`/LoRA checkpoints + `7` local Music/Audio engines + offline Kokoro-ONNX / Faster-Whisper voice, with 1-click Free LLM VRAM handoff. |
+| **Proofreader, Drop-In Locales & Ticketed Error Hub** | LanguageTool-style multi-language proofreader (offline EN/ES/PT/FR/DE + Lore dictionary + optional local LanguageTool server), pluggable `custom_locales/*.json` i18n, crash-resilient SQLite background job queue (`avs/job_queue.py`), and 100% secret-scrubbed **`AVS-TKT-*`** support ticket bundles (opt-in manual reporting, zero background telemetry). |
+| **Aries Plugin SDK & 5-Agent Council** | Drop any `.py` or polyglot plugin into [`custom_tools/`](custom_tools/README.md) with `@avs_tool`, declarative `CONFIG_SCHEMA` auto-popups, lazy 4B discovery, lock-safe `vault.complete()`, lifecycle `HOOKS`, and offline CLI sandbox verification (`python -m avs.tool_sdk test`). |
+| **CrateShelf Vault Cloud, 11 Remote Hosts & DLNA** | Built-in LAN multimedia explorer (`avs/cloud_files.py`) with HTTP `206` byte-range streaming for iPhone/Android, `11`-host cloud drop/mount manager (`avs/file_hosts.py`), toggleable `/webdav/` drive mounting, and a pure-Python **DLNA / UPnP** server (`avs/dlna_server.py`) for Roku Media Player & VLC. |
+| **World Eye `v2.0.0` & SpecPulse `v2.0.0` PC Ward** | Offline 3D Vector Earth + UTC solar terminator + opt-in 2D Leaflet map + keyless `adsb.fi v3` flight radar + military radar + NASA EONET natural hazards (`/worldeye`), paired with living SVG hardware telemetry and **PC Ward** OOM/disk circuit breaker (`/specpulse`). |
+| **Telegram Read-Only Mirror, Bluesky & Cloud Lore Sync** | Guided 3-step Telegram setup (`Test & Connect` + `Detect My Chat ID`), separated Telegram Read-Only Mirror (+ Fork to Web Chat), native `sendChatAction` animations, emotion-mapped Stickers, Bluesky AT Protocol bridge, and Nextcloud/WebDAV/Google Drive lore sync. |
+| **Encrypted Strongbox & Portable `.avspack.zip` Bundles** | Local AES-256-GCM + `scrypt` Strongbox with pure-Python QR 2FA, Panic Lock (`Ctrl+Shift+L`), 0-write Permission-Diff `.avspack.zip` Mod Pack & PersonaCore bundler, and atomic `.bak` rollback snapshots. |
+| **Evergreen Zero-Drop Brain & 3-File OTA Bootstrapper** | Runs local `.gguf` models (**Gemma 4 E4B** default) or BYOK Cloud API waterfall (Gemini, Groq, HF Router, OpenRouter, DeepSeek, Mistral, OpenAI, Ollama/LAN rigs) with Idle Sleep RAM unloading, distributed as a self-updating 3-file Bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`). |
 
 ---
 
 <a id="architecture"></a>
-## 🧱 Modular Architecture (`avs/`)
+## Modular Architecture (`avs/`)
 
 ```mermaid
 flowchart LR
@@ -121,82 +131,77 @@ flowchart LR
     L1["Launch.bat / Launch.sh"] --> M["manager.py (GUI + CLI)"]
     M --> LOCK["requirements.lock.txt + .venv"]
   end
-  subgraph R["2. Modular v9.1.0 Compass Runtime"]
+  subgraph R["2. Modular v11.2.0 Granite Runtime"]
     SRV["assistant_server.py (lan_guard + Strongbox 423)"]
-    RTR["avs/routers/ (7 APIRouters · 52 Routes)"]
-    ENG["avs/ (MCP 2026-07-28 · Workspaces · VRAM · Trees · Jobs · Proofread · Error Tickets)"]
-    CNT["rpc_contracts.json (70 RPCs · 110 Tools · 22 ERRs)"]
+    RTR["avs/routers/ (16 APIRouters · 354 Routes)"]
+    ENG["FieldOS v1.2.0 (Kernel · Polyglot Workbench · Lazy-GBNF · Policy · SpecPulse · World Eye · Kiln)"]
+    CNT["rpc_contracts.json (84 RPCs · 122 Tools · 22 ERRs) + openapi_contract.json"]
     SRV --> RTR --> ENG --> CNT
   end
-  subgraph U["3. Zero-Build Cockpit UI & Local Vaults"]
-    UI["ui_studio.html + avs/ui/ (13 Modules)"]
+  subgraph U["3. Windshield v1.1.0 Zero-CDN SVG UI & Local Vaults"]
+    UI["ui_studio.html + avs/ui/ (20 Modules incl. icons.js) or custom_ui/<shell>/"]
     VLT["memory_core.db · workspaces/*/rag_index.db · presets/ · Strongbox v2"]
-    MOD["custom_tools/ · custom_themes/ · custom_modes/ · custom_locales/"]
+    MOD["custom_tools/ · custom_themes/ · custom_modes/ · custom_locales/ · custom_ui/"]
   end
   M -->|"SHA-256 + optional Ed25519 manifest.sig"| SRV
-  UI <-->|"X-AVS-Token + X-AVS-Correlation-ID"| SRV
+  UI <-->|"WMW Socket /api/wmw/plug + X-AVS-Token"| SRV
   ENG <--> VLT
   ENG <--> MOD
 ```
 
+Fieldkit LLM `v11.2.0 — Granite` cleanly separates its **3-File Bootstrapper** (`Launch.bat`, `Launch.sh`, `manager.py`) from its **Live Modular Runtime** (`assistant_server.py`, `ui_studio.html`, `avs/ui/*`, and `74` cycle-free `avs/` modules) and **MYOF Mini-Mainframe** (`MYOF/`, `v2.9.0`):
 
-Fieldkit LLM `v9.1.0 Compass` cleanly separates its **3-File Bootstrapper** (`Launch.bat`, `Launch.sh`, `manager.py`) from its **Live Runtime** (`assistant_server.py`, `ui_studio.html`, `avs/ui/*`, and the modular `avs/` Python engines):
-
-* **[`custom_tools/`](custom_tools/README.md) &amp; [`DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md)** — Hot-reload Aries Plugin SDK (`avs/tool_sdk.py`), starter template ([`_template_tool.py`](custom_tools/_template_tool.py)), 5-agent Council ([`council.py`](custom_tools/council.py)), and optional LAN FTP drop ([`ftp_drop.py`](custom_tools/ftp_drop.py)).
-* **`avs/rack_ops.py` / `webdav.py` / `specpulse_ui.py` / `vram_guard.py` / `vibe_state.py`** — Headless Server-Rack hardening (`deploy/` templates), toggleable WebDAV Level 1 drive mount, SpecPulse 2.0 living SVG hardware architecture, 3-Tier VRAM failsafe &amp; Warm Standby preloader, and opt-in Roleplay Vibe state.
-* **`avs/routers/` &amp; `avs/schemas/`** — Modular FastAPI `APIRouter` domain slices (`strongbox_routes.py`, `mcp_routes.py`, `workspace_routes.py`, `vram_routes.py`, `tree_routes.py`, `jobs_routes.py`, `error_ticket_routes.py`) backed by single-source JSON/JS/TS RPC contracts (`rpc_contracts.json`, `70` RPC actions, `22` error codes).
-* **`avs/mcp_bridge.py` / `workspace_rag.py` / `conversation_tree.py` / `job_queue.py` / `provider_adapter.py` / `chat_store.py` / `vt_cache.py` / `sqlite_wal.py` / `portable_paths.py` / `process_guard.py` / `error_hub.py`** — Hardened MCP `2026-07-28` client, isolated RAG + presets, branching trees + split-chat diff, crash-resilient SQLite jobs, 6-provider BYOK adapter, WAL-hardened storage, `${AVS_ROOT}` portability, orphan-free process guard, and scrubbed `AVS-TKT-*` support ticketing.
-* **`requirements.lock.txt`, `custom_locales/`, &amp; `tests/`** — Cross-platform pinned dependency lockfile (Windows/macOS/Linux), community drop-in translation packs, plus `tests/smoke.py`, `tests/test_v9_integration.py`, and `tests/test_dirty_upgrade.py`.
-* **`avs/ui/`** — Zero-build browser ES/vanilla modules (`studio.css`, `media.js`, `composer.js`, `cloud.js`, `telegram.js`, `search.js`, `plugins.js`) served from `/avs_ui/` and synced automatically via OTA.
-* **`avs/cloud_files.py` &amp; `avs/dlna_server.py`** — Nextcloud-style LAN drive with HTTP `206` byte-range streaming, `.m3u` playlist generator, and toggleable SSDP/UPnP `ContentDirectory:1` DLNA server for Roku TV &amp; VLC.
-* **`avs/fs_ops.py` &amp; `avs/introspect.py`** — Native `robocopy`/`rsync` file operations, Recycle Bin trash, NTFS `mklink /J` app relocation, PowerShell `.lnk` shortcut engine, live Python/OpenAPI introspection, and automatic error signature hinting.
-* **`avs/cloud_sync.py`** — Nextcloud/WebDAV, Google Drive API v3, 1-click Google Doc/Drive URL pull, and local mirror sync into `/priority_pdfs`.
-* **`avs/contracts.py` / `memory_graph.py` / `referee.py` / `tool_registry.py` / `bridges.py` / `turn_pipeline.py` / `model_polish.py`** — Guardrail Blender, background SQLite memory compactor + 1-hop Keyword Mind-Map, Lore Attribution Referee, model-agnostic polisher, and Bluesky AT Protocol / Telegram helpers.
-* **`avs/language_tools.py` / `manual_assets.py` / `platform_bridge.py` / `toolbox.py` / `workbench.py` / `hardware_monitor.py`** — EN/ES localization, Lore-safe offline spellcheck &amp; Argos Translate, illustrated bilingual manual, killable subprocess Workbench, and SpecPulse 60-FPS hardware telemetry.
+* **`avs/routers/` (`16` Modular FastAPI Routers · `354` Locked Routes)** — `13` core routers (`strongbox_routes`, `mcp_routes`, `workspace_routes`, `vram_routes`, `tree_routes`, `jobs_routes`, `error_ticket_routes`, `file_hosts`, `world_routes`, `specpulse_routes`, `explorer_routes`, `theme_routes`, `plugin_routes`) + `3` modular/cartridge routers (`media_kiln_routes`, `lang_skills_routes`, `inference_routes`), backed by `avs/schemas/openapi_contract.json` and `avs/schemas/rpc_contracts.json` (`84` RPC actions, `122` built-in tools, `22` error codes).
+* **`avs/kernel.py`, `avs/workbench.py`, `avs/inference_boost.py`, `avs/llama_sidecar.py`** — FieldOS `v1.2.0` shallow 7-branch kernel (`45/45` 3-way parity), Polyglot Workbench (`Python` + `Node/JS/TS` `vault.mjs` + `Bash`/`PowerShell`/`Ruby`/`PHP`/`Lua`/`Perl`), Lazy-GBNF 3-dialect tool decoding, and optional native `llama-server` sidecar with disk KV prompt caching.
+* **`avs/ui/` (`20` Zero-Build Modules) & `ui_studio.html`** — Windshield `v1.1.0` cockpit (`icons.js`, `studio.css`, `responsive.css`, `composer.js`, `artifacts.js`, `settings_core.js`, `v9_cockpit.js`, `v10_ux.js`, `v10_hf_gallery.js`, `world_pulse.js`, `search.js`, `cloud.js`, `media.js`, `telegram.js`, `plugins.js`, `error_tickets.js`, `rpc_contracts.js`) with zero external CDN requests on load.
+* **`avs/hardware_monitor.py`, `avs/vram_guard.py`, `avs/specpulse_ui.py` & `avs/world_feeds.py`, `avs/world_eye_ui.py`** — Standalone & embedded **SpecPulse `v2.0.0`** (Living SVG Hardware Rig + PC Ward OOM/MoE safeguard) and **World Eye `v2.0.0`** (Offline 3D Vector Earth + keyless aviation/OSINT radar).
+* **`avs/policy.py`, `avs/strongbox.py`, `avs/power10_guard.py`, `avs/script_shield.py`, `avs/file_undo.py`, `avs/error_hub.py`** — Deterministic security policy, AES-256-GCM Strongbox + QR 2FA, NASA/JPL Power-of-10 static gate, Aries Script Shield, File Action Undo Timeline, and scrubbed `AVS-TKT-*` support ticketing.
+* **`avs/mcp_bridge.py`, `avs/workspace_rag.py`, `avs/conversation_tree.py`, `avs/job_queue.py`, `avs/cloud_files.py`, `avs/file_hosts.py`, `avs/dlna_server.py`, `avs/webdav.py`, `avs/media_kiln.py`, `avs/unified_bundle.py`** — MCP `2026-07-28`, per-workspace RAG, branching trees, crash-resilient jobs, CrateShelf + 11-host cloud + DLNA/WebDAV, MediaKiln Vulkan studio, and Unified `.avspack.zip` bundler.
+* **[`custom_tools/`](custom_tools/README.md), [`custom_themes/`](custom_themes/README.md), [`custom_modes/`](custom_modes/), [`custom_locales/`](custom_locales/), [`custom_ui/`](custom_ui/README.md) & [`MYOF/`](MYOF/README.md)** — Zero-conflict user extension zones and the self-contained 47-file MYOF `v2.9.0` Fork Factory (`scripts/myof_init.py`, `scripts/release_check.py`).
 
 ---
 
 <a id="specpulse"></a>
-## 📊 SpecPulse 2.0 :: Living SVG Hardware Architecture &amp; VRAM Guard
+## SpecPulse 2.0 :: Living SVG Hardware Architecture &amp; VRAM Guard
 
 Built directly into Fieldkit LLM as a **zero-overhead on-demand overlay** (pauses automatically via `document.hidden` for **0% background CPU/GPU** when closed):
 
 * **Living Vector Hardware Rig (`avs/specpulse_ui.py`):** Interactive PCB architecture with realistic SVG hardware — metallic CPU package with dynamic spinning cooler fan, dual counter-spinning axial GPU card with live GDDR VRAM bar, DDR RAM DIMMs, M.2 NVMe stick with activity LED, and animated CPU-to-component data buses (`PCIe x16`, `DDR`, `NVMe`, `GGUF`). Click any component to inspect specs.
-* **Live Vulkan vs. System RAM Diagnostics &amp; 3-Tier VRAM Guard (`avs/vram_guard.py`):** Automatically probes `ggml-vulkan.dll`, sets `GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM=1` on Windows AMD GPUs, defaults **🚀 VRAM-First (`use_mmap=False`)**, steps down partial GPU layers safely on tight 8 GB cards, and offers 1-click **❄️ Unload VRAM** (`llama.close()`) + **📋 Copy Vulkan Fix**.
+* **Live Vulkan vs. System RAM Diagnostics &amp; 3-Tier VRAM Guard (`avs/vram_guard.py`):** Automatically probes `ggml-vulkan.dll`, parses GGUF v2/v3 MoE headers, sets `GGML_VK_DISABLE_HOST_VISIBLE_VIDMEM=1` on Windows AMD GPUs, defaults **VRAM-First (`use_mmap=False`)**, steps down partial GPU layers safely on tight 8 GB cards, and offers 1-click **Unload VRAM** (`llama.close()`) + **Copy Vulkan Fix**.
 * **True 64-Bit GPU VRAM Reader &amp; Benchmark Reactor:** Reads `HardwareInformation.qwMemorySize` from Windows Registry (bypassing the 4 GB WMI cap) and benchmarks Single-Core, Multi-Core, RAM bandwidth, and 128 MB storage R/W inside `.temp_cache`.
 * **Modular Router &amp; Standalone Mode (`SpecPulse v2.0.0`):** Mounted cleanly via `avs/routers/specpulse_routes.py` and runnable completely standalone with zero LLM or FastAPI dependencies via `python -m avs.specpulse_ui --port 8090 --open`.
 
 ---
 
 <a id="quick-start"></a>
-## 🚀 Quick Start (Windows, macOS &amp; Linux / Unix)
+## Quick Start (Windows, macOS &amp; Linux / Unix)
 
-1. Download the **3-File Bootstrapper** (`Launch.bat`, `Launch.sh`, `manager.py`) from the [**Bootstrapper Release**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper) — it automatically self-updates and hydrates the latest `main` runtime on launch (or grab the self-contained [**MYOF Mini-Runtime Starter**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF) / browse [`MYOF/`](MYOF/README.md) to build your own fork).
+1. Download the **3-File Bootstrapper** (`Fieldkit_LLM_Bootstrapper_v11.2.0.zip`) from the [**Bootstrapper Release**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper) — it automatically self-updates and hydrates the latest `main` runtime on launch (or grab the self-contained [**MYOF Mini-Runtime Starter (`Fieldkit_MYOF_MiniMainframe_v2.9.0.zip`)**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF) / browse [`MYOF/`](MYOF/README.md) to build your own fork).
 2. Extract into any portable folder.
 3. Launch using the command for your operating system:
 
 | Platform | How to Start | Notes |
 | :--- | :--- | :--- |
-| **🪟 Windows** | Double-click **`Launch.bat`** | Auto-detects Python 3.10+ (or offers `winget` install) and opens the Bootstrapper &amp; Control Center. |
-| **🍎 macOS** | Open Terminal and run:<br>`chmod +x Launch.sh && ./Launch.sh` | Auto-detects Python 3.10+ (or offers `brew install python@3.11`) and launches `manager.py`. |
-| **🐧 Linux / Unix** | Open Terminal and run:<br>`chmod +x Launch.sh && ./Launch.sh` | Supports `apt`, `dnf`, `pacman`, and `zypper`. On headless servers/SSH, run `./Launch.sh --cli`. |
+| **Windows** | Double-click **`Launch.bat`** | Auto-detects Python 3.10+ (or offers `winget` install) and opens the Bootstrapper &amp; Control Center. |
+| **macOS** | Open Terminal and run:<br>`chmod +x Launch.sh && ./Launch.sh` | Auto-detects Python 3.10+ (or offers `brew install python@3.11`) and launches `manager.py`. |
+| **Linux / Unix** | Open Terminal and run:<br>`chmod +x Launch.sh && ./Launch.sh` | Supports `apt`, `dnf`, `pacman`, and `zypper`. On headless servers/SSH, run `./Launch.sh --cli`. |
 
 4. Click **1. Launch Fieldkit LLM Server**—`manager.py` auto-hydrates any missing runtime files from GitHub, builds `.venv`, and prints your ready-to-click URLs:
-   * **💻 This PC (Click to Open/Re-Open):** `http://127.0.0.1:8000`
-   * **📱 Phone / Tablet on Same Wi-Fi:** `http://<LAN_IP>:8000` *(also shown anytime via the **📱 LAN / PC** topbar chip & QR code)*
-5. Run `python tests/smoke.py` (or Option `9` in `manager.py`) anytime to run the full automated integrity suite.
+   * **This PC (Click to Open/Re-Open):** `http://127.0.0.1:8000`
+   * **Phone / Tablet on Same Wi-Fi:** `http://<LAN_IP>:8000` *(also shown anytime via the **LAN** topbar chip &amp; QR code)*
+5. Run `python scripts/release_check.py` (or `python tests/smoke.py` / Option `9` in `manager.py`) anytime to run the full automated integrity suite.
 
 ---
 
 <a id="console-commands"></a>
-## 💻 Bootstrapper, Web Terminal &amp; Telegram Commands
+## Bootstrapper, Web Terminal &amp; Telegram Commands
 
 | Command | Action |
 | :--- | :--- |
-| `/help` / `⌨️ Cmds` | Show searchable command cheat sheet (Terminal, Telegram, `vault.*`, Hotkeys) |
+| `/help` / `Cmds` | Show searchable command cheat sheet (Terminal, Telegram, `vault.*`, Hotkeys) |
 | `/status` / `/specs` / `/gpu` | Live model, GPU/CPU, RAM, LAN URL, SpecPulse specs, Vulkan DLL &amp; 3-Tier VRAM status |
-| `/wings [active\|plugins\|smoke]` | Full-spectrum surgical self-check (17/21 tools, all `custom_tools/`, `/v1` API, Vulkan `Perch` &amp; `tests/smoke.py`) |
-| `@<tag>` / `/<codename>` / `/tool <name>` | Invoke built-in commands (`@council`, `@web`, `@pc`, `@py`) or any enabled `custom_tools/` script via its developer `@tag` or `/codename` (e.g. `/parliament <topic>`, `/courier status`) |
+| `/wings [active\|plugins\|smoke]` | Full-spectrum surgical self-check (tools, all `custom_tools/`, `/v1` API, Vulkan `Perch` &amp; `tests/smoke.py`) |
+| `@<tag>` / `/<codename>` / `/tool <name>` | Invoke built-in commands (`@council`, `@web`, `@pc`, `@py`) or any enabled `custom_tools/` script via its developer `@tag` or `/codename` |
 | `/modes [reload]` | List or hot-rescan stock (`avs/modes/`) and custom (`custom_modes/`) workspace modes |
 | `/themes [reload]` | List or hot-rescan stock (`avs/themes/`) and custom (`custom_themes/`) Theme Engine packs |
 | `/plugins [reload]` / `/rack` | Manage Aries [`custom_tools/`](custom_tools/README.md) plugins (showing `@tag` &amp; `/codename`) or check Headless Rack `/health` probes |
@@ -213,30 +218,33 @@ Built directly into Fieldkit LLM as a **zero-overhead on-demand overlay** (pause
 ---
 
 <a id="hack-and-mod"></a>
-## 🛠️ Hack It, Mod It, Make It Yours
+## Hack It, Mod It, Make It Yours
 
 **Fieldkit LLM is built to be torn open, customized, modularized, and remixed.**  
-Want a brand-new AI tool, a custom theme from the 90s/2000s/2010s, or a lifecycle hook that intercepts prompts and replies? You never need to fork core engine code to start modding:
+Want a brand-new AI tool, a custom theme, a polyglot Workbench script, or a lifecycle hook that intercepts prompts and replies? You never need to fork core engine code to start modding:
 
-* **🧰 Aries Toolbox (`custom_tools/`):** Drop any `.py` file with `@avs_tool(...)`, optional `PLUGIN_META["tag"]` &amp; `codename`, `CONFIG_SCHEMA` auto-popups, and v8.1 **`HOOKS`** (`before_prompt_build`, `after_model_reply`, `on_tool_result`). Test offline with `python -m avs.tool_sdk test custom_tools/<your_tool>.py`.
-* **🎨 Modular Theme Engine &amp; Theme Making Kit (`avs/themes/` &amp; `custom_themes/`):** All stock palettes and era styles live as clean JSON + CSS data packs. Drop `<my_theme>/theme.json` (+ optional `theme.css`) into [`custom_themes/`](custom_themes/README.md), validate contrast &amp; Zero-Telemetry CSS safety via `python -m avs.theme_kit test custom_themes/<my_theme>`, or click **💾 Export Look as Theme** right inside Settings!
-* **🛡️ Sacred User Territory &amp; Safe-Hacking Net:** OTA updates (`manifest.json`) strictly track core engine files and **never** overwrite your `custom_tools/`, `custom_themes/`, memory DB, or vaults—plus `stock_vault/*.good` Golden Rollbacks and `/wings` keep experiments reversible.
-* **🎛️ Custom Modes &amp; 🩻 Live X-Ray Inspector (`avs/mode_kit.py`, `custom_modes/`):** Break out of the 2-mode binary with drop-in JSON workspace modes (**Assistant**, **Roleplay &amp; Lore**, **Worldbuilder**, **Code &amp; Modder**, plus unlimited user modes via **Mode Studio**), and pop open **`🩻 X-Ray`** in the top bar to inspect assembled prompts, fired hooks, and tool RPC payloads live.
-* **🎨 Theme Studio &amp; 🛠️ Toolset Forge (No Coding Required!):** Create, preview, test, and edit real `custom_themes/` packs and `custom_tools/` plugins visually right inside Settings — every file saved is plain JSON/CSS/Python you can remix further anytime.
-* **🦉 `AOCC.md` (*Any Owl Can Code* — MIT License):** Feed [`AOCC.md`](AOCC.md) into AVS (or any AI model) — or follow it yourself — to generate custom tools, lifecycle hooks, and themes on the first try. Unlike the User Manual (**CC BY 4.0**), **AOCC is MIT-licensed source code**, so anyone and any AI can freely copy, remix, and build magic with it! Also see [`DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md), [`custom_tools/README.md`](custom_tools/README.md), and [`custom_themes/README.md`](custom_themes/README.md).
+* **Aries Toolbox (`custom_tools/`) &amp; Polyglot Workbench (`avs/workbench.py`):** Drop any `.py` plugin with `@avs_tool(...)`, optional `PLUGIN_META["tag"]` &amp; `codename`, `CONFIG_SCHEMA` auto-popups, and `HOOKS` (`before_prompt_build`, `after_model_reply`, `on_tool_result`) — or run polyglot JS/TS (`vault.mjs`), Bash, PowerShell, Ruby, PHP, Lua, and Perl right through the policy-gated Workbench. Test offline with `python -m avs.tool_sdk test custom_tools/<your_tool>.py`.
+* **Modular Theme Engine &amp; Theme Making Kit (`avs/themes/` &amp; `custom_themes/`):** All `13` stock palettes and era styles live as clean JSON + CSS data packs. Drop `<my_theme>/theme.json` (+ optional `theme.css`) into [`custom_themes/`](custom_themes/README.md), validate contrast &amp; Zero-Telemetry CSS safety via `python -m avs.theme_kit test custom_themes/<my_theme>`, or click **Export Look as Theme** right inside Settings!
+* **Sacred User Territory &amp; Safe-Hacking Net:** OTA updates (`manifest.json`) strictly track core engine files and **never** overwrite your `custom_tools/`, `custom_themes/`, memory DB, or vaults—plus `stock_vault/*.good` Golden Rollbacks and `/wings` keep experiments reversible.
+* **Custom Modes &amp; Live X-Ray Inspector (`avs/mode_kit.py`, `custom_modes/`):** Break out of the 2-mode binary with drop-in JSON workspace modes (**Assistant**, **Roleplay &amp; Lore**, **Worldbuilder**, **Code &amp; Modder**, plus unlimited user modes via **Mode Studio**), and pop open **`X-Ray`** in the top bar to inspect assembled prompts, fired hooks, and tool RPC payloads live.
+* **Theme Studio &amp; Toolset Forge (No Coding Required!):** Create, preview, test, and edit real `custom_themes/` packs and `custom_tools/` plugins visually right inside Settings — every file saved is plain JSON/CSS/Python you can remix further anytime.
+* **`AOCC.md` (*Any Owl Can Code* — MIT License):** Feed [`AOCC.md`](AOCC.md) into Fieldkit LLM (or any AI model) — or follow it yourself — to generate custom tools, lifecycle hooks, and themes on the first try. Unlike the User Manual (**CC BY-NC 4.0**), **AOCC is MIT-licensed source code**, so anyone and any AI can freely copy, remix, and build with it! Also see [`DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md), [`custom_tools/README.md`](custom_tools/README.md), and [`custom_themes/README.md`](custom_themes/README.md).
 
 ---
 
 <a id="changelog"></a>
-## 📜 Changelog
+## Changelog
 
-### 🪨 `v11.1.0 — Granite` (All-Terrain Backend Robustification, Power-of-10 Gate, `13` Routers, `World Eye v2.0.0`, 3D Vector Earth, Sleeper UI + Encarta Manual & MYOF Fork Factory)
-* **🪨 Zero-Cycle Modularity & NASA/JPL Power-of-10 Gate (`avs/power10_guard.py`, `tests/test_backend_wiring.py`):** Eliminated the SpecPulse import cycle (`0` cycles across `74` `avs/` modules), guarded all remaining top-level `requests` imports, wired `45/45` 3-way FieldOS parity into `avs/workbench.py`'s subprocess shim, synced `manager.py` ↔ `avs/updater.py` `OTA_ROOT_FILES`, opened pre-login `/api/wmw/plug` in Strongbox, and locked an automated Power-of-10 + wiring gate directly into `tests/smoke.py`.
-* **🧩 `13`-Router Lego-Brick Split (`explorer_routes.py`, `theme_routes.py`, `plugin_routes.py`):** Carved `34` inline routes out of `assistant_server.py` into 3 Power-of-10 routers (`308` routes, `0` duplicates, `0` unused/missing `ctx` keys), adding bounded `4096`-chunk uploads, `0`-byte streaming safety, protected-file rename guards, and `/api/cloud_files/audit` across local roots + `11` cloud storage hosts.
-* **🌍 `World Eye v2.0.0` & Offline 3D Vector Earth (`avs/world_feeds.py`, `avs/world_eye_ui.py`, `avs/ui/world_pulse.js`):** Replaced the blank wireframe sphere with `20` closed vector continent/island polygons, live UTC solar day/night terminator, night city lights, HiDPI zoom & mobile touch-drag (`0%` idle CPU); upgraded to `adsb.fi v3` flights + keyless on-click route/airline/owner/photo enrichment (`adsbdb` + `hexdb`), global military radar (`/v2/mil`), NASA EONET v3 natural hazards, global city/callsign search, and standalone mode (`python -m avs.world_eye_ui`).
-* **✨ Sleeper-Build Main Surface & 2000s Encarta Encyclopedia (`avs/ui/composer.js`, `avs/ui/studio.css`, `avs/manual_assets.py`, `ui_studio.html`):** Minimal, corporate-clean front page backed by a 2-pane searchable **16-chapter** EN/ES Visual Encyclopedia featuring a clickable 5-color architecture schematic, live Industrial WMW Plug metrics, per-chapter AI Co-Pilot build recipes (Copy / Send to Chat), and regenerated `AetherVault_Studio_Manual.pdf`.
-* **🛡️ PC Ward OOM Circuit Breaker (`avs/vram_guard.py`, `avs/kernel.py`, `assistant_server.py`):** Added multi-shard split-GGUF total sizing (`*-00001-of-00003.gguf`), `mmproj` vision accounting, a strict **System RAM + VRAM Hard-Block** preserving a `2.0 GB` OS safety floor, safe `use_mmap=True` CPU fallback + OS core reserve, `2.0 GB` disk-headroom pre-flight on GGUF & specialist downloads, and live hardware limits injected straight into the FieldOS Dashboard (`- Host PC Ward: ...`).
-* **🏭 MYOF Fork Factory `v2.5.1` & Progressive AI Agent Kit (`MYOF/`, `AGENTS.md`, `MYOF/AGENTS.md`, `llms.txt`, `MYOF_MANUAL.md`):** Added standalone 4-file `bootstrapper_sample/`, 60-second `myof_wizard.py`, 6-gate `verify_my_fork.py` (Fork Dyno), `pack_bootstrapper.py`, `World Eye 2.0` inside MYOF, 5-color signal polish on `Hello-WMW`, compact progressive-disclosure `AGENTS.md` + `llms.txt`, and a zero-to-hero GitHub & Forking walkthrough.
+### `v11.2.0 — Granite` (Ground-Up Manifesto Audit, Polyglot Workbench, Small-LLM Parity, Zero-CDN SVG UI &amp; `MYOF v2.9.0`)
+* **Zero-CDN Offline Purity &amp; Inline SVG Icon System (`avs/ui/icons.js`, `ui_studio.html`, `avs/ui/*`, `locales/*.json`):** Eliminated eager third-party `unpkg.com` Leaflet loads from `<head>` (now lazy opt-in `window.ensureLeafletLoaded()` with automatic offline 3D Vector Earth fallback) and removed Google favicon tracking URLs from `avs/web_explorer.py` and `avs/ui/search.js` (replaced with deterministic zero-network SVG domain badges). Shipped a cohesive ~50-symbol inline `<svg>` sprite across sidebar, HUD, composer, view toolbars, drawers, all 13 Settings tabs, and `MYOF/custom_ui/hello_wmw`, added SVG-preserving `applyStudioLocale()`, and moved `#persistent-toast-stack` to bottom-right so toasts never overlap modal close buttons.
+* **Polyglot Workbench &amp; `vault.py` Shim Overhaul (`avs/workbench.py`, `assistant_server.py`, `avs/schemas/rpc_contracts.json`):** Defined the missing `_rpc_long(..., timeout=180.0)` helper in the subprocess shim, synced `web(query, engine, max_results)`, `generate_image`, `generate_music`, and callable `vault.coder` across `84/84` RPC contracts, added REPL auto-print on final expressions so small local models omitting `print()` still capture return values, and added `run_polyglot_workbench()` + auto-generated `vault.mjs` RPC bridge for Node/JS/TS, Bash, PowerShell, Ruby, PHP, Lua, and Perl.
+* **Small Local LLM Parity (`avs/inference_boost.py`, `avs/model_polish.py`, `assistant_server.py`):** Expanded Lazy-GBNF grammar & validator to all 3 common local-LLM JSON tool dialects (`action/args`, `tool/arguments`, `name/arguments`), bridged Lazy-GBNF and FieldOS dotted actions (`search.web`, `files.list`, etc.) directly into `extract_inline_tool_calls()`, and hardened assistant-mode `*emote*` stripping in `model_polish.py` to protect fenced code blocks, `**bold**`, and math expressions (`a * b * c`).
+* **Security, Headless Stability &amp; Dynamic Repo Identity (`assistant_server.py`, `manager.py`, `avs/updater.py`, `avs/error_hub.py`, `avs/world_feeds.py`):** Hardened `GET /api/source_preview` with secret/vault denylist + Safe Auto/LAN root enforcement; caught headless X11 `XauthError` on `pyautogui` import and `TclError` on `manager.py` / `MYOF/myof_manager.py` GUIs; eliminated SQLite WAL last-handle benchmark flake in `avs/chat_store.py`; fixed FastAPI `0.162+` router harness lookup in `tests/test_dirty_upgrade.py`; and replaced stale repo/version defaults with dynamic `project_meta` resolution.
+* **MYOF Fork Factory `v2.9.0` (`MYOF/`):** Fixed stale upstream repo slug in `MYOF/bootstrapper_sample/bootstrapper.py`, expanded `CARTRIDGE_DEFS["media_kiln"]` to cover all Kiln modules/routes/assets, synced `MYOF/avs/` byte-for-byte parity (`FieldOS v1.2.0`, `Windshield v1.1.0`), polished `Hello-WMW` with inline SVGs, and refreshed both GitHub Release ZIPs (`Fieldkit_LLM_Bootstrapper_v11.2.0.zip` &amp; `Fieldkit_MYOF_MiniMainframe_v2.9.0.zip`).
+
+### `v11.1.0 — Granite` (Fieldkit LLM Surface Rebrand, 16 Modular Routers, Native `llama-server` Sidecar, Lazy GBNF &amp; Pass 5/6 Hardening)
+* **Zero-Cycle Modularity, 16 Routers (`354` Routes) &amp; Power-of-10 Gate:** Rebranded surface identity to Fieldkit LLM (`Fieldkit Slate` default theme + `FIELDKIT_LLM_MANIFESTO.md`), extracted `lang_skills_routes.py`, `inference_routes.py`, and `media_kiln_routes.py` alongside `13` core routers (`0` import cycles across `74` `avs/` modules), shipped `avs/llama_sidecar.py`, `avs/inference_boost.py`, `avs/file_undo.py`, `avs/ui/artifacts.js`, `scripts/release_check.py`, and `scripts/myof_init.py`.
+* **World Eye `v2.0.0`, MediaKiln Studio &amp; PC Ward Safeguard:** Shipped offline 3D Vector Earth with UTC solar terminator, `adsb.fi v3` keyless flight enrichment, NASA EONET hazards, MediaKiln Vulkan `sd-cli` + Offline Tag Forger, and PC Ward OOM/split-GGUF/`mmproj`/disk circuit breaker.
 
 ### ✨ `v10.2.3 — Ether` (FieldOS Industrial WMW Plug `v1.0.0`, "Where's My Windshield?" `Hello-WMW v2.2.0` & Permanent Bootstrapper Sync)
 * **🔌 Industrial WMW Plug Contract (`avs/wmw_socket.py`, `GET /api/wmw/plug`, `arvos_client.js`):** Replaced loose internal routes with a standardized, self-describing Industrial Socket manifest exposing live capability pins, canonical endpoints, NDJSON stream events, CSS Theme Tokens, active FieldOS branches, and fork GitHub metadata identically across Full AVS and MYOF Mini-Runtime.

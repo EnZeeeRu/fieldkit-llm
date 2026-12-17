@@ -150,7 +150,7 @@ except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnecti
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "11.1.0"
+APP_VERSION = "11.2.0"
 APP_CODENAME = "Granite"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from avs import platform_bridge as avs_platform
@@ -2153,7 +2153,9 @@ def execute_workbench_rpc_action(action: str, args: dict) -> dict:
         return {"ok": True, "result": get_live_weather(raw_loc, latitude=args.get("latitude"), longitude=args.get("longitude"))}
     elif act == "web":
         q = clean_web_search_query(str(args.get("query") or ""))
-        return {"ok": True, "result": search_web(q)}
+        eng = str(args.get("engine") or "auto").strip()
+        max_r = int(args.get("max_results") or 6)
+        return {"ok": True, "result": search_web(q, engine=eng, max_results=max_r)}
     elif act == "pc_info":
         return {"ok": True, "result": get_pc_environment_info()}
     elif act == "files":
@@ -4391,9 +4393,9 @@ class _LiveInProcessVault:
     def weather(self, *args, location="", latitude=None, longitude=None):
         loc = location or self._unwrap_arg(args, "", ("location", "city", "place", "query"))
         return execute_workbench_rpc_action("weather", {"location": loc, "latitude": latitude, "longitude": longitude}).get("result")
-    def web(self, *args, query=""):
+    def web(self, *args, query="", engine="auto", max_results=6):
         q = query or self._unwrap_arg(args, "", ("query", "q", "search", "web", "topic"))
-        return execute_workbench_rpc_action("web", {"query": q}).get("result")
+        return execute_workbench_rpc_action("web", {"query": q, "engine": engine, "max_results": max_results}).get("result")
     def pc_info(self): return execute_workbench_rpc_action("pc_info", {}).get("result")
     def files(self, *args, query=""):
         q = query or self._unwrap_arg(args, "", ("query", "path", "dir", "folder"))
@@ -4520,6 +4522,8 @@ class _LiveInProcessVault:
     @property
     def coder(self):
         class _CoderBridge:
+            def __call__(self_c, action="list", project="", **kw):
+                return execute_coder_action(str(action or "list"), project=str(project or ""), **kw)
             def create(self_c, project, files): return execute_coder_action("create_files", project=str(project), files=dict(files))
             def write(self_c, project, rel_path, content): return execute_coder_action("write_file", project=str(project), rel_path=str(rel_path), content=str(content))
             def read(self_c, project, rel_path): return execute_coder_action("read_file", project=str(project), rel_path=str(rel_path))
@@ -5676,36 +5680,46 @@ def execute_unified_tool(tool_name: str, args: dict, session_id: str = "session_
 def extract_inline_tool_calls(text: str) -> tuple:
     """
     Extracts Hermes/Qwen `<tool_call>{...}</tool_call>` blocks or raw JSON tool calls
-    emitted by local GGUF models that do not populate OpenAI delta.tool_calls directly.
+    emitted by local GGUF models (supporting `name`/`arguments`, `tool`/`arguments`, and
+    Lazy-GBNF `action`/`args` including dotted FieldOS `branch.method` calls).
     Returns (list_of_calls, cleaned_text).
     """
     calls = []
     cleaned = text or ""
     valid_names = {t["function"]["name"] for t in AETHER_TOOL_SCHEMAS} | _get_plugin_runtime().all_tool_names() | set((MCP_BRIDGE.list_status().get("pinned_tools") or []))
+    branch_map = avs_kernel.ARVOS_BRANCH_SPECS
+
+    def _register_parsed_obj(obj: dict, id_prefix: str) -> bool:
+        ok_tc, norm_tc, _ = avs_inference_boost.validate_tool_call_json(json.dumps(obj, ensure_ascii=False))
+        if not ok_tc:
+            return False
+        act_name = norm_tc["action"]
+        act_args = norm_tc["args"]
+        if act_name in valid_names:
+            calls.append({"id": f"{id_prefix}_{len(calls)+1}", "name": act_name, "arguments": act_args})
+            return True
+        wb_code = avs_inference_boost.fieldos_action_to_workbench_code(act_name, act_args, allowed_branches=branch_map)
+        if wb_code:
+            calls.append({"id": f"{id_prefix}_{len(calls)+1}", "name": "run_workbench", "arguments": {"code": wb_code}})
+            return True
+        return False
 
     for m in re.finditer(r"<tool_call>\s*(\{[\s\S]*?\})\s*</tool_call>", cleaned, flags=re.IGNORECASE):
         try:
             obj = json.loads(m.group(1))
-            fn_name = (obj.get("name") or "").strip()
-            fn_args = obj.get("arguments") or {}
-            if isinstance(fn_args, str):
-                try:
-                    fn_args = json.loads(fn_args)
-                except Exception:
-                    fn_args = {}
-            if fn_name in valid_names:
-                calls.append({"id": f"call_inline_{len(calls)+1}", "name": fn_name, "arguments": fn_args})
+            if isinstance(obj, dict):
+                _register_parsed_obj(obj, "call_inline")
         except Exception:
             pass
     cleaned = re.sub(r"<tool_call>\s*\{[\s\S]*?\}\s*</tool_call>", "", cleaned, flags=re.IGNORECASE).strip()
 
-    if not calls and '"name"' in cleaned:
+    if not calls and any(tok in cleaned for tok in ('"name"', '"action"', '"tool"')):
         decoder = json.JSONDecoder()
         scan_pos = 0
         spans_to_strip = []
         while True:
-            # Match either normal `{"name":` OR braceless `"name":` (Llama-3.2 3B quirk!)
-            m_start = re.search(r'(?:\{\s*)?"name"\s*:', cleaned[scan_pos:])
+            # Match normal `{"name":` / `{"action":` / `{"tool":` OR braceless `"name":` (Llama-3.2 3B quirk!)
+            m_start = re.search(r'(?:\{\s*)?"(?:name|action|tool)"\s*:', cleaned[scan_pos:])
             if not m_start:
                 break
             abs_start = scan_pos + m_start.start()
@@ -5730,21 +5744,8 @@ def extract_inline_tool_calls(text: str) -> tuple:
                         break
                     except Exception:
                         continue
-            if isinstance(parsed_obj, dict):
-                fn_name = (parsed_obj.get("name") or "").strip()
-                if fn_name in valid_names:
-                    fn_args = parsed_obj.get("arguments") or parsed_obj.get("parameters") or {}
-                    if isinstance(fn_args, str):
-                        try:
-                            fn_args = json.loads(fn_args)
-                        except Exception:
-                            fn_args = {}
-                    calls.append({
-                        "id": f"call_decoded_{len(calls)+1}",
-                        "name": fn_name,
-                        "arguments": fn_args if isinstance(fn_args, dict) else {}
-                    })
-                    spans_to_strip.append((abs_start, abs_end))
+            if isinstance(parsed_obj, dict) and _register_parsed_obj(parsed_obj, "call_decoded"):
+                spans_to_strip.append((abs_start, abs_end))
             scan_pos = max(abs_end, abs_start + 1)
 
         if spans_to_strip:
@@ -6830,7 +6831,7 @@ def search_google_news_rss(query: str, max_results: int = 5) -> list:
     except Exception:
         return []
 
-def search_web(query: str) -> str:
+def search_web(query: str, engine: str = "auto", max_results: int = 6) -> str:
     """
     5-Tier Self-Healing Multi-Engine Web & News Search (v4.20 — Zero API Keys Required!):
     - Tier 0 (News Fast-Path): Live Google News RSS for news/today/recent/2026 queries.
@@ -6845,6 +6846,11 @@ def search_web(query: str) -> str:
     q = (query or "").strip()
     if not q:
         return "Empty search query."
+    try:
+        limit = max(1, min(int(max_results or 6), 12))
+    except Exception:
+        limit = 6
+    req_eng = str(engine or "auto").strip().lower()
 
     ua_headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -6853,19 +6859,20 @@ def search_web(query: str) -> str:
 
     # Tier 0: Live Google News RSS for news / current events / 2026 queries
     q_low = q.lower()
-    if any(k in q_low for k in ("news", "headline", "today", "recent", "latest", "2026", "summit", "reunion", "happened")):
-        news_hits = search_google_news_rss(q, max_results=5)
+    if req_eng in ("auto", "", "news", "google") and any(k in q_low for k in ("news", "headline", "today", "recent", "latest", "2026", "summit", "reunion", "happened")):
+        news_hits = search_google_news_rss(q, max_results=min(limit, 8))
         if news_hits:
             return _format_web_results_clean(news_hits, "Google News")
 
     # Tier 1: Modern `ddgs` Metasearch
     if DDGS is not None:
         if DDGS_IS_MODERN:
-            _pref_eng = str((WORKSPACE_CFG.get("search_config") or {}).get("default_engine") or "auto").strip().lower()
+            _cfg_eng = str((WORKSPACE_CFG.get("search_config") or {}).get("default_engine") or "auto").strip().lower()
+            _pref_eng = req_eng if req_eng not in ("auto", "") else _cfg_eng
             _try_seq = (_pref_eng, "auto", "bing,yahoo,wikipedia") if _pref_eng not in ("auto", "") else ("auto", "bing,yahoo,wikipedia")
             for b_try in _try_seq:
                 try:
-                    results = list(DDGS(timeout=8).text(q, max_results=4, backend=b_try) or [])
+                    results = list(DDGS(timeout=8).text(q, max_results=limit, backend=b_try) or [])
                     if results:
                         return _format_web_results_clean(results, "Web Search")
                 except Exception as e:
@@ -6875,7 +6882,7 @@ def search_web(query: str) -> str:
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore")
                     with DDGS() as ddgs_obj:
-                        results = list(ddgs_obj.text(q, max_results=4) or [])
+                        results = list(ddgs_obj.text(q, max_results=limit) or [])
                         if results:
                             return _format_web_results_clean(results, "Web Search")
             except Exception as e:
@@ -16219,13 +16226,25 @@ def api_rollback_core_file(payload: dict):
 @app.post("/code/run_sandbox")
 def api_run_code_sandbox(payload: dict):
     """
-    Versatile Local Python Scratchpad Runner:
-    Executes user/AI Python snippets inside %TEMP%/AetherVault_Session_<pid> (isolated from BASE_DIR)
-    so you can test scripts, math, data processing, or automation right inside chat!
+    Versatile Local Python & Polyglot Scratchpad Runner:
+    Executes user/AI Python snippets (isolated `-I`) or polyglot JS/Node/Ruby/PHP/Lua/Perl/Shell snippets
+    inside %TEMP%/AetherVault_Session_<pid> (isolated from BASE_DIR) with FieldOS RPC access.
     """
-    code_str = (payload.get("code") or "").strip()
+    p = payload or {}
+    code_str = (p.get("code") or "").strip()
     if not code_str:
         return {"ok": False, "output": "Empty code block."}
+    lang = str(p.get("language") or "python").strip().lower()
+    if lang not in ("", "py", "python", "python3"):
+        return avs_workbench.run_polyglot_workbench(
+            lang,
+            code_str,
+            TEMP_SESSION_DIR,
+            port=SERVER_PORT,
+            token=WORKBENCH_TOKEN,
+            timeout_sec=15.0,
+            trust_level=str(WORKSPACE_CFG.get("workbench_trust") or "safe_auto"),
+        )
     TEMP_SESSION_DIR.mkdir(parents=True, exist_ok=True)
     script_file = TEMP_SESSION_DIR / f"scratchpad_{int(time.time() * 1000)}.py"
     script_file.write_text(code_str, encoding="utf-8")

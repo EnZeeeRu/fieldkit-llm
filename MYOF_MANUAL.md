@@ -1,4 +1,4 @@
-# 🔌 MYOF Manual — Make Your Own Fork (`AVS Runtime v11.1.0 Granite` · `FieldOS v1.1.0` · `Windshield v1.0.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `WMW Socket v1.0.0`)
+# 🔌 MYOF Manual — Make Your Own Fork (`AVS Runtime v11.2.0 Granite` · `FieldOS v1.2.0` · `Windshield v1.1.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `MYOF v2.9.0`)
 
 **MYOF ("Make Your Own Fork")** turns Fieldkit LLM into a clean **Fork Factory** backed by a standardized **FieldOS Industrial WMW Plug (`GET /api/wmw/plug` + `arvos_client.js`)**. Whether you have never touched GitHub before, or you are pairing with a compact 4B–14B local coder model to ship your own MIT-licensed AI studio, this manual routes every step in plain English.
 
@@ -11,7 +11,7 @@ Every layer in Fieldkit LLM shares one permanent signal color across the in-app 
 | Signal | Want to Build / Change... | Exact Folder / File | Verify Command |
 | :--- | :--- | :--- | :--- |
 | 🟣 **Violet** | Rename your studio, set your GitHub repo, pack your permanent launcher | `avs/project_meta.py`, `MYOF/bootstrapper_sample/` | `python MYOF/scripts/myof_wizard.py` |
-| 🔵 **Cyan** | Add an AI tool, `@command`, or new FieldOS kernel branch | `custom_tools/<name>.py`, `avs/kernel.py` | `python MYOF/scripts/verify_my_fork.py` |
+| 🔵 **Cyan** | Add an AI tool, `@command`, polyglot script, or new FieldOS kernel branch | `custom_tools/<name>.py`, `avs/kernel.py`, `avs/workbench.py` | `python MYOF/scripts/verify_my_fork.py` |
 | 🟠 **Amber** | Restyle the cockpit, build a custom theme or your own WMW UI | `custom_themes/<id>/`, `custom_ui/<shell>/` | Open `/` & `GET /api/wmw/plug` |
 | 🟢 **Emerald** | Launch hardware telemetry or live OSINT/aviation radar standalone | `avs/specpulse_ui.py`, `avs/world_eye_ui.py` | `python -m avs.world_eye_ui --self-test` |
 | 🔴 **Rose** | Audit security boundaries, Power-of-10 safety, or 4-layer health | `avs/policy.py`, `avs/power10_guard.py`, `tests/` | `python tests/test_backend_wiring.py` |
@@ -24,12 +24,12 @@ Every module carries its own Semantic Version surfaced on boot, in `manifest.jso
 
 | Module | Version | Role |
 | :--- | :---: | :--- |
-| **`AVS Runtime`** | **`11.0.0`** (`Granite`) | Portable engine board, permanent 3-file bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`), `13` modular routers, Power-of-10 static gate, and dotfile-free `manifest.json`. |
-| **`FieldOS`** | **`1.1.0`** | Agent OS kernel (`avs/kernel.py`, `avs/policy.py`, `avs/model_gallery.py`, `avs/strongbox.py`, `82` RPCs, `45/45` 3-way branch parity). |
-| **`Windshield`** | **`1.0.0`** | Official flagship WMW (*Where's My Windshield?*) browser cockpit (`ui_studio.html`, Sleeper-Build landing page, 2000s Encarta Encyclopedia, Theme Engine 2.0). |
-| **`SpecPulse`** | **`2.0.0`** | Modular & standalone Living SVG hardware monitor (`python -m avs.specpulse_ui --port 8090 --open`). |
-| **`World Eye`** | **`2.0.0`** | Modular & standalone keyless OSINT & aviation radar (`python -m avs.world_eye_ui --port 8091 --open` — 3D Vector Earth, `adsb.fi v3` + flight route/airline/photo enrichment, military radar, NASA EONET hazards). |
-| **`WMW Socket`** | **`1.0.0`** | Standardized Industrial Plug contract (`avs/wmw_socket.py`, `GET /api/wmw/plug`, `arvos_client.js` v1.2.0). |
+| **`AVS Runtime`** | **`11.2.0`** (`Granite`) | Portable engine board, permanent 3-file bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`), `16` modular routers (`354` routes), Power-of-10 static gate, and dotfile-free `manifest.json`. |
+| **`FieldOS`** | **`1.2.0`** | Agent OS kernel (`avs/kernel.py`, `avs/policy.py`, `avs/workbench.py` Polyglot Workbench + `vault.mjs`, `avs/inference_boost.py` Lazy-GBNF, `avs/model_gallery.py`, `avs/strongbox.py`, `84` RPCs, `45/45` 3-way branch parity). |
+| **`Windshield`** | **`1.1.0`** | Official flagship WMW (*Where's My Windshield?*) zero-CDN inline-SVG browser cockpit (`ui_studio.html`, `avs/ui/icons.js`, 2000s Encarta Encyclopedia, Theme Engine 2.0 with `13` skins). |
+| **`SpecPulse`** | **`2.0.0`** | Modular & standalone Living SVG hardware monitor & PC Ward safeguard (`python -m avs.specpulse_ui --port 8090 --open`). |
+| **`World Eye`** | **`2.0.0`** | Modular & standalone keyless OSINT & aviation radar (`python -m avs.world_eye_ui --port 8091 --open` — offline 3D Vector Earth, lazy opt-in 2D Leaflet map, `adsb.fi v3` + flight route/airline/photo enrichment, military radar, NASA EONET hazards). |
+| **`WMW Socket`** | **`1.0.0`** | Standardized Industrial Plug contract (`avs/wmw_socket.py`, `GET /api/wmw/plug`, `arvos_client.js` v1.2.0) + **MYOF Mini-Mainframe `v2.9.0`**. |
 
 ---
 
@@ -290,9 +290,9 @@ You don't have to fork all of Fieldkit LLM to use its best parts. Everything is 
 
 | Pillar | What It Owns | Fork / Copy These Files | Best For Builders Who Want... |
 | :--- | :--- | :--- | :--- |
-| 🔵 **1. FieldOS (`v1.1.0`)**<br>*Backend Engine & Agent OS* | Agent kernel, progressive `toolbox.*`, Python Workbench (`45/45` parity), Policy & Strongbox, Explorer & 11-Host Cloud Vault, Plugin SDK, 13 routers | `avs/kernel.py`, `avs/toolbox.py`, `avs/workbench.py`, `avs/policy.py`, `avs/strongbox.py`, `avs/cloud_files.py`, `avs/platform_bridge.py`, `avs/routers/` | The raw backend brain, local tool execution, and OpenAI/NDJSON streaming — with **your own** CLI, Discord/Telegram bot, or React/Tauri frontend. |
-| 🟠 **2. Windshield (`v1.0.0`)**<br>*Frontend Cockpit, Themes & Mods* | Sleeper-Build UI, Theme Engine 2.0 (`12` skins + Window Shapes + SVG sanitizer), Custom Modes, 2000s Encarta Manual, `arvos_client.js`, `GET /api/wmw/plug` | `ui_studio.html`, `avs/ui/*`, `avs/theme_kit.py`, `avs/mode_kit.py`, `avs/wmw_socket.py`, `custom_themes/`, `custom_modes/` (or starter `MYOF/custom_ui/hello_wmw/`) | Windshield's sleek frontend, themes, and modding ecosystem — wired to **your own backend runtime** (FastAPI, Node.js, Go, Rust, Ollama, vLLM). |
-| 🟢 **3. SpecPulse (`v2.0.0`)**<br>*Ultimate PC Safeguard & Hardware Monitor* | Living SVG hardware telemetry, Vulkan/GPU diagnostics, benchmarks, AND **PC Ward** (Hard OOM Circuit Breaker, split-GGUF shard sum, `mmproj` margin, 2 GB OS RAM & disk safety floors) | `avs/hardware_monitor.py`, `avs/vram_guard.py`, `avs/specpulse_ui.py`, `avs/routers/specpulse_routes.py` | A drop-in hardware safeguard & live monitor so **no model download or load ever freezes or wrecks the host PC** — runnable 100% standalone! |
+| 🔵 **1. FieldOS (`v1.2.0`)**<br>*Backend Engine & Agent OS* | Agent kernel, progressive `toolbox.*`, Polyglot Workbench (`45/45` parity + `vault.mjs`), Lazy-GBNF, Policy & Strongbox, Explorer & 11-Host Cloud Vault, Plugin SDK, `16` routers | `avs/kernel.py`, `avs/toolbox.py`, `avs/workbench.py`, `avs/inference_boost.py`, `avs/policy.py`, `avs/strongbox.py`, `avs/cloud_files.py`, `avs/platform_bridge.py`, `avs/routers/` | The raw backend brain, local tool execution, and OpenAI/NDJSON streaming — with **your own** CLI, Discord/Telegram bot, or React/Tauri frontend. |
+| 🟠 **2. Windshield (`v1.1.0`)**<br>*Frontend Cockpit, Themes & Mods* | Zero-CDN Inline SVG UI (`avs/ui/icons.js`), Theme Engine 2.0 (`13` skins + Window Shapes + SVG sanitizer), Custom Modes, 2000s Encarta Manual, `arvos_client.js`, `GET /api/wmw/plug` | `ui_studio.html`, `avs/ui/*`, `avs/theme_kit.py`, `avs/mode_kit.py`, `avs/wmw_socket.py`, `custom_themes/`, `custom_modes/` (or starter `MYOF/custom_ui/hello_wmw/`) | Windshield's sleek frontend, themes, and modding ecosystem — wired to **your own backend runtime** (FastAPI, Node.js, Go, Rust, Ollama, vLLM). |
+| 🟢 **3. SpecPulse (`v2.0.0`)**<br>*Ultimate PC Safeguard & Hardware Monitor* | Living SVG hardware telemetry, Vulkan/GPU diagnostics, MoE GGUF inspection, benchmarks, AND **PC Ward** (Hard OOM Circuit Breaker, split-GGUF shard sum, `mmproj` margin, 2 GB OS RAM & disk safety floors) | `avs/hardware_monitor.py`, `avs/vram_guard.py`, `avs/specpulse_ui.py`, `avs/routers/specpulse_routes.py` | A drop-in hardware safeguard & live monitor so **no model download or load ever freezes or wrecks the host PC** — runnable 100% standalone! |
 ---
 
 ### 🧩 The 5 Optional Plug-In Cartridges (Snap In or Strip Out with Zero Core Breakage)
@@ -303,8 +303,8 @@ Toggle any cartridge `True` / `False` inside **`avs/project_meta.py` (`CARTRIDGE
 | :--- | :---: | :--- | :--- |
 | **🎭 `PersonaCore`** | 🟠 | Custom Modes (`assistant` / `roleplay` / `custom_modes/`), **Ruffle** opt-in homeostatic 4-drive mood/vibe engine, User Profile Card, Partner Evolution & Memory Graph | `avs/persona_core.py`, `avs/mode_kit.py`, `avs/vibe_state.py`, `avs/memory_graph.py`, `custom_modes/` |
 | **📂 `CrateShelf`** | 🟣 | Modular File Explorer, local PC & vault roots, inline text/code editor, HTTP `206` media streaming, `11`-host ephemeral & 2-way cloud vault (`S3`, `WebDAV`, `Gofile`), and DLNA/Roku server | `avs/cloud_files.py`, `avs/platform_bridge.py` (+ `avs/file_hosts.py`, `avs/dlna_server.py`, `avs/webdav.py`, `avs/routers/explorer_routes.py`, `avs/routers/file_hosts.py` in Full AVS) |
-| **🌍 `World Eye`** | 🟢 | Standalone offline 3D Vector Earth (UTC solar terminator, city lights), `adsb.fi v3` keyless flight route/airline/owner/photo enrichment, military radar & NASA EONET hazards | `avs/world_feeds.py`, `avs/world_eye_ui.py` (+ `avs/routers/world_routes.py`, `avs/ui/world_pulse.js` in Full AVS) |
-| **🎨 `MediaKiln`** | 🟠 | Local Diffusers `.safetensors`/LoRA Image Gen, `7` local Music/Audio engines (ACE-Step, MusicGen, Stable Audio) & Kokoro-ONNX + Faster-Whisper offline voice *(Full AVS)* | `avs/ui/media.js`, `avs/model_gallery.py` (media/voice slots) |
+| **🌍 `World Eye`** | 🟢 | Standalone offline 3D Vector Earth (UTC solar terminator, city lights), opt-in lazy 2D Leaflet map, `adsb.fi v3` keyless flight route/airline/owner/photo enrichment, military radar & NASA EONET hazards | `avs/world_feeds.py`, `avs/world_eye_ui.py` (+ `avs/routers/world_routes.py`, `avs/ui/world_pulse.js` in Full AVS) |
+| **🎨 `MediaKiln`** | 🟠 | Vulkan `sd-cli` Image Gen + Offline Tag Forger + `.safetensors`/LoRA checkpoints, `7` local Music/Audio engines (ACE-Step, MusicGen, Stable Audio) & Kokoro-ONNX + Faster-Whisper offline voice *(Full AVS)* | `avs/media_kiln.py`, `avs/routers/media_kiln_routes.py`, `avs/kiln/`, `avs/unified_bundle.py`, `avs/ui/media.js` |
 | **🔌 `BridgeRack`** | 🔵 | External integrations: MCP `2026-07-28` Bridge (Aries Script Shield), Telegram Read-Only Mirror, AT Protocol / Bluesky & Coder Forge *(Full AVS)* | `avs/mcp_bridge.py`, `avs/routers/mcp_routes.py`, `avs/bridges.py`, `avs/coder.py`, `avs/ui/telegram.js` |
 
 ---

@@ -28,6 +28,15 @@ def normalize_model_output(
     s = re.sub(rf"(?im)^\s*(?:{re.escape(ai_name)}|assistant|model)\s*:\s*", "", s)
     s = re.sub(rf"(?im)\n+(?:{re.escape(user_name)}|user|human|model|assistant)\s*:\s*$", "", s)
 
+    # Protect fenced code blocks so prose normalization never mangles code or math inside ```...```
+    code_blocks = []
+    def _stash_code(m):
+        idx = len(code_blocks)
+        code_blocks.append(m.group(0))
+        return f"\x00AVS_CODE_BLK_{idx}\x00"
+
+    s = re.sub(r"```[\s\S]*?```", _stash_code, s)
+
     filler_patterns = [
         r"(?im)^(?:certainly!?|sure thing!?|of course!?|here is what i found:?)\s*",
         r"(?im)\b(?:let me know if you need anything else|how can i assist you today|as an ai(?: language model)?)[.!?]*\b",
@@ -36,7 +45,11 @@ def normalize_model_output(
         s = re.sub(fp, "", s)
 
     if is_assistant_mode:
-        s = re.sub(r"\*[^*\n]{1,100}\*", "", s)
+        # Strip roleplay emotes like *waves* or *smiles warmly* without harming **bold** or math (a * b * c)
+        s = re.sub(r"(?<![A-Za-z0-9_*])\*(?!\*|\s)[^*\n]{1,80}(?<!\s)\*(?![A-Za-z0-9_*])", "", s)
+
+    for idx, blk in enumerate(code_blocks):
+        s = s.replace(f"\x00AVS_CODE_BLK_{idx}\x00", blk)
 
     s = re.sub(r"\n{3,}", "\n\n", s).strip()
     if len(s) >= 2 and s.startswith("\"") and s.endswith("\"") and s.count("\"") == 2:

@@ -32,10 +32,10 @@ ROOT_DIR = Path(__file__).resolve().parent
 
 def read_fork_origin() -> Dict[str, str]:
     origin = {
-        "project_name": "My ArVOS Studio",
+        "project_name": "Hello-WMW",
         "project_short": "MYOF",
-        "github_repo": "YourHandle/My-ArVOS-Studio",
-        "upstream_runtime_repo": "EnZeeeRu/AetherVault-Studio",
+        "github_repo": "YourHandle/My-Fieldkit-Fork",
+        "upstream_runtime_repo": "EnZeeeRu/fieldkit-llm",
         "support_email": "you@example.com",
         "entry_script": "myof_manager.py",
     }

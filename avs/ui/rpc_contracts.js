@@ -1460,6 +1460,14 @@
       "timeout_sec": 30,
       "required": [],
       "properties": {
+        "engine": {
+          "type": "string",
+          "nullable": false
+        },
+        "max_results": {
+          "type": "integer",
+          "nullable": false
+        },
         "query": {
           "type": "string",
           "nullable": false

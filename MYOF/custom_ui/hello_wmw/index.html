@@ -51,39 +51,41 @@
     form { display: flex; gap: 8px; padding: 12px 16px; background: var(--sidebar); border-top: 1px solid var(--border); max-width: 900px; width: 100%; margin: 0 auto; }
     form input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; }
     button[type="submit"] { padding: 10px 16px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+    .wmw-ico { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; vertical-align: -0.16em; }
+    .sm-btn, .pill, header a { display: inline-flex; align-items: center; gap: 5px; }
   </style>
 </head>
 <body>
   <header>
     <div>
-      <strong>🪟 Hello-WMW</strong>
+      <strong style="display:inline-flex;align-items:center;gap:6px;"><svg class="wmw-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg> Hello-WMW</strong>
       <span class="sub-joke"><em>"Where&apos;s My Windshield?"</em> — <span id="banner">Connecting to FieldOS Industrial Plug...</span></span>
     </div>
     <div class="row">
-      <button type="button" class="sm-btn primary" onclick="toggleDrawer('brain-panel')">🧠 Brain &amp; Models</button>
-      <button type="button" id="btn-cart-persona" class="sm-btn" onclick="toggleDrawer('persona-panel')">🎭 PersonaCore</button>
-      <button type="button" id="btn-cart-crate" class="sm-btn" onclick="toggleDrawer('explorer-panel')">📂 CrateShelf</button>
-      <button type="button" class="sm-btn" onclick="toggleDrawer('plug-panel')">🔌 Industrial Plug &amp; Modules</button>
-      <a href="/specpulse" target="_blank" rel="noopener">📊 SpecPulse 2.0 ↗</a>
-      <a id="btn-cart-worldeye" href="/worldeye" target="_blank" rel="noopener">🌍 World Eye 2.0 ↗</a>
-      <a href="/windshield" title="Available if full Windshield is hydrated">🪟 Full Windshield →</a>
+      <button type="button" class="sm-btn primary" onclick="toggleDrawer('brain-panel')"><svg class="wmw-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg> Brain &amp; Models</button>
+      <button type="button" id="btn-cart-persona" class="sm-btn" onclick="toggleDrawer('persona-panel')"><svg class="wmw-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> PersonaCore</button>
+      <button type="button" id="btn-cart-crate" class="sm-btn" onclick="toggleDrawer('explorer-panel')"><svg class="wmw-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> CrateShelf</button>
+      <button type="button" class="sm-btn" onclick="toggleDrawer('plug-panel')"><svg class="wmw-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8Z"/></svg> Industrial Plug &amp; Modules</button>
+      <a href="/specpulse" target="_blank" rel="noopener"><svg class="wmw-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> SpecPulse 2.0 ↗</a>
+      <a id="btn-cart-worldeye" href="/worldeye" target="_blank" rel="noopener"><svg class="wmw-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> World Eye 2.0 ↗</a>
+      <a href="/windshield" title="Available if full Windshield is hydrated">Full Windshield →</a>
     </div>
   </header>
 
   <div class="diag-bar">
-    <span class="pill" id="p-runtime">⏳ Runtime</span>
-    <span class="pill" id="p-arvos">⏳ FieldOS</span>
-    <span class="pill" id="p-windshield">⏳ WMW</span>
-    <span class="pill" id="p-specpulse">⏳ SpecPulse</span>
-    <span class="pill" id="p-brain">🧠 Standby</span>
-    <span class="pill sig-rose" id="p-ward">🛡️ PC Ward</span>
-    <button type="button" class="sm-btn" onclick="probeAll()">🩺 Re-Probe</button>
-    <button type="button" class="sm-btn" onclick="sendText('@hello MYOF')">🧪 @hello</button>
-    <button type="button" class="sm-btn" onclick="sendText('@web open source local llm')">🌐 @web</button>
-    <button type="button" class="sm-btn" onclick="sendText('@files')">📂 @files</button>
-    <button type="button" class="sm-btn" onclick="sendText('@specs')">📊 @specs</button>
-    <button type="button" class="sm-btn" onclick="sendText('@bopit')">🎛️ @bopit</button>
-    <button type="button" class="sm-btn" onclick="toggleDiagDetail()">📋 JSON</button>
+    <span class="pill" id="p-runtime">Runtime</span>
+    <span class="pill" id="p-arvos">FieldOS</span>
+    <span class="pill" id="p-windshield">WMW</span>
+    <span class="pill" id="p-specpulse">SpecPulse</span>
+    <span class="pill" id="p-brain">Standby</span>
+    <span class="pill sig-rose" id="p-ward">PC Ward</span>
+    <button type="button" class="sm-btn" onclick="probeAll()"><svg class="wmw-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Re-Probe</button>
+    <button type="button" class="sm-btn" onclick="sendText('@hello MYOF')">@hello</button>
+    <button type="button" class="sm-btn" onclick="sendText('@web open source local llm')">@web</button>
+    <button type="button" class="sm-btn" onclick="sendText('@files')">@files</button>
+    <button type="button" class="sm-btn" onclick="sendText('@specs')">@specs</button>
+    <button type="button" class="sm-btn" onclick="sendText('@bopit')">@bopit</button>
+    <button type="button" class="sm-btn" onclick="toggleDiagDetail()"><svg class="wmw-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> JSON</button>
   </div>
 
   <div id="brain-panel" class="drawer">

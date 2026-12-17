@@ -78,9 +78,9 @@ def _extract_domain(url: str) -> str:
 
 
 def _favicon_for(domain: str) -> str:
-    if not domain:
-        return ""
-    return f"https://www.google.com/s2/favicons?domain={urllib.parse.quote(domain)}&sz=32"
+    # Manifesto Directives #1 & #2: never leak user search domains to third-party favicon trackers.
+    _ = domain
+    return ""
 
 
 def _clean_redirect(href: str) -> str:

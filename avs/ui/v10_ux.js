@@ -259,12 +259,15 @@
     nav.id = "avs-mobile-bottom-nav";
     nav.className = "avs-mobile-bottom-nav";
     nav.setAttribute("aria-label", "Mobile Navigation");
+    const ico = function (name) {
+      return (typeof window.fkIcon === "function") ? window.fkIcon(name, "avs-svg-ico") : "";
+    };
     const tabs = [
-      { v: "chat", ico: "💬", lbl: "Chat" },
-      { v: "search", ico: "🔎", lbl: "Search" },
-      { v: "cloud", ico: "☁️", lbl: "Files" },
-      { v: "world", ico: "🌍", lbl: "World" },
-      { v: "telegram", ico: "✈️", lbl: "TG" },
+      { v: "chat", ico: ico("chat"), lbl: "Chat" },
+      { v: "search", ico: ico("search"), lbl: "Search" },
+      { v: "cloud", ico: ico("cloud"), lbl: "Files" },
+      { v: "world", ico: ico("globe"), lbl: "World" },
+      { v: "telegram", ico: ico("send"), lbl: "TG" },
     ];
     nav.innerHTML = tabs.map(function (t) {
       return "<button type='button' class='avs-mbn-btn' data-view='" + t.v + "' onclick=\"if(window.switchMainView) window.switchMainView('" + t.v + "'); window.syncMobileBottomNav('" + t.v + "');\">"

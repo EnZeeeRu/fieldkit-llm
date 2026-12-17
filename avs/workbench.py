@@ -1,13 +1,18 @@
 """
-avs/workbench.py — Isolated, killable subprocess Python Workbench & dynamic `vault.py` RPC shim.
+avs/workbench.py — Isolated, killable subprocess Python & Polyglot Workbench + dynamic `vault` RPC shims.
+Supports Python (`vault.py` + `toolbox`), Node/JS (`vault.mjs`), and Bash/PowerShell/Ruby/PHP/Lua/Perl
+via `AVS_RPC_URL` + `AVS_WORKBENCH_TOKEN` with Safe Auto gating and REPL-style last-expression capture.
 """
+import ast
+import json
 import os
 import re
+import shutil
 import sys
 import time
 import subprocess
 from pathlib import Path
-from typing import Dict
+from typing import Dict, List, Optional
 
 from avs import kernel
 
@@ -16,6 +21,28 @@ SAFE_AUTO_BLOCKED_PATTERNS = (
     (r"(?:vault|toolbox\.system)\.osworld\(\s*[\'\"](?:click|double_click|right_click|type|write|hotkey|key|press)[\'\"]", "Raw OSWorld mouse/keyboard control is blocked in Safe Auto mode."),
 )
 
+POLYGLOT_SAFE_AUTO_BLOCKED = (
+    (r"\b(?:rm\s+-rf|del\s+/|format\s+[a-z]:|child_process|Remove-Item\s+.*-Recurse)\b", "Destructive shell/process commands are blocked in Safe Auto mode (switch Workbench Trust to Full PC to allow)."),
+)
+
+POLYGLOT_RUNNERS: Dict[str, tuple] = {
+    "js": (".mjs", ["node"]),
+    "javascript": (".mjs", ["node"]),
+    "node": (".mjs", ["node"]),
+    "mjs": (".mjs", ["node"]),
+    "ts": (".ts", ["deno", "run", "--allow-net=127.0.0.1", "--allow-env=AVS_RPC_URL,AVS_WORKBENCH_TOKEN"]),
+    "sh": (".sh", ["bash"]),
+    "bash": (".sh", ["bash"]),
+    "ps1": (".ps1", ["pwsh", "-NoProfile", "-File"]),
+    "powershell": (".ps1", ["pwsh", "-NoProfile", "-File"]),
+    "rb": (".rb", ["ruby"]),
+    "ruby": (".rb", ["ruby"]),
+    "php": (".php", ["php"]),
+    "lua": (".lua", ["lua"]),
+    "pl": (".pl", ["perl"]),
+    "perl": (".pl", ["perl"]),
+}
+
 
 def write_dynamic_vault_shim(temp_dir: Path, port: int = 8000, token: str = "") -> Path:
     """Writes a session-scoped `vault.py` RPC client into `.temp_cache` pointing to the active backend port."""
@@ -23,24 +50,27 @@ def write_dynamic_vault_shim(temp_dir: Path, port: int = 8000, token: str = "") 
     tdir.mkdir(parents=True, exist_ok=True)
     shim_path = tdir / "vault.py"
     shim_lines = [
-        '"""Session-scoped AetherVault Studio Workbench RPC shim (auto-generated)."""',
+        '"""Session-scoped Fieldkit LLM Workbench RPC shim (auto-generated)."""',
         "import json",
         "import urllib.request",
         "",
         f'_RPC_URL = "http://127.0.0.1:{int(port)}/workbench/rpc"',
         f"_TOKEN = {token!r}",
         "",
-        "def _rpc(action: str, args: dict = None):",
+        "def _rpc(action: str, args: dict = None, timeout: float = 30.0):",
         "    payload = json.dumps({'action': action, 'args': args or {}}).encode('utf-8')",
         "    req = urllib.request.Request(_RPC_URL, data=payload, headers={'Content-Type': 'application/json', 'X-Workbench-Token': _TOKEN}, method='POST')",
-        "    with urllib.request.urlopen(req, timeout=30) as resp:",
+        "    with urllib.request.urlopen(req, timeout=float(timeout)) as resp:",
         "        data = json.loads(resp.read().decode('utf-8', errors='replace'))",
         "    if not data.get('ok'):",
         "        raise RuntimeError(data.get('error') or f\"RPC '{action}' failed\")",
         "    return data.get('result')",
         "",
+        "def _rpc_long(action: str, args: dict = None, timeout: float = 180.0):",
+        "    return _rpc(action, args, timeout=timeout)",
+        "",
         "def weather(location='', latitude=None, longitude=None): return _rpc('weather', {'location': location, 'latitude': latitude, 'longitude': longitude})",
-        "def web(query=''): return _rpc('web', {'query': query})",
+        "def web(query='', engine='auto', max_results=6): return _rpc('web', {'query': query, 'engine': engine, 'max_results': max_results})",
         "def pc_info(): return _rpc('pc_info', {})",
         "def files(query=''): return _rpc('files', {'query': query})",
         "def spotify(action='current_track', query=''): return _rpc('spotify', {'action': action, 'query': query})",
@@ -55,18 +85,19 @@ def write_dynamic_vault_shim(temp_dir: Path, port: int = 8000, token: str = "") 
         "def write_desktop(filename, content): return _rpc('write_file', {'path': f'Desktop/{filename}', 'content': content, 'append': False})",
         "def read_file(path): return _rpc('read_file', {'path': path})",
         "def browser(url='', private=False, search='', browser='auto'): return _rpc('browser', {'url': url, 'private': private, 'search': search, 'browser': browser})",
-        "def run_cmd(command, shell='auto', timeout=30): return _rpc_long('run_cmd', {'command': command, 'shell': shell, 'timeout': timeout})",
+        "def run_cmd(command, shell='auto', timeout=30): return _rpc_long('run_cmd', {'command': command, 'shell': shell, 'timeout': timeout}, timeout=max(35.0, float(timeout or 30) + 15.0))",
         "def search_app(query, manager='auto'): return _rpc('search_app', {'query': query, 'manager': manager})",
         "def install_app(package, manager='auto', dry_run=False): return _rpc_long('install_app', {'package': package, 'manager': manager, 'dry_run': dry_run})",
         "def toggle(setting, value): return _rpc('toggle', {'setting': setting, 'value': value})",
         "def settings(): return _rpc('settings', {})",
         "def pip_list(): return _rpc('pip_list', {})",
-        "def test_all(include_active=False): return _rpc('test_all', {'include_active': include_active})",
-        "def test_step(tool_name): return _rpc('test_step', {'tool_name': tool_name})",
-        "def generate_image(prompt): return _rpc('generate_image', {'prompt': prompt})",
-        "def generate_music(prompt, duration=8): return _rpc('generate_music', {'prompt': prompt, 'duration': duration})",
+        "def test_all(include_active=False): return _rpc_long('test_all', {'include_active': include_active})",
+        "def test_step(tool_name): return _rpc_long('test_step', {'tool_name': tool_name})",
+        "def generate_image(prompt, negative_prompt='', model='', lora='', steps=0, width=0, height=0): return _rpc_long('generate_image', {'prompt': prompt, 'negative_prompt': negative_prompt, 'model': model, 'lora': lora, 'steps': steps, 'width': width, 'height': height})",
+        "def generate_music(prompt, duration=12, lyrics='', model=''): return _rpc_long('generate_music', {'prompt': prompt, 'duration': duration, 'lyrics': lyrics, 'model': model})",
         "def toggles(): return _rpc('settings', {})",
         "class _CoderRPC:",
+        "    def __call__(self, action='list', project='', **kw): return _rpc('coder', {'action': str(action or 'list'), 'project': str(project or ''), **kw})",
         "    def create(self, project, files): return _rpc('coder', {'action': 'create_files', 'project': project, 'files': files})",
         "    def write(self, project, rel_path, content): return _rpc('coder', {'action': 'write_file', 'project': project, 'rel_path': rel_path, 'content': content})",
         "    def read(self, project, rel_path): return _rpc('coder', {'action': 'read_file', 'project': project, 'rel_path': rel_path})",
@@ -82,14 +113,14 @@ def write_dynamic_vault_shim(temp_dir: Path, port: int = 8000, token: str = "") 
         "def crusher_stats(): return _rpc('crusher_stats', {})",
         "def handoff(target_mode='assistant', reason=''): return _rpc('handoff', {'target_mode': target_mode, 'reason': reason})",
         "def models(): return _rpc('models', {})",
-        "def load_model(name): return _rpc('load_model', {'name': name})",
+        "def load_model(name): return _rpc_long('load_model', {'name': name})",
         "def fs_tree(path='', depth=2): return _rpc('fs_tree', {'path': path, 'depth': depth})",
         "def cloud_roots(): return _rpc('cloud_roots', {})",
         "def cloud_hosts(): return _rpc('cloud_hosts', {})",
-        "def cloud_share(path, host='auto', expire='24h', password='', guest=False): return _rpc('cloud_share', {'path': path, 'host': host, 'expire': expire, 'password': password, 'guest': guest})",
+        "def cloud_share(path, host='auto', expire='24h', password='', guest=False): return _rpc_long('cloud_share', {'path': path, 'host': host, 'expire': expire, 'password': password, 'guest': guest})",
         "def cloud_drops(status='active'): return _rpc('cloud_drops', {'status': status})",
         "def cloud_browse(host, folder_id='', query=''): return _rpc('cloud_browse', {'host': host, 'folder_id': folder_id, 'query': query})",
-        "def cloud_pull(host, item_id='', dest_root='vault_files', url=''): return _rpc('cloud_pull', {'host': host, 'item_id': item_id, 'dest_root': dest_root, 'url': url})",
+        "def cloud_pull(host, item_id='', dest_root='vault_files', url=''): return _rpc_long('cloud_pull', {'host': host, 'item_id': item_id, 'dest_root': dest_root, 'url': url})",
         "def cloud_delete_drop(drop_id, remote=True): return _rpc('cloud_delete_drop', {'drop_id': drop_id, 'remote': remote})",
         "def fetch_url(url, max_chars=3200): return _rpc('fetch_url', {'url': url, 'max_chars': max_chars})",
         "def docs(topic): return _rpc('docs', {'topic': topic})",
@@ -100,10 +131,78 @@ def write_dynamic_vault_shim(temp_dir: Path, port: int = 8000, token: str = "") 
         "def job_queue_status(job_id=''): return _rpc('job_queue_status', {'job_id': job_id})",
         "def media_models(): return _rpc('media_models', {})",
         "def mcp_status(): return _rpc('mcp_status', {})",
-        "def mcp_call(qualified_name, args=None): return _rpc('mcp_call', {'namespaced_tool': qualified_name, 'arguments': args or {}})",
+        "def mcp_call(qualified_name, args=None): return _rpc_long('mcp_call', {'namespaced_tool': qualified_name, 'arguments': args or {}})",
     ]
     shim_path.write_text("\n".join(shim_lines) + "\n", encoding="utf-8", newline="\n")
     return shim_path
+
+
+def write_polyglot_vault_js_shim(temp_dir: Path, port: int = 8000, token: str = "") -> Path:
+    """Writes a zero-dependency ES module (`vault.mjs`) so Node.js/Deno/Bun scripts can invoke FieldOS RPCs cleanly."""
+    tdir = Path(temp_dir)
+    tdir.mkdir(parents=True, exist_ok=True)
+    js_path = tdir / "vault.mjs"
+    rpc_url = f"http://127.0.0.1:{int(port)}/workbench/rpc"
+    js_src = (
+        f"// Session-scoped Fieldkit LLM Polyglot RPC Bridge (Node 18+ / Deno / Bun)\n"
+        f"export const RPC_URL = {json.dumps(rpc_url)};\n"
+        f"const TOKEN = {json.dumps(str(token or ''))};\n\n"
+        "export async function rpc(action, args = {}) {\n"
+        "  const res = await fetch(RPC_URL, {\n"
+        "    method: 'POST',\n"
+        "    headers: { 'Content-Type': 'application/json', 'X-Workbench-Token': TOKEN },\n"
+        "    body: JSON.stringify({ action, args }),\n"
+        "  });\n"
+        "  const data = await res.json();\n"
+        "  if (!res.ok || !data.ok) throw new Error(data.error || `RPC '${action}' failed (HTTP ${res.status})`);\n"
+        "  return data.result;\n"
+        "}\n\n"
+        "export const vault = {\n"
+        "  rpc,\n"
+        "  web: (query = '', engine = 'auto', max_results = 6) => rpc('web', { query, engine, max_results }),\n"
+        "  weather: (location = '') => rpc('weather', { location }),\n"
+        "  pc_info: () => rpc('pc_info', {}),\n"
+        "  files: (query = '') => rpc('files', { query }),\n"
+        "  read_file: (path) => rpc('read_file', { path }),\n"
+        "  write_file: (path, content, append = false) => rpc('write_file', { path, content, append }),\n"
+        "  memory_save: (category, fact) => rpc('memory_save', { category, fact }),\n"
+        "  memory_list: () => rpc('memory_list', {}),\n"
+        "  lore: (keywords) => rpc('lore', { keywords }),\n"
+        "  fetch_url: (url, max_chars = 3200) => rpc('fetch_url', { url, max_chars }),\n"
+        "  workspace_query: (query, workspace_id = '', top_k = 5) => rpc('workspace_query', { query, workspace_id, top_k }),\n"
+        "  vram_preflight: (model_name = '', n_ctx = 0, kv_quant = '') => rpc('vram_preflight', { model_name, n_ctx, kv_quant }),\n"
+        "};\n"
+        "export default vault;\n"
+    )
+    js_path.write_text(js_src, encoding="utf-8", newline="\n")
+    return js_path
+
+
+def _rewrite_with_auto_print_last_expr(code_str: str) -> str:
+    """REPL convenience for compact 2B-9B LLMs: prints the last bare expression if non-None."""
+    try:
+        tree = ast.parse(code_str)
+    except SyntaxError:
+        return code_str
+    if not tree.body or not isinstance(tree.body[-1], ast.Expr):
+        return code_str
+    last_expr = tree.body[-1]
+    if isinstance(last_expr.value, ast.Call) and isinstance(last_expr.value.func, ast.Name) and last_expr.value.func.id == "print":
+        return code_str
+    # Split cleanly at the start line of the final top-level expression
+    lines = code_str.splitlines()
+    start_idx = max(0, (last_expr.lineno or 1) - 1)
+    prefix = "\n".join(lines[:start_idx])
+    tail = "\n".join(lines[start_idx:]).strip()
+    if not tail:
+        return code_str
+    wrapped = f"_avs_last_val = ({tail})\nif _avs_last_val is not None:\n    print(_avs_last_val)\n"
+    candidate = (prefix + "\n" + wrapped) if prefix else wrapped
+    try:
+        ast.parse(candidate)
+        return candidate
+    except SyntaxError:
+        return code_str
 
 
 def run_workbench_subprocess(
@@ -114,7 +213,7 @@ def run_workbench_subprocess(
     timeout_sec: float = 20.0,
     trust_level: str = "safe_auto",
 ) -> Dict[str, object]:
-    """Runs Python code in an isolated, killable child subprocess with `vault` pre-available on sys.path."""
+    """Runs Python code in an isolated, killable child subprocess with `vault` & `toolbox` pre-available on sys.path."""
     clean_code = (code_str or "").strip()
     if not clean_code:
         return {"ok": False, "exit_code": -1, "elapsed_sec": 0.0, "output": "Empty code block."}
@@ -127,6 +226,7 @@ def run_workbench_subprocess(
     tdir = Path(temp_dir)
     tdir.mkdir(parents=True, exist_ok=True)
     write_dynamic_vault_shim(tdir, port=port, token=token)
+    write_polyglot_vault_js_shim(tdir, port=port, token=token)
 
     script_path = tdir / f"wb_sub_{int(time.time() * 1000)}_{os.getpid()}.py"
     preamble = (
@@ -139,7 +239,8 @@ def run_workbench_subprocess(
         "except Exception:\n"
         "    toolbox = vault\n\n"
     )
-    script_path.write_text(preamble + clean_code + "\n", encoding="utf-8", newline="\n")
+    exec_body = _rewrite_with_auto_print_last_expr(clean_code)
+    script_path.write_text(preamble + exec_body + "\n", encoding="utf-8", newline="\n")
 
     env = os.environ.copy()
     repo_root_str = str(Path(__file__).resolve().parent.parent)
@@ -151,6 +252,8 @@ def run_workbench_subprocess(
     env["PYTHONIOENCODING"] = "utf-8"
     env["PYTHONUTF8"] = "1"
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["AVS_RPC_URL"] = f"http://127.0.0.1:{int(port)}/workbench/rpc"
+    env["AVS_WORKBENCH_TOKEN"] = str(token or "")
 
     t0 = time.perf_counter()
     try:
@@ -195,6 +298,71 @@ def run_workbench_subprocess(
             "elapsed_sec": elapsed,
             "output": f"{type(e).__name__}: {e}",
         }
+    finally:
+        try:
+            script_path.unlink(missing_ok=True)
+        except Exception:
+            pass
+
+
+def run_polyglot_workbench(
+    language: str,
+    code_str: str,
+    temp_dir: Path,
+    port: int = 8000,
+    token: str = "",
+    timeout_sec: float = 20.0,
+    trust_level: str = "safe_auto",
+) -> Dict[str, object]:
+    """Runs Python or polyglot (Node/JS, Bash, PowerShell, Ruby, PHP, Lua, Perl) Workbench snippets with FieldOS RPC access."""
+    lang = str(language or "python").strip().lower()
+    if lang in ("py", "python", "python3", "workbench"):
+        return run_workbench_subprocess(code_str, temp_dir, port=port, token=token, timeout_sec=timeout_sec, trust_level=trust_level)
+
+    clean_code = (code_str or "").strip()
+    if not clean_code:
+        return {"ok": False, "exit_code": -1, "elapsed_sec": 0.0, "output": "Empty code block."}
+    spec = POLYGLOT_RUNNERS.get(lang)
+    if spec is None:
+        return {"ok": False, "exit_code": -1, "elapsed_sec": 0.0, "output": f"Unsupported polyglot language '{lang}'. Supported: python, {', '.join(sorted(POLYGLOT_RUNNERS))}."}
+    if (trust_level or "safe_auto").strip().lower() != "full_pc":
+        if lang in ("sh", "bash", "ps1", "powershell"):
+            return {"ok": False, "exit_code": -1, "elapsed_sec": 0.0, "output": f"[Safe Auto Gate] Shell language '{lang}' requires Workbench Trust = 'full_pc'."}
+        for pat, msg in POLYGLOT_SAFE_AUTO_BLOCKED:
+            if re.search(pat, clean_code, flags=re.IGNORECASE):
+                return {"ok": False, "exit_code": -1, "elapsed_sec": 0.0, "output": f"[Safe Auto Gate] {msg}"}
+
+    ext, argv_base = spec
+    if not shutil.which(argv_base[0]):
+        return {"ok": False, "exit_code": -1, "elapsed_sec": 0.0, "output": f"Runtime '{argv_base[0]}' not found on PATH for language '{lang}'."}
+
+    tdir = Path(temp_dir)
+    tdir.mkdir(parents=True, exist_ok=True)
+    write_polyglot_vault_js_shim(tdir, port=port, token=token)
+    script_path = tdir / f"wb_poly_{int(time.time() * 1000)}_{os.getpid()}{ext}"
+    script_path.write_text(clean_code + "\n", encoding="utf-8", newline="\n")
+
+    env = os.environ.copy()
+    env["AVS_RPC_URL"] = f"http://127.0.0.1:{int(port)}/workbench/rpc"
+    env["AVS_WORKBENCH_TOKEN"] = str(token or "")
+    t0 = time.perf_counter()
+    try:
+        proc = subprocess.run(
+            list(argv_base) + [str(script_path)],
+            cwd=str(tdir),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=max(1.0, min(60.0, float(timeout_sec))),
+        )
+        elapsed = round(time.perf_counter() - t0, 2)
+        out = (proc.stdout or "").strip() or "(Executed cleanly with no stdout output)"
+        return {"ok": proc.returncode == 0, "exit_code": int(proc.returncode), "elapsed_sec": elapsed, "language": lang, "output": out[:8000]}
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "exit_code": -1, "elapsed_sec": round(time.perf_counter() - t0, 2), "language": lang, "output": f"Polyglot '{lang}' timed out after {timeout_sec:.0f}s."}
     finally:
         try:
             script_path.unlink(missing_ok=True)

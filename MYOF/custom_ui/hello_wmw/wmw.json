@@ -3,8 +3,8 @@
   "name": "Hello-WMW (Where's My Windshield?)",
   "tagline": "Barebones MYOF starter shell plugged straight into the FieldOS Industrial WMW Socket v1.0.0",
   "author": "YourHandle",
-  "version": "2.5.1",
-  "arvos_api": "1.1",
+  "version": "2.9.0",
+  "arvos_api": "1.2",
   "wmw_socket": "1.0.0",
   "entry": "index.html"
 }

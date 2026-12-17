@@ -384,7 +384,8 @@
     const chip = byId("topbar-connect-pill");
     if (!chip || !lanUrl) return;
     const clean = String(lanUrl).replace(/^https?:\/\//i, "");
-    chip.innerText = "📱 LAN: " + clean;
+    const ico = (typeof window.fkIcon === "function") ? window.fkIcon("phone", "avs-svg-ico-sm") : "";
+    chip.innerHTML = ico + "<span>LAN: " + esc(clean) + "</span>";
     chip.title = "Open on your phone Wi-Fi: " + lanUrl + " (Click for Localhost & QR)";
   };
 
@@ -431,21 +432,21 @@
       const pctFree = vFree / vTot;
       if (pctFree >= 0.30) {
         badge.className = "topbar-chip avs-vram-green";
-        badge.textContent = "🟢 VRAM " + vFree.toFixed(1) + "G";
+        badge.innerHTML = '<span class="avs-status-dot"></span><span>VRAM ' + vFree.toFixed(1) + "G</span>";
         badge.title = "Model fits comfortably in dedicated GPU VRAM (" + vFree.toFixed(1) + " / " + vTot.toFixed(1) + " GB free)";
       } else if (pctFree >= 0.12) {
         badge.className = "topbar-chip avs-vram-yellow";
-        badge.textContent = "🟡 VRAM " + vFree.toFixed(1) + "G";
+        badge.innerHTML = '<span class="avs-status-dot warn"></span><span>VRAM ' + vFree.toFixed(1) + "G</span>";
         badge.title = "Tight VRAM headroom — partial RAM spill possible (" + vFree.toFixed(1) + " / " + vTot.toFixed(1) + " GB free)";
       } else {
         badge.className = "topbar-chip avs-vram-red";
-        badge.textContent = "🔴 VRAM " + vFree.toFixed(1) + "G";
+        badge.innerHTML = '<span class="avs-status-dot err"></span><span>VRAM ' + vFree.toFixed(1) + "G</span>";
         badge.title = "VRAM nearly full — unload LLM or reduce context/layers (" + vFree.toFixed(1) + " / " + vTot.toFixed(1) + " GB free)";
       }
       badge.style.display = "inline-flex";
     } else if (ramFree > 0) {
       badge.className = ramFree >= 4 ? "topbar-chip avs-vram-green" : "topbar-chip avs-vram-yellow";
-      badge.textContent = (ramFree >= 4 ? "🟢" : "🟡") + " RAM " + ramFree.toFixed(1) + "G";
+      badge.innerHTML = '<span class="avs-status-dot' + (ramFree >= 4 ? "" : " warn") + '"></span><span>RAM ' + ramFree.toFixed(1) + "G</span>";
       badge.style.display = "inline-flex";
     }
   };

@@ -80,10 +80,11 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def _default_get_json(url: str, timeout: float = 12.0) -> Dict[str, Any]:
+    from avs import project_meta as _pm
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": f"AetherVault-WorldEye/{WORLD_EYE_VERSION} (+https://github.com/EnZeeeRu/AetherVault-Studio)",
+            "User-Agent": f"Fieldkit-WorldEye/{WORLD_EYE_VERSION} (+https://github.com/{_pm.get_github_repo()})",
             "Accept": "application/json",
         },
         method="GET",

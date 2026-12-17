@@ -143,7 +143,7 @@ def write_bytes_atomic(dest: Path, raw_bytes: bytes):
 def _build_headers(app_version: str, gh_token: str = "", is_api: bool = True, etag: str = "") -> Dict[str, str]:
     if is_api:
         h = {
-            "User-Agent": f"AetherVaultStudio/{app_version}",
+            "User-Agent": f"FieldkitLLM/{app_version}",
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": GITHUB_API_VERSION,
         }
@@ -151,7 +151,7 @@ def _build_headers(app_version: str, gh_token: str = "", is_api: bool = True, et
             h["If-None-Match"] = etag
     else:
         h = {
-            "User-Agent": f"AetherVaultStudio/{app_version}",
+            "User-Agent": f"FieldkitLLM/{app_version}",
             "Cache-Control": "no-cache",
             "Pragma": "no-cache",
         }
@@ -171,26 +171,29 @@ def _http_get_bytes(url: str, headers: Dict[str, str], timeout: float = 15.0) ->
         return int(he.code), (he.read() if he.fp else b""), hdrs
 
 
-def read_local_manifest_info(base_dir: Path, fallback_ver: str = "8.0.0", fallback_codename: str = "Aries") -> Tuple[str, str, Dict[str, str]]:
+def read_local_manifest_info(base_dir: Path, fallback_ver: str = "", fallback_codename: str = "") -> Tuple[str, str, Dict[str, str]]:
+    from avs import project_meta as _pm
+    fb_v = fallback_ver or _pm.AVS_RUNTIME_VERSION
+    fb_c = fallback_codename or _pm.AVS_RUNTIME_CODENAME
     m_p = base_dir / "manifest.json"
     if m_p.exists():
         try:
             m = json.loads(m_p.read_text(encoding="utf-8"))
             return (
-                str(m.get("version") or fallback_ver),
-                str(m.get("codename") or fallback_codename),
+                str(m.get("version") or fb_v),
+                str(m.get("codename") or fb_c),
                 dict(m.get("files") or {}),
             )
         except Exception:
             pass
-    return fallback_ver, fallback_codename, {}
+    return fb_v, fb_c, {}
 
 
 def check_github_updates(
     base_dir: Path,
     repo_slug: str = "EnZeeeRu/fieldkit-llm",
-    local_version: str = "8.0.0",
-    local_codename: str = "Aries",
+    local_version: str = "",
+    local_codename: str = "",
     github_token: str = "",
     offline_mode: bool = False,
     force: bool = False,

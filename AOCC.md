@@ -283,7 +283,7 @@ Drop any `.json` file into `custom_modes/` (or create one visually in **Settings
 Paste this + `AOCC.md` into AVS or any AI assistant:
 
 ```text
-You are helping me build a mod for Fieldkit LLM v9.1.0 Compass using the AOCC specification above.
+You are helping me build a mod for Fieldkit LLM v11.2.0 Granite (FieldOS v1.2.0 · Windshield v1.1.0) using the AOCC specification above.
 Follow all 5 Golden Rules strictly:
 - If I ask for a Theme: output a valid `theme.json` (all 7 hex color keys with >=4.5:1 text contrast) and an optional Zero-Telemetry `theme.css` (no @import, no http/https URLs).
 - If I ask for a Tool/Plugin: output a single complete Python file for `custom_tools/` with PLUGIN_META (including codename & tag), optional CONFIG_SCHEMA, @avs_tool(...), optional HOOKS, and an offline self_test() function.
@@ -296,7 +296,7 @@ Here is what I want to build: [DESCRIBE YOUR THEME OR TOOL IDEA HERE]
 
 ## 5.5. Security, Unified BYOK Secrets & Local Strongbox Compatibility
 
-* **Never hardcode API keys or read `api_keys_vault.json` directly!** Declare `{"key": "my_key", "type": "secret", ...}` in `CONFIG_SCHEMA` and read it via `vault.plugin_config("<stem>")`. AVS automatically stores secrets in `api_keys_vault.json`, masks them in the UI, strips them from polyglot subprocess environments, and encrypts them at rest whenever the user enables **🔐 Local Strongbox** (`AES-256-GCM` + `scrypt` + optional 2FA + `.avsvault` encrypted exports).
+* **Never hardcode API keys or read `api_keys_vault.json` directly!** Declare `{"key": "my_key", "type": "secret", ...}` in `CONFIG_SCHEMA` and read it via `vault.plugin_config("<stem>")`. AVS automatically stores secrets in `api_keys_vault.json`, masks them in the UI, strips them from polyglot subprocess environments, and encrypts them at rest whenever the user enables **Local Strongbox** (`AES-256-GCM` + `scrypt` + optional 2FA + `.avsvault` encrypted exports).
 * **Test with Aries Script Shield before sharing:** `python -m avs.script_shield scan custom_tools/<file>` ensures your tool, theme, or mode won't trigger false CRITICAL quarantines (avoid `eval()`, `exec()`, `os.system()`, `shell=True`, BiDi Unicode, or external CSS `@import`/`http://` URLs).
 
 ---
@@ -307,31 +307,31 @@ Here is what I want to build: [DESCRIBE YOUR THEME OR TOOL IDEA HERE]
 * **Test one mode:** `python -m avs.mode_kit test custom_modes/<mode>.json`
 * **Security scan any mod:** `python -m avs.script_shield scan custom_tools/<file>`
 * **Strongbox crypto selftest:** `python -m avs.strongbox selftest`
-* **Full-stack self-check:** Type `/wings` in Web Terminal (or run `python tests/smoke.py`).
+* **Full-stack self-check:** Type `/wings` in Web Terminal (or run `python scripts/release_check.py`).
 * **Golden Rollback:** Core scripts automatically back up to `stock_vault/*.good` before OTA or self-heal updates.
 
 
-### Unified Error Reporting (`v8.5.6`)
+### Unified Error Reporting (`v8.5.6+`)
 - **Workbench:** `vault.report_error(source, message, code='ERR-WORKBENCH', title='Workbench Error', detail='')` writes directly into `error_audit.log`, `STATE['error_history']`, and fires `HOOKS['on_error']`.
 - **Plugin Lifecycle Hook:** Define `HOOKS = {'on_error': my_handler}` in any `custom_tools/*.py` plugin to react to Chat Engine, Tool Gauntlet, Self-Heal Verify, Export, or Workbench errors.
 
 
-### On-Demand Plugin AI Instructions (`v8.5.6`)
+### On-Demand Plugin AI Instructions (`v8.5.6+`)
 - Optional `ai_instructions` (`<= 600` chars) and `examples` (`<= 3` calls) in `@avs_tool(...)`, `PLUGIN_META`, or Polyglot `AVS_TOOL_START` headers are returned by `vault.toolbox.schema('name')` and injected on `@tag`/`/codename` turns without bloating the base prompt. Scanned automatically by Aries Script Shield.
 
 
-### v9.1.0 Compass Ecosystem Primitives & Drop-In Locales
-- **110 Built-In `vault.*` Tools (incl. `"v9_ecosystem"`):** Plugins and Workbench scripts can call `vault.mcp_status()`, `vault.mcp_call("server::tool", args)`, `vault.workspace_query(q, workspace_id)`, `vault.workspace_ingest(doc, text, workspace_id)`, `vault.vram_preflight(model_name, n_ctx, kv_quant)`, `vault.job_queue_status(job_id)`, and `vault.chat_tree(session_id)`.
+### Ecosystem Primitives, Polyglot Workbench & Drop-In Locales (`v11.2.0 Granite`)
+- **122 Built-In `vault.*` Tools (`84` RPC Contracts):** Plugins and Workbench scripts (Python via `vault.py` with REPL auto-print, or Node/JS/TS via auto-generated `vault.mjs`, plus Bash/PowerShell/Ruby/PHP/Lua/Perl) can call `vault.mcp_status()`, `vault.mcp_call("server::tool", args)`, `vault.workspace_query(q, workspace_id)`, `vault.workspace_ingest(doc, text, workspace_id)`, `vault.vram_preflight(model_name, n_ctx, kv_quant)`, `vault.job_queue_status(job_id)`, `vault.chat_tree(session_id)`, and `vault.web(query, engine='auto', max_results=6)`.
 - **Ticketed `on_error` Hook Payload:** `on_error` hooks receive scrubbed `ticket_id` (`AVS-TKT-*`) and `correlation_id` fields; users can email scrubbed ticket bundles manually to `enzeeeru@proton.me`.
 - **Drop-In Language Packs (`custom_locales/<code>.json`):** Community translation JSON packs hot-load alongside `custom_tools/`, `custom_themes/`, and `custom_modes/` with automatic English fallback.
 
 
 ---
 
-## 7. FieldOS `v10.0.0 — Ether` Native SDK: Custom Branches & Custom WMW Shells
+## 7. FieldOS `v1.2.0 — Granite` Native SDK: Custom Branches & Custom WMW Shells
 
 ### 7.1. Shallow FieldOS Toolbox Branches (`avs/kernel.py`)
-Every AI agent in FieldOS drives 7 shallow, self-documenting branches instead of flat legacy calls:
+Every AI agent in FieldOS drives 7 shallow, self-documenting branches instead of flat legacy calls (callable from Python, Lazy-GBNF JSON tool calls, or polyglot `vault.mjs` scripts):
 - `toolbox.files` (`list`, `read`, `write`, `write_desktop`, `tree`)
 - `toolbox.cloud` (`roots`, `hosts`, `share`, `drops`, `browse`, `pull`, `delete_drop`)
 - `toolbox.search` (`web`, `open`, `docs`, `weather`, `world`)

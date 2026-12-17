@@ -211,16 +211,16 @@ CARTRIDGE_DEFS: Dict[str, Dict[str, object]] = {
         "desc": "Keyless adsb.fi v3 flight enrichment, military radar, NASA EONET hazards & 3D globe.",
     },
     "windshield_full": {
-        "name": "Full Windshield UI (Flagship Cockpit + 12 Themes)",
+        "name": "Full Windshield UI (Flagship Cockpit + 13 Themes)",
         "tier": "full_avs",
         "files": ["ui_studio.html", "avs/ui/", "avs/themes/"],
         "desc": "Pulls flagship Windshield UI & Theme Engine 2.0 assets (hydrates Full AVS if needed).",
     },
     "media_kiln": {
-        "name": "MediaKiln (Image Gen, 7 Music Engines & Offline Voice)",
+        "name": "MediaKiln (KilnStudio Vulkan sd-cli, 7 Music Engines & Voice)",
         "tier": "full_avs",
-        "files": ["avs/ui/media.js"],
-        "desc": "Diffusers .safetensors/LoRA image gen, local music & Kokoro/Whisper voice (Full AVS).",
+        "files": ["avs/media_kiln.py", "avs/routers/media_kiln_routes.py", "avs/kiln/", "avs/unified_bundle.py", "avs/ui/media.js"],
+        "desc": "KilnStudio .safetensors/GGUF + LoRA image gen, Tag Forger, local music & Kokoro/Whisper voice (Full AVS).",
     },
     "bridge_rack": {
         "name": "BridgeRack (MCP 2026, Telegram, Bluesky & Coder Forge)",
@@ -421,7 +421,12 @@ def run_module_picker_gui(*, local_zip: str = "") -> int:
 
     sel = read_current_cartridges()
     order = ["persona_core", "crate_shelf", "world_eye", "windshield_full", "media_kiln", "bridge_rack"]
-    root = tk.Tk()
+    try:
+        root = tk.Tk()
+    except Exception as exc:
+        if type(exc).__name__ == "TclError":
+            return run_module_picker_cli(local_zip=local_zip)
+        raise
     root.title("MYOF Mini-Mainframe -- Module & Cartridge Picker")
     root.geometry("560x470")
     root.configure(bg="#0b1020")

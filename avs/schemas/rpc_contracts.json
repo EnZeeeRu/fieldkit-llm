@@ -3066,6 +3066,16 @@
             "type": "string",
             "description": "Web search query",
             "default": ""
+          },
+          "engine": {
+            "type": "string",
+            "description": "Preferred search engine (auto, duckduckgo, bing, yahoo, wikipedia)",
+            "default": "auto"
+          },
+          "max_results": {
+            "type": "integer",
+            "description": "Maximum number of search results to return",
+            "default": 6
           }
         },
         "required": [],

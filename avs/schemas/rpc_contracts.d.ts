@@ -975,6 +975,8 @@ export interface RpcWeatherResponse {
 }
 
 export interface RpcWebArgs {
+  engine?: string;
+  max_results?: number;
   query?: string;
 }
 export interface RpcWebResponse {

@@ -181,67 +181,73 @@
     const aiName = (window.workspaceConfig || {}).ai_name || "Fieldkit";
     const stage = document.createElement("div");
     stage.className = "avs-welcome-stage avs-sleeper-stage";
+    const ico = (name, cls) => (typeof window.fkIcon === "function" ? window.fkIcon(name, cls) : "");
     stage.innerHTML = `
       <div class="avs-sleeper-hero">
         <div class="avs-sleeper-brand-row">
           <img src="/logo.svg" class="avs-sleeper-logo" alt="Fieldkit LLM">
-          <span class="avs-sleeper-badge" id="avs-welcome-ver-badge">Fieldkit LLM v11.1.0 Granite · FieldOS</span>
-          <button type="button" class="avs-sleeper-dismiss" onclick="this.closest('.avs-welcome-stage').remove()" title="Dismiss welcome stage">✕</button>
+          <span class="avs-sleeper-badge" id="avs-welcome-ver-badge">Fieldkit LLM v11.2.0 Granite · FieldOS v1.2.0</span>
+          <button type="button" class="avs-sleeper-dismiss" onclick="this.closest('.avs-welcome-stage').remove()" title="Dismiss welcome stage" aria-label="Dismiss welcome stage">✕</button>
         </div>
         <h2 class="avs-sleeper-title">Good to see you. What are we building with ${escapeHtml(aiName)}?</h2>
         <p class="avs-sleeper-sub">Pack it, boot it, own it — offline-first local AI workbench with zero telemetry. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> for the full Command Deck.</p>
       </div>
       <div class="avs-quickstart-strip" id="avs-qs-live-strip">
-        <button type="button" class="avs-qs-step" id="avs-qs-hw" onclick="openStudioModal('tab-diagnostics')"><span>1</span> 🩺 Hardware Ready</button>
-        <button type="button" class="avs-qs-step" id="avs-qs-model" onclick="openStudioModal('tab-models')"><span>2</span> 🧠 Select Brain</button>
-        <button type="button" class="avs-qs-step" id="avs-qs-vault" onclick="openStudioModal('tab-smartapi')"><span>3</span> 🔐 Vault Verified</button>
+        <button type="button" class="avs-qs-step" id="avs-qs-hw" onclick="openStudioModal('tab-diagnostics')"><span>1</span> ${ico("activity", "avs-svg-ico-sm")} Hardware Ready</button>
+        <button type="button" class="avs-qs-step" id="avs-qs-model" onclick="openStudioModal('tab-models')"><span>2</span> ${ico("cpu", "avs-svg-ico-sm")} Select Brain</button>
+        <button type="button" class="avs-qs-step" id="avs-qs-vault" onclick="openStudioModal('tab-smartapi')"><span>3</span> ${ico("shield", "avs-svg-ico-sm")} Vault Verified</button>
       </div>
       <div class="avs-starter-grid">
         <div class="avs-starter-card" onclick="runQuickStarterPrompt('Check my PC specs, RAM, and GPU status.')">
-          <div class="avs-starter-kicker" style="color:#34d399;">SpecPulse · Telemetry</div>
+          <div class="avs-starter-kicker" style="color:#34d399;">${ico("activity", "avs-svg-ico-sm")} SpecPulse · Telemetry</div>
           <div class="avs-starter-title">Check my PC &amp; GPU headroom</div>
           <div class="avs-starter-desc">Inspect live CPU, RAM, Vulkan &amp; VRAM telemetry.</div>
         </div>
         <div class="avs-starter-card" onclick="runQuickStarterPrompt('Search today\'s top open-source AI news and summarize the highlights.')">
-          <div class="avs-starter-kicker" style="color:#38bdf8;">FieldOS · Web Grounding</div>
+          <div class="avs-starter-kicker" style="color:#38bdf8;">${ico("search", "avs-svg-ico-sm")} FieldOS · Web Grounding</div>
           <div class="avs-starter-title">Brief me on today&apos;s AI news</div>
           <div class="avs-starter-desc">Zero-key web search with grounded inline citations.</div>
         </div>
         <div class="avs-starter-card" onclick="runQuickStarterPrompt('Use World Eye to brief me on live flights, weather, and hazards near my location.')">
-          <div class="avs-starter-kicker" style="color:#fbbf24;">World Eye · OSINT Radar</div>
+          <div class="avs-starter-kicker" style="color:#fbbf24;">${ico("radar", "avs-svg-ico-sm")} World Eye · OSINT Radar</div>
           <div class="avs-starter-title">Scan local airspace &amp; weather</div>
           <div class="avs-starter-desc">Live ADS-B flights, NASA hazards &amp; local forecast.</div>
         </div>
         <div class="avs-starter-card" onclick="runQuickStarterPrompt('Generate an atmospheric image of a minimalist dark glass workstation overlooking a rainy skyline.')">
-          <div class="avs-starter-kicker" style="color:#a78bfa;">Studio · Media Engine</div>
+          <div class="avs-starter-kicker" style="color:#a78bfa;">${ico("flame", "avs-svg-ico-sm")} Studio · Media Engine</div>
           <div class="avs-starter-title">Generate concept artwork</div>
           <div class="avs-starter-desc">Runs your local Diffusers / .safetensors + LoRA stack.</div>
         </div>
       </div>`;
     box.appendChild(stage);
-    fetch("/status", { cache: "no-store" }).then(r => r.json()).then(d => {
+    fetch("/status", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => {
       const mEl = document.getElementById("avs-qs-model");
       const vEl = document.getElementById("avs-qs-vault");
-      if (mEl && d && d.current_model) mEl.innerHTML = "<span>2</span> ✅ " + escapeHtml(String(d.current_model).slice(0, 22));
-      if (vEl && d) vEl.innerHTML = "<span>3</span> " + (d.strongbox_enabled ? "🔒 Strongbox Active" : "✅ Vault Ready");
+      if (mEl && d && d.current_model) mEl.innerHTML = "<span>2</span> " + ico("check", "avs-svg-ico-sm") + " " + escapeHtml(String(d.current_model).slice(0, 22));
+      if (vEl && d) vEl.innerHTML = "<span>3</span> " + (d.strongbox_enabled ? (ico("lock", "avs-svg-ico-sm") + " Strongbox Active") : (ico("shield", "avs-svg-ico-sm") + " Vault Ready"));
     }).catch(() => {});
   };
   const _syncComposerPills = () => {
     if (document.hidden) return;
+    const ico = (name, cls) => (typeof window.fkIcon === "function" ? window.fkIcon(name, cls) : "");
     const mPill = document.getElementById("leo-model-pill");
     const modePill = document.getElementById("leo-mode-pill");
     const topModel = document.getElementById("active-model-label");
     if (mPill && topModel) {
-      const clean = (topModel.innerText || "Automatic").replace(/^(🧠 Model:|☁️ API:)\s*/, "").trim();
+      const clean = (topModel.innerText || "Automatic").replace(/^(?:Model:|API:|🧠 Model:|☁️ API:)\s*/, "").trim();
       mPill.innerText = (clean || "Automatic").slice(0, 24) + " ▾";
     }
     if (modePill) {
-      modePill.innerText = (window.currentWorkspaceMode === "roleplay") ? "🎭 Roleplay" : "🛠️ Assistant";
+      modePill.innerHTML = (window.currentWorkspaceMode === "roleplay")
+        ? (ico("sparkles", "avs-svg-ico-sm") + "<span>Roleplay</span>")
+        : (ico("wrench", "avs-svg-ico-sm") + "<span>Assistant</span>");
     }
     const sPill = document.getElementById("leo-stream-pill");
     if (sPill) {
       const isStr = Boolean(window.workspaceConfig && window.workspaceConfig.stream_tokens === true);
-      sPill.innerText = isStr ? "🌊 Stream" : "📋 Status";
+      sPill.innerHTML = isStr
+        ? (ico("zap", "avs-svg-ico-sm") + "<span>Stream</span>")
+        : (ico("layers", "avs-svg-ico-sm") + "<span>Status</span>");
       sPill.style.borderColor = isStr ? "#38bdf8" : "var(--accent-soft)";
     }
   };

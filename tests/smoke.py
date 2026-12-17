@@ -465,8 +465,10 @@ def main() -> int:
     assert _ib_smk.run_self_test() == "INFERENCE_BOOST_SELFTEST_OK"
     assert _ls_smk.run_self_test() == "LLAMA_SIDECAR_SELFTEST_OK"
     assert (ROOT / "avs" / "ui" / "settings_core.js").is_file() and (ROOT / "avs" / "ui" / "responsive.css").is_file()
+    assert (ROOT / "avs" / "ui" / "icons.js").is_file(), "Missing avs/ui/icons.js!"
     assert (ROOT / "scripts" / "myof_init.py").is_file() and (ROOT / "avs" / "schemas" / "tools.json").is_file()
     assert (ROOT / "avs" / "ui" / "artifacts.js").is_file(), "Missing avs/ui/artifacts.js!"
+    assert "fieldos_action_to_workbench_code(" in _srv_src_chk and "run_polyglot_workbench(" in _srv_src_chk
     assert "API_VAULT_PATH.write_text(" not in _srv_src_chk and "CONFIG_PATH.write_text(" not in _srv_src_chk, "Non-atomic vault/config write detected!"
     assert "if token != expected:" not in _srv_src_chk and "if tok_hdr != avs_security.BOOT_SESSION_TOKEN:" not in _srv_src_chk, "Non-constant-time token check detected!"
     from avs import mcp_bridge as _mcp_smk

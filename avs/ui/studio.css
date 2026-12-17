@@ -414,17 +414,51 @@ body.studio-drawer-collapsed #control-sidebar { display: none !important; }
   --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
 }
 
-/* Crisp 16px inline SVG icons everywhere */
+/* Crisp inline SVG icon system (Fieldkit LLM v11.2.0 — zero-CDN, currentColor) */
 .avs-svg-ico {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.9;
+  stroke-width: 1.85;
   stroke-linecap: round;
   stroke-linejoin: round;
   flex-shrink: 0;
+  pointer-events: none;
+  display: inline-block;
+  vertical-align: -0.18em;
 }
+.avs-svg-ico-sm { width: 13.5px; height: 13.5px; }
+.avs-svg-ico-lg { width: 17px; height: 17px; }
+.avs-domain-svg {
+  flex-shrink: 0;
+  pointer-events: none;
+  display: inline-block;
+  vertical-align: -0.18em;
+}
+.topbar-chip, .tab-btn, .avs-sb-tool-item, .avs-tidy-footer-btn,
+.leo-pill-btn, .leo-icon-btn, #steam-client-footer button, .avs-qs-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tab-btn, .avs-sb-tool-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.avs-status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.7);
+}
+.avs-status-dot.warn { background: #f59e0b; box-shadow: 0 0 6px rgba(245, 158, 11, 0.7); }
+.avs-status-dot.err { background: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.7); }
+
 
 /* Sleek 48px Single-Row Flagship Top Bar */
 #top-status {
@@ -1649,7 +1683,8 @@ body[data-hud-style="uefi_glass"] .hud-drawer-btn.hud-drawer-open { color: #ffff
     max-width: calc(100vw - 16px) !important;
   }
   #persistent-toast-stack {
-    top: 54px !important;
+    top: auto !important;
+    bottom: 72px !important;
     left: 10px !important;
     right: 10px !important;
     max-width: none !important;

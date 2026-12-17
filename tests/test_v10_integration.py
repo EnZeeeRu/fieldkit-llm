@@ -332,12 +332,15 @@ def _check_7_telegram_isolation_and_browser_debloat() -> Dict[str, Any]:
     assert "runQuickStarterPrompt" in (ROOT / "avs/ui/composer.js").read_text(encoding="utf-8")
     assert "Lamppost Studio" not in (ROOT / "avs/ui/composer.js").read_text(encoding="utf-8")
     assert "avs-sidebar-tools-popover" in _ui_1014 and "AI Speed &amp; Behavior" in _ui_1014
-    # V102.0 checks: independent module versions (AVS Runtime 10.2.0 / ArVOS 1.0.0 / Windshield 1.0.0) & MYOF_MANUAL.md
+    # V112.0 checks: independent module versions (AVS Runtime 11.2.0 / FieldOS 1.2.0 / Windshield 1.1.0), zero-CDN SVG UI & MYOF_MANUAL.md
     from avs import project_meta as _pm_v1020
     _mv = _pm_v1020.get_module_versions()
-    assert _mv["avs_runtime"] == "11.1.0" and _mv["arvos"] == "1.1.0" and _mv["windshield"] == "1.0.0" and _mv["specpulse"] == "2.0.0"
-    assert (ROOT / "MYOF_MANUAL.md").is_file() and json.loads((ROOT / "manifest.json").read_text(encoding="utf-8")).get("modules", {}).get("arvos") == "1.1.0"
-    assert "FieldOS v1.1.0" in _pm_v1020.format_runtime_banner(ROOT) and "SpecPulse v2.0.0" in _pm_v1020.format_runtime_banner(ROOT) and "/api/system/layer_health" in srv_txt
+    assert _mv["avs_runtime"] == "11.2.0" and _mv["arvos"] == "1.2.0" and _mv["windshield"] == "1.1.0" and _mv["specpulse"] == "2.0.0"
+    assert (ROOT / "MYOF_MANUAL.md").is_file() and json.loads((ROOT / "manifest.json").read_text(encoding="utf-8")).get("modules", {}).get("arvos") == "1.2.0"
+    assert "FieldOS v1.2.0" in _pm_v1020.format_runtime_banner(ROOT) and "Windshield v1.1.0" in _pm_v1020.format_runtime_banner(ROOT) and "SpecPulse v2.0.0" in _pm_v1020.format_runtime_banner(ROOT) and "/api/system/layer_health" in srv_txt
+    assert "unpkg.com/leaflet" not in _ui_1014 and "/avs_ui/icons.js" in _ui_1014
+    assert "google.com/s2/favicons" not in (ROOT / "avs/ui/search.js").read_text(encoding="utf-8")
+    assert "google.com/s2/favicons" not in (ROOT / "avs/web_explorer.py").read_text(encoding="utf-8")
     assert "Basic Bootstrapper Guide" in (ROOT / "MYOF_MANUAL.md").read_text(encoding="utf-8")
     # Secret ★ 5/4 Bop-It Pterodactyl Easter Egg & Toolbox checks (0 tokens added to default help!)
     from avs import kernel as _krn_bop

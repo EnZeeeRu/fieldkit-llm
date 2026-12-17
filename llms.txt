@@ -1,16 +1,17 @@
-# Fieldkit LLM (v11.1.0 — Granite)
+# Fieldkit LLM (v11.2.0 — Granite)
 
-> 100% portable, MIT-licensed local AI workstation, modular agent OS (FieldOS), browser cockpit (Windshield), standalone hardware telemetry & PC Ward OOM safeguard (SpecPulse 2.0), keyless OSINT & aviation radar (World Eye 2.0), and fork factory (MYOF). Designed as a structured "mech suit" so compact 4B–14B local models and human builders of any skill level can build, mod, and ship reliably.
+> 100% portable, MIT-licensed, zero-telemetry local AI workstation, modular agent OS (FieldOS v1.2.0 with Polyglot Workbench & Lazy-GBNF), zero-CDN inline SVG browser cockpit (Windshield v1.1.0), standalone hardware telemetry & PC Ward OOM safeguard (SpecPulse 2.0), keyless OSINT & aviation radar (World Eye 2.0), and fork factory (MYOF v2.9.0). Designed as a structured "mech suit" so compact 2B–14B local models and human builders of any skill level can build, mod, and ship reliably.
 
 ## Core Agent & Architecture Entry Points
+- [FIELDKIT_LLM_MANIFESTO.md](FIELDKIT_LLM_MANIFESTO.md): Permanent engineering directives (offline-first, zero data gathering, portable, mid-tier PCs, hackable, lean deps).
 - [AGENTS.md](AGENTS.md): Compact progressive-disclosure operating contract & mandatory verification commands for coding agents.
-- [ARCHITECTURE.md](ARCHITECTURE.md): 6-module system map (AVS Runtime v11.1.0, FieldOS v1.1.0, Windshield v1.0.0, SpecPulse v2.0.0, World Eye v2.0.0, WMW Socket v1.0.0) and 13 modular FastAPI routers.
+- [ARCHITECTURE.md](ARCHITECTURE.md): 6-module system map (AVS Runtime v11.2.0, FieldOS v1.2.0, Windshield v1.1.0, SpecPulse v2.0.0, World Eye v2.0.0, WMW Socket v1.0.0) and 16 modular FastAPI routers (354 routes).
 - [SECURITY.md](SECURITY.md): Threat model, deterministic policy boundaries, SSRF/CSRF/Strongbox protection, and vulnerability reporting.
-- [README.md](README.md): Project overview, Quick Start, features, and complete release changelog.
+- [README.md](README.md): Project overview, GitHub Release download links (Bootstrapper v11.2.0 & MYOF v2.9.0), Quick Start, features, and complete release changelog.
 
 ## Forking, Modding & Industrial Plug
 - [MYOF_MANUAL.md](MYOF_MANUAL.md): Zero-to-hero GitHub & forking walkthrough, 5-color signal map, Industrial WMW Plug guide, and copy-paste AI Co-Pilot prompt recipes.
-- [MYOF/README.md](MYOF/README.md): Self-contained MYOF Fork Factory & Hello-WMW ("Where's My Windshield?") mini-runtime starter.
+- [MYOF/README.md](MYOF/README.md): Self-contained MYOF Fork Factory v2.9.0 & Hello-WMW ("Where's My Windshield?") mini-runtime starter.
 - [MYOF/AGENTS.md](MYOF/AGENTS.md): Compact coding-agent contract specifically for MYOF forks.
 - [AOCC.md](AOCC.md): "Any Owl Can Code" — MIT plugin SDK, polyglot tools, custom themes, custom WMW shells, and Deprecated Door appendix.
 - [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md): Deep technical reference for Python/polyglot plugins, hooks, modes, themes, and RPC schemas.
@@ -19,5 +20,5 @@
 - [avs/wmw_socket.py](avs/wmw_socket.py): FieldOS Industrial WMW Socket v1.0.0 (`GET /api/wmw/plug`) capability, endpoint, stream, and CSS token schema.
 - [avs/project_meta.py](avs/project_meta.py): 1-file fork identity & independent module version registry.
 - [avs/power10_guard.py](avs/power10_guard.py): NASA/JPL Power-of-10 static safety auditor for modular Granite modules.
-- [avs/schemas/rpc_contracts.json](avs/schemas/rpc_contracts.json): Single source of truth for all 82 `/workbench/rpc` methods and 22 error codes.
-- [tests/test_backend_wiring.py](tests/test_backend_wiring.py): Permanent backend modularity, cycle-free DAG, 13-router `ctx`, and 3-way FieldOS parity gate.
+- [avs/schemas/rpc_contracts.json](avs/schemas/rpc_contracts.json): Single source of truth for all 84 `/workbench/rpc` methods and 22 error codes.
+- [tests/test_backend_wiring.py](tests/test_backend_wiring.py): Permanent backend modularity, cycle-free DAG, 16-router `ctx`, and 3-way FieldOS parity gate.

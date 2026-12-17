@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Fieldkit LLM Frozen Public Contract",
-    "version": "11.1.0",
+    "version": "11.2.0",
     "codename": "Granite"
   },
   "x-avs-contract": {

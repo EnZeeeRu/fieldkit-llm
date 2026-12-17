@@ -55,8 +55,8 @@ OS_NAME = "FieldOS"
 OS_FULL_NAME = "FieldOS (Fieldkit OS)"
 UI_NAME = "Windshield"
 UI_FULL_NAME = "Windshield (WMW Visualizer — Where's My Windshield)"
-OS_VERSION = "1.1.0"
-OS_CODENAME = "Ether"
+OS_VERSION = "1.2.0"
+OS_CODENAME = "Granite"
 
 BOPIT_PTERO_ASCII = (
     '                          <\\              _' + "\n"

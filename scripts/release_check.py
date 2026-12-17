@@ -68,11 +68,22 @@ def sync_manifest_and_contract() -> Dict[str, int]:
         fp = ROOT / rel
         if fp.is_file() and upd.is_managed_ota_path(rel) and not rel.startswith(".") and "/." not in rel:
             new_files[rel] = hashlib.sha256(fp.read_bytes()).hexdigest()
-    for extra_rel in ("avs/schemas/openapi_contract.json", "avs/schemas/tools.json", "avs/file_undo.py", "avs/inference_boost.py", "avs/llama_sidecar.py", "avs/routers/lang_skills_routes.py", "avs/routers/inference_routes.py", "avs/ui/artifacts.js", "avs/ui/settings_core.js", "avs/ui/responsive.css", "scripts/release_check.py", "scripts/myof_init.py", "DEVCHAT.md", "FIELDKIT_LLM_MANIFESTO.md", "WHY_WE_REBRANDED.md", "avs/themes/fieldkit_slate.json"):
+    for extra_rel in ("avs/schemas/openapi_contract.json", "avs/schemas/tools.json", "avs/file_undo.py", "avs/inference_boost.py", "avs/llama_sidecar.py", "avs/routers/lang_skills_routes.py", "avs/routers/inference_routes.py", "avs/ui/artifacts.js", "avs/ui/icons.js", "avs/ui/settings_core.js", "avs/ui/responsive.css", "scripts/release_check.py", "scripts/myof_init.py", "DEVCHAT.md", "FIELDKIT_LLM_MANIFESTO.md", "WHY_WE_REBRANDED.md", "avs/themes/fieldkit_slate.json"):
         ep = ROOT / extra_rel
         if ep.is_file() and upd.is_managed_ota_path(extra_rel):
             new_files[extra_rel] = hashlib.sha256(ep.read_bytes()).hexdigest()
     man["files"] = dict(sorted(new_files.items()))
+    mods = dict(man.get("modules") or {})
+    mods.update({
+        "avs_runtime": pm.AVS_RUNTIME_VERSION,
+        "arvos": pm.ARVOS_VERSION,
+        "windshield": pm.WINDSHIELD_VERSION,
+        "specpulse": pm.SPECPULSE_VERSION,
+        "world_eye": pm.WORLD_EYE_VERSION,
+        "persona_core": pm.PERSONA_CORE_VERSION,
+        "wmw_socket": pm.WMW_SOCKET_VERSION,
+    })
+    man["modules"] = mods
     man_p.write_text(json.dumps(man, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return {"routers": n_routers, "routes": n_routes, "manifest_files": len(new_files)}
 

@@ -123,7 +123,8 @@
       const d = await r.json();
       const active = (d.items || []).filter(function (x) { return !x.rolled_back; });
       bead.style.display = active.length ? "inline-flex" : "none";
-      bead.textContent = "↩️ " + active.length + " file change" + (active.length === 1 ? "" : "s");
+      const ico = (typeof window.fkIcon === "function") ? window.fkIcon("undo", "avs-svg-ico-sm") : "";
+      bead.innerHTML = ico + "<span>" + active.length + " file change" + (active.length === 1 ? "" : "s") + "</span>";
     } catch (_) {}
   };
 

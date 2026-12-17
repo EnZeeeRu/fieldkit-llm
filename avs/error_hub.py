@@ -35,7 +35,6 @@ import re
 import sqlite3
 import sys
 import threading
-import threading
 import time
 import smtplib
 import urllib.error
@@ -362,8 +361,8 @@ def build_support_ticket_bundle(
     *,
     ticket_id: str = "",
     error_history: Optional[Sequence[Dict[str, Any]]] = None,
-    app_version: str = "9.1.0",
-    app_codename: str = "Aries",
+    app_version: str = "",
+    app_codename: str = "",
     sqlite_version: Optional[str] = None,
     user_note: str = "",
     category: str = "general_bug",
@@ -377,6 +376,8 @@ def build_support_ticket_bundle(
     encouraging the user to send their scrubbed error logs & ticket ID to `enzeeeru@proton.me`.
     Strictly excludes chat messages, memory vault, workspace files, API keys, and Strongbox secrets.
     """
+    eff_ver = str(app_version or project_meta.AVS_RUNTIME_VERSION).strip()
+    eff_code = str(app_codename or project_meta.AVS_RUNTIME_CODENAME).strip()
     lookup = find_ticket_entries(
         log_path,
         ticket_id=ticket_id,
@@ -393,7 +394,7 @@ def build_support_ticket_bundle(
 
     resolved_cid = str(primary.get("correlation_id") or get_correlation_id(create_if_missing=True))
     err_code = str(primary.get("code") or "ERR-UNIFIED")
-    err_title = scrub_secrets(str(primary.get("title") or "AetherVault Studio Support Ticket"))
+    err_title = scrub_secrets(str(primary.get("title") or f"{project_meta.PROJECT_NAME} Support Ticket"))
     err_source = scrub_secrets(str(primary.get("source") or "system"))
     err_msg = scrub_secrets(str(primary.get("message") or "(See attached scrubbed error_audit.log lines)"))
     err_fix = scrub_secrets(str(primary.get("fix") or ""))
@@ -408,7 +409,7 @@ def build_support_ticket_bundle(
     clean_comp = scrub_secrets(str(target_component or "").strip(), extra_secrets=extra_secrets)[:120]
 
     diagnostics = {
-        "app_version": f"v{app_version} {app_codename}",
+        "app_version": f"v{eff_ver} {eff_code}",
         "os": os_desc,
         "python_version": py_ver,
         "sqlite_version": sq_ver,
@@ -419,7 +420,7 @@ def build_support_ticket_bundle(
 
     lines_out: List[str] = [
         "========================================================================",
-        f"  AETHERVAULT STUDIO SUPPORT TICKET REPORT — {resolved_tkt}",
+        f"  {project_meta.PROJECT_NAME.upper()} SUPPORT TICKET REPORT — {resolved_tkt}",
         "========================================================================",
         f"Support Recipient : {dest_email}",
         f"Ticket ID         : {resolved_tkt}",
@@ -588,7 +589,7 @@ def dispatch_bug_report(
         req = urllib.request.Request(
             eff_relay,
             data=payload_bytes,
-            headers={"Content-Type": "application/json", "User-Agent": f"AetherVaultStudio/{app_version or '10.0.0'}"},
+            headers={"Content-Type": "application/json", "User-Agent": f"FieldkitLLM/{app_version or project_meta.AVS_RUNTIME_VERSION}"},
             method="POST",
         )
         try:

@@ -1,4 +1,4 @@
-# MYOF/AGENTS.md — Fork Builder & Local Coder Contract (`v2.5.1`)
+# MYOF/AGENTS.md — Fork Builder & Local Coder Contract (`v2.9.0`)
 
 This folder is a self-contained **MYOF ("Make Your Own Fork")** starter plugged into the **FieldOS Industrial WMW Socket (`GET /api/wmw/plug`)**.
 

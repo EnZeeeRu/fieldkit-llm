@@ -6,9 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>Fieldkit LLM v11.1.0 Granite — Portable Local AI & OSWorld Workspace</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" media="print" onload="this.media='all'">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<title>Fieldkit LLM v11.2.0 Granite — Portable Local AI & OSWorld Workspace</title>
 <link rel="stylesheet" href="/avs_ui/studio.css">
   <link rel="stylesheet" href="/avs_ui/responsive.css">
 <style>
@@ -932,7 +930,7 @@
     .topbar-chip, .mobile-nav-btn { min-height: 34px; }
     #telemetry-popover { left: 10px !important; right: 10px !important; width: auto !important; max-width: calc(100vw - 20px) !important; }
     #specpulse-modal { padding: 4px !important; }
-    #persistent-toast-stack { left: 16px; right: 16px; max-width: none; width: auto; }
+    #persistent-toast-stack { left: 16px; right: 16px; bottom: 72px; top: auto; max-width: none; width: auto; }
   }
 
 
@@ -976,10 +974,10 @@
 
   #persistent-toast-stack {
     position: fixed;
-    top: 60px;
+    top: auto;
     right: 16px;
     left: auto;
-    bottom: auto;
+    bottom: 52px;
     z-index: 9600;
     display: flex;
     flex-direction: column;
@@ -1493,6 +1491,7 @@
 <style id="avs-dynamic-theme-css"></style>
 </head>
 <body>
+<script src="/avs_ui/icons.js"></script>
 
 <div id="wallpaper-layer"></div>
 <div id="avs-theme-svg-backdrop" aria-hidden="true"></div>
@@ -1597,51 +1596,51 @@
       <div class="avatar-circle avs-tidy-avatar" id="sidebar-avatar" onclick="openStudioModal('tab-theme')" title="Click to change or crop Companion Portrait"><img src="/logo.svg" alt="AVS"></div>
       <div style="overflow:hidden; min-width:0;">
         <div id="sidebar-ai-name" style="font-weight:700; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">Aether</div>
-        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">Fieldkit LLM v11.1.0</div>
+        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">Fieldkit LLM v11.2.0</div>
       </div>
     </div>
     <div style="display:flex; gap:4px; align-items:center;">
-      <button type="button" class="avs-sb-icon-btn" id="sb-chat-search-btn" onclick="toggleSidebarChatSearch()" title="Filter conversations">🔍</button>
-      <button type="button" class="avs-sb-icon-btn hide-on-mobile" onclick="toggleDesktopLeftSidebar()" title="Collapse sidebar">◧</button>
+      <button type="button" class="avs-sb-icon-btn" id="sb-chat-search-btn" onclick="toggleSidebarChatSearch()" title="Filter conversations" aria-label="Filter conversations"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-search"/></svg></button>
+      <button type="button" class="avs-sb-icon-btn hide-on-mobile" onclick="toggleDesktopLeftSidebar()" title="Collapse sidebar" aria-label="Collapse sidebar"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sidebar"/></svg></button>
       <button class="mobile-nav-btn" onclick="closeAllMobileSidebars()" style="background:#3f1d28; border-color:#ef4444; color:#fca5a5;" title="Close Chats Drawer">✕</button>
     </div>
   </div>
 
   <div class="avs-sb-primary-wrap">
     <button type="button" class="avs-sb-newchat-btn" data-i18n="new_chat" onclick="startNewChat()" title="Start a fresh conversation (Ctrl+Shift+O)">
-      <span class="avs-sb-newchat-ico">✏️</span>
-      <span>New conversation</span>
+      <span class="avs-sb-newchat-ico"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-edit"/></svg></span>
+      <span class="avs-i18n-lbl">New conversation</span>
     </button>
   </div>
 
   <div class="avs-view-nav avs-tidy-nav" id="avs-view-nav">
     <button class="avs-view-btn active" data-view="chat" onclick="switchMainView('chat'); closeAllMobileSidebars();" title="Interactive AI Chat">
-      <svg class="avs-svg-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span>
+      <svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-chat"/></svg><span>Chat</span>
     </button>
     <button class="avs-view-btn" data-view="search" onclick="switchMainView('search'); closeAllMobileSidebars();" title="Multi-Engine Web Search &amp; Safe Mini-Browser">
-      <svg class="avs-svg-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search</span>
+      <svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-search"/></svg><span>Search</span>
     </button>
     <button class="avs-view-btn" data-view="cloud" onclick="switchMainView('cloud'); closeAllMobileSidebars();" title="CrateShelf Explorer, Vault Cloud &amp; DLNA">
-      <svg class="avs-svg-ico" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span>CrateShelf</span>
+      <svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-cloud"/></svg><span>CrateShelf</span>
     </button>
     <button class="avs-view-btn" id="nav-btn-kiln" data-view="kiln" onclick="switchMainView('kiln'); closeAllMobileSidebars();" title="MediaKiln — Dedicated Image Generation, Tag Forger &amp; Gallery (no LLM prompting needed)">
-      <svg class="avs-svg-ico" viewBox="0 0 24 24"><path d="M12 2c.5 3.6-2 5.4-2 8.2 0 1.6 1.1 2.8 2.5 2.8 1.5 0 2.5-1.2 2.5-3 2.2 1.7 3.5 4 3.5 6.4A6.5 6.5 0 0 1 12 22a6.5 6.5 0 0 1-6.5-6.4C5.5 11.2 8.5 7.4 12 2Z"/></svg><span>MediaKiln</span>
+      <svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-flame"/></svg><span>MediaKiln</span>
     </button>
     <button type="button" class="avs-view-btn avs-sb-more-toggle" id="avs-sb-more-btn" onclick="toggleSidebarMoreNav()" title="Show World Eye, Telegram, SpecPulse &amp; Encarta Manual">
-      <span style="width:16px;text-align:center;font-weight:700;">⋯</span><span id="avs-sb-more-lbl">More</span>
+      <svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-more"/></svg><span id="avs-sb-more-lbl">More</span>
     </button>
     <div id="avs-sb-more-drawer" class="avs-sb-more-drawer" style="display:none;">
       <button class="avs-view-btn" data-view="world" onclick="switchMainView('world'); closeAllMobileSidebars();" title="World Eye v2.0.0 — Live Public OSINT &amp; Aviation Radar">
-        <svg class="avs-svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>World Eye</span>
+        <svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-globe"/></svg><span>World Eye</span>
       </button>
       <button class="avs-view-btn" data-view="telegram" onclick="switchMainView('telegram'); closeAllMobileSidebars();" title="Telegram Mirror (+ Fork to Web Chat)">
-        <svg class="avs-svg-ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg><span>Telegram</span>
+        <svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-send"/></svg><span>Telegram</span>
       </button>
       <button type="button" class="avs-view-btn" onclick="openSpecPulseModal(); closeAllMobileSidebars();" title="Open SpecPulse 2.0 Hardware Monitor &amp; PC Ward">
-        <span style="width:16px;text-align:center;">📊</span><span>SpecPulse &amp; Ward</span>
+        <svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-activity"/></svg><span>SpecPulse &amp; Ward</span>
       </button>
       <button type="button" class="avs-view-btn" onclick="openStudioModal('tab-manual'); closeAllMobileSidebars();" title="Open 2000s Encarta Visual Encyclopedia &amp; Addon Wiki">
-        <span style="width:16px;text-align:center;">📖</span><span>Visual Encyclopedia</span>
+        <svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-book"/></svg><span>Visual Encyclopedia</span>
       </button>
     </div>
   </div>
@@ -1656,19 +1655,19 @@
 
   <div class="sidebar-footer avs-tidy-footer" style="position:relative;">
     <div id="avs-sidebar-tools-popover" class="avs-sb-tools-pop">
-      <button class="avs-sb-tool-item" data-i18n="btn_user_card" onclick="toggleSidebarToolsPopover(); openUserCardInSettings(false);">👤 User Card &amp; Persona</button>
-      <button class="avs-sb-tool-item" data-i18n="btn_zip" onclick="toggleSidebarToolsPopover(); openStudioModal('tab-backup');">📦 Backups &amp; Mod Packs (.ZIP)</button>
-      <button class="avs-sb-tool-item" onclick="toggleSidebarToolsPopover(); openStudioModal('tab-terminal');">💻 Terminal &amp; GitHub Updates</button>
-      <button class="avs-sb-tool-item" onclick="toggleSidebarToolsPopover(); openStudioModal('tab-commands');">⌨️ Shortcuts &amp; Commands</button>
-      <button class="avs-sb-tool-item" onclick="toggleSidebarToolsPopover(); exportCurrentChatMd();">📝 Export Chat as Markdown (.md)</button>
-      <button class="avs-sb-tool-item" data-i18n="btn_logs" onclick="toggleSidebarToolsPopover(); openFolder('chat_logs');">📄 Open Chat Logs Folder</button>
-      <button class="avs-sb-tool-item" onclick="toggleSidebarToolsPopover(); openStudioModal('tab-about');"><svg viewBox="0 0 18 12" width="14" height="9" style="vertical-align:-1px; border-radius:2px; margin-right:3px;" aria-label="Argentina"><rect width="18" height="4" y="0" fill="#74ACDF"/><rect width="18" height="4" y="4" fill="#FFFFFF"/><rect width="18" height="4" y="8" fill="#74ACDF"/><circle cx="9" cy="6" r="1.4" fill="#F6B40E"/></svg> Transparency &amp; About</button>
-      <button class="avs-sb-tool-item" style="color:#fca5a5;" data-i18n="btn_shutdown" onclick="toggleSidebarToolsPopover(); triggerSafeShutdown();">🛑 Safe Save &amp; Shut Down</button>
+      <button class="avs-sb-tool-item" data-i18n="btn_user_card" onclick="toggleSidebarToolsPopover(); openUserCardInSettings(false);"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-user"/></svg><span class="avs-i18n-lbl">User Card &amp; Persona</span></button>
+      <button class="avs-sb-tool-item" data-i18n="btn_zip" onclick="toggleSidebarToolsPopover(); openStudioModal('tab-backup');"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-package"/></svg><span class="avs-i18n-lbl">Backups &amp; Mod Packs (.ZIP)</span></button>
+      <button class="avs-sb-tool-item" onclick="toggleSidebarToolsPopover(); openStudioModal('tab-terminal');"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-terminal"/></svg><span>Terminal &amp; GitHub Updates</span></button>
+      <button class="avs-sb-tool-item" onclick="toggleSidebarToolsPopover(); openStudioModal('tab-commands');"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-keyboard"/></svg><span>Shortcuts &amp; Commands</span></button>
+      <button class="avs-sb-tool-item" onclick="toggleSidebarToolsPopover(); exportCurrentChatMd();"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-download"/></svg><span>Export Chat as Markdown (.md)</span></button>
+      <button class="avs-sb-tool-item" data-i18n="btn_logs" onclick="toggleSidebarToolsPopover(); openFolder('chat_logs');"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-file"/></svg><span class="avs-i18n-lbl">Open Chat Logs Folder</span></button>
+      <button class="avs-sb-tool-item" onclick="toggleSidebarToolsPopover(); openStudioModal('tab-about');"><svg viewBox="0 0 18 12" width="14" height="9" style="vertical-align:-1px; border-radius:2px; margin-right:1px;" aria-label="Argentina"><rect width="18" height="4" y="0" fill="#74ACDF"/><rect width="18" height="4" y="4" fill="#FFFFFF"/><rect width="18" height="4" y="8" fill="#74ACDF"/><circle cx="9" cy="6" r="1.4" fill="#F6B40E"/></svg><span>Transparency &amp; About</span></button>
+      <button class="avs-sb-tool-item" style="color:#fca5a5;" data-i18n="btn_shutdown" onclick="toggleSidebarToolsPopover(); triggerSafeShutdown();"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-power"/></svg><span class="avs-i18n-lbl">Safe Save &amp; Shut Down</span></button>
     </div>
     <div class="avs-tidy-footer-row">
-      <button type="button" class="avs-tidy-footer-btn" onclick="openStudioModal('tab-identity')" title="Open Studio Settings, Models, Themes &amp; Bridges">⚙️ <span>Settings</span></button>
-      <button type="button" class="avs-tidy-footer-btn" id="avs-sidebar-tools-btn" onclick="toggleSidebarToolsPopover(event)" title="Backups, Terminal, Logs, Export, About &amp; Safe Shut Down">⋯ <span>Tools</span></button>
-      <button type="button" class="avs-tidy-footer-btn avs-tidy-power-btn" onclick="triggerSafeShutdown()" title="Save all memories/configs, wipe .temp_cache, and shut down safely">⏻</button>
+      <button type="button" class="avs-tidy-footer-btn" onclick="openStudioModal('tab-identity')" title="Open Studio Settings, Models, Themes &amp; Bridges"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-settings"/></svg><span>Settings</span></button>
+      <button type="button" class="avs-tidy-footer-btn" id="avs-sidebar-tools-btn" onclick="toggleSidebarToolsPopover(event)" title="Backups, Terminal, Logs, Export, About &amp; Safe Shut Down"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-more"/></svg><span>Tools</span></button>
+      <button type="button" class="avs-tidy-footer-btn avs-tidy-power-btn" onclick="triggerSafeShutdown()" title="Save all memories/configs, wipe .temp_cache, and shut down safely" aria-label="Safe Shut Down"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-power"/></svg></button>
     </div>
   </div>
 </div>
@@ -1678,8 +1677,8 @@
   <div id="top-status" class="avs-uefi-hud">
     <!-- PINNED LEFT ANCHOR (NEVER CLIPS) -->
     <div class="topbar-group hud-zone-left">
-      <button class="mobile-nav-btn" onclick="toggleMobileSidebar('history-sidebar')" aria-label="Chats">☰</button>
-      <button type="button" class="topbar-chip hide-on-mobile" id="desktop-left-sb-btn" onclick="toggleDesktopLeftSidebar()" title="Show or hide Conversations Sidebar" style="padding:4px 8px;">☰</button>
+      <button class="mobile-nav-btn" onclick="toggleMobileSidebar('history-sidebar')" aria-label="Chats"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-menu"/></svg></button>
+      <button type="button" class="topbar-chip hide-on-mobile" id="desktop-left-sb-btn" onclick="toggleDesktopLeftSidebar()" title="Show or hide Conversations Sidebar" aria-label="Toggle Conversations Sidebar" style="padding:4px 8px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-menu"/></svg></button>
       <button type="button" class="topbar-chip avs-active-chat-pill" id="active-chat-pill" onclick="renameActiveSessionQuick()" title="Active conversation — click to rename">
         <span class="avs-chat-live-dot"></span>
         <span id="active-chat-title-text">New Conversation</span>
@@ -1699,32 +1698,32 @@
           <span class="hud-sep">│</span>
           <span class="hud-mono hud-gpu" id="hud-gpu-val">GPU --%</span>
         </button>
-        <button class="topbar-chip hud-lan-pill" id="topbar-connect-pill" onclick="toggleTelemetryPopover(event)" title="Click for PC Localhost &amp; Phone Wi-Fi LAN QR">📱 LAN</button>
+        <button class="topbar-chip hud-lan-pill" id="topbar-connect-pill" onclick="toggleTelemetryPopover(event)" title="Click for PC Localhost &amp; Phone Wi-Fi LAN QR"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-phone"/></svg><span>LAN</span></button>
         <button class="topbar-chip model-chip hud-brain-pill" onclick="openStudioModal('tab-smartapi')" title="Switch Brain, Local GGUF or Smart APIs">
           <span id="active-model-label">Model: Standby</span>
         </button>
-        <button type="button" class="topbar-chip avs-vram-green" id="hud-vram-fit-badge" onclick="openStudioModal('tab-models'); if(window.runVramPreflightUI) runVramPreflightUI();" style="display:none;" title="Real-time GPU VRAM / RAM headroom">🟢 VRAM</button>
-        <button type="button" class="topbar-chip" id="avs-undo-timeline-bead" onclick="openUndoTimelineDrawerUI()" style="display:none;border-color:rgba(245,158,11,0.5);color:#fde68a;" title="View recent file changes and 1-click Rollback">↩️ 0 file changes</button>
+        <button type="button" class="topbar-chip avs-vram-green" id="hud-vram-fit-badge" onclick="openStudioModal('tab-models'); if(window.runVramPreflightUI) runVramPreflightUI();" style="display:none;" title="Real-time GPU VRAM / RAM headroom"><span class="avs-status-dot"></span><span>VRAM</span></button>
+        <button type="button" class="topbar-chip" id="avs-undo-timeline-bead" onclick="openUndoTimelineDrawerUI()" style="display:none;border-color:rgba(245,158,11,0.5);color:#fde68a;" title="View recent file changes and 1-click Rollback"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-undo"/></svg><span>0 file changes</span></button>
         <span class="gear-pill" id="live-step-pill" style="display:none; background:rgba(124,58,237,0.28); color:#e9d5ff; border-color:var(--accent-soft);">Working...</span>
-        <button class="topbar-chip" id="bg-jobs-pill" onclick="openBackgroundJobsDrawer()" style="display:none; border-color:#38bdf8; color:#bae6fd;" title="Crash-Resilient SQLite Background Jobs Queue">⚙️ Jobs</button>
-        <span class="gear-pill" id="update-avail-pill" onclick="openStudioModal('tab-terminal'); checkForGithubUpdates(true);" style="display:none; cursor:pointer; background:rgba(245,158,11,0.22); border-color:#f59e0b; color:#fde68a;" title="Newer update available on GitHub">✨ Update</span>
-        <select class="topbar-select hud-select" id="avs-master-preset-select" onchange="applyMasterPresetTopbarUI(this.value)" title="FieldOS Master Preset (cascades mode, policy, branches, model &amp; samplers)"><option value="everyday_companion">🗣️ Everyday Companion</option></select>
-        <button class="topbar-chip" id="avs-exp-policy-reset-btn" onclick="resetMasterPresetTopbarUI()" style="display:none;border-color:#f59e0b;color:#fde68a;" title="Experimental Custom policy active — click to 1-click Reset back to curated defaults">🧪 Reset</button>
+        <button class="topbar-chip" id="bg-jobs-pill" onclick="openBackgroundJobsDrawer()" style="display:none; border-color:#38bdf8; color:#bae6fd;" title="Crash-Resilient SQLite Background Jobs Queue"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-settings"/></svg><span>Jobs</span></button>
+        <span class="gear-pill" id="update-avail-pill" onclick="openStudioModal('tab-terminal'); checkForGithubUpdates(true);" style="display:none; cursor:pointer; background:rgba(245,158,11,0.22); border-color:#f59e0b; color:#fde68a;" title="Newer update available on GitHub"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sparkles"/></svg> Update</span>
+        <select class="topbar-select hud-select" id="avs-master-preset-select" onchange="applyMasterPresetTopbarUI(this.value)" title="FieldOS Master Preset (cascades mode, policy, branches, model &amp; samplers)"><option value="everyday_companion">Everyday Companion</option></select>
+        <button class="topbar-chip" id="avs-exp-policy-reset-btn" onclick="resetMasterPresetTopbarUI()" style="display:none;border-color:#f59e0b;color:#fde68a;" title="Experimental Custom policy active — click to 1-click Reset back to curated defaults"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg><span>Reset</span></button>
         <select class="topbar-select hud-select" id="quick-mode-select" onchange="setWorkspaceMode(this.value)" title="Switch Workspace Mode (Stock &amp; custom_modes/)">
-          <option value="assistant">🛠️ Assistant</option>
-          <option value="roleplay">🎭 Roleplay &amp; Lore</option>
-          <option value="worldbuilder">📖 Worldbuilder</option>
-          <option value="architect">🦉 Code &amp; Modder</option>
+          <option value="assistant">Assistant</option>
+          <option value="roleplay">Roleplay &amp; Lore</option>
+          <option value="worldbuilder">Worldbuilder</option>
+          <option value="architect">Code &amp; Modder</option>
         </select>
         <select class="topbar-select hud-select" id="quick-workspace-select" onchange="switchActiveWorkspaceUI(this.value)" title="Switch Isolated Per-Workspace RAG Store">
-          <option value="default">🗂️ Default</option>
+          <option value="default">Default</option>
         </select>
-        <button class="topbar-chip" id="top-speed-pill" onclick="openStudioModal('tab-advanced')" title="Speed Preset &amp; Guardrails Toggle Wall">⚖️ Balanced</button>
-        <button class="topbar-chip" id="workspace-mode-pill" onclick="openStudioModal('tab-identity'); setTimeout(() => toggleModeStudioPanel(true), 120);" title="Open Mode Studio">🎛️ Modes</button>
-        <button class="topbar-chip hud-icon-btn" id="xray-toggle-btn" onclick="toggleXrayDrawer()" title="Live X-Ray Dev Inspector (ArVOS Dashboard, Prompt &amp; Tool RPC)">🩻 X-Ray</button>
-        <button class="topbar-chip hud-icon-btn" id="split-eval-btn" onclick="openSplitChatModal()" title="Side-by-Side Split-Chat Diff Evaluation">⚖️ Split</button>
+        <button class="topbar-chip" id="top-speed-pill" onclick="openStudioModal('tab-advanced')" title="Speed Preset &amp; Guardrails Toggle Wall"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-gauge"/></svg><span>Balanced</span></button>
+        <button class="topbar-chip" id="workspace-mode-pill" onclick="openStudioModal('tab-identity'); setTimeout(() => toggleModeStudioPanel(true), 120);" title="Open Mode Studio"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sliders"/></svg><span>Modes</span></button>
+        <button class="topbar-chip hud-icon-btn" id="xray-toggle-btn" onclick="toggleXrayDrawer()" title="Live X-Ray Dev Inspector (FieldOS Dashboard, Prompt &amp; Tool RPC)"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-eye"/></svg><span>X-Ray</span></button>
+        <button class="topbar-chip hud-icon-btn" id="split-eval-btn" onclick="openSplitChatModal()" title="Side-by-Side Split-Chat Diff Evaluation"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-split"/></svg><span>Split</span></button>
         <select class="topbar-select hud-select" id="quick-theme-select" onchange="applyThemePreset(this.value)" title="Quick Theme Preset">
-          <option value="">🎨 Theme</option>
+          <option value="">Theme</option>
           <option value="fieldkit_slate">Fieldkit Slate</option>
           <option value="aether_violet">Obsidian Violet</option>
           <option value="visor_cyan">Visor Cyan</option>
@@ -1732,12 +1731,12 @@
           <option value="noir_crimson">Crimson Noir</option>
           <option value="synth_sunset">Retro Synth</option>
           <option value="daylight_studio">Daylight</option>
-          <option value="vaporwave">🌴 Vaporwave</option>
-          <option value="frutiger_aero">🫧 Frutiger Aero</option>
-          <option value="crystal_glass">🧊 Crystal Glass</option>
-          <option value="retro_90s">💾 90s Web Classic</option>
-          <option value="retro_2000s">🌐 2000s Web 2.0 Portal</option>
-          <option value="retro_2010s">🌀 2010s Flat / Holo</option>
+          <option value="vaporwave">Vaporwave</option>
+          <option value="frutiger_aero">Frutiger Aero</option>
+          <option value="crystal_glass">Crystal Glass</option>
+          <option value="retro_90s">90s Web Classic</option>
+          <option value="retro_2000s">2000s Web 2.0 Portal</option>
+          <option value="retro_2010s">2010s Flat / Holo</option>
         </select>
         <select class="topbar-select hud-select" id="quick-lang-select" onchange="switchStudioLanguage(this.value)" title="UI Language" style="max-width:58px;">
           <option value="en">EN</option>
@@ -1749,22 +1748,22 @@
 
     <!-- PINNED RIGHT ANCHOR (NEVER CLIPS) -->
     <div class="topbar-group hud-zone-right">
-      <button class="topbar-chip" id="strongbox-lock-btn" onclick="lockStrongboxNow()" style="display:none; border-color:#f59e0b; color:#fde68a;" title="Lock Strongbox immediately">🔒</button>
-      <button class="topbar-chip" id="strongbox-panic-btn" onclick="panicStrongboxNow()" style="display:none; border-color:#ef4444; color:#fca5a5;" title="PANIC LOCK (Ctrl+Shift+L)">🚨</button>
+      <button class="topbar-chip" id="strongbox-lock-btn" onclick="lockStrongboxNow()" style="display:none; border-color:#f59e0b; color:#fde68a;" title="Lock Strongbox immediately" aria-label="Lock Strongbox"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-lock"/></svg></button>
+      <button class="topbar-chip" id="strongbox-panic-btn" onclick="panicStrongboxNow()" style="display:none; border-color:#ef4444; color:#fca5a5;" title="PANIC LOCK (Ctrl+Shift+L)" aria-label="Panic Lock"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-alert"/></svg></button>
       <button class="topbar-chip" id="api-quota-pill" onclick="openStudioModal('tab-smartapi')" style="display:none; border-color:#38bdf8; color:#bae6fd;" title="Smart API Quota">API</button>
       <button class="topbar-chip hud-cmd-btn hide-on-mobile" id="hud-cmd-palette-btn" onclick="if(window.openCommandPalette) openCommandPalette()" title="Spotlight Command Palette (Ctrl+K)">⌘K</button>
       <button class="topbar-chip hud-drawer-btn hide-on-mobile" id="desktop-drawer-toggle-btn" onclick="toggleDesktopStudioDrawer()" title="Show or hide Right Studio Controls (Ctrl+\)">
-        <svg class="avs-svg-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        <svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-sidebar-right"/></svg>
         <span class="hud-drawer-lbl">HUD</span>
       </button>
-      <button class="mobile-nav-btn" onclick="toggleMobileSidebar('control-sidebar')" aria-label="Studio Controls">🎛️</button>
+      <button class="mobile-nav-btn" onclick="toggleMobileSidebar('control-sidebar')" aria-label="Studio Controls"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-sliders"/></svg></button>
     </div>
 
     <!-- Clean Floating Telemetry Popover (keeps all telemetry live without crowding the top bar!) -->
     <div id="telemetry-popover" onclick="event.stopPropagation()">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <strong style="font-size:0.78rem;color:var(--accent-soft);text-transform:uppercase;letter-spacing:0.6px;">Live System Telemetry</strong>
-        <button class="secondary small-btn" onclick="openSpecPulseModal(); toggleTelemetryPopover();" style="padding:2px 8px;">📊 SpecPulse</button>
+        <button class="secondary small-btn" onclick="openSpecPulseModal(); toggleTelemetryPopover();" style="padding:2px 8px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-activity"/></svg> SpecPulse</button>
       </div>
       <div class="telem-row"><span>Engine &amp; Gear</span><span id="gear-status-label" style="color:var(--accent-soft);font-weight:600;">Gear 1: Reflex</span></div>
       <div class="telem-row"><span>Hardware</span><span id="gpu-status-label" style="color:#a7f3d0;">Checking GPU...</span></div>
@@ -1772,14 +1771,14 @@
       <div class="telem-row"><span>Context Window</span><span class="ctx-meter-wrap" style="padding:1px 6px;"><span><b id="ctx-char-label">0</b></span><div class="ctx-mini-bar"><div class="ctx-mini-fill" id="ctx-mini-fill"></div></div></span></div>
       <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:5px;">
         <div class="telem-row">
-          <span>💻 This PC (Click)</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-terminal"/></svg> This PC (Click)</span>
           <span style="display:inline-flex;align-items:center;gap:5px;">
             <a id="localhost-url-link" href="http://127.0.0.1:8000" target="_blank" rel="noopener" style="color:#6ee7b7;font-family:monospace;text-decoration:underline;" title="Click to re-open Studio on this PC">http://127.0.0.1:8000</a>
             <button class="secondary small-btn" onclick="copyLocalhostUrl()" style="padding:1px 6px;font-size:0.68rem;">Copy</button>
           </span>
         </div>
         <div class="telem-row">
-          <span>📱 Phone / Wi-Fi</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-phone"/></svg> Phone / Wi-Fi</span>
           <span style="display:inline-flex;align-items:center;gap:5px;">
             <span id="lan-url-pill" onclick="copyLanUrl()" style="cursor:pointer;color:#38bdf8;font-family:monospace;text-decoration:underline;" title="Click to copy Phone / Tablet Wi-Fi LAN IP">http://127.0.0.1:8000</span>
             <button class="secondary small-btn" onclick="toggleTelemetryPopover(); showPhoneConnectModal();" style="padding:1px 6px;font-size:0.68rem;">QR</button>
@@ -1883,18 +1882,18 @@
   <div id="view-cloud" class="avs-main-view">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <h2 style="margin:0;font-size:1.1rem;color:#fff;">💾 Computer &amp; Vault Multimedia Explorer</h2>
-        <span class="gear-pill" id="cloud-dlna-status-pill">📺 DLNA OFF (0% CPU)</span>
+        <h2 style="margin:0;font-size:1.1rem;color:#fff;display:inline-flex;align-items:center;gap:7px;"><svg class="avs-svg-ico avs-svg-ico-lg" aria-hidden="true"><use href="#fk-ico-cloud"/></svg> Computer &amp; Vault Multimedia Explorer</h2>
+        <span class="gear-pill" id="cloud-dlna-status-pill">DLNA OFF (0% CPU)</span>
         <button class="help-q-btn" onclick="showQuickTip('Vault Cloud & Roku/VLC DLNA', 'Browse & upload PC files from any phone on Wi-Fi, stream videos with HTTP 206 support (works on iPhone Safari & Android), or flip DLNA ON to watch on Roku Media Player & VLC — you can even ask your companion in chat to turn DLNA on or off!')" title="How Vault Cloud & DLNA work">?</button>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <label style="font-size:0.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--panel);padding:5px 9px;border-radius:8px;border:1px solid var(--border);"><input type="checkbox" id="cloud-server-toggle" checked onchange="toggleCloudServices()"> ☁️ Cloud ON</label>
-        <label style="font-size:0.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--panel);padding:5px 9px;border-radius:8px;border:1px solid var(--border);"><input type="checkbox" id="cloud-dlna-toggle" onchange="toggleCloudServices()"> 📺 DLNA (Roku/VLC)</label>
-        <label style="font-size:0.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--panel);padding:5px 9px;border-radius:8px;border:1px solid var(--border);" title="Expose ONLY the dedicated dlna_media/ Cast &amp; DLNA Drop folder to Roku TV and VLC"><input type="checkbox" id="cloud-dlna-drop-only-toggle" onchange="toggleDlnaDropOnly(this.checked)"> 🎯 Drop Folder Only</label>
-        <label style="font-size:0.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--panel);padding:5px 9px;border-radius:8px;border:1px solid var(--border);" title="Toggle mountable WebDAV Level 1 drive at /webdav/dlna_media/ (0% CPU when OFF)"><input type="checkbox" id="cloud-webdav-toggle" onchange="toggleWebdavService(this.checked)"> 📁 WebDAV Mount</label>
+        <label style="font-size:0.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--panel);padding:5px 9px;border-radius:8px;border:1px solid var(--border);"><input type="checkbox" id="cloud-server-toggle" checked onchange="toggleCloudServices()"> <svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-cloud"/></svg> Cloud ON</label>
+        <label style="font-size:0.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--panel);padding:5px 9px;border-radius:8px;border:1px solid var(--border);"><input type="checkbox" id="cloud-dlna-toggle" onchange="toggleCloudServices()"> <svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-tv"/></svg> DLNA (Roku/VLC)</label>
+        <label style="font-size:0.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--panel);padding:5px 9px;border-radius:8px;border:1px solid var(--border);" title="Expose ONLY the dedicated dlna_media/ Cast &amp; DLNA Drop folder to Roku TV and VLC"><input type="checkbox" id="cloud-dlna-drop-only-toggle" onchange="toggleDlnaDropOnly(this.checked)"> Drop Folder Only</label>
+        <label style="font-size:0.78rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px;background:var(--panel);padding:5px 9px;border-radius:8px;border:1px solid var(--border);" title="Toggle mountable WebDAV Level 1 drive at /webdav/dlna_media/ (0% CPU when OFF)"><input type="checkbox" id="cloud-webdav-toggle" onchange="toggleWebdavService(this.checked)"> <svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-folder"/></svg> WebDAV Mount</label>
         <button class="help-q-btn" onclick="showQuickTip('DLNA Drop Folder &amp; WebDAV Mount', 'Drop videos (.mp4/.mkv/.mov) + same-name .srt/.vtt subtitles into dlna_media/ (Cast &amp; DLNA Drop) and tick Drop Folder Only so Roku Media Player and VLC see a clean cast folder. Turn WebDAV Mount ON to map /webdav/dlna_media/ in Finder, Linux, or VLC. Windows Explorer note: native Windows WebClient caps HTTP WebDAV files at ~50 MB and may block HTTP Basic Auth unless using HTTPS or a dedicated client — use Vault Cloud browser Upload for multi-GB movies on Windows!')" title="DLNA Drop &amp; WebDAV Notes">?</button>
-        <button class="secondary small-btn" onclick="showPhoneConnectModal()">📱 Phone / Roku / VLC</button>
-        <button class="small-btn" onclick="switchMainView('chat')">💬 Back to Chat</button>
+        <button class="secondary small-btn" onclick="showPhoneConnectModal()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-phone"/></svg> Phone / Roku / VLC</button>
+        <button class="small-btn" onclick="switchMainView('chat')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-chat"/></svg> Back to Chat</button>
       </div>
     </div>
     <div class="cloud-shell">
@@ -1905,20 +1904,20 @@
         </div>
         <div id="cloud-roots-list" style="display:flex;flex-direction:column;gap:4px;"></div>
       <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
-        <div style="font-size:0.72rem;font-weight:700;color:var(--accent-soft);margin-bottom:5px;">🌐 Remote Mounts</div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--accent-soft);margin-bottom:5px;display:inline-flex;align-items:center;gap:5px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-globe"/></svg> Remote Mounts</div>
         <div id="fh-mounts-rail" style="display:flex;flex-direction:column;gap:4px;"></div>
-        <button class="secondary small-btn" style="width:100%;margin-top:6px;justify-content:space-between;" onclick="openActiveDropsViewUI()"><span>🕒 Active Drops</span><span id="fh-active-drops-count" class="avs-pill-amber">0</span></button>
+        <button class="secondary small-btn" style="width:100%;margin-top:6px;justify-content:space-between;" onclick="openActiveDropsViewUI()"><span style="display:inline-flex;align-items:center;gap:5px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-clock"/></svg> Active Drops</span><span id="fh-active-drops-count" class="avs-pill-amber">0</span></button>
       </div>
       </div>
       <div class="cloud-main-pane">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-            <button class="secondary small-btn" id="cloud-up-btn" onclick="goCloudParentDir()" title="Go up one folder" disabled>⬆️</button>
-            <button class="secondary small-btn" onclick="loadCloudDir(cloudState.rootId, cloudState.relPath)" title="Refresh folder">🔄</button>
+            <button class="secondary small-btn" id="cloud-up-btn" onclick="goCloudParentDir()" title="Go up one folder" aria-label="Go up one folder" disabled><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-arrow-up"/></svg></button>
+            <button class="secondary small-btn" onclick="loadCloudDir(cloudState.rootId, cloudState.relPath)" title="Refresh folder" aria-label="Refresh folder"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg></button>
             <div id="cloud-breadcrumbs" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"></div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <input id="cloud-search-input" placeholder="🔍 Filter files..." style="width:155px;padding:5px 8px;font-size:0.76rem;" oninput="loadCloudDir(cloudState.rootId, cloudState.relPath)">
+            <input id="cloud-search-input" placeholder="Filter files..." style="width:155px;padding:5px 8px;font-size:0.76rem;" oninput="loadCloudDir(cloudState.rootId, cloudState.relPath)">
             <select id="cloud-sort-select" onchange="setCloudSort(this.value)" style="padding:5px 7px;font-size:0.74rem;" title="Sort files">
               <option value="name:asc">Name A–Z</option>
               <option value="name:desc">Name Z–A</option>
@@ -1927,21 +1926,21 @@
               <option value="kind:asc">Media Type</option>
             </select>
             <input type="file" id="cloud-upload-input" multiple style="display:none" onchange="uploadCloudFilesList(this.files); this.value='';">
-            <button class="small-btn" onclick="document.getElementById('cloud-upload-input').click()">⬆️ Upload</button>
-            <button class="secondary small-btn" onclick="createCloudFolder()">📁+ Folder</button>
+            <button class="small-btn" onclick="document.getElementById('cloud-upload-input').click()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-upload"/></svg> Upload</button>
+            <button class="secondary small-btn" onclick="createCloudFolder()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-folder"/></svg> + Folder</button>
             <button class="secondary small-btn" onclick="setCloudViewMode('grid')" title="Thumbnail Grid">⊞</button>
             <button class="secondary small-btn" onclick="setCloudViewMode('list')" title="Detailed List">☰</button>
           </div>
         </div>
         <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:6px 0 8px 0;">
           <button class="cloud-kind-pill active" data-kind="all" onclick="setCloudKindFilter('all')">All</button>
-          <button class="cloud-kind-pill" data-kind="image" onclick="setCloudKindFilter('image')">🖼️ Images</button>
-          <button class="cloud-kind-pill" data-kind="video" onclick="setCloudKindFilter('video')">🎬 Video</button>
-          <button class="cloud-kind-pill" data-kind="audio" onclick="setCloudKindFilter('audio')">🎵 Audio</button>
-          <button class="cloud-kind-pill" data-kind="doc" onclick="setCloudKindFilter('doc')">📄 Docs</button>
-          <button class="cloud-kind-pill" data-kind="code" onclick="setCloudKindFilter('code')">💻 Code</button>
+          <button class="cloud-kind-pill" data-kind="image" onclick="setCloudKindFilter('image')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-image"/></svg> Images</button>
+          <button class="cloud-kind-pill" data-kind="video" onclick="setCloudKindFilter('video')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-video"/></svg> Video</button>
+          <button class="cloud-kind-pill" data-kind="audio" onclick="setCloudKindFilter('audio')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-music"/></svg> Audio</button>
+          <button class="cloud-kind-pill" data-kind="doc" onclick="setCloudKindFilter('doc')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-file"/></svg> Docs</button>
+          <button class="cloud-kind-pill" data-kind="code" onclick="setCloudKindFilter('code')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-code"/></svg> Code</button>
           <span id="cloud-folder-stats" style="font-size:0.71rem;color:#9ca3af;margin-left:6px;"></span>
-          <button class="secondary small-btn" style="margin-left:auto;" onclick="revealCloudEntryInExplorer(cloudState.rootId, cloudState.relPath)" title="Open current folder in Windows Explorer / Finder / Linux File Manager">📂 Open in Explorer</button>
+          <button class="secondary small-btn" style="margin-left:auto;" onclick="revealCloudEntryInExplorer(cloudState.rootId, cloudState.relPath)" title="Open current folder in Windows Explorer / Finder / Linux File Manager"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-folder"/></svg> Open in Explorer</button>
         </div>
         <div id="cloud-entries-box" class="cloud-grid"></div>
       </div>
@@ -1951,36 +1950,36 @@
   <div id="view-world" class="avs-main-view">
   <div class="wp-topbar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <strong style="font-size:0.95rem;">🌍 World Eye v2.0.0 — Live OSINT &amp; Aviation Radar</strong>
+      <strong style="font-size:0.95rem;display:inline-flex;align-items:center;gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-radar"/></svg> World Eye v2.0.0 — Live OSINT &amp; Aviation Radar</strong>
       <span id="wp-status-pill" class="avs-pill-green">0% Idle CPU</span>
-      <span id="wp-coords-pill" class="gear-pill" style="font-size:0.71rem;">📍 -27.367, -55.896</span>
+      <span id="wp-coords-pill" class="gear-pill" style="font-size:0.71rem;">-27.367, -55.896</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-      <button class="secondary small-btn active" id="wp-mode-2d-btn" onclick="toggleWorldPulseMode('2d')">🗺️ 2D Map</button>
-      <button class="secondary small-btn" id="wp-mode-3d-btn" onclick="toggleWorldPulseMode('3d')">🌐 3D Globe</button>
+      <button class="secondary small-btn active" id="wp-mode-2d-btn" onclick="toggleWorldPulseMode('2d')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-map"/></svg> 2D Map</button>
+      <button class="secondary small-btn" id="wp-mode-3d-btn" onclick="toggleWorldPulseMode('3d')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-globe"/></svg> 3D Globe</button>
       <input id="wp-global-search" placeholder="Fly to city / callsign / hex..." style="width:170px;padding:4px 8px;font-size:0.75rem;" onkeydown="if(event.key==='Enter') searchWorldEyeGlobal()">
-      <button class="secondary small-btn" onclick="searchWorldEyeGlobal()">🔎 Fly</button>
-      <button class="secondary small-btn" onclick="centerWorldPulseOnUserPin()" title="Center on User Profile Card Map Pin">📍 My Pin</button>
-      <a href="/worldeye" target="_blank" rel="noopener" class="secondary small-btn" style="text-decoration:none;display:inline-flex;align-items:center;">🌍 Standalone ↗</a>
-      <button class="secondary small-btn" onclick="refreshWorldPulseFeeds(true)">🔄 Refresh</button>
-      <button class="small-btn" onclick="askAiToBriefWorldRegion()">🤖 Ask AI to Brief This Region</button>
-      <button class="secondary small-btn" onclick="switchMainView('chat')">💬 Back to Chat</button>
+      <button class="secondary small-btn" onclick="searchWorldEyeGlobal()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-search"/></svg> Fly</button>
+      <button class="secondary small-btn" onclick="centerWorldPulseOnUserPin()" title="Center on User Profile Card Map Pin">My Pin</button>
+      <a href="/worldeye" target="_blank" rel="noopener" class="secondary small-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-external"/></svg> Standalone</a>
+      <button class="secondary small-btn" onclick="refreshWorldPulseFeeds(true)"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> Refresh</button>
+      <button class="small-btn" onclick="askAiToBriefWorldRegion()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sparkles"/></svg> Ask AI to Brief This Region</button>
+      <button class="secondary small-btn" onclick="switchMainView('chat')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-chat"/></svg> Back to Chat</button>
     </div>
   </div>
   <div class="wp-layer-bar">
-    <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('quakes', this.checked)"> 🌋 Quakes</label>
-    <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('satellites', this.checked)"> 🛰️ Satellites</label>
-    <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('flights', this.checked)"> ✈️ Flights</label>
-      <label class="wp-layer-chip"><input type="checkbox" checked onchange="toggleWorldPulseLayer('mil_flights', this.checked)"> 🛩️ Military</label>
-      <label class="wp-layer-chip"><input type="checkbox" checked onchange="toggleWorldPulseLayer('hazards', this.checked)"> 🔥 Hazards</label>
-    <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('events', this.checked)"> 🌍 Events</label>
-    <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('weather', this.checked)"> 🌦️ Weather</label>
+    <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('quakes', this.checked)"> Quakes</label>
+    <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('satellites', this.checked)"> Satellites</label>
+    <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('flights', this.checked)"> Flights</label>
+      <label class="wp-layer-chip"><input type="checkbox" checked onchange="toggleWorldPulseLayer('mil_flights', this.checked)"> Military</label>
+      <label class="wp-layer-chip"><input type="checkbox" checked onchange="toggleWorldPulseLayer('hazards', this.checked)"> Hazards</label>
+    <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('events', this.checked)"> Events</label>
+    <label class="wp-layer-chk"><input type="checkbox" checked onchange="toggleWorldPulseLayer('weather', this.checked)"> Weather</label>
     <select id="wp-radius-select" onchange="refreshWorldPulseFeeds(false)" style="padding:3px 7px;font-size:0.73rem;">
       <option value="100">100 km</option>
       <option value="250" selected>250 km</option>
       <option value="500">500 km</option>
     </select>
-    <input id="wp-events-query" placeholder="🔍 Filter GDELT topic..." style="width:170px;padding:4px 8px;font-size:0.73rem;" onkeydown="if(event.key==='Enter') refreshWorldPulseFeeds(true)">
+    <input id="wp-events-query" placeholder="Filter GDELT topic..." style="width:170px;padding:4px 8px;font-size:0.73rem;" onkeydown="if(event.key==='Enter') refreshWorldPulseFeeds(true)">
   </div>
   <div class="wp-stage-grid">
     <div class="wp-map-panel">
@@ -1989,11 +1988,11 @@
     </div>
     <div class="wp-side-panel">
       <div class="avs-v9-card" style="padding:9px 11px;">
-        <div style="font-size:0.76rem;font-weight:700;color:var(--accent-soft);margin-bottom:5px;">🔎 Entity Inspector</div>
+        <div style="font-size:0.76rem;font-weight:700;color:var(--accent-soft);margin-bottom:5px;display:inline-flex;align-items:center;gap:5px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-search"/></svg> Entity Inspector</div>
         <div id="wp-inspector-body" style="font-size:0.73rem;color:#94a3b8;">Click any marker on the map or 3D globe to inspect live telemetry.</div>
       </div>
       <div class="avs-v9-card" style="padding:9px 11px;flex:1;overflow-y:auto;">
-        <div style="font-size:0.76rem;font-weight:700;color:var(--accent-soft);margin-bottom:6px;">📰 Global Events (GDELT 2.0)</div>
+        <div style="font-size:0.76rem;font-weight:700;color:var(--accent-soft);margin-bottom:6px;display:inline-flex;align-items:center;gap:5px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-globe"/></svg> Global Events (GDELT 2.0)</div>
         <div id="wp-events-list" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
     </div>
@@ -2005,16 +2004,16 @@
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
       <div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <h2 id="tg-mirror-title" style="margin:0;font-size:1.1rem;color:#fff;">✈️ Telegram Mirror (Read-Only)</h2>
+          <h2 id="tg-mirror-title" style="margin:0;font-size:1.1rem;color:#fff;display:inline-flex;align-items:center;gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-send"/></svg> Telegram Mirror (Read-Only)</h2>
           <span class="gear-pill" id="tg-mirror-status-pill">Checking bot...</span>
         </div>
         <div style="font-size:0.75rem;color:#9ca3af;">Telegram bot conversations stay neatly separated from your interactive desktop chats.</div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="secondary small-btn" onclick="renderTelegramMirror('', true)" title="Reload Telegram threads">🔄 Refresh</button>
-        <button class="small-btn" onclick="forkActiveTelegramChat()" title="Clone this Telegram conversation into an interactive Web Chat">↗️ Fork to Web Chat</button>
-        <button class="secondary small-btn" onclick="openStudioModal('tab-integrations')">⚙️ Bot &amp; Stickers Setup</button>
-        <button class="secondary small-btn" onclick="switchMainView('chat')">💬 Back to Chat</button>
+        <button class="secondary small-btn" onclick="renderTelegramMirror('', true)" title="Reload Telegram threads"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> Refresh</button>
+        <button class="small-btn" onclick="forkActiveTelegramChat()" title="Clone this Telegram conversation into an interactive Web Chat"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-branch"/></svg> Fork to Web Chat</button>
+        <button class="secondary small-btn" onclick="openStudioModal('tab-integrations')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-settings"/></svg> Bot &amp; Stickers Setup</button>
+        <button class="secondary small-btn" onclick="switchMainView('chat')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-chat"/></svg> Back to Chat</button>
       </div>
     </div>
     <div class="cloud-shell">
@@ -2029,22 +2028,22 @@
 <div id="view-kiln" class="avs-main-view avs-kiln-view">
     <div class="kiln-view-bar">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">
-        <h2 style="margin:0;font-size:1.0rem;color:#fff;white-space:nowrap;">🔥 MediaKiln Studio</h2>
+        <h2 style="margin:0;font-size:1.0rem;color:#fff;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-flame"/></svg> MediaKiln Studio</h2>
         <span class="gear-pill" style="font-size:0.69rem;color:#fde68a;border-color:rgba(245,158,11,0.45);">Vulkan sd-cli · Offline Tag Forger · .safetensors &amp; .gguf</span>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <span class="gear-pill" id="kiln-vram-banner" style="display:none;font-size:0.69rem;color:#6ee7b7;border-color:rgba(16,185,129,0.45);">🟢 VRAM Ready</span>
-        <button type="button" class="secondary small-btn" id="kiln-free-vram-btn" onclick="freeLlmVramForKiln()" title="Unload active local LLM from GPU VRAM so Vulkan sd-cli gets maximum headroom">🧹 Free LLM VRAM</button>
-        <button type="button" class="secondary small-btn" onclick="reloadKilnPaneUI()" title="Reload embedded MediaKiln Studio">🔄 Reload</button>
-        <a class="secondary small-btn" href="/kiln" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;" title="Open MediaKiln full-screen in a separate browser tab">↗️ Pop Out</a>
-        <button type="button" class="secondary small-btn" onclick="switchMainView('chat')">💬 Back to Chat</button>
+        <span class="gear-pill" id="kiln-vram-banner" style="display:none;font-size:0.69rem;color:#6ee7b7;border-color:rgba(16,185,129,0.45);"><span class="avs-status-dot"></span> VRAM Ready</span>
+        <button type="button" class="secondary small-btn" id="kiln-free-vram-btn" onclick="freeLlmVramForKiln()" title="Unload active local LLM from GPU VRAM so Vulkan sd-cli gets maximum headroom"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-zap"/></svg> Free LLM VRAM</button>
+        <button type="button" class="secondary small-btn" onclick="reloadKilnPaneUI()" title="Reload embedded MediaKiln Studio"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> Reload</button>
+        <a class="secondary small-btn" href="/kiln" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;" title="Open MediaKiln full-screen in a separate browser tab"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-external"/></svg> Pop Out</a>
+        <button type="button" class="secondary small-btn" onclick="switchMainView('chat')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-chat"/></svg> Back to Chat</button>
       </div>
     </div>
     <div id="kiln-pane-state" class="kiln-pane-state">
-      <div id="kiln-pane-state-msg" style="font-size:0.9rem;font-weight:600;">⏳ Loading MediaKiln Studio...</div>
+      <div id="kiln-pane-state-msg" style="font-size:0.9rem;font-weight:600;">Loading MediaKiln Studio...</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-        <button type="button" class="small-btn" onclick="reloadKilnPaneUI()">🔄 Reload MediaKiln Pane</button>
-        <button type="button" class="secondary small-btn" onclick="openStudioModal('tab-diagnostics')">🩺 Check Cartridge Status</button>
+        <button type="button" class="small-btn" onclick="reloadKilnPaneUI()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> Reload MediaKiln Pane</button>
+        <button type="button" class="secondary small-btn" onclick="openStudioModal('tab-diagnostics')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-wrench"/></svg> Check Cartridge Status</button>
       </div>
     </div>
     <iframe id="kiln-studio-iframe" class="kiln-studio-iframe" title="MediaKiln Studio" data-src="/kiln?embed=1" data-loaded="0" src="about:blank"></iframe>
@@ -2138,59 +2137,59 @@
         <div class="leo-left-actions">
           <button class="leo-icon-btn" id="leo-at-btn" onclick="toggleAtCommandMenu(event)" title="@ Commands &amp; Custom Scripts Submenu" style="font-weight:800;">@</button>
           <button class="leo-icon-btn" id="leo-slash-btn" onclick="toggleLeoPopover('leo-skills-popover', event)" title="Quick Actions &amp; Custom /Skills (Brave Leo style)">/</button>
-          <button class="leo-icon-btn" id="leo-attach-btn" onclick="toggleLeoPopover('leo-attach-popover', event)" title="Attach Media, Vault Cloud, Screenshot, Art &amp; Voice">📎</button>
-          <button class="leo-icon-btn" onclick="document.getElementById('attach-input').click()" title="Quick Upload Files or Full-Res Images">+</button>
-          <button class="leo-icon-btn" id="leo-search-btn" onclick="quickSearchFromComposer()" title="Online Search Mode · Snoot (AI Overview + Contained Mini-Browser)">🔍</button>
-          <button class="leo-icon-btn" id="leo-proofread-btn" onclick="runLanguageToolProofreadUI()" title="LanguageTool-Style Multi-Language Proofreader (Spelling, Grammar &amp; Style · Lore-Safe)">✍️</button>
+          <button class="leo-icon-btn" id="leo-attach-btn" onclick="toggleLeoPopover('leo-attach-popover', event)" title="Attach Media, Vault Cloud, Screenshot, Art &amp; Voice" aria-label="Attach"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-paperclip"/></svg></button>
+          <button class="leo-icon-btn" onclick="document.getElementById('attach-input').click()" title="Quick Upload Files or Full-Res Images" aria-label="Upload"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-plus"/></svg></button>
+          <button class="leo-icon-btn" id="leo-search-btn" onclick="quickSearchFromComposer()" title="Online Search Mode · Snoot (AI Overview + Contained Mini-Browser)" aria-label="Online Search"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-search"/></svg></button>
+          <button class="leo-icon-btn" id="leo-proofread-btn" onclick="runLanguageToolProofreadUI()" title="LanguageTool-Style Multi-Language Proofreader (Spelling, Grammar &amp; Style · Lore-Safe)" aria-label="Proofread"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-edit"/></svg></button>
         </div>
         <div class="leo-right-actions">
           <button class="leo-pill-btn" id="leo-model-pill" onclick="openStudioModal('tab-smartapi')" title="Switch Brain / Smart API / Local Model">Automatic ▾</button>
-          <button class="leo-pill-btn" id="leo-mode-pill" onclick="toggleWorkspaceMode()" title="Click to toggle Assistant &amp; Workbench vs. Roleplay &amp; Lore">🛠️ Assistant</button>
-          <button class="leo-pill-btn" id="leo-stream-pill" onclick="const c=document.getElementById('stream-tokens-toggle'); if(c){c.checked=!c.checked; toggleStreamTokens();}" title="Toggle clean Status Updates (default) vs Live Token Streaming">📋 Status</button>
-          <button id="stop-btn" class="stop-btn" data-i18n="btn_stop" onclick="stopGeneration()" title="Immediately Stop Generation">⏹️ Stop</button>
-          <button id="send-btn" data-i18n-title="btn_send" onclick="sendMessage()" title="Send" aria-label="Send">↑</button>
+          <button class="leo-pill-btn" id="leo-mode-pill" onclick="toggleWorkspaceMode()" title="Click to toggle Assistant &amp; Workbench vs. Roleplay &amp; Lore"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-wrench"/></svg><span>Assistant</span></button>
+          <button class="leo-pill-btn" id="leo-stream-pill" onclick="const c=document.getElementById('stream-tokens-toggle'); if(c){c.checked=!c.checked; toggleStreamTokens();}" title="Toggle clean Status Updates (default) vs Live Token Streaming"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-activity"/></svg><span>Status</span></button>
+          <button id="stop-btn" class="stop-btn" data-i18n="btn_stop" onclick="stopGeneration()" title="Immediately Stop Generation"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-stop"/></svg><span class="avs-i18n-lbl">Stop</span></button>
+          <button id="send-btn" data-i18n-title="btn_send" onclick="sendMessage()" title="Send" aria-label="Send"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-arrow-up"/></svg></button>
         </div>
       </div>
     </div>
   </div>
   <div id="steam-client-footer">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-      <span id="footer-daemon-status">🟢 Background Daemon Ready</span>
-      <span id="footer-client-info" class="hide-on-mobile">FieldOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · Fieldkit LLM v11.1.0 Granite</span>
+      <span id="footer-daemon-status" style="display:inline-flex;align-items:center;gap:6px;"><span class="avs-status-dot"></span><span>Background Daemon Ready</span></span>
+      <span id="footer-client-info" class="hide-on-mobile">FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · Fieldkit LLM v11.2.0 Granite</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
-      <button onclick="openStudioModal('tab-advanced')" title="Speed, Guardrails &amp; Standalone Client Settings">⚡ Client &amp; Speed</button>
-      <button onclick="launchManagerCommandDeck()" class="hide-on-mobile" title="Summon the Aries Command Deck Manager (Swiss-Army Bootstrapper &amp; Control Center)">🧰 Manager</button>
-      <button onclick="openStudioModal('tab-terminal'); checkForGithubUpdates(true);" title="Check GitHub for Updates">🔄 Updates</button>
-      <button onclick="showPhoneConnectModal()" class="hide-on-mobile" title="Show Phone / Tablet Wi-Fi LAN QR Code">📱 Phone QR</button>
+      <button onclick="openStudioModal('tab-advanced')" title="Speed, Guardrails &amp; Standalone Client Settings"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-zap"/></svg><span>Client &amp; Speed</span></button>
+      <button onclick="launchManagerCommandDeck()" class="hide-on-mobile" title="Summon the Granite Command Deck Manager (Swiss-Army Bootstrapper &amp; Control Center)"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-box"/></svg><span>Manager</span></button>
+      <button onclick="openStudioModal('tab-terminal'); checkForGithubUpdates(true);" title="Check GitHub for Updates"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg><span>Updates</span></button>
+      <button onclick="showPhoneConnectModal()" class="hide-on-mobile" title="Show Phone / Tablet Wi-Fi LAN QR Code"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-phone"/></svg><span>Phone QR</span></button>
     </div>
   </div>
 </div>
 
-<!-- LIVE ARTIFACT PREVIEW DRAWER (v11.1.0 Sandboxed Preview + Raw + Vault Save) -->
+<!-- LIVE ARTIFACT PREVIEW DRAWER (v11.2.0 Sandboxed Preview + Raw + Vault Save) -->
 <div id="artifact-drawer">
   <div class="brand-header" style="background:var(--panel);flex-wrap:wrap;gap:6px;">
-    <strong id="artifact-title" style="font-size:0.84rem; color:var(--accent-soft);">✨ Live Artifact Preview</strong>
+    <strong id="artifact-title" style="font-size:0.84rem; color:var(--accent-soft); display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sparkles"/></svg> Live Artifact Preview</strong>
     <div style="display:flex; gap:4px; flex-wrap:wrap; align-items:center;">
-      <button type="button" id="artifact-tab-preview" class="secondary small-btn artifact-tab-btn active" onclick="switchArtifactTabUI('preview')">✨ Preview</button>
-      <button type="button" id="artifact-tab-raw" class="secondary small-btn artifact-tab-btn" onclick="switchArtifactTabUI('raw')">📄 Raw</button>
-      <button type="button" class="secondary small-btn" onclick="copyCurrentArtifactUI()">📋 Copy</button>
-      <button type="button" class="secondary small-btn" onclick="saveCurrentArtifactToVaultUI('vault_file')">💾 Save to Vault</button>
-      <button type="button" id="artifact-register-tool-btn" class="secondary small-btn" style="display:none;" onclick="saveCurrentArtifactToVaultUI(window.lastArtifactLang === 'css' ? 'custom_theme' : 'custom_tool')">🧩 Save as Custom Tool</button>
-      <button type="button" class="secondary small-btn" onclick="downloadCurrentArtifact()">⬇️ Download</button>
-      <button type="button" class="secondary small-btn" onclick="closeArtifactDrawer()">✖</button>
+      <button type="button" id="artifact-tab-preview" class="secondary small-btn artifact-tab-btn active" onclick="switchArtifactTabUI('preview')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-eye"/></svg> Preview</button>
+      <button type="button" id="artifact-tab-raw" class="secondary small-btn artifact-tab-btn" onclick="switchArtifactTabUI('raw')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-code"/></svg> Raw</button>
+      <button type="button" class="secondary small-btn" onclick="copyCurrentArtifactUI()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-copy"/></svg> Copy</button>
+      <button type="button" class="secondary small-btn" onclick="saveCurrentArtifactToVaultUI('vault_file')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-save"/></svg> Save to Vault</button>
+      <button type="button" id="artifact-register-tool-btn" class="secondary small-btn" style="display:none;" onclick="saveCurrentArtifactToVaultUI(window.lastArtifactLang === 'css' ? 'custom_theme' : 'custom_tool')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-puzzle"/></svg> Save as Custom Tool</button>
+      <button type="button" class="secondary small-btn" onclick="downloadCurrentArtifact()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-download"/></svg> Download</button>
+      <button type="button" class="secondary small-btn" onclick="closeArtifactDrawer()">✕</button>
     </div>
   </div>
   <iframe id="artifact-iframe" sandbox="allow-scripts"></iframe>
   <pre id="artifact-raw-pre"></pre>
 </div>
 
-<!-- ACTION TIMELINE & FILE ROLLBACK DRAWER (v11.1.0) -->
+<!-- ACTION TIMELINE & FILE ROLLBACK DRAWER (v11.2.0) -->
 <div id="avs-undo-drawer" class="modal-backdrop" style="display:none;z-index:565;" onclick="if(event.target===this) closeUndoTimelineDrawerUI();">
   <div class="modal-content" style="max-width:740px;max-height:82vh;display:flex;flex-direction:column;">
     <div class="card-header" style="margin-bottom:8px;">
-      <h3>↩️ File Action Timeline &amp; 1-Click Rollback</h3>
-      <button type="button" class="secondary small-btn" onclick="closeUndoTimelineDrawerUI()">✖</button>
+      <h3 style="display:inline-flex;align-items:center;gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-undo"/></svg> File Action Timeline &amp; 1-Click Rollback</h3>
+      <button type="button" class="secondary small-btn" onclick="closeUndoTimelineDrawerUI()">✕</button>
     </div>
     <div style="font-size:0.73rem;color:#94a3b8;margin-bottom:8px;">Snapshots stored in <code>temp_cache/file_undo/</code>. Inspect unified diffs and restore any modified file to its exact prior bytes.</div>
     <div id="avs-undo-drawer-body" style="overflow-y:auto;flex:1;"></div>
@@ -2205,7 +2204,7 @@
 <!-- RIGHT CONTROL SIDEBAR -->
 <div id="control-sidebar">
   <div class="avs-ctrl-sticky-bar">
-    <strong style="font-size:0.75rem; color:var(--accent-soft); letter-spacing:0.6px; text-transform:uppercase;">🎛️ Studio HUD &amp; Controls</strong>
+    <strong style="font-size:0.75rem; color:var(--accent-soft); letter-spacing:0.6px; text-transform:uppercase; display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sliders"/></svg> Studio HUD &amp; Controls</strong>
     <div style="display:flex; gap:5px; align-items:center;">
       <button type="button" class="secondary small-btn hide-on-mobile" onclick="toggleDesktopStudioDrawer(false)" title="Hide Right Sidebar (Ctrl+\)" style="padding:2px 8px; font-size:0.7rem;">✕ Hide</button>
       <button type="button" class="small-btn mobile-nav-btn" onclick="closeAllMobileSidebars()" style="background:#3f1d28; color:#fca5a5;">✕ Close</button>
@@ -2213,10 +2212,10 @@
   </div>
   <div class="card" id="mini-specpulse-card">
     <div class="card-header" style="margin-bottom:6px;">
-      <h3>📊 SpecPulse Live Monitor</h3>
+      <h3 style="display:inline-flex;align-items:center;gap:6px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-activity"/></svg> SpecPulse Live Monitor</h3>
       <div style="display:flex; gap:4px;">
-        <button class="small-btn" onclick="openSpecPulseModal()" title="Open Full SpecPulse 60-FPS Hardware Monitor &amp; Benchmark">📊 Full</button>
-        <button class="secondary small-btn" onclick="openStudioModal('tab-models')" title="Open Local LLM &amp; VRAM Manager">🧠 Models</button>
+        <button class="small-btn" onclick="openSpecPulseModal()" title="Open Full SpecPulse 60-FPS Hardware Monitor &amp; Benchmark"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-activity"/></svg> Full</button>
+        <button class="secondary small-btn" onclick="openStudioModal('tab-models')" title="Open Local LLM &amp; VRAM Manager"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-cpu"/></svg> Models</button>
       </div>
     </div>
     <canvas id="mini-specpulse-canvas" width="276" height="68" title="Real-time CPU (cyan), GPU (amber), RAM (green) telemetry waveform"></canvas>
@@ -2446,35 +2445,35 @@
 <div class="modal-backdrop" id="studio-modal">
   <div class="modal-window">
     <div class="modal-top">
-      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="AVS"> Fieldkit LLM v11.1.0 Granite — Configuration, Cropper & Diagnostics</strong>
-      <div style="display:flex; align-items:center; gap:8px;"><span class="gear-pill" id="modal-hb-pill" style="font-size:0.7rem;" title="Live Server & Download Status"><span class="hb-dot" id="modal-hb-dot"></span><span id="modal-hb-text">💓 Alive</span></span><button class="secondary small-btn" onclick="closeStudioModal()">✖ Close</button></div>
+      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="AVS"> Fieldkit LLM v11.2.0 Granite — Configuration, Cropper &amp; Diagnostics</strong>
+      <div style="display:flex; align-items:center; gap:8px;"><span class="gear-pill" id="modal-hb-pill" style="font-size:0.7rem;" title="Live Server &amp; Download Status"><span class="hb-dot" id="modal-hb-dot"></span><span id="modal-hb-text">Alive</span></span><button class="secondary small-btn" onclick="closeStudioModal()">✕ Close</button></div>
     </div>
 
     <div class="cfg-search-bar-wrap">
-      <input id="studio-config-search" type="search" placeholder="🔍 Find a setting (e.g. Stream, DLNA, Roku, Telegram, Stickers, Theme, Avatar, .ZIP, Spotify, API, Map, OTA)..." oninput="filterStudioConfigSearch(this.value)" onkeydown="handleConfigSearchKeydown(event)" autocomplete="off">
+      <input id="studio-config-search" type="search" placeholder="Find a setting (e.g. Stream, DLNA, Roku, Telegram, Stickers, Theme, Avatar, .ZIP, Spotify, API, Map, OTA)..." oninput="filterStudioConfigSearch(this.value)" onkeydown="handleConfigSearchKeydown(event)" autocomplete="off">
       <div id="cfg-search-results"></div>
     </div>
 
     <div class="modal-split-shell">
       <div class="modal-tabs" aria-label="Settings Categories">
-        <div class="tab-cat-lbl">✨ Everyday Setup</div>
-        <button class="tab-btn active" data-i18n="tab_identity" onclick="switchModalTab('tab-identity', this)">🧬 Persona, User Card &amp; Modes</button>
-        <button class="tab-btn" onclick="switchModalTab('tab-models', this); refreshModelsOverviewTab();">🧠 Models &amp; HF Gallery</button>
-        <button class="tab-btn" onclick="switchModalTab('tab-theme', this)">🎨 Themes, Shapes &amp; Cropper</button>
-        <button class="tab-btn" data-i18n="tab_integrations" onclick="switchModalTab('tab-integrations', this)">🔌 Telegram, Cloud &amp; Voice</button>
+        <div class="tab-cat-lbl">Everyday Setup</div>
+        <button class="tab-btn active" data-i18n="tab_identity" onclick="switchModalTab('tab-identity', this)"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-user"/></svg><span class="avs-i18n-lbl">Persona, User Card &amp; Modes</span></button>
+        <button class="tab-btn" onclick="switchModalTab('tab-models', this); refreshModelsOverviewTab();"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-cpu"/></svg><span>Models &amp; HF Gallery</span></button>
+        <button class="tab-btn" onclick="switchModalTab('tab-theme', this)"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-palette"/></svg><span>Themes, Shapes &amp; Cropper</span></button>
+        <button class="tab-btn" data-i18n="tab_integrations" onclick="switchModalTab('tab-integrations', this)"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-plug"/></svg><span class="avs-i18n-lbl">Telegram, Cloud &amp; Voice</span></button>
 
-        <div class="tab-cat-lbl">🔑 Keys &amp; Backups</div>
-        <button class="tab-btn" onclick="switchModalTab('tab-smartapi', this); loadByokCredentialsUI(); refreshStrongboxStatus();">🔑 API Keys &amp; Strongbox</button>
-        <button class="tab-btn" onclick="switchModalTab('tab-backup', this); refreshModpackBuilder();">📦 Backups &amp; Mod Packs</button>
+        <div class="tab-cat-lbl">Keys &amp; Backups</div>
+        <button class="tab-btn" onclick="switchModalTab('tab-smartapi', this); loadByokCredentialsUI(); refreshStrongboxStatus();"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-key"/></svg><span>API Keys &amp; Strongbox</span></button>
+        <button class="tab-btn" onclick="switchModalTab('tab-backup', this); refreshModpackBuilder();"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-package"/></svg><span>Backups &amp; Mod Packs</span></button>
 
-        <div class="tab-cat-lbl">⚙️ Power Tools</div>
-        <button class="tab-btn" onclick="switchModalTab('tab-advanced', this); if(window.refreshInferenceEngineUI) refreshInferenceEngineUI()">⚡ Speed, Sleep &amp; Safety</button>
-        <button class="tab-btn" onclick="switchModalTab('tab-plugins', this)">🧩 Plugins &amp; Libraries</button>
-        <button class="tab-btn" onclick="switchModalTab('tab-terminal', this)">💻 Terminal &amp; Updates</button>
-        <button class="tab-btn" onclick="switchModalTab('tab-commands', this)">⌨️ Shortcuts &amp; Commands</button>
-        <button class="tab-btn" onclick="switchModalTab('tab-diagnostics', this); if(window.refreshCartridgeAndHealthDashboardUI) refreshCartridgeAndHealthDashboardUI(); if(window.refreshSupportTicketsUI) refreshSupportTicketsUI();">🛠️ Diagnostics &amp; Health</button>
-        <button class="tab-btn" data-i18n="tab_manual" onclick="switchModalTab('tab-manual', this)">📖 Visual Manual</button>
-        <button class="tab-btn" onclick="switchModalTab('tab-about', this); loadTransparencyAuditPanel();"><svg viewBox="0 0 18 12" width="15" height="10" style="vertical-align:-1px; border-radius:2px; box-shadow:0 0 2px rgba(0,0,0,0.4);" aria-label="Argentina"><rect width="18" height="4" y="0" fill="#74ACDF"/><rect width="18" height="4" y="4" fill="#FFFFFF"/><rect width="18" height="4" y="8" fill="#74ACDF"/><circle cx="9" cy="6" r="1.4" fill="#F6B40E"/></svg> Transparency &amp; About</button>
+        <div class="tab-cat-lbl">Power Tools</div>
+        <button class="tab-btn" onclick="switchModalTab('tab-advanced', this); if(window.refreshInferenceEngineUI) refreshInferenceEngineUI()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-zap"/></svg><span>Speed, Sleep &amp; Safety</span></button>
+        <button class="tab-btn" onclick="switchModalTab('tab-plugins', this)"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-puzzle"/></svg><span>Plugins &amp; Libraries</span></button>
+        <button class="tab-btn" onclick="switchModalTab('tab-terminal', this)"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-terminal"/></svg><span>Terminal &amp; Updates</span></button>
+        <button class="tab-btn" onclick="switchModalTab('tab-commands', this)"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-keyboard"/></svg><span>Shortcuts &amp; Commands</span></button>
+        <button class="tab-btn" onclick="switchModalTab('tab-diagnostics', this); if(window.refreshCartridgeAndHealthDashboardUI) refreshCartridgeAndHealthDashboardUI(); if(window.refreshSupportTicketsUI) refreshSupportTicketsUI();"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-wrench"/></svg><span>Diagnostics &amp; Health</span></button>
+        <button class="tab-btn" data-i18n="tab_manual" onclick="switchModalTab('tab-manual', this)"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-book"/></svg><span class="avs-i18n-lbl">Visual Manual</span></button>
+        <button class="tab-btn" onclick="switchModalTab('tab-about', this); loadTransparencyAuditPanel();"><svg viewBox="0 0 18 12" width="15" height="10" style="vertical-align:-1px; border-radius:2px; box-shadow:0 0 2px rgba(0,0,0,0.4);" aria-label="Argentina"><rect width="18" height="4" y="0" fill="#74ACDF"/><rect width="18" height="4" y="4" fill="#FFFFFF"/><rect width="18" height="4" y="8" fill="#74ACDF"/><circle cx="9" cy="6" r="1.4" fill="#F6B40E"/></svg><span>Transparency &amp; About</span></button>
       </div>
 
       <div class="modal-body">
@@ -4088,8 +4087,8 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
 
         <div class="card" style="margin-bottom:12px; border-color:#f59e0b;">
           <div class="card-header">
-            <h3>☁️ Cloud Lore Vault Sync (Nextcloud / WebDAV, Google Drive &amp; Mirror)</h3>
-            <span class="gear-pill" style="border-color:#38bdf8; color:#bae6fd;">v11.1.0 Granite</span>
+            <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-cloud"/></svg> Cloud Lore Vault Sync (Nextcloud / WebDAV, Google Drive &amp; Mirror)</h3>
+            <span class="gear-pill" style="border-color:#38bdf8; color:#bae6fd;">v11.2.0 Granite</span>
           </div>
           <p style="font-size:0.74rem; color:#9ca3af; margin:4px 0 8px 0;">
             Swap &amp; sync <code>.pdf</code>, <code>.md</code>, and <code>.txt</code> lore files into <code>/priority_pdfs</code> from anywhere—complements Telegram direct file drops (send any file to your bot, or use <code>/files</code>, <code>/getfile</code>, <code>/sync</code>, <code>/pullurl</code>).
@@ -4285,8 +4284,8 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
       <div class="tab-pane" id="tab-terminal">
         <div class="card" style="margin-bottom:12px; border-color:#10b981;">
           <div class="card-header">
-            <h3>🔄 GitHub Version Checker &amp; Full Update Center (EnZeeeRu/fieldkit-llm)</h3>
-            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v11.1.0 Granite</span>
+            <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> GitHub Version Checker &amp; Full Update Center (EnZeeeRu/fieldkit-llm)</h3>
+            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v11.2.0 Granite</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
             Compare your installed version &amp; files against GitHub Releases and <code>main</code> (zero API token required, ETag 304 cached), then run either a fast <b>Smart Delta Update</b> or a <b>Full Update Download</b> (verified via SHA-256 + Python AST syntax gate before touching live files — your memories, DB, models, API keys, stickers &amp; custom tools stay 100% untouched!).
@@ -4337,7 +4336,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
               <button class="secondary small-btn" onclick="document.getElementById('web-term-out').textContent=''">Clear</button>
             </div>
           </div>
-          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">Fieldkit LLM v11.1.0 Granite Web Terminal Ready. Type /help for commands.</pre>
+          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">Fieldkit LLM v11.2.0 Granite Web Terminal Ready. Type /help for commands.</pre>
           <div style="display:flex; gap:6px; margin-top:8px;">
             <input id="web-term-input" placeholder="Enter command (e.g. /help, /status, /specs, /py print(2+2), /update)..." style="flex:1; font-family:Consolas,monospace; font-size:0.8rem;" onkeydown="if(event.key==='Enter') runWebTerminalCmd()">
             <button class="small-btn" onclick="runWebTerminalCmd()">Run</button>
@@ -4345,7 +4344,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         </div>
 
         <div class="card">
-          <h3>🌍 Control From Around Your House or Anywhere</h3>
+          <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-globe"/></svg> Control From Around Your House or Anywhere</h3>
           <div style="font-size:0.75rem; color:#d1d5db; line-height:1.55; margin-top:6px;">
             <div>• <b>Around Your House (Wi-Fi LAN):</b> Open <code id="term-lan-url" style="color:#38bdf8;">http://127.0.0.1:8000</code> on any phone/tablet on the same Wi-Fi.</div>
             <div>• <b>Anywhere via Telegram (Zero Port Forwarding):</b> Paste your <code>@BotFather</code> token in <b>Integrations</b>—chat &amp; trigger tools from cellular data anywhere in the world.</div>
@@ -4358,7 +4357,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
       <div class="tab-pane" id="tab-commands">
         <div class="card" style="margin-bottom:12px; border-color:var(--accent);">
           <div class="card-header">
-            <h3>⌨️ Fieldkit LLM v11.1.0 Granite — Commands &amp; Shortcuts Cheat Sheet</h3>
+            <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-keyboard"/></svg> Fieldkit LLM v11.2.0 Granite — Commands &amp; Shortcuts Cheat Sheet</h3>
             <span class="gear-pill" id="cmd-count-pill">Ready</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
@@ -4533,32 +4532,32 @@ print("Sandbox working dir:", os.getcwd())</textarea>
           <div style="display:flex; align-items:center; gap:10px;">
             <img src="/logo.svg" style="width:40px; height:40px; flex-shrink:0;" alt="AVS">
             <div>
-              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em;">📖 Fieldkit LLM v11.1.0 Granite — Interactive Visual Encyclopedia</h3>
+              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em; display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-book"/></svg><span class="avs-i18n-lbl">Fieldkit LLM v11.2.0 Granite — Interactive Visual Encyclopedia</span></h3>
               <div data-i18n="manual_subtitle" style="font-size:0.74rem; color:#cbd5e1; margin-top:2px;">
                 5-Color Signal Map, clickable schematic, live Industrial WMW Plug inspector, AI Co-Pilot recipes &amp; illustrated PDF.
               </div>
             </div>
           </div>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <button class="secondary small-btn" id="manual-lang-en-btn" onclick="loadManualTab('en')">🇬🇧 EN</button>
-            <button class="secondary small-btn" id="manual-lang-es-btn" onclick="loadManualTab('es')">🇦🇷 ES</button>
-            <button class="secondary small-btn" data-i18n="manual_open_pdf" onclick="window.open('/manual/pdf', '_blank')">📄 Open PDF</button>
-            <a href="/manual/pdf" download="Fieldkit_LLM_Manual.pdf"><button class="small-btn" data-i18n="manual_dl_pdf">⬇️ Download PDF</button></a>
+            <button class="secondary small-btn" id="manual-lang-en-btn" onclick="loadManualTab('en')">EN</button>
+            <button class="secondary small-btn" id="manual-lang-es-btn" onclick="loadManualTab('es')">ES</button>
+            <button class="secondary small-btn" data-i18n="manual_open_pdf" onclick="window.open('/manual/pdf', '_blank')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-file"/></svg><span class="avs-i18n-lbl">Open PDF</span></button>
+            <a href="/manual/pdf" download="Fieldkit_LLM_Manual.pdf"><button class="small-btn" data-i18n="manual_dl_pdf"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-download"/></svg><span class="avs-i18n-lbl">Download PDF</span></button></a>
           </div>
         </div>
 
         <div class="encarta-schematic-wrap" id="encarta-schematic">
           <div class="encarta-schematic-hdr">
-            <span><b>🧭 5-Color Architecture Map</b> — click any layer to explore its chapters &amp; AI Co-Pilot recipes:</span>
+            <span><b>5-Color Architecture Map</b> — click any layer to explore its chapters &amp; AI Co-Pilot recipes:</span>
             <div style="display:flex; gap:6px; align-items:center;">
-              <button type="button" class="secondary small-btn" style="padding:2px 8px; font-size:0.68rem;" onclick="toggleEncartaWikiEditor()">➕ Add Addon Wiki</button>
+              <button type="button" class="secondary small-btn" style="padding:2px 8px; font-size:0.68rem;" onclick="toggleEncartaWikiEditor()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-plus"/></svg> Add Addon Wiki</button>
               <button type="button" class="secondary small-btn" style="padding:2px 8px; font-size:0.68rem;" onclick="selectEncartaSignal('all')">Show All Chapters</button>
             </div>
           </div>
           <div class="encarta-bay-grid">
             <button type="button" class="encarta-bay" data-sig="violet" onclick="selectEncartaSignal('violet')">
               <span class="encarta-bay-title">🟣 Runtime &amp; MYOF</span>
-              <span class="encarta-bay-sub">manager · 13 routers · Fork Kit</span>
+              <span class="encarta-bay-sub">manager · 16 routers · Fork Kit</span>
             </button>
             <button type="button" class="encarta-bay" data-sig="cyan" onclick="selectEncartaSignal('cyan')">
               <span class="encarta-bay-title">🔵 FieldOS &amp; Tools</span>
@@ -4645,15 +4644,15 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <circle cx="565" cy="22" r="1.6" fill="#e0f2fe"/><circle cx="672" cy="30" r="1.5" fill="#fde68a"/>
           </svg>
 
-          <!-- Dual Crest Showcase: Studio Hex Logo + v11.1.0 Granite Release Emblem -->
+          <!-- Dual Crest Showcase: Studio Hex Logo + v11.2.0 Granite Release Emblem -->
           <div style="position:relative; z-index:1; display:flex; justify-content:center; align-items:center; gap:18px; margin-bottom:10px; flex-wrap:wrap;">
             <img src="/logo.svg" id="about-studio-logo" onclick="tapAriesEmblemEgg()" style="width:78px; height:78px; cursor:pointer; transition:transform 0.18s ease; filter:drop-shadow(0 0 12px rgba(124,58,237,0.6));" alt="Fieldkit LLM Logo">
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
               <span style="font-size:0.66rem; letter-spacing:1.6px; text-transform:uppercase; color:#fde68a; font-weight:700;">Modular Edition</span>
-              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">Fieldkit LLM v11.1.0</h2>
-              <span class="gear-pill" style="border-color:#f59e0b; color:#fef3c7; background:rgba(245,158,11,0.2); font-size:0.72rem; letter-spacing:0.9px;">✨ CODENAME: ETHER · ArVOS + WINDSHIELD (WMW)</span>
+              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">Fieldkit LLM v11.2.0</h2>
+              <span class="gear-pill" style="border-color:#f59e0b; color:#fef3c7; background:rgba(245,158,11,0.2); font-size:0.72rem; letter-spacing:0.9px;">CODENAME: GRANITE · FieldOS v1.2.0 + WINDSHIELD v1.1.0</span>
             </div>
-            <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(245,158,11,0.55));" alt="v11.1.0 Granite Release Emblem">
+            <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(245,158,11,0.55));" alt="v11.2.0 Granite Release Emblem">
           </div>
 
           <div style="position:relative; z-index:1; font-size:0.9rem; font-weight:600; color:#e0f2fe; display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; background:rgba(15,23,42,0.72); border:1px solid rgba(116,172,223,0.45);">
@@ -4666,13 +4665,13 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <span>Made with ❤️ in Argentina by <b>Enzeru (EnZeeeRu)</b>, in collaboration with Google Gemini.</span>
           </div>
           <div id="about-tagline-subtitle" style="position:relative; z-index:1; font-size:0.74rem; color:#cbd5e1; margin-top:7px;">
-            FieldOS Agent OS • Windshield (WMW) • Deterministic Policy & S1→S2 Guard • 11-Host CrateShelf Explorer • World Eye OSINT • PersonaCore • Dual-Model Nemotron Bolt + Gemma 4 • Encrypted Strongbox
+            FieldOS v1.2.0 Polyglot Workbench &amp; Lazy-GBNF • Windshield v1.1.0 Zero-CDN SVG UI • SpecPulse &amp; PC Ward v2.0 • 11-Host CrateShelf • World Eye OSINT • MYOF v2.9.0 • Encrypted Strongbox
           </div>
         </div>
 
         <!-- Inline SVG Visual Lineage & Dual-License Pillar Cards -->
         <div class="card" style="margin-bottom:12px; padding:12px;">
-          <h3 style="margin-bottom:8px;">✨ Version Emblem Lineage &amp; Core Pillars</h3>
+          <h3 style="margin-bottom:8px;">Version Emblem Lineage &amp; Core Pillars</h3>
           <svg viewBox="0 0 740 94" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fieldkit LLM Release Lineage">
             <rect x="1" y="1" width="738" height="92" rx="10" fill="#090c16" stroke="#2b2e3d" stroke-width="1.2"/>
             <line x1="56" y1="40" x2="674" y2="40" stroke="#334155" stroke-width="2.4" stroke-dasharray="5 4"/>
@@ -4691,21 +4690,21 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <text x="308" y="44" text-anchor="middle" fill="#e9d5ff" font-size="8.4" font-weight="700" font-family="Segoe UI,sans-serif">7.0</text>
             <text x="308" y="68" text-anchor="middle" fill="#d8b4fe" font-size="8.8" font-weight="700" font-family="Segoe UI,sans-serif">KV Core</text>
             <text x="308" y="81" text-anchor="middle" fill="#9ca3af" font-size="7.2" font-family="Segoe UI,sans-serif">Fast Prefix</text>
-            <!-- Node 4: Lamppost -->
-            <circle cx="430" cy="40" r="12" fill="#78350f" stroke="#f59e0b" stroke-width="2"/>
-            <text x="430" y="44" text-anchor="middle" fill="#fef3c7" font-size="8.2" font-weight="700" font-family="Segoe UI,sans-serif">7.15</text>
-            <text x="430" y="68" text-anchor="middle" fill="#fde68a" font-size="8.8" font-weight="700" font-family="Segoe UI,sans-serif">Lamppost</text>
-            <text x="430" y="81" text-anchor="middle" fill="#9ca3af" font-size="7.2" font-family="Segoe UI,sans-serif">DLNA &amp; Cloud</text>
-            <!-- Node 5: Aries -->
-            <circle cx="552" cy="40" r="12" fill="#4c1d95" stroke="#ec4899" stroke-width="2"/>
-            <text x="552" y="44" text-anchor="middle" fill="#fbcfe8" font-size="8.0" font-weight="700" font-family="Segoe UI,sans-serif">8.5.6</text>
-            <text x="552" y="68" text-anchor="middle" fill="#f9a8d4" font-size="8.8" font-weight="700" font-family="Segoe UI,sans-serif">♈ Aries</text>
-            <text x="552" y="81" text-anchor="middle" fill="#9ca3af" font-size="7.2" font-family="Segoe UI,sans-serif">SDK &amp; Strongbox</text>
-            <!-- Node 6: Ether (Current) -->
-            <circle cx="674" cy="40" r="16" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.6"/>
-            <text x="674" y="44" text-anchor="middle" fill="#e0f2fe" font-size="9.0" font-weight="800" font-family="Segoe UI,sans-serif">10.0</text>
-            <text x="674" y="70" text-anchor="middle" fill="#7dd3fc" font-size="9.6" font-weight="800" font-family="Segoe UI,sans-serif">✨ Ether ★</text>
-            <text x="674" y="82" text-anchor="middle" fill="#bae6fd" font-size="7.4" font-family="Segoe UI,sans-serif">ArVOS · WMW · OSINT</text>
+            <!-- Node 4: Aries -->
+            <circle cx="430" cy="40" r="12" fill="#4c1d95" stroke="#ec4899" stroke-width="2"/>
+            <text x="430" y="44" text-anchor="middle" fill="#fbcfe8" font-size="8.0" font-weight="700" font-family="Segoe UI,sans-serif">8.5</text>
+            <text x="430" y="68" text-anchor="middle" fill="#f9a8d4" font-size="8.8" font-weight="700" font-family="Segoe UI,sans-serif">Aries</text>
+            <text x="430" y="81" text-anchor="middle" fill="#9ca3af" font-size="7.2" font-family="Segoe UI,sans-serif">SDK &amp; Strongbox</text>
+            <!-- Node 5: Ether -->
+            <circle cx="552" cy="40" r="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+            <text x="552" y="44" text-anchor="middle" fill="#e0f2fe" font-size="8.2" font-weight="700" font-family="Segoe UI,sans-serif">10.0</text>
+            <text x="552" y="68" text-anchor="middle" fill="#7dd3fc" font-size="8.8" font-weight="700" font-family="Segoe UI,sans-serif">Ether</text>
+            <text x="552" y="81" text-anchor="middle" fill="#9ca3af" font-size="7.2" font-family="Segoe UI,sans-serif">WMW &amp; OSINT</text>
+            <!-- Node 6: Granite (Current) -->
+            <circle cx="674" cy="40" r="16" fill="#78350f" stroke="#f59e0b" stroke-width="2.6"/>
+            <text x="674" y="44" text-anchor="middle" fill="#fef3c7" font-size="9.0" font-weight="800" font-family="Segoe UI,sans-serif">11.2</text>
+            <text x="674" y="70" text-anchor="middle" fill="#fbbf24" font-size="9.6" font-weight="800" font-family="Segoe UI,sans-serif">Granite ★</text>
+            <text x="674" y="82" text-anchor="middle" fill="#fde68a" font-size="7.4" font-family="Segoe UI,sans-serif">FieldOS · Polyglot · SVG</text>
           </svg>
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px; margin-top:10px;">
@@ -5257,7 +5256,7 @@ function renderSidebarUserCard(prof) {
 function openUserCardInSettings(focusMap = false) {
   openStudioModal('tab-identity');
   setTimeout(() => {
-    initUserCardLeafletMap();
+    initUserCardLeafletMap(Boolean(focusMap));
     const sec = document.getElementById('modal-user-card-section');
     if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (focusMap) {
@@ -5363,11 +5362,28 @@ function addUserCardFactRow(val = '') {
   row.querySelector('.uc-pf-val').focus();
 }
 
-function initUserCardLeafletMap() {
+async function initUserCardLeafletMap(userInitiated = false) {
   const mapDiv = document.getElementById('user-card-map');
   if (!mapDiv) return;
   if (typeof L === 'undefined') {
-    mapDiv.innerHTML = '<div style="padding:24px; text-align:center; color:#9ca3af; font-size:0.78rem;">🌐 Interactive OpenStreetMap tiles require internet access (Leaflet offline).<br>You can still enter your City, ZIP, and Latitude/Longitude manually above!</div>';
+    if (!userInitiated) {
+      mapDiv.innerHTML = `<div style="padding:20px; text-align:center; color:#9ca3af; font-size:0.78rem; display:flex; flex-direction:column; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:6px; color:#cbd5e1; font-weight:600;">
+          <svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-globe"/></svg>
+          <span>Offline-First 2D Map Standby</span>
+        </div>
+        <div style="max-width:420px; line-height:1.45;">Zero external map scripts are loaded until you opt in. Enter City/Coordinates above or load the interactive OpenStreetMap pin picker on demand.</div>
+        <button type="button" class="small-btn" onclick="initUserCardLeafletMap(true)" style="margin-top:2px;">Load Interactive 2D Map (Online)</button>
+      </div>`;
+      return;
+    }
+    if (typeof window.ensureLeafletLoaded === 'function') {
+      mapDiv.innerHTML = '<div style="padding:24px; text-align:center; color:#9ca3af; font-size:0.78rem;">Loading interactive OpenStreetMap map library...</div>';
+      await window.ensureLeafletLoaded();
+    }
+  }
+  if (typeof L === 'undefined') {
+    mapDiv.innerHTML = '<div style="padding:24px; text-align:center; color:#9ca3af; font-size:0.78rem;">Interactive OpenStreetMap tiles require internet access (Offline Mode active or Leaflet unavailable).<br>You can still enter your City, ZIP, and Latitude/Longitude manually above!</div>';
     return;
   }
   const latVal = parseFloat(document.getElementById('uc-lat-input').value);
@@ -5375,6 +5391,7 @@ function initUserCardLeafletMap() {
   const hasPin = (!isNaN(latVal) && !isNaN(lonVal));
 
   if (!userCardMap) {
+    mapDiv.innerHTML = '';
     userCardMap = L.map('user-card-map', { zoomControl: true }).setView(hasPin ? [latVal, lonVal] : [20, 0], hasPin ? 11 : 2);
     // Use OSM-policy-compliant cached local tile proxy (/api/map_tile/{z}/{x}/{y}.png) so Firefox/Brave shields & localhost never hit 403!
     const primaryTiles = L.tileLayer('/api/map_tile/{z}/{x}/{y}.png', {
@@ -6432,9 +6449,9 @@ async function _refreshEncartaPlugStrip() {
     const plug = await (await fetch('/api/wmw/plug')).json();
     if (!plug || !plug.ok) return;
     const m = plug.modules || {};
-    const routers = (plug.extra && Array.isArray(plug.extra.mounted_routers)) ? plug.extra.mounted_routers.length : 13;
+    const routers = (plug.extra && Array.isArray(plug.extra.mounted_routers)) ? plug.extra.mounted_routers.length : 16;
     const capsOn = Object.values(plug.capabilities || {}).filter(Boolean).length;
-    el.innerHTML = `<span>🔌 <b>Industrial WMW Plug v${escapeHtml(plug.socket_version || '1.0.0')}</b> · AVS v${escapeHtml(m.avs_runtime || '11.1.0')} · ArVOS v${escapeHtml(m.arvos || '1.1.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
+    el.innerHTML = `<span><b>Industrial WMW Plug v${escapeHtml(plug.socket_version || '1.0.0')}</b> · AVS v${escapeHtml(m.avs_runtime || '11.2.0')} · FieldOS v${escapeHtml(m.arvos || '1.2.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
   } catch (_) {}
 }
 
@@ -6735,7 +6752,7 @@ async function copyUnifiedBugReport() {
     const errD = await errR.json();
     const capD = await capR.json();
     const report = [
-      `Fieldkit LLM v${capD.version || '11.1.0'} ${capD.codename || 'Granite'} — Diagnostic Snapshot`,
+      `Fieldkit LLM v${capD.version || '11.2.0'} ${capD.codename || 'Granite'} — Diagnostic Snapshot`,
       `Help Topics: ${capD.workbench_help_topic_count || 0} | Enabled Plugin Tools: ${(capD.enabled_plugin_tools || []).length} (${capD.guided_plugin_tools || 0} guided) | Error Codes: ${errD.codes_registered || 22}`,
       `Last Issue: ${errD.last_issue ? ('[' + errD.last_issue.code + (errD.last_issue.correlation_id ? ' | cid=' + errD.last_issue.correlation_id : '') + '] ' + errD.last_issue.title + ' — ' + (errD.last_issue.detail || errD.last_issue.message)) : 'None'}`,
       '--- error_audit.log (last 30 lines) ---',
@@ -6915,13 +6932,13 @@ async function refreshStatus() {
     // 4. Global Floating Download HUD Bar & Completion Popup (Visible Over Modals & On Mobile!)
     const gdlHud = document.getElementById('global-dl-hud');
     // Warn clearly if user updated files on disk without restarting the running Python server!
-    if (data.version && data.version !== '11.1.0' && !window._avsVersionMismatchNotified) {
+    if (data.version && data.version !== '11.2.0' && !window._avsVersionMismatchNotified) {
       window._avsVersionMismatchNotified = true;
       upsertPersistentToast(
         'server_restart_needed',
         'toast-error',
-        `🔄 Server Restart Needed (Running v${escapeHtml(data.version)} vs UI v11.1.0)`,
-        `You updated Fieldkit LLM files while the older Python server was still running! Click <b>⏻ Safe Save &amp; Shut Down</b> and re-open <code>Launch.bat</code> so the new backend loads.`,
+        `Server Restart Needed (Running v${escapeHtml(data.version)} vs UI v11.2.0)`,
+        `You updated Fieldkit LLM files while the older Python server was still running! Click <b>Safe Save &amp; Shut Down</b> and re-open <code>Launch.bat</code> so the new backend loads.`,
         false
       );
     }
@@ -7035,26 +7052,29 @@ async function refreshStatus() {
       }
       const wmPill = document.getElementById('workspace-mode-pill');
       const mMeta = (window._avsModesById || {})[data.workspace_mode];
+      const slIco = (typeof window.fkIcon === 'function') ? window.fkIcon('sliders', 'avs-svg-ico-sm') : '';
       if (wmPill) {
         if (mMeta) {
-          wmPill.innerText = '🎛️ Modes';
+          wmPill.innerHTML = `${slIco}<span>Modes</span>`;
           wmPill.title = `Active Mode: ${mMeta.name} — Click to open Mode Studio`;
           wmPill.style.borderColor = mMeta.base_engine === 'roleplay' ? '#a855f7' : '#10b981';
           wmPill.style.color = mMeta.base_engine === 'roleplay' ? '#e9d5ff' : '#a7f3d0';
         } else if (data.workspace_mode === 'assistant') {
-          wmPill.innerText = '🎛️ Modes';
+          wmPill.innerHTML = `${slIco}<span>Modes</span>`;
           wmPill.title = 'Active Mode: Assistant & Workbench — Click to open Mode Studio';
           wmPill.style.borderColor = '#10b981';
           wmPill.style.color = '#a7f3d0';
         } else {
-          wmPill.innerText = '🎛️ Modes';
+          wmPill.innerHTML = `${slIco}<span>Modes</span>`;
           wmPill.style.borderColor = '#a855f7';
           wmPill.style.color = '#e9d5ff';
         }
       }
       const leoModePill = document.getElementById('leo-mode-pill');
       if (leoModePill && mMeta) {
-        leoModePill.innerText = `${mMeta.icon || '🎛️'} ${mMeta.name}`;
+        const modeIcoName = mMeta.base_engine === 'roleplay' ? 'sparkles' : 'wrench';
+        const mIco = (typeof window.fkIcon === 'function') ? window.fkIcon(modeIcoName, 'avs-svg-ico-sm') : '';
+        leoModePill.innerHTML = `${mIco}<span>${escapeHtml(mMeta.name)}</span>`;
       }
       const _xrEl = document.getElementById('avs-xray-drawer');
       if (_xrEl && _xrEl.classList.contains('open') && typeof window.refreshXrayDrawer === 'function') {
@@ -7599,7 +7619,7 @@ function switchModalTab(tabId, btnEl) {
   if (tabId === 'tab-terminal' && typeof refreshRackOpsCard === 'function') refreshRackOpsCard();
   if (tabId === 'tab-integrations') { refreshLanguagePanel(); if (typeof loadTelegramStickersUI === 'function') loadTelegramStickersUI(); if (typeof refreshFileHostsSettingsUI === 'function') refreshFileHostsSettingsUI(); }
   if (tabId === 'tab-diagnostics') { if (typeof refreshSupportTicketsUI === 'function') refreshSupportTicketsUI(); if (typeof refreshBackgroundJobsUI === 'function') refreshBackgroundJobsUI(); }
-  if (tabId === 'tab-identity') setTimeout(initUserCardLeafletMap, 120);
+  if (tabId === 'tab-identity') setTimeout(() => initUserCardLeafletMap(false), 120);
 }
 
 async function saveIdentityConfig() {
@@ -8016,7 +8036,7 @@ async function pullQuickCloudUrl() {
 
 async function sendBlueskyTestPost() {
   const box = document.getElementById('bsky-status-box');
-  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from Fieldkit LLM v11.1.0 Granite!');
+  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from Fieldkit LLM v11.2.0 Granite!');
   if (!txt || !txt.trim()) return;
   if (box) { box.style.display = 'block'; box.innerHTML = '⏳ Posting to Bluesky...'; }
   try {
@@ -9151,9 +9171,12 @@ async function toggleStreamTokens() {
   const enabled = chk ? chk.checked : false;
   if (window.workspaceConfig) window.workspaceConfig.stream_tokens = enabled;
   const stLbl = document.getElementById('stream-toggle-label');
-  if (stLbl) stLbl.innerText = enabled ? '🌊 Live Stream: ON' : '📋 Status Mode (Default)';
+  if (stLbl) stLbl.innerText = enabled ? 'Live Stream: ON' : 'Status Mode (Default)';
   const sPill = document.getElementById('leo-stream-pill');
-  if (sPill) sPill.innerText = enabled ? '🌊 Stream' : '📋 Status';
+  if (sPill) {
+    const ico = (typeof window.fkIcon === 'function') ? window.fkIcon(enabled ? 'zap' : 'activity', 'avs-svg-ico-sm') : '';
+    sPill.innerHTML = `${ico}<span>${enabled ? 'Stream' : 'Status'}</span>`;
+  }
   await fetch('/config/update', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
@@ -9574,7 +9597,23 @@ async function applyStudioLocale(langCode) {
     const uiMap = pack.ui || {};
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const k = el.getAttribute('data-i18n');
-      if (k && uiMap[k]) el.textContent = uiMap[k];
+      if (!k || !uiMap[k]) return;
+      const lbl = el.querySelector('.avs-i18n-lbl');
+      if (lbl) {
+        lbl.textContent = uiMap[k];
+      } else if (el.querySelector('svg')) {
+        const textNodes = Array.from(el.childNodes).filter(n => n.nodeType === 3 && n.nodeValue.trim());
+        if (textNodes.length) {
+          textNodes[textNodes.length - 1].nodeValue = ' ' + uiMap[k];
+        } else {
+          const sp = document.createElement('span');
+          sp.className = 'avs-i18n-lbl';
+          sp.textContent = uiMap[k];
+          el.appendChild(sp);
+        }
+      } else {
+        el.textContent = uiMap[k];
+      }
     });
     document.querySelectorAll('[data-i18n-title]').forEach(el => {
       const k = el.getAttribute('data-i18n-title');
@@ -9782,9 +9821,13 @@ function syncGuardrailWallFromConfig(cfg) {
   if (ctxSel && document.activeElement !== ctxSel) ctxSel.value = ctxSz;
   const topSp = document.getElementById('top-speed-pill');
   const advBadge = document.getElementById('adv-preset-badge');
-  const lblMap = { evergreen_raw: '🏎️ Raw', balanced: '⚖️ Balanced', full_guardrails: '🛡️ Full', custom: '🎛️ Custom' };
-  if (topSp) topSp.innerText = lblMap[preset] || '⚖️ Balanced';
-  if (advBadge) advBadge.innerText = lblMap[preset] || '⚖️ Balanced';
+  const lblMap = { evergreen_raw: ['zap', 'Raw'], balanced: ['gauge', 'Balanced'], full_guardrails: ['shield', 'Full'], custom: ['sliders', 'Custom'] };
+  const pair = lblMap[preset] || lblMap.balanced;
+  if (topSp) {
+    const ico = (typeof window.fkIcon === 'function') ? window.fkIcon(pair[0], 'avs-svg-ico-sm') : '';
+    topSp.innerHTML = `${ico}<span>${pair[1]}</span>`;
+  }
+  if (advBadge) advBadge.innerText = pair[1];
   ['evergreen_raw', 'balanced', 'full_guardrails'].forEach(k => {
     const el = document.getElementById('preset-card-' + k);
     if (el) el.classList.toggle('active', preset === k);

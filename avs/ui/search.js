@@ -193,7 +193,9 @@
       const kind = s.kind || "web";
       if (kind === "web" && s.url) {
         const dom = s.domain || "";
-        const fav = dom ? `<img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(dom)}&sz=32" alt="" onerror="this.style.display='none'">` : "🌐";
+        const fav = typeof window.fkDomainBadge === "function"
+          ? window.fkDomainBadge(dom)
+          : (typeof window.fkIcon === "function" ? window.fkIcon("globe", "avs-svg-ico-sm") : "");
         btn.innerHTML = `${fav}<span>${escapeHtml(dom || s.title)}</span>`;
         btn.title = `${s.title}\n${s.url} (Click to open in Safe Mini-Browser)`;
         btn.onclick = () => {
@@ -201,8 +203,9 @@
           if (typeof window.loadMiniBrowserUrl === "function") window.loadMiniBrowserUrl(s.url, true);
         };
       } else {
-        const ico = kind === "lore" ? "🟣" : (kind === "chat" ? "💬" : "📄");
-        btn.innerHTML = `<span>${ico}</span><span>${escapeHtml(s.title || s.path || "Source")}</span>`;
+        const icoName = kind === "lore" ? "book" : (kind === "chat" ? "chat" : "file");
+        const ico = typeof window.fkIcon === "function" ? window.fkIcon(icoName, "avs-svg-ico-sm") : "";
+        btn.innerHTML = `${ico}<span>${escapeHtml(s.title || s.path || "Source")}</span>`;
         btn.title = `Preview ${s.path || s.title}`;
         btn.onclick = () => window.openLocalSourcePreview(kind, s.path || s.title, s.title || s.path);
       }

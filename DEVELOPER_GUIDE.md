@@ -215,40 +215,34 @@ All 22 structured error codes (**`ERR-01`..`ERR-22`**) — `format_predetermined
 
 ---
 
-## 10. Modular Architecture, Contracts, i18n & Ticketed Error Hub (`v9.1.0 Compass`)
+## 10. Modular Architecture, Contracts, i18n & Ticketed Error Hub (`v11.2.0 Granite`)
 
 ```mermaid
 flowchart TB
   REQ["Browser / LAN / CLI Request"] --> LG["lan_guard Middleware (Host / Origin / X-AVS-Token / Strongbox 423 / UUID Correlation ID)"]
-  LG --> CORE["assistant_server.py (Chat Stream, Status, Media, Workbench)"]
-  LG --> RTRS["avs/routers/ (strongbox · mcp · workspace · vram · tree · jobs · error_tickets)"]
-  CORE --> SPEC["avs/schemas/rpc_contracts.json (Single Source: 70 RPCs · 22 ERR Codes)"]
-  RTRS --> ENGS["Modular Engines (mcp_bridge · workspace_rag · conversation_tree · job_queue · vram_guard · language_tools · error_hub)"]
+  LG --> CORE["assistant_server.py (Chat Stream, Status, Media, Polyglot Workbench)"]
+  LG --> RTRS["avs/routers/ (16 APIRouters · 354 Locked OpenAPI Routes)"]
+  CORE --> SPEC["avs/schemas/rpc_contracts.json (Single Source: 84 RPCs · 122 Tools · 22 ERR Codes)"]
+  RTRS --> ENGS["Modular Engines (kernel · workbench · inference_boost · llama_sidecar · mcp_bridge · workspace_rag · vram_guard · error_hub)"]
   SPEC --> GEN["Generated Artifacts: avs/ui/rpc_contracts.js + rpc_contracts.d.ts"]
   ENGS --> DB["SQLite WAL Vaults + Strongbox v2 AES-256-GCM + Scrubbed AVS-TKT-* Logs"]
 ```
 
-
-* **Modular FastAPI Routers (`avs/routers/*.py`):** Domain endpoints are carved out of `assistant_server.py` into 7 focused `APIRouter` modules (`strongbox_routes.py`, `mcp_routes.py`, `workspace_routes.py`, `vram_routes.py`, `tree_routes.py`, `jobs_routes.py`, `error_ticket_routes.py`) mounted via `avs.routers.mount_all_routers()`. `tests/smoke.py` enforces zero duplicate routes and strict FastAPI parameter signatures across `assistant_server.py` + `avs/routers/*.py`.
-* **Single-Source RPC & Error Contracts (`avs/rpc_contracts.py` & `avs/schemas/`):** `rpc_contracts.json` is the canonical source for all **70** `/workbench/rpc` methods and **22** error codes (`ERR-01..ERR-22`). After editing contracts, run `python -m avs.rpc_contracts sync` and `python -m avs.rpc_contracts audit` (`issue_count == 0`).
-* **Modular Browser Cockpit (`avs/ui/v9_*.js`, `avs/ui/error_tickets.js`):** All v9 UI features live in zero-build vanilla JS IIFEs sharing `window.AvsDom.escHtml`, `window.AvsTokenEstimator`, `window.AvsVisibilityPoller`, and `window.AvsCockpit`.
-* **Drop-In Multi-Language Packs (`locales/` & `custom_locales/`):** Drop any `<code>.json` file into `custom_locales/` (or export a template via `GET /api/lang/template?code=pt`). Missing keys automatically fall back to `locales/en.json`.
+* **Modular FastAPI Routers (`avs/routers/*.py`):** Domain endpoints are carved out of `assistant_server.py` into **16** focused `APIRouter` modules (`13` core routers + `3` modular/cartridge routers: `media_kiln_routes.py`, `lang_skills_routes.py`, `inference_routes.py`) mounted via `avs.routers.mount_all_routers()` and conditional cartridge checks. `tests/test_backend_wiring.py` enforces zero duplicate routes, zero import cycles, and Power-of-10 compliance.
+* **Single-Source RPC & Error Contracts (`avs/rpc_contracts.py` & `avs/schemas/`):** `rpc_contracts.json` is the canonical source for all **84** `/workbench/rpc` methods and **22** error codes (`ERR-01..ERR-22`). After editing contracts, run `python -m avs.rpc_contracts generate` and `python -m avs.rpc_contracts audit` (`issue_count == 0`).
+* **Zero-CDN Modular Browser Cockpit (`avs/ui/*.js`, `avs/ui/icons.js`):** All Windshield `v1.1.0` UI modules live in zero-build vanilla JS IIFEs sharing `window.fkIcon`, `window.fkDomainBadge`, `window.ensureLeafletLoaded`, `window.AvsDom.escHtml`, `window.AvsTokenEstimator`, `window.AvsVisibilityPoller`, and `window.AvsCockpit`.
+* **Drop-In Multi-Language Packs (`locales/` & `custom_locales/`):** Drop any `<code>.json` file into `custom_locales/` (or export a template via `GET /api/lang/template?code=pt`). Missing keys automatically fall back to `locales/en.json`, and `applyStudioLocale()` preserves inline `<svg>` icons inside localized buttons.
 * **Unified Error Tickets (`AVS-TKT-YYYYMMDD-XXXXXX` -> `enzeeeru@proton.me`):** Every `record_unified_error()` and bootstrapper crash stamps a Ticket ID tied to its UUID `correlation_id` and generates 100% secret-scrubbed support bundles via `GET /api/errors/ticket/{ticket_id}` and `POST /api/errors/ticket_bundle`.
 * **Reproducible Cross-Platform Dependencies & Signed OTA (`requirements.lock.txt`, `avs/updater.py`):** `manager.py` and `deploy/Dockerfile` pin packages via `requirements.lock.txt` across Windows, macOS, and Linux. `avs/updater.py` supports optional Ed25519 detached `manifest.sig` signature verification (`python -m avs.updater selftest`).
-* **Verification Commands:**
-  * `python tests/smoke.py` — 7-gate full integrity, AST/portability, JS syntax, integration & dirty-upgrade suite
-  * `python tests/test_v9_integration.py` — Real FastAPI `TestClient` (inside `.venv`) or stdlib ASGI middleware harness
-  * `python tests/test_dirty_upgrade.py` — Authentic `v8.0 / v8.5.5 -> v9.1.0` migration & Strongbox v1 -> v2 test
-
 
 ---
 
-## 11. `v10.0.0 — Ether` Platform Architecture (AVS · FieldOS · Windshield)
+## 11. `v11.2.0 — Granite` Platform Architecture (FieldOS `v1.2.0` · Windshield `v1.1.0` · MYOF `v2.9.0`)
 
-- **Architecture & Agent Contracts:** See [`ARCHITECTURE.md`](ARCHITECTURE.md), [`AGENTS.md`](AGENTS.md), and [`SECURITY.md`](SECURITY.md).
-- **1-File Fork Identity (`avs/project_meta.py`):** Centralizes `GITHUB_REPO`, `SUPPORT_EMAIL`, `UI_SHELL`, `BUG_REPORT_RELAY_URL`, and `OTA_SIGNING_PUBKEY_B64` for instant MIT forks.
-- **FieldOS Kernel & Policy Engine (`avs/kernel.py`, `avs/policy.py`):** ~250-token post-prefix KV-safe Dashboard, 7 shallow driver branches, `register_branch()` extension API, deterministic profiles (`chill`, `balanced`, `fortress`, `custom_experimental`), and $S_1 \circ S_2$ compositional exfiltration taint tracking.
+- **Manifesto & Agent Contracts:** See [`FIELDKIT_LLM_MANIFESTO.md`](FIELDKIT_LLM_MANIFESTO.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`AGENTS.md`](AGENTS.md), and [`SECURITY.md`](SECURITY.md).
+- **1-File Fork Identity (`avs/project_meta.py`):** Centralizes `GITHUB_REPO`, `SUPPORT_EMAIL`, `UI_SHELL`, `CARTRIDGES`, `BUG_REPORT_RELAY_URL`, and `OTA_SIGNING_PUBKEY_B64` for instant MIT forks.
+- **FieldOS `v1.2.0` Kernel, Polyglot Workbench & Lazy-GBNF (`avs/kernel.py`, `avs/workbench.py`, `avs/inference_boost.py`, `avs/policy.py`):** ~250-token post-prefix KV-safe Dashboard, 7 shallow driver branches (`45/45` 3-way parity), REPL auto-print on final expressions, polyglot execution (`Python`, `Node/JS/TS` via auto-generated zero-dep `vault.mjs`, `Bash`, `PowerShell`, `Ruby`, `PHP`, `Lua`, `Perl`), 3-dialect Lazy-GBNF tool calling, `register_branch()` extension API, and $S_1 \circ S_2$ compositional exfiltration taint tracking.
 - **Multi-Host File Engine (`avs/file_hosts.py` + `avs/routers/file_hosts.py`):** 11 hosting providers (Gofile, Litterbox, Pixeldrain, storage.to, Filebin, BuzzHeavier, Catbox, tmpfiles, 1Fichier, pure-stdlib SigV4 S3, RFC 4918 WebDAV) backed by Strongbox-sealed `stock_vault/file_hosts.db` and `job_queue.py` streaming jobs.
-- **World Pulse OSINT (`avs/world_feeds.py` + `avs/routers/world_routes.py` + `avs/ui/world_pulse.js`):** 0%-idle-CPU, TTL-cached public telemetry (USGS, CelesTrak, adsb.fi, GDELT 2.0, Open-Meteo) with 2D Leaflet + zero-dependency 3D Globe view and `/world` Telegram command.
-- **Custom WMW Starter SDK (`custom_ui/_template_wmw/`):** Zero-dependency `arvos_client.js` + `UI_SHELL` switcher (with permanent `/windshield` fallback to stock UI).
-- **Verification Gates:** Run `python tests/smoke.py`, `python tests/test_v10_integration.py`, `python tests/test_v9_integration.py`, and `python tests/test_dirty_upgrade.py` (automated in `.github/workflows/smoke.yml`).
+- **World Eye `v2.0.0` & SpecPulse `v2.0.0`:** Offline 3D Vector Earth + lazy opt-in 2D Leaflet map + keyless `adsb.fi v3` flight radar (`/worldeye`), paired with living SVG hardware telemetry + PC Ward OOM/MoE/disk circuit breaker (`/specpulse`).
+- **Custom WMW Starter SDK & MYOF `v2.9.0` (`custom_ui/_template_wmw/`, `MYOF/`, `scripts/myof_init.py`):** Zero-dependency `arvos_client.js` + `UI_SHELL` switcher (with permanent `/windshield` fallback to stock UI).
+- **One-Command Release Gate:** Run `python scripts/release_check.py` (runs Power-of-10 audit, `node --check`, `tests/smoke.py`, `tests/test_backend_wiring.py`, `tests/test_v10_integration.py`, `tests/test_v9_integration.py`, `tests/test_dirty_upgrade.py`, `MYOF/scripts/verify_my_fork.py`, and CRLF/LF checks).

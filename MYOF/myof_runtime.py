@@ -99,7 +99,7 @@ ACTIVE_CARTRIDGES: Dict[str, bool] = {
 }
 from avs.routers.specpulse_routes import default_gpu_diag, normalize_telemetry_payload
 
-MYOF_RUNTIME_VERSION = "2.5.1"
+MYOF_RUNTIME_VERSION = "2.9.0"
 BOOT_TOKEN = secrets.token_urlsafe(24)
 
 MODELS_DIR = ROOT_DIR / "models"

@@ -20,7 +20,7 @@ SVG_ARCHITECTURE = """<svg viewBox="0 0 720 205" width="100%" xmlns="http://www.
     </linearGradient>
   </defs>
   <rect x="2" y="2" width="716" height="201" rx="12" fill="url(#bgGrad1)" stroke="#2e334d" stroke-width="1.5"/>
-  <text x="20" y="26" fill="#a78bfa" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">AETHERVAULT STUDIO v10.0.0 ETHER (FieldOS) :: 3-LAYER PORTABLE ARCHITECTURE</text>
+  <text x="20" y="26" fill="#a78bfa" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">FIELDKIT LLM v11.2.0 GRANITE (FieldOS v1.2.0) :: 3-LAYER PORTABLE ARCHITECTURE</text>
 
   <!-- Layer 1: Frozen Bootstrapper -->
   <rect x="18" y="42" width="196" height="142" rx="10" fill="#14182a" stroke="#7c3aed" stroke-width="1.5"/>
@@ -44,10 +44,10 @@ SVG_ARCHITECTURE = """<svg viewBox="0 0 720 205" width="100%" xmlns="http://www.
   <text x="274" y="88" fill="#bae6fd" font-family="Consolas,monospace" font-size="10">assistant_server.py (FastAPI)</text>
   <text x="274" y="105" fill="#e5e7eb" font-family="Consolas,monospace" font-size="10">ui_studio.html + locales/*.json</text>
   <rect x="272" y="114" width="198" height="60" rx="6" fill="#0c1120" stroke="#1e3a5f"/>
-  <text x="280" y="129" fill="#38bdf8" font-family="Consolas,monospace" font-size="8.6">avs/ (Routers + Cockpit + 35 Engines):</text>
-  <text x="280" y="143" fill="#cbd5e1" font-family="Consolas,monospace" font-size="8.0">routers/ (7) • ui/ (13) • rpc_contracts</text>
-  <text x="280" y="156" fill="#cbd5e1" font-family="Consolas,monospace" font-size="8.0">mcp_bridge • workspace_rag • tree • jobs</text>
-  <text x="280" y="169" fill="#cbd5e1" font-family="Consolas,monospace" font-size="8.0">strongbox v2 • vram_guard • error_hub</text>
+  <text x="280" y="129" fill="#38bdf8" font-family="Consolas,monospace" font-size="8.6">avs/ (16 Routers + 74 Modules):</text>
+  <text x="280" y="143" fill="#cbd5e1" font-family="Consolas,monospace" font-size="8.0">routers/ (16) • ui/ (20 SVG) • 84 RPCs</text>
+  <text x="280" y="156" fill="#cbd5e1" font-family="Consolas,monospace" font-size="8.0">polyglot wb • lazy-gbnf • sidecar • kiln</text>
+  <text x="280" y="169" fill="#cbd5e1" font-family="Consolas,monospace" font-size="8.0">strongbox v2 • pc ward • world eye 2.0</text>
 
   <!-- Arrow 2->3 -->
   <line x1="484" y1="113" x2="514" y2="113" stroke="#10b981" stroke-width="2.2"/>
@@ -687,16 +687,16 @@ MANUAL_SECTIONS_EN = [
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.1.0",
-        "title": "16. v11.1.0 Granite: Power-of-10 Hardening, 13 Modular Routers, World Eye 2.0 & MYOF Fork Factory",
-        "summary": "AVS Runtime v11.1.0 (Granite) · FieldOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
+        "badge": "GRANITE v11.2.0",
+        "title": "16. v11.2.0 Granite: Polyglot Workbench, Small-LLM Parity, Zero-CDN SVG UI, 16 Routers & MYOF v2.9.0",
+        "summary": "AVS Runtime v11.2.0 (Granite) · FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · MYOF v2.9.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "Fieldkit LLM v11.1.0 Granite locks the entire platform onto an all-terrain, cycle-free modular architecture governed by NASA/JPL Power-of-10 safety rules:\n"
-            "- 13 Modular FastAPI Routers (312 Routes, 0 Duplicates, 0 Cycles): Carved Explorer & Vault Cloud (explorer_routes.py), Theme Studio & Modes (theme_routes.py), and Plugin Forge + Industrial Plug (plugin_routes.py) cleanly out of assistant_server.py alongside SpecPulse 2.0 and World Eye 2.0.\n"
-            "- Power-of-10 Static Gate (avs/power10_guard.py) & Permanent Wiring Gate (tests/test_backend_wiring.py): Enforces zero direct recursion, fixed loop bounds, concise functions, zero eval/exec/shell=True, zero import cycles, and 45/45 3-way FieldOS parity across in-process, subprocess, and MYOF runtimes.\n"
-            "- World Eye v2.0.0 (avs/world_feeds.py + avs/world_eye_ui.py + avs/ui/world_pulse.js): Offline 3D Vector Earth with 20 continent polygons, live UTC solar day/night terminator, night city lights, adsb.fi v3 flights, keyless on-click flight enrichment (airline, origin->dest route, owner, photo via adsbdb + hexdb), global military radar, NASA EONET v3 natural hazards, global city/callsign search, and standalone CLI mode (python -m avs.world_eye_ui).\n"
-            "- FieldOS Industrial WMW Plug (GET /api/wmw/plug + arvos_client.js v1.2.0) & MYOF Fork Factory v2.3.0: Ships a self-contained 34-file MYOF/ starter with Hello-WMW ('Where's My Windshield?'), 60-second myof_wizard.py, 6-gate verify_my_fork.py ('Fork Dyno'), pack_bootstrapper.py, build_manifest.py, and a standalone 4-file permanent fork bootstrapper sample."
+            "Fieldkit LLM v11.2.0 Granite aligns every backend, UI, and MYOF module with the permanent offline-first, zero-telemetry Manifesto under NASA/JPL Power-of-10 safety gates:\n"
+            "- 16 Modular FastAPI Routers (354 Locked OpenAPI Routes, 84 RPC Contracts, 122 Built-In Tools, 0 Cycles): 13 core routers plus 3 modular/cartridge routers (media_kiln_routes, lang_skills_routes, inference_routes), verified by scripts/release_check.py and tests/test_backend_wiring.py.\n"
+            "- FieldOS v1.2.0 — Polyglot Workbench & Small-LLM Parity: Fixed subprocess vault.py shim (_rpc_long, web(engine, max_results), generate_image, generate_music, callable vault.coder), added REPL auto-print for small 2B-9B models, shipped polyglot execution (Python, Node/JS/TS via zero-dep vault.mjs, Bash, PowerShell, Ruby, PHP, Lua, Perl), bridged 3-dialect Lazy-GBNF JSON tool calls into extract_inline_tool_calls(), and hardened model_polish.py to preserve fenced code and math.\n"
+            "- Windshield v1.1.0 — Zero-CDN Inline SVG UI: Eliminated eager unpkg.com Leaflet loads and Google favicon tracking URLs (opt-in lazy Leaflet with automatic offline 3D Vector Earth fallback + deterministic local SVG domain badges); shipped inline SVG sprite (avs/ui/icons.js) across chrome, composer, HUD, all 13 Settings tabs & Hello-WMW with SVG-safe locale switching and bottom-anchored toasts.\n"
+            "- SpecPulse v2.0.0 (PC Ward) + World Eye v2.0.0 + MYOF Fork Factory v2.9.0: GGUF MoE/OOM/disk circuit breaker, offline 3D Vector Earth with UTC solar terminator & adsb.fi v3 enrichment, and self-contained 47-file MYOF starter with myof_wizard.py, verify_my_fork.py, pack_bootstrapper.py, and scripts/myof_init.py."
         ),
         "tip": "Click any of the 5 color-coded layers in the Encarta schematic above to filter chapters, or press 'Copy AI Prompt' below to have your local coder model build a custom plugin, theme, or fork automatically!"
     },
@@ -1030,16 +1030,16 @@ MANUAL_SECTIONS_ES = [
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.1.0",
-        "title": "16. v11.1.0 Granite: Endurecimiento Power-of-10, 13 Routers Modulares, World Eye 2.0 y Fábrica MYOF",
-        "summary": "AVS Runtime v11.1.0 (Granite) · FieldOS v1.1.0 · Windshield v1.0.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · WMW Socket v1.0.0.",
+        "badge": "GRANITE v11.2.0",
+        "title": "16. v11.2.0 Granite: Workbench Políglota, Paridad Local LLM, UI SVG sin CDN, 16 Routers y MYOF v2.9.0",
+        "summary": "AVS Runtime v11.2.0 (Granite) · FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · MYOF v2.9.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "Fieldkit LLM v11.1.0 Granite consolida toda la plataforma sobre una arquitectura modular todoterreno sin ciclos guiada por las reglas Power-of-10 de NASA/JPL:\n"
-            "- 13 Routers Modulares FastAPI (308 rutas, 0 duplicados, 0 ciclos): Se separaron Explorer & Vault Cloud (explorer_routes.py), Theme Studio & Modes (theme_routes.py) y Plugin Forge + Conector Industrial (plugin_routes.py) junto a SpecPulse 2.0 y World Eye 2.0.\n"
-            "- Auditoría Power-of-10 (avs/power10_guard.py) y Gate de Cableado (tests/test_backend_wiring.py): Garantiza 0 recursión directa, bucles acotados, funciones concisas, 0 eval/exec/shell=True, 0 ciclos de importación y paridad 45/45 en FieldOS (in-process, subproceso y MYOF).\n"
-            "- World Eye v2.0.0 (avs/world_feeds.py + avs/world_eye_ui.py + avs/ui/world_pulse.js): Globo 3D vectorial sin conexión con 20 continentes/islas, terminador solar día/noche en UTC, luces nocturnas, vuelos adsb.fi v3 con enriquecimiento al clic (aerolínea, ruta origen->destino, dueño y foto), radar militar global, alertas NASA EONET v3, búsqueda global y modo independiente (python -m avs.world_eye_ui).\n"
-            "- Conector Industrial WMW (GET /api/wmw/plug) y Fábrica MYOF v2.3.0: Incluye Hello-WMW ('Where's My Windshield?'), asistente myof_wizard.py de 60 segundos, verificador verify_my_fork.py, empaquetador pack_bootstrapper.py y bootstrapper permanente de ejemplo."
+            "Fieldkit LLM v11.2.0 Granite consolida toda la plataforma bajo el manifiesto offline-first y sin telemetría sobre una arquitectura modular sin ciclos guiada por NASA/JPL Power-of-10:\n"
+            "- 16 Routers Modulares FastAPI (354 rutas bloqueadas, 84 contratos RPC, 122 herramientas integradas, 0 ciclos): 13 routers core + 3 routers modulares/cartucho (media_kiln_routes, lang_skills_routes, inference_routes).\n"
+            "- FieldOS v1.2.0 — Workbench Políglota y Paridad para Modelos Pequeños (2B–9B): Correcciones en el shim vault.py (_rpc_long, web/image/music/coder, auto-print estilo REPL), ejecución políglota (Python, Node/JS/TS con puente vault.mjs, Bash, PowerShell, Ruby, PHP, Lua y Perl), puente Lazy-GBNF de 3 dialectos JSON hacia extract_inline_tool_calls() y pulidor model_polish.py seguro para código y matemática.\n"
+            "- Windshield v1.1.0 — UI SVG sin CDN y Cero Telemetría: Se eliminaron cargas externas de unpkg/Google favicons (Leaflet ahora carga bajo demanda online con fallback automático al Globo 3D Vectorial offline + insignias SVG deterministas), sprite inline SVG (avs/ui/icons.js) en toda la interfaz, etiquetas i18n seguras para SVG y notificaciones ancladas abajo.\n"
+            "- SpecPulse v2.0.0 (PC Ward) + World Eye v2.0.0 + Fábrica MYOF v2.9.0: Protección OOM/MoE/disco, Globo 3D vectorial con terminador solar UTC, vuelos adsb.fi v3, alertas NASA EONET y kit MYOF de 47 archivos con Hello-WMW SVG, myof_wizard.py, verify_my_fork.py y pack_bootstrapper.py."
         ),
         "tip": "Hacé clic en cualquiera de las 5 capas de color en el esquema Encarta de arriba para filtrar capítulos o usá 'Copy AI Prompt' para guiar a tu modelo local paso a paso."
     },
@@ -1331,9 +1331,9 @@ def get_manual_sections(lang: str = "en", *, base_dir=None, include_custom_wiki:
     return normalized
 
 
-def generate_manual_pdf(output_path, *, version: str = "11.1.0", codename: str = "Granite", lang: str = "en"):
+def generate_manual_pdf(output_path, *, version: str = "11.2.0", codename: str = "Granite", lang: str = "en"):
     """
-    Generates a clean, printable `Fieldkit LLM_Studio_Manual.pdf` directly from `MANUAL_SECTIONS_*`
+    Generates a clean, printable `AetherVault_Studio_Manual.pdf` directly from `MANUAL_SECTIONS_*`
     using ReportLab so the downloadable PDF and in-app Visual Manual stay 100% synchronized.
     """
     from pathlib import Path as _Path
@@ -1378,9 +1378,9 @@ def generate_manual_pdf(output_path, *, version: str = "11.1.0", codename: str =
         Paragraph(_xml_esc(f"Fieldkit LLM v{version} {codename} — Official User Manual"), title_st),
         Paragraph(
             _xml_esc(
-                "100% Portable Cross-Platform Local AI, Modular Cockpit, MCP 2026-07-28, Isolated Workspaces, "
-                "Strongbox Encryption & Hardware Telemetry | Code: MIT | Manual & Brand Assets: CC BY-NC 4.0 | "
-                "Support Tickets (scrubbed): enzeeeru@proton.me"
+                "100% Portable, Zero-Telemetry Local AI Workstation | FieldOS v1.2.0 Polyglot Workbench & Lazy-GBNF | "
+                "Windshield v1.1.0 Zero-CDN SVG UI | SpecPulse & World Eye v2.0.0 | MYOF v2.9.0 | "
+                "Code: MIT | Manual & Brand Assets: CC BY-NC 4.0 | Support: enzeeeru@proton.me"
             ),
             sub_st,
         ),
@@ -1391,10 +1391,10 @@ def generate_manual_pdf(output_path, *, version: str = "11.1.0", codename: str =
     def _pdf_3layer_diagram():
         d = Drawing(490, 128)
         d.add(Rect(0, 0, 490, 128, rx=8, ry=8, fillColor=colors.HexColor("#0f172a"), strokeColor=colors.HexColor("#334155"), strokeWidth=1))
-        d.add(String(12, 113, "AETHERVAULT STUDIO v11.1.0 GRANITE (FieldOS) :: 3-FILE TO FULL STUDIO ARCHITECTURE", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#7dd3fc")))
+        d.add(String(12, 113, f"FIELDKIT LLM v{version} {codename.upper()} (FieldOS v1.2.0) :: 3-FILE TO FULL STUDIO ARCHITECTURE", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#7dd3fc")))
         boxes = [
             (10, 14, 142, 90, "#7c3aed", "1. 3-FILE BOOTSTRAPPER", ["Launch.bat / Launch.sh", "manager.py (GUI + CLI)", "requirements.lock.txt", "Auto-hydrates via manifest"]),
-            (174, 14, 152, 90, "#0284c7", "2. MODULAR RUNTIME", ["assistant_server.py", "avs/routers/ (13 routers)", "avs/ui/ (13 JS/CSS)", "rpc_contracts (82 RPCs)"]),
+            (174, 14, 152, 90, "#0284c7", "2. MODULAR RUNTIME", ["assistant_server.py", "avs/routers/ (16 routers)", "avs/ui/ (20 SVG JS/CSS)", "rpc_contracts (84 RPCs)"]),
             (348, 14, 132, 90, "#059669", "3. LOCAL VAULTS", ["memory_core.db (WAL)", "workspaces/*/rag.db", "presets/ & custom_*", "Strongbox v2 AES-GCM"]),
         ]
         for bx, by, bw, bh, clr, hdr, rows in boxes:
@@ -1411,12 +1411,12 @@ def generate_manual_pdf(output_path, *, version: str = "11.1.0", codename: str =
     def _pdf_compass_diagram():
         d = Drawing(490, 132)
         d.add(Rect(0, 0, 490, 132, rx=8, ry=8, fillColor=colors.HexColor("#0b1120"), strokeColor=colors.HexColor("#475569"), strokeWidth=1))
-        d.add(String(12, 117, "v11.1.0 GRANITE :: FieldOS KERNEL, EXPLORER 2.0 & WORLD EYE 2.0 + SINGLE-SOURCE FOUNDATION", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#bae6fd")))
+        d.add(String(12, 117, f"v{version} {codename.upper()} :: FieldOS v1.2.0 POLYGLOT WORKBENCH, ZERO-CDN SVG UI & MYOF v2.9.0", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#bae6fd")))
         cols = [
-            (10, "#0891b2", "MCP 2026-07-28", ["HTTP + stdio Gate", "SHA-256 Tool Pins", "SSRF + OAuth 2.1", "Panic Ctrl+Shift+L"]),
+            (10, "#0891b2", "FieldOS v1.2.0", ["Polyglot Workbench", "vault.py + vault.mjs", "Lazy-GBNF 3-Dialect", "MCP 2026-07-28"]),
             (130, "#059669", "WORKSPACES", ["Isolated RAG DBs", "0 Cross-WS Leaks", "Bundled Presets", "Strongbox Sealed"]),
-            (250, "#7c3aed", "VRAM & TREES", ["GGUF Fit Light", "Fork & <1/2> UI", "Split-Chat A/B", "SQLite Job Queue"]),
-            (370, "#d97706", "I18N & TICKETS", ["Offline Proofread", "custom_locales/", "AVS-TKT-* Scrub", "enzeeeru@proton.me"]),
+            (250, "#7c3aed", "VRAM & TREES", ["GGUF MoE Fit Light", "Fork & <1/2> UI", "Split-Chat A/B", "SQLite Job Queue"]),
+            (370, "#d97706", "WINDSHIELD 1.1", ["Zero-CDN SVG UI", "Offline 3D Earth", "AVS-TKT-* Scrub", "MYOF v2.9.0 Fork"]),
         ]
         for bx, clr, hdr, rows in cols:
             d.add(Rect(bx, 34, 110, 76, rx=5, ry=5, fillColor=colors.HexColor("#1e293b"), strokeColor=colors.HexColor(clr), strokeWidth=1.1))
@@ -1425,7 +1425,7 @@ def generate_manual_pdf(output_path, *, version: str = "11.1.0", codename: str =
             for ri, row in enumerate(rows):
                 d.add(String(bx + 6, 80 - ri * 13.5, row, fontName="Helvetica", fontSize=7.0, fillColor=colors.HexColor("#e2e8f0")))
         d.add(Rect(10, 8, 470, 20, rx=4, ry=4, fillColor=colors.HexColor("#172554"), strokeColor=colors.HexColor("#38bdf8"), strokeWidth=0.9))
-        d.add(String(245, 15, "13 Modular Routers (312 Routes)  |  82 RPC Contracts  |  120 Built-In Tools  |  Power-of-10 Gate  |  MIT / CC BY-NC 4.0", textAnchor="middle", fontName="Helvetica-Bold", fontSize=7.1, fillColor=colors.HexColor("#e0f2fe")))
+        d.add(String(245, 15, "16 Modular Routers (354 Routes)  |  84 RPC Contracts  |  122 Built-In Tools  |  Power-of-10 Gate  |  MIT / CC BY-NC 4.0", textAnchor="middle", fontName="Helvetica-Bold", fontSize=7.1, fillColor=colors.HexColor("#e0f2fe")))
         return d
 
     for sec in get_manual_sections(lang):
