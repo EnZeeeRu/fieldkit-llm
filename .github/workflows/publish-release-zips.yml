@@ -38,6 +38,11 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Install CI verification dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install cryptography fastapi httpx uvicorn pillow huggingface-hub python-multipart
+
       - name: Run Fieldkit LLM Release Gates
         run: |
           python3 scripts/release_check.py
