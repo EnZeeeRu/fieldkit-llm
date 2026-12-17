@@ -48,9 +48,9 @@ const plug = await arvos.plug(); // GET /api/wmw/plug (even works pre-login if S
 
 ---
 
-## 4. The MYOF Fork Factory (`MYOF/` · `v2.5.1` · `47` Self-Contained Files)
+## 4. The MYOF Fork Factory (`MYOF/` · `v2.9.0` · `47` Self-Contained Files)
 
-Browse the live unpacked starter right inside **[`MYOF/`](MYOF/README.md)** or grab **[`MYOF_MiniRuntime_Starter_v2.5.1.zip`](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF)**:
+Browse the live unpacked starter right inside **[`MYOF/`](MYOF/README.md)** or grab **[`Fieldkit_MYOF_MiniMainframe_v2.9.0.zip`](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF)**:
 
 ```text
 MYOF/
@@ -372,7 +372,7 @@ Need live 3D Vector Earth + keyless `adsb.fi v3` flight route/airline enrichment
 Never used GitHub before? Follow these 5 plain-English steps—no Git command-line wizardry required:
 
 ### Step 1 — Run the 60-Second Fork Wizard Locally
-Unzip **`MYOF_MiniRuntime_Starter_v2.5.1.zip`** (or copy `MYOF/`), open a terminal in that folder, and run:
+Unzip **`Fieldkit_MYOF_MiniMainframe_v2.9.0.zip`** (or copy `MYOF/`), open a terminal in that folder, and run:
 ```bash
 python scripts/myof_wizard.py
 ```
