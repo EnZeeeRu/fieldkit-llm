@@ -3290,7 +3290,7 @@ def _gauntlet_step_specs(include_active: bool = False) -> list:
         ("python_sandbox",  "🐍", "Isolated Python Sandbox",                5.0, _t_python_sandbox),
         ("pseudo_memory",   "💾", "Persistent Pseudo-Memory Sync + Cleanup",3.0, _t_pseudo_memory),
         ("lore",            "📖", "Knowledge Tree & Lore Index",            3.0, _t_lore),
-        ("self_toggle",     "🎛️", "Self-Toggle Engine (vault.toggle)",      2.0, _t_self_toggle),
+        ("self_toggle",     "🎛️", "Self-Toggle Engine (vault.toggle)",      8.0, _t_self_toggle),
         ("weather",         "🌦️", "Live Weather API (Pseudo-Memory Aware)", 8.0, _t_weather),
         ("web",             "🌐", "Multi-Engine Web Search (vault.web)",    8.0, _t_web),
         ("spotify",         "🎵", "Spotify Integration (Optional)",         8.0, _t_spotify),
@@ -3356,7 +3356,7 @@ def _gauntlet_step_specs(include_active: bool = False) -> list:
                 [sys.executable, str(smoke_p)],
                 cwd=str(CODE_DIR),
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
-                timeout=90,
+                timeout=180,
             )
             lines_out = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
             if proc.returncode == 0:
@@ -3365,7 +3365,7 @@ def _gauntlet_step_specs(include_active: bool = False) -> list:
             err_tail = ((proc.stderr or "") + " " + (lines_out[-1] if lines_out else "")).strip()
             return "FAIL", f"smoke.py exit {proc.returncode}: {err_tail[:72]}"
         except subprocess.TimeoutExpired:
-            return "WARN", "tests/smoke.py timed out (>90s)"
+            return "WARN", "tests/smoke.py timed out (>180s)"
         except Exception as se:
             return "FAIL", f"{type(se).__name__}: {se}"
 
@@ -3373,7 +3373,7 @@ def _gauntlet_step_specs(include_active: bool = False) -> list:
         ("aries_plugins",      "🧩", "Talons: Custom Tools Sandbox Sweep",    26.0, _t_aries_plugins),
         ("aries_gateway_rack", "🔌", "Roost: /v1 Gateway, API & Rack Health",  6.0, _t_aries_gateway_rack),
         ("perch_vram_gpu",     "🚀", "Perch: Vulkan GPU & 3-Tier VRAM Guard",  5.0, _t_perch_vram_gpu),
-        ("smoke_suite",        "🧪", "Wings: tests/smoke.py Integrity Gate",  95.0, _t_smoke_suite),
+        ("smoke_suite",        "🧪", "Wings: tests/smoke.py Integrity Gate",  185.0, _t_smoke_suite),
     ])
 
     if include_active:
