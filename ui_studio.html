@@ -11644,8 +11644,8 @@ function closeSpecPulseModal() {
   window.loadSpecificModelFromTab = async function(fname) {
     const sel = document.getElementById('model-select');
     if (sel) { sel.value = fname; }
-    if (typeof loadSelectedModel === 'function') {
-      await loadSelectedModel();
+    if (typeof selectModel === 'function') {
+      await selectModel();
       setTimeout(() => window.refreshModelsOverviewTab(), 1200);
     }
   };

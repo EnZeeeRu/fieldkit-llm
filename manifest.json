@@ -35,7 +35,7 @@
     "AetherVault_Studio_Manual.pdf": "e9ce093cca28728c78a03bc1156656a796aabe4a44935b19d8e4d45842b05f1d",
     "DEVCHAT.md": "7d8e8ddf4b36ccbf257822a44d131e0f3183d7e790adecefe4148a99df8b5620",
     "DEVELOPER_GUIDE.md": "aa5c201af13efe0d82587167c9fc564151a018d8584f24340881fcdcc7e45149",
-    "FIELDKIT_LLM_MANIFESTO.md": "c02a0aeff813aa2fd18811a292e4ccace2fbff1f102e0a26fbd63cce072c9ad1",
+    "FIELDKIT_LLM_MANIFESTO.md": "2c3ac775f7ce6443c387e5c40cde7db37a4c24d865ccb69dba5d1f8ad6cbf4b5",
     "Launch.bat": "ee858b033d33484b8cbf9a01d45f0a73ceff26488c700b48b6905543c2435869",
     "Launch.sh": "7aff22d5059002cbfce3f7600fdf720da62c5dc2b9d9e79590fdb4631835e914",
     "MYOF_MANUAL.md": "06ec338404735b208222c8a676759c44505a8017f97b781050f9e3bb14689bd6",
@@ -228,7 +228,7 @@
     "tests/test_dirty_upgrade.py": "dabd9846c4478d5ec0d3f0e221de2821eaff6875921a01bb801c4bfc7ca7eeae",
     "tests/test_v10_integration.py": "30173c878087a290a44d23cf4ccad3d43966e8fd796a3468d133f40d31d3e3b6",
     "tests/test_v9_integration.py": "e2ca204737a7cc484651631579cdd033ed477ba65b04baf176495ab9fd8f9780",
-    "ui_studio.html": "7ba4ec0c47e5fa9966c2b317a3b0b22b789d9a1bcc7c0c206707cec1296cd015"
+    "ui_studio.html": "c40d1b18f708089001d482f8db21ea7a1a27605b25552868d93fa8ea3a1195b7"
   },
   "modules": {
     "avs_runtime": "11.2.3",

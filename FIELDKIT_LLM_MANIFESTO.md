@@ -42,6 +42,12 @@ Fieldkit LLM is built in the open, for the open-source community.
 * No bait-and-switch paywalls, no "open-core" traps that lock basic functionality behind a subscription.
 * Documentation should be clear, honest, and welcoming to both seasoned developers and self-taught tinkerers.
 
+### 7. Strict Retrocompatibility Across Builds
+Upgrades must never orphan older user workspaces, archives, or workflows.
+* **Preserve legacy data & paths:** Older Fieldkit LLM and AetherVault Studio folders, SQLite schemas, `memory_vault/` backups, PersonaCore files, custom assets, and exported bundles must import and boot cleanly with automatic path/schema migration.
+* **Never silently drop working features:** Before removing or refactoring any route, UI panel, model list, or helper, verify cross-module callers and provide a compatibility alias or migration path.
+* **Wire as one system, not islands:** Every module, router, and UI view must route through shared contracts and live status hooks—never ship isolated duplicate implementations that drift out of sync.
+
 ---
 
 ## Engineering & Contributor Rules
@@ -53,6 +59,7 @@ If you are writing code, submitting pull requests, or joining the project as a m
 3. **Keep Dependencies Lean:** Before adding a new library or package, ask if it is genuinely necessary. Every external dependency adds bloat, maintenance risk, and potential breakage for offline/portable builds.
 4. **Function Over Flash:** The UI should be clean, high-contrast, and utilitarian. Prioritize readability, clear hardware telemetry, and responsive layouts over decorative gimmicks.
 5. **Test on Constrained Setups:** Do not assume every user has unlimited RAM, a fast internet connection, or a fresh OS install. Test changes offline and keep resource usage in check.
+6. **Verify Cross-Module Wiring & Migrations:** Whenever touching a route, DB table, JS helper, or asset path, test both fresh boots and upgrades from older builds so no caller silently breaks into an island.
 
 ---
 
