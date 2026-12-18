@@ -130,7 +130,7 @@
     "avs/schemas/rpc_contracts.json": "3082319b2389d551ec8afbcabddaaa6277f1cae99598a1a7f36f465266dbcf32",
     "avs/schemas/tools.json": "8ed0b43b78a6562a03f85f715f72512ad6e7eead55849a2e51f41474921b324c",
     "avs/script_shield.py": "7b8bcb6c1691a869acdcdd7ad63e6308f59834d356ca631b0f58b22124a94d12",
-    "avs/security.py": "e577506328bb6157e24452917577b9cc00b6522cb6aa0683b0fd210737e036fd",
+    "avs/security.py": "4aac9e5cda363ea59a18f12de5e86a248029594b510f7bdcc402723cdb79921d",
     "avs/specpulse_ui.py": "e0d7f1b7fadf647fb65493bf3ad6b75911abf3270615372a7c3843fc158eba9c",
     "avs/sqlite_wal.py": "c3726fe3f8b99658a82a9cdf509e5ffa7bc769723a8371e67919b00d4f6146fd",
     "avs/strongbox.py": "8811e5fa38eed1d4f16cdbf7aab6e8221c2aec88f90a5ca2582546c293bd3efb",

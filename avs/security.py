@@ -154,7 +154,15 @@ def check_request_security(
         return False, 403, f"Blocked untrusted Host header '{host_header}' (DNS rebinding protection)."
 
     sfs = (sec_fetch_site or "").strip().lower()
-    if sfs == "cross-site":
+    req_method = (method or "GET").upper()
+    req_path = (path or "").strip().lower().rstrip("/")
+    _is_oauth_get_cb = req_method == "GET" and req_path in (
+        "/spotify_callback",
+        "/api/mcp/oauth/callback",
+        "/oauth/callback",
+        "/oauth/cb",
+    )
+    if sfs == "cross-site" and not _is_oauth_get_cb:
         return False, 403, "Blocked cross-site browser request (CSRF protection)."
 
     if origin_header and not is_valid_origin_header(origin_header, host_header, lan_ip=lan_ip):
