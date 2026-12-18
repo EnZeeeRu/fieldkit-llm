@@ -4026,8 +4026,16 @@ def workbench_auto_research_error(code_str: str, err_type: str, err_msg: str) ->
       so the assistant learns the exact fix and can retry in the next Workbench round!
     """
     low_err = f"{err_type}: {err_msg}".lower()
-    if "_liveinprocessvault" in low_err or "vault." in low_err:
-        return "[LOCAL WORKBENCH HELP]:\n" + "\n".join(f"- {k}: {v}" for k, v in WORKBENCH_HELP_TOPICS.items())
+    if "_liveinprocessvault" in low_err or "vault." in low_err or "toolbox" in low_err or "[self-repair hint]" in low_err or "arvos" in low_err:
+        try:
+            k_help = avs_kernel.format_progressive_help()
+        except Exception:
+            k_help = ""
+        return (
+            "[LOCAL WORKBENCH HELP — DO NOT GUESS METHOD NAMES]:\n"
+            + (k_help + "\n" if k_help else "")
+            + "\n".join(f"- {k}: {v}" for k, v in WORKBENCH_HELP_TOPICS.items())
+        )
     if not is_auto_web_search_enabled():
         return ""
     # Skip lookups for intentional safety gates or empty code

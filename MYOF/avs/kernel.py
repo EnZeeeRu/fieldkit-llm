@@ -478,7 +478,8 @@ def build_surgical_repair_hint(error_or_output: Any, branch_hint: str = "") -> s
         near_m = difflib.get_close_matches(bad_attr, list(flat_methods.keys()), n=2, cutoff=0.45)
         if near_m:
             return f"[SELF-REPAIR HINT] '{bad_attr}' moved under a branch. Try: " + " | ".join(flat_methods[n] for n in near_m)
-        return f"[SELF-REPAIR HINT] Unknown attribute '{bad_attr}'. Call toolbox.help() to list valid branches."
+        valid_b = ", ".join(ARVOS_BRANCH_SPECS.keys())
+        return f"[SELF-REPAIR HINT] Unknown attribute '{bad_attr}'. Valid branches: {valid_b} (call toolbox.help('<branch>') for methods)."
 
     m_kw = re.search(r"TypeError:\s*(?:[A-Za-z0-9_.]+\.)?([A-Za-z0-9_]+)\(\)\s+(got an unexpected keyword argument ['\"][^'\"]+['\"]|missing \d+ required positional argument[^;\n]+|takes \d+ positional argument[^;\n]+)", raw)
     if m_kw:
@@ -621,13 +622,29 @@ class ArVOSKernel:
     def tree(self) -> Dict[str, Any]:
         return describe_kernel_tree()
 
+    _BRANCH_ALIASES: Dict[str, str] = {
+        "pc": "system",
+        "system_info": "system",
+        "sys": "system",
+        "hardware": "system",
+        "fs": "files",
+        "file": "files",
+        "lore": "memory",
+        "knowledge": "memory",
+        "web": "search",
+        "diag": "manager",
+        "diagnostics": "manager",
+        "gauntlet": "manager",
+    }
+
     def __getattr__(self, item: str) -> Any:
         if item.startswith("_"):
             raise AttributeError(f"toolbox has no attribute '{item}'")
-        if item in self._branches:
-            return self._branches[item]
-        if item in ARVOS_BRANCH_SPECS and self._allowed_branches is not None and item not in self._allowed_branches:
-            raise PermissionError(f"[SCOPE] Branch 'toolbox.{item}' is disabled by the active preset.")
+        target = self._BRANCH_ALIASES.get(item.lower(), item)
+        if target in self._branches:
+            return self._branches[target]
+        if target in ARVOS_BRANCH_SPECS and self._allowed_branches is not None and target not in self._allowed_branches:
+            raise PermissionError(f"[SCOPE] Branch 'toolbox.{target}' is disabled by the active preset.")
         err = AttributeError(f"toolbox has no attribute '{item}'")
         hint = build_surgical_repair_hint(err)
         raise AttributeError(f"{err} {hint}".strip())
