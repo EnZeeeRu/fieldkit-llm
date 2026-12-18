@@ -591,7 +591,8 @@ SPECPULSE_V2_HTML = r"""<!DOCTYPE html>
     const totRam = (_specs.ram && _specs.ram.total_gb) || '?';
     if (rUsed) rUsed.textContent = (Number(_tele.ram_used_gb) || 0).toFixed(1) + ' / ' + totRam + ' GB';
     const rFree = document.getElementById('svg-ram-free');
-    if (rFree) rFree.textContent = (Number(_tele.ram_free_gb) || 0).toFixed(1) + ' GB free';
+    const safeFreeGb = Number(_tele.ram_free_gb != null ? _tele.ram_free_gb : Math.max(0, (Number(totRam) || 0) - (Number(_tele.ram_used_gb) || 0))) || 0;
+    if (rFree) rFree.textContent = safeFreeGb.toFixed(1) + ' GB free';
     const fillH = Math.max(4, Math.round(130 * (ramPct / 100)));
     ['svg-ram-fill-a', 'svg-ram-fill-b'].forEach(id => {
       const el = document.getElementById(id);
@@ -613,8 +614,14 @@ SPECPULSE_V2_HTML = r"""<!DOCTYPE html>
     const dLed = document.getElementById('svg-disk-led');
     if (dLed) dLed.setAttribute('fill', (diskR + diskW) > 1.0 ? '#f59e0b' : '#10b981');
     const dMod = document.getElementById('svg-disk-model');
-    if (dMod && Array.isArray(_specs.disks) && _specs.disks[0]) {
-      dMod.textContent = String(_specs.disks[0].model || 'SSD').slice(0, 28);
+    if (dMod) {
+      if (Array.isArray(_specs.disks) && _specs.disks[0]) {
+        dMod.textContent = String(_specs.disks[0].model || 'SSD').slice(0, 28);
+      } else if (Array.isArray(_tele.partitions) && _tele.partitions[0]) {
+        dMod.textContent = String(_tele.partitions.length + ' volume(s) active').slice(0, 28);
+      } else if (Object.keys(_specs).length > 0) {
+        dMod.textContent = 'Disk probe unavailable';
+      }
     }
 
     // 5. Data-Bus speeds driven by live load

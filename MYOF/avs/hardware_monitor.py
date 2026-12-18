@@ -131,6 +131,87 @@ def _query_wmi_static_specs(specs: Dict[str, Any], reg_vram: Dict[str, int]) -> 
         c = None
 
 
+def _as_list(val: Any) -> List[Dict[str, Any]]:
+    if isinstance(val, list):
+        return [x for x in val if isinstance(x, dict)]
+    return [val] if isinstance(val, dict) else []
+
+
+def _query_windows_cim_specs(specs: Dict[str, Any], reg_vram: Dict[str, int]) -> None:
+    """Zero-dep Windows PowerShell Get-CimInstance fallback when pywin32/wmi isn't installed."""
+    ps_cmd = (
+        "$o=[ordered]@{"
+        "board=(Get-CimInstance Win32_BaseBoard|Select-Object -First 1 Manufacturer,Product);"
+        "bios=(Get-CimInstance Win32_BIOS|Select-Object -First 1 SMBIOSBIOSVersion,Name,ReleaseDate);"
+        "cpu=(Get-CimInstance Win32_Processor|Select-Object -First 1 Name,L2CacheSize,L3CacheSize,MaxClockSpeed);"
+        "mem=@(Get-CimInstance Win32_PhysicalMemory|Select-Object DeviceLocator,Manufacturer,Capacity,ConfiguredClockSpeed,Speed,PartNumber);"
+        "gpu=@(Get-CimInstance Win32_VideoController|Select-Object Name,AdapterRAM,DriverVersion,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate);"
+        "disk=@(Get-CimInstance Win32_DiskDrive|Select-Object Model,InterfaceType,Size,Status)"
+        "};$o|ConvertTo-Json -Depth 4 -Compress"
+    )
+    try:
+        p = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps_cmd],
+            capture_output=True, text=True, timeout=6,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        if p.returncode != 0 or not (p.stdout or "").strip():
+            return
+        data = json.loads(p.stdout.strip())
+    except Exception:
+        return
+    board = data.get("board") if isinstance(data.get("board"), dict) else {}
+    if specs["motherboard"]["manufacturer"] == "Unknown" and board:
+        specs["motherboard"]["manufacturer"] = str(board.get("Manufacturer") or "").strip() or "Unknown"
+        specs["motherboard"]["product"] = str(board.get("Product") or "").strip() or "Unknown"
+    bios = data.get("bios") if isinstance(data.get("bios"), dict) else {}
+    if specs["motherboard"]["bios_version"] == "Unknown" and bios:
+        specs["motherboard"]["bios_version"] = str(bios.get("SMBIOSBIOSVersion") or bios.get("Name") or "Unknown").strip()
+        rdate = str(bios.get("ReleaseDate") or "")
+        if len(rdate) >= 8 and rdate[:8].isdigit():
+            specs["motherboard"]["bios_date"] = f"{rdate[0:4]}-{rdate[4:6]}-{rdate[6:8]}"
+    cpu_d = data.get("cpu") if isinstance(data.get("cpu"), dict) else {}
+    if cpu_d:
+        if cpu_d.get("Name") and ("Family " in str(specs["cpu"].get("name") or "") or specs["cpu"].get("name") == "Unknown CPU"):
+            specs["cpu"]["name"] = str(cpu_d["Name"]).strip()
+        if specs["cpu"].get("l2_cache") in ("N/A", None, 0) and cpu_d.get("L2CacheSize"):
+            specs["cpu"]["l2_cache"] = f"{round(int(cpu_d['L2CacheSize']) / 1024, 1)} MB"
+        if specs["cpu"].get("l3_cache") in ("N/A", None, 0) and cpu_d.get("L3CacheSize"):
+            specs["cpu"]["l3_cache"] = f"{round(int(cpu_d['L3CacheSize']) / 1024, 1)} MB"
+        if not specs["cpu"].get("max_mhz") and cpu_d.get("MaxClockSpeed"):
+            specs["cpu"]["max_mhz"] = int(cpu_d["MaxClockSpeed"])
+    if not specs["ram"]["sticks"]:
+        for m in _as_list(data.get("mem")):
+            specs["ram"]["sticks"].append({
+                "slot": str(m.get("DeviceLocator") or "DIMM").strip(),
+                "manufacturer": str(m.get("Manufacturer") or "Unknown").strip(),
+                "capacity_gb": round(int(m.get("Capacity") or 0) / (1024 ** 3), 1),
+                "speed_mhz": int(m.get("ConfiguredClockSpeed") or m.get("Speed") or 0),
+                "part": str(m.get("PartNumber") or "").strip(),
+            })
+    if not specs["gpus"]:
+        for g in _as_list(data.get("gpu")):
+            name = str(g.get("Name") or "Unknown GPU").strip()
+            vbytes = reg_vram.get(name.lower()) or int(g.get("AdapterRAM") or 0)
+            res = f"{g['CurrentHorizontalResolution']}x{g['CurrentVerticalResolution']}" if g.get("CurrentHorizontalResolution") else "N/A"
+            ref = f"{g['CurrentRefreshRate']} Hz" if g.get("CurrentRefreshRate") else ""
+            specs["gpus"].append({
+                "name": name,
+                "vram_gb": round(vbytes / (1024 ** 3), 2) if vbytes > 0 else 0,
+                "driver": str(g.get("DriverVersion") or "Unknown").strip(),
+                "resolution": f"{res} {ref}".strip(),
+            })
+    if not specs["disks"]:
+        for dk in _as_list(data.get("disk")):
+            specs["disks"].append({
+                "model": str(dk.get("Model") or "Unknown Drive").strip(),
+                "interface": str(dk.get("InterfaceType") or "Unknown").strip(),
+                "size_gb": round(int(dk.get("Size") or 0) / (1024 ** 3), 1),
+                "status": str(dk.get("Status") or "OK").strip(),
+            })
+
+
+
 
 
 def _query_unix_gpu_specs(specs: Dict[str, Any]) -> None:
@@ -271,7 +352,15 @@ def get_static_hardware_specs() -> Dict[str, Any]:
                     pythoncom.CoUninitialize()
                 except Exception:
                     pass
-    elif reg_vram:
+    if IS_WINDOWS and (
+        specs["motherboard"]["manufacturer"] == "Unknown"
+        or not specs["disks"]
+        or not specs["ram"]["sticks"]
+        or not specs["gpus"]
+        or "Family " in str(specs["cpu"].get("name") or "")
+    ):
+        _query_windows_cim_specs(specs, reg_vram)
+    if not specs["gpus"] and reg_vram:
         for desc, vbytes in reg_vram.items():
             specs["gpus"].append({
                 "name": desc.title(),
@@ -790,6 +879,7 @@ def get_live_telemetry_payload() -> Dict[str, Any]:
         "cpu_mhz": round(freq.current, 0) if freq else 0,
         "ram_pct": vm.percent,
         "ram_used_gb": round(vm.used / (1024 ** 3), 2),
+        "ram_free_gb": round(vm.available / (1024 ** 3), 2),
         "ram_total_gb": round(vm.total / (1024 ** 3), 2),
         "gpu_util": _GPU_POLLER.util_percent,
         "gpu_vram_used_mb": _GPU_POLLER.vram_used_mb,
@@ -1398,17 +1488,19 @@ def normalize_telemetry_payload(raw: Any) -> Any:
     gpu_d = raw.get("gpu") if isinstance(raw.get("gpu"), dict) else {}
     dsk_d = raw.get("disk") if isinstance(raw.get("disk"), dict) else {}
     if "cpu_percent" not in out:
-        out["cpu_percent"] = float(cpu_d.get("percent") or cpu_d.get("total_percent") or 0.0)
+        out["cpu_percent"] = float(raw.get("cpu_total") or cpu_d.get("percent") or cpu_d.get("total_percent") or 0.0)
     if "per_core_cpu" not in out:
-        out["per_core_cpu"] = list(raw.get("cpu_per_core") or cpu_d.get("per_core") or cpu_d.get("cores") or [])
+        out["per_core_cpu"] = list(raw.get("per_core") or raw.get("cpu_per_core") or cpu_d.get("per_core") or cpu_d.get("cores") or [])
     if "ram_percent" not in out:
-        out["ram_percent"] = float(ram_d.get("percent") or 0.0)
+        out["ram_percent"] = float(raw.get("ram_pct") or ram_d.get("percent") or 0.0)
     if "ram_used_gb" not in out:
         out["ram_used_gb"] = float(ram_d.get("used_gb") or 0.0)
     if "ram_free_gb" not in out:
-        out["ram_free_gb"] = float(ram_d.get("free_gb") or ram_d.get("available_gb") or 0.0)
+        _tot_gb = float(raw.get("ram_total_gb") or ram_d.get("total_gb") or 0.0)
+        _used_gb = float(out.get("ram_used_gb") or 0.0)
+        out["ram_free_gb"] = float(ram_d.get("free_gb") or ram_d.get("available_gb") or (round(max(0.0, _tot_gb - _used_gb), 2) if _tot_gb > 0 else 0.0))
     if "gpu_util_percent" not in out:
-        out["gpu_util_percent"] = float(raw.get("gpu_percent") or gpu_d.get("util_percent") or gpu_d.get("percent") or gpu_d.get("load") or 0.0)
+        out["gpu_util_percent"] = float(raw.get("gpu_util") or raw.get("gpu_percent") or gpu_d.get("util_percent") or gpu_d.get("percent") or gpu_d.get("load") or 0.0)
     if "gpu_vram_used_mb" not in out:
         out["gpu_vram_used_mb"] = float(raw.get("vram_used_mb") or gpu_d.get("vram_used_mb") or gpu_d.get("dedicated_mb") or 0.0)
     if "disk_read_mb_s" not in out:
