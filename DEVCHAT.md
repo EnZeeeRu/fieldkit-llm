@@ -1,9 +1,9 @@
-# Fieldkit LLM — 1-Page Dev-Chat Starter Card (`v11.2.3 Granite`)
+# Fieldkit LLM — 1-Page Dev-Chat Starter Card (`v11.2.4 Granite`)
 
 Paste this file at the start of any new LLM engineering chat instead of dumping huge monolithic files.
 
 ## 1. Current State & Architecture Map
-* **Runtime:** `v11.2.3 (Granite)` · `FieldOS v1.2.0` · `Windshield v1.1.0` · `SpecPulse v2.0.0` · `MYOF v2.9.0` · Single source of truth: `avs/project_meta.py`
+* **Runtime:** `v11.2.4 (Granite)` · `FieldOS v1.2.0` · `Windshield v1.1.0` · `SpecPulse v2.0.0` · `MYOF v2.9.0` · Single source of truth: `avs/project_meta.py`
 * **3 Core Pillars:** **FieldOS** (`avs/kernel.py`, `avs/policy.py`, `avs/toolbox.py`, `avs/workbench.py`, `avs/inference_boost.py`) · **Windshield** (`ui_studio.html`, `avs/ui/*.js` incl. `icons.js`, `avs/theme_kit.py`) · **SpecPulse** (`avs/hardware_monitor.py`, `avs/specpulse_ui.py`, `avs/vram_guard.py`)
 * **5 Optional Cartridges (`CARTRIDGES` in `avs/project_meta.py`):** `persona_core`, `crate_shelf`, `world_eye`, `media_kiln` (`v0.3.4`), `bridge_rack`
 * **Routers & Routes:** `16` modular FastAPI routers (`13` core in `avs/routers/__init__.py` + `3` modular/cartridge routers mounted in `assistant_server.py`), `354` total routes, `84` RPC contracts, `0` import cycles.

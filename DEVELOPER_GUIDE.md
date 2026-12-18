@@ -215,7 +215,7 @@ All 22 structured error codes (**`ERR-01`..`ERR-22`**) — `format_predetermined
 
 ---
 
-## 10. Modular Architecture, Contracts, i18n & Ticketed Error Hub (`v11.2.3 Granite`)
+## 10. Modular Architecture, Contracts, i18n & Ticketed Error Hub (`v11.2.4 Granite`)
 
 ```mermaid
 flowchart TB
@@ -237,7 +237,7 @@ flowchart TB
 
 ---
 
-## 11. `v11.2.3 — Granite` Platform Architecture (FieldOS `v1.2.0` · Windshield `v1.1.0` · MYOF `v2.9.0`)
+## 11. `v11.2.4 — Granite` Platform Architecture (FieldOS `v1.2.0` · Windshield `v1.1.0` · MYOF `v2.9.0`)
 
 - **Manifesto & Agent Contracts:** See [`FIELDKIT_LLM_MANIFESTO.md`](FIELDKIT_LLM_MANIFESTO.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`AGENTS.md`](AGENTS.md), and [`SECURITY.md`](SECURITY.md).
 - **1-File Fork Identity (`avs/project_meta.py`):** Centralizes `GITHUB_REPO`, `SUPPORT_EMAIL`, `UI_SHELL`, `CARTRIDGES`, `BUG_REPORT_RELAY_URL`, and `OTA_SIGNING_PUBKEY_B64` for instant MIT forks.

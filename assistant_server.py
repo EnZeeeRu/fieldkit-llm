@@ -153,7 +153,7 @@ except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnecti
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "11.2.3"
+APP_VERSION = "11.2.4"
 APP_CODENAME = "Granite"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from avs import platform_bridge as avs_platform
@@ -1934,7 +1934,7 @@ def is_query_searchable_for_rescue(user_msg: str) -> bool:
 
 def build_assistant_workbench_system_prompt(ai_name: str, user_name: str, mem_context: str, user_msg: str = "") -> str:
     """
-    Evergreen-Speed Compact Operator Prompt (v11.2.3):
+    Evergreen-Speed Compact Operator Prompt (v11.2.4):
     - Compact KV-cache-friendly top prefix for sharp 0.5B–14B small-model focus.
     - Accurately advertises `safe_auto` vs `full_pc` pre-imports so small models never hit NameError on `os`/`Path`.
     - Supports both `vault.<method>` and FieldOS `toolbox.<branch>.<method>` inside ```workbench blocks.

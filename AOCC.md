@@ -1,5 +1,5 @@
 # 🦉 AOCC — *Any Owl Can Code*
-### The Official Open-Source Modding Blueprint & AI-Ready Specification for Fieldkit LLM (`v11.2.3 — Granite` · AVS · FieldOS · Windshield · SpecPulse · World Eye · WMW Socket)
+### The Official Open-Source Modding Blueprint & AI-Ready Specification for Fieldkit LLM (`v11.2.4 — Granite` · AVS · FieldOS · Windshield · SpecPulse · World Eye · WMW Socket)
 
 > **License Notice (MIT — Source Code & Blueprints):**  
 > Unlike the **Fieldkit LLM User Manual** (which teaches how to *use* AVS and is licensed under **CC BY-NC 4.0**), **`AOCC.md` is part of the source code and is released under the MIT License**. Copy it, remix it, fork it, or feed this entire file straight into any local or cloud AI model to build custom tools, lifecycle hooks, and theme packs with zero copyright friction.  
@@ -283,7 +283,7 @@ Drop any `.json` file into `custom_modes/` (or create one visually in **Settings
 Paste this + `AOCC.md` into AVS or any AI assistant:
 
 ```text
-You are helping me build a mod for Fieldkit LLM v11.2.3 Granite (FieldOS v1.2.0 · Windshield v1.1.0) using the AOCC specification above.
+You are helping me build a mod for Fieldkit LLM v11.2.4 Granite (FieldOS v1.2.0 · Windshield v1.1.0) using the AOCC specification above.
 Follow all 5 Golden Rules strictly:
 - If I ask for a Theme: output a valid `theme.json` (all 7 hex color keys with >=4.5:1 text contrast) and an optional Zero-Telemetry `theme.css` (no @import, no http/https URLs).
 - If I ask for a Tool/Plugin: output a single complete Python file for `custom_tools/` with PLUGIN_META (including codename & tag), optional CONFIG_SCHEMA, @avs_tool(...), optional HOOKS, and an offline self_test() function.
@@ -320,7 +320,7 @@ Here is what I want to build: [DESCRIBE YOUR THEME OR TOOL IDEA HERE]
 - Optional `ai_instructions` (`<= 600` chars) and `examples` (`<= 3` calls) in `@avs_tool(...)`, `PLUGIN_META`, or Polyglot `AVS_TOOL_START` headers are returned by `vault.toolbox.schema('name')` and injected on `@tag`/`/codename` turns without bloating the base prompt. Scanned automatically by Script Shield.
 
 
-### Ecosystem Primitives, Polyglot Workbench & Drop-In Locales (`v11.2.3 Granite`)
+### Ecosystem Primitives, Polyglot Workbench & Drop-In Locales (`v11.2.4 Granite`)
 - **122 Built-In `vault.*` Tools (`84` RPC Contracts):** Plugins and Workbench scripts (Python via `vault.py` with REPL auto-print, or Node/JS/TS via auto-generated `vault.mjs`, plus Bash/PowerShell/Ruby/PHP/Lua/Perl) can call `vault.mcp_status()`, `vault.mcp_call("server::tool", args)`, `vault.workspace_query(q, workspace_id)`, `vault.workspace_ingest(doc, text, workspace_id)`, `vault.vram_preflight(model_name, n_ctx, kv_quant)`, `vault.job_queue_status(job_id)`, `vault.chat_tree(session_id)`, and `vault.web(query, engine='auto', max_results=6)`.
 - **Ticketed `on_error` Hook Payload:** `on_error` hooks receive scrubbed `ticket_id` (`AVS-TKT-*`) and `correlation_id` fields; users can email scrubbed ticket bundles manually to `enzeeeru@proton.me`.
 - **Drop-In Language Packs (`custom_locales/<code>.json`):** Community translation JSON packs hot-load alongside `custom_tools/`, `custom_themes/`, and `custom_modes/` with automatic English fallback.

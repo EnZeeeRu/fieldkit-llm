@@ -1,4 +1,4 @@
-# AGENTS.md — Progressive Operating Contract (`v11.2.3 — Granite`)
+# AGENTS.md — Progressive Operating Contract (`v11.2.4 — Granite`)
 
 Compact, high-signal guide for AI coding agents and local 4B–14B coder models working on Fieldkit LLM (`AVS`). Read ONLY the deeper doc you need for the active task (see [`llms.txt`](llms.txt) and [`FIELDKIT_LLM_MANIFESTO.md`](FIELDKIT_LLM_MANIFESTO.md)).
 
