@@ -4,7 +4,7 @@ avs/world_eye_ui.py — Standalone Modular World Eye v2.0.0 OSINT & Aviation Rad
 
 Launch completely standalone with zero FastAPI or LLM runtime:
   python -m avs.world_eye_ui --port 8091 --open
-Or mount inside AetherVault Studio / any MYOF fork at `/worldeye` + `/api/world/*`.
+Or mount inside Fieldkit LLM / any MYOF fork at `/worldeye` + `/api/world/*`.
 """
 from __future__ import annotations
 

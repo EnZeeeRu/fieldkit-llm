@@ -1,5 +1,5 @@
 """
-avs/platform_bridge.py — Cross-platform OS bridge for AetherVault Studio.
+avs/platform_bridge.py — Cross-platform OS bridge for Fieldkit LLM.
 Supports Windows, macOS, and Linux with safe fallbacks and zero hard crashes.
 """
 import os
@@ -252,12 +252,12 @@ def launch_native_webview_window(
     url: str,
     base_dir: Path,
     python_exe: Optional[str] = None,
-    title: str = "AetherVault Studio v7.9 Lamppost",
+    title: str = "Fieldkit LLM",
     opacity_pct: int = 100,
     backdrop: str = "none",
 ) -> Tuple[bool, str]:
     """
-    Launches AetherVault Studio inside a true native OS window via `pywebview`
+    Launches Fieldkit LLM inside a true native OS window via `pywebview`
     (Windows WebView2 / macOS WebKit / Linux GTK WebKit — zero Chromium download & zero testing banner!).
     """
     py_bin = str(python_exe or sys.executable)
@@ -568,10 +568,10 @@ def _seed_quiet_chromium_profile(profile_dir: Path):
         pass
 
 
-def apply_studio_window_transparency(opacity_pct: int = 100, backdrop: str = "none", title_match: str = "AetherVault Studio") -> Tuple[bool, str]:
+def apply_studio_window_transparency(opacity_pct: int = 100, backdrop: str = "none", title_match: str = "Fieldkit LLM") -> Tuple[bool, str]:
     """
     Applies true OS-level window translucency (SetLayeredWindowAttributes, 65%-100%) and optional
-    Windows 11 DWM Titlebar Backdrop (Mica=2 / Acrylic=3) to the standalone AetherVault Studio desktop window.
+    Windows 11 DWM Titlebar Backdrop (Mica=2 / Acrylic=3) to the standalone Fieldkit LLM desktop window.
     Safe, non-destructive no-op on macOS/Linux.
     """
     pct = max(65, min(100, int(opacity_pct or 100)))
@@ -607,7 +607,7 @@ def apply_studio_window_transparency(opacity_pct: int = 100, backdrop: str = "no
 
         user32.EnumWindows(WNDENUMPROC(_enum_cb), 0)
         if not matched_hwnds:
-            return False, "No open AetherVault Studio desktop window found yet (will auto-apply on launch)."
+            return False, "No open Fieldkit LLM desktop window found yet (will auto-apply on launch)."
 
         for hwnd in matched_hwnds:
             ex_style = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
@@ -626,7 +626,7 @@ def apply_studio_window_transparency(opacity_pct: int = 100, backdrop: str = "no
                     dwmapi.DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ctypes.byref(b_v), ctypes.sizeof(b_v))
                 except Exception:
                     pass
-        return True, f"Applied {pct}% window opacity & '{bd}' DWM backdrop to {len(matched_hwnds)} AetherVault window(s)!"
+        return True, f"Applied {pct}% window opacity & '{bd}' DWM backdrop to {len(matched_hwnds)} Fieldkit LLM window(s)!"
     except Exception as e:
         return False, f"Window transparency error: {type(e).__name__}: {e}"
 
@@ -822,10 +822,10 @@ def clipboard_write(text: str) -> Tuple[bool, str]:
     return False, "No clipboard utility found (install wl-clipboard or xclip on Linux)."
 
 
-def send_desktop_notification(title: str = "AetherVault Studio", message: str = "") -> Tuple[bool, str]:
+def send_desktop_notification(title: str = "Fieldkit LLM", message: str = "") -> Tuple[bool, str]:
     """Cross-platform desktop toast notification (Windows Toast, macOS osascript, Linux notify-send)."""
-    t_clean = str(title or "AetherVault Studio").replace('"', "").replace("'", "")[:64]
-    m_clean = str(message or "Ping from AetherVault!").replace('"', "").replace("'", "")[:200]
+    t_clean = str(title or "Fieldkit LLM").replace('"', "").replace("'", "")[:64]
+    m_clean = str(message or "Ping from Fieldkit LLM!").replace('"', "").replace("'", "")[:200]
     try:
         if IS_WINDOWS:
             ps = (
@@ -834,7 +834,7 @@ def send_desktop_notification(title: str = "AetherVault Studio", message: str = 
                 f"$t.GetElementsByTagName('text')[0].AppendChild($t.CreateTextNode('{t_clean}')) | Out-Null;"
                 f"$t.GetElementsByTagName('text')[1].AppendChild($t.CreateTextNode('{m_clean}')) | Out-Null;"
                 "$n = [Windows.UI.Notifications.ToastNotification]::new($t);"
-                "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('AetherVault Studio').Show($n);"
+                "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Fieldkit LLM').Show($n);"
             )
             run_hidden_shell(ps, timeout=6.0, shell="powershell")
             return True, f"Sent Windows notification: '{t_clean} — {m_clean}'"

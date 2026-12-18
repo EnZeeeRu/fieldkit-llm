@@ -467,10 +467,10 @@ def build_support_ticket_bundle(
     ])
 
     bundle_text = scrub_secrets("\n".join(lines_out) + "\n")
-    subject = f"[AVS Support] {resolved_tkt} ({err_code}: {err_title[:48]})"
+    subject = f"[{project_meta.PROJECT_NAME} Support] {resolved_tkt} ({err_code}: {err_title[:48]})"
     mail_body_preview = (
-        f"Hi Enzeru,\n\n"
-        f"Here is my AetherVault Studio support ticket report:\n"
+        f"Hello,\n\n"
+        f"Here is my {project_meta.PROJECT_NAME} support ticket report:\n"
         f"- Ticket ID: {resolved_tkt}\n"
         f"- Correlation ID: {resolved_cid}\n"
         f"- Error: [{err_code}] {err_title}\n"

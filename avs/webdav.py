@@ -1,5 +1,5 @@
 """
-avs/webdav.py — Pure-Python Toggleable WebDAV Level 1 Mount Handler for AetherVault Studio (v8.0.0 Aries).
+avs/webdav.py — Pure-Python Toggleable WebDAV Level 1 Mount Handler for AetherVault Studio (v8.0.0 FieldOS).
 Serves existing AVS cloud roots (including `dlna_media/`) over the active FastAPI HTTP port with 0% CPU when OFF.
 """
 from __future__ import annotations
@@ -150,7 +150,7 @@ async def handle_webdav_request(
         depth = (request.headers.get("depth") or "1").strip().lower()
         entries: List[str] = []
         if root_obj is None:
-            entries.append(_prop_entry("/webdav/", "AetherVault WebDAV", is_dir=True, mtime=0.0))
+            entries.append(_prop_entry("/webdav/", "Fieldkit WebDAV", is_dir=True, mtime=0.0))
             if depth != "0":
                 for r in roots:
                     rp = Path(r["path"])

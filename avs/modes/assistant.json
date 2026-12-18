@@ -3,7 +3,7 @@
   "name": "Assistant",
   "icon": "🛠️",
   "order": 1,
-  "tagline": "PC Workbench, Aries Toolbox & zero lore bleed",
+  "tagline": "PC Workbench, FieldOS Toolbox & zero lore bleed",
   "author": "Enzeru (EnZeeeRu)",
   "version": "1.0.0",
   "base_engine": "assistant",

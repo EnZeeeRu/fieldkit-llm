@@ -1,12 +1,12 @@
 <div align="center">
   <img src="aethervault_logo.svg" alt="Fieldkit LLM Logo" width="126" />&nbsp;&nbsp;<img src="release_emblem.svg" alt="Fieldkit LLM Core Emblem" width="126" />
 
-  <h1>Fieldkit LLM v11.2.0 — Granite (AVS · FieldOS · Windshield · SpecPulse · World Eye)</h1>
+  <h1>Fieldkit LLM v11.2.1 — Granite (AVS · FieldOS · Windshield · SpecPulse · World Eye)</h1>
   <p><strong>100% Portable, Zero-Telemetry Local AI Workstation, Polyglot Workbench, Vault Cloud &amp; DLNA Media Server, and Modular Fork Factory</strong></p>
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases">
-      <img src="https://img.shields.io/badge/Release-v11.2.0%20Granite-d97706?style=for-the-badge&logo=github" alt="Release v11.2.0 Granite" />
+      <img src="https://img.shields.io/badge/Release-v11.2.1%20Granite-d97706?style=for-the-badge&logo=github" alt="Release v11.2.1 Granite" />
     </a>
     <img src="https://img.shields.io/badge/Python-3.10%2B-38bdf8?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=for-the-badge" alt="Windows | macOS | Linux" />
@@ -16,7 +16,7 @@
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper">
-      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v11.2.0%20(3--File%20Launcher)-7c3aed?style=for-the-badge" alt="Download Bootstrapper v11.2.0" />
+      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v11.2.1%20(3--File%20Launcher)-7c3aed?style=for-the-badge" alt="Download Bootstrapper v11.2.0" />
     </a>
     &nbsp;
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF">
@@ -69,16 +69,16 @@
 
 | Package | Version | What's Inside | Direct Download |
 | :--- | :---: | :--- | :--- |
-| **3-File Bootstrapper** *(Full Fieldkit LLM)* | **`v11.2.0`** | `Launch.bat`, `Launch.sh`, `manager.py` — auto-hydrates the complete verified runtime from `main`, builds `.venv`, and self-updates via SHA-256 `manifest.json`. | [**Download Bootstrapper (`Fieldkit_LLM_Bootstrapper_v11.2.0.zip`)**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper) |
+| **3-File Bootstrapper** *(Full Fieldkit LLM)* | **`v11.2.1`** | `Launch.bat`, `Launch.sh`, `manager.py` — auto-hydrates the complete verified runtime from `main`, builds `.venv`, and self-updates via SHA-256 `manifest.json`. | [**Download Bootstrapper (`Fieldkit_LLM_Bootstrapper_v11.2.1.zip`)**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper) |
 | **MYOF Mini-Runtime** *(Make Your Own Fork)* | **`v2.9.0`** | Self-contained `Hello-WMW` fork factory (`47` files), `myof_wizard.py`, `verify_my_fork.py`, `pack_bootstrapper.py`, selective module picker (`--modules`), SpecPulse `2.0`, World Eye `2.0`. | [**Download MYOF Starter (`Fieldkit_MYOF_MiniMainframe_v2.9.0.zip`)**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF) |
 
 ---
 
-## What's New in `v11.2.0 — Granite` (`AVS v11.2.0` · `FieldOS v1.2.0` · `Windshield v1.1.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `MYOF v2.9.0`)
+## What's New in `v11.2.1 — Granite` (`AVS v11.2.1` · `FieldOS v1.2.0` · `Windshield v1.1.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `MYOF v2.9.0`)
 
-Fieldkit LLM `v11.2.0 — Granite` follows the permanent rules in [`FIELDKIT_LLM_MANIFESTO.md`](FIELDKIT_LLM_MANIFESTO.md) — **Offline-First Always, Zero Data Gathering, Portable, Built for Mid-Tier PCs, and Hackable from the Ground Up** — turning compact 2B–9B local models into capable, reliable daily assistants:
+Fieldkit LLM `v11.2.1 — Granite` follows the permanent rules in [`FIELDKIT_LLM_MANIFESTO.md`](FIELDKIT_LLM_MANIFESTO.md) — **Offline-First Always, Zero Data Gathering, Portable, Built for Mid-Tier PCs, and Hackable from the Ground Up** — turning compact 2B–9B local models into capable, reliable daily assistants:
 
-* 🟣 **AVS Runtime (`v11.2.0 Granite`) & Permanent 3-File Bootstrapper:** `16` modular FastAPI routers (`13` core + `3` modular/cartridge, `354` locked OpenAPI routes, `0` duplicates, `0` import cycles across `74` `avs/` modules), hardened `/api/source_preview` secret/boundary isolation, headless X11 & Tkinter `TclError` CLI fallbacks, and dynamic `project_meta` defaults across `updater.py`, `error_hub.py`, and `world_feeds.py`.
+* 🟣 **AVS Runtime (`v11.2.1 Granite`) & Permanent 3-File Bootstrapper:** `16` modular FastAPI routers (`13` core + `3` modular/cartridge, `354` locked OpenAPI routes, `0` duplicates, `0` import cycles across `74` `avs/` modules), hardened `/api/source_preview` secret/boundary isolation, headless X11 & Tkinter `TclError` CLI fallbacks, and dynamic `project_meta` defaults across `updater.py`, `error_hub.py`, and `world_feeds.py`.
 * 🔵 **FieldOS (`v1.2.0`) — Polyglot Workbench & Small-LLM Parity:** Fixed subprocess `vault.py` shim gaps (`_rpc_long`, `web(engine, max_results)`, `generate_image`, `generate_music`, callable `vault.coder`), added REPL auto-print so small models omitting `print()` never lose tool output, shipped **Polyglot Workbench** (`Python`, `Node/JS/TS` with auto-generated zero-dep `vault.mjs` RPC bridge, `Bash`, `PowerShell`, `Ruby`, `PHP`, `Lua`, `Perl`), bridged **Lazy-GBNF** 3-dialect JSON tool calls & dotted FieldOS actions directly into `extract_inline_tool_calls()`, and protected code blocks & math in `avs/model_polish.py`.
 * 🟠 **Windshield (`v1.1.0`) — Zero-CDN Inline SVG UI & Offline Purity:** Eliminated eager third-party `unpkg.com` Leaflet loads and Google favicon tracking URLs (now opt-in lazy Leaflet with automatic offline 3D Vector Earth fallback + deterministic local SVG domain badges); replaced prototype chrome emojis across sidebar, HUD, composer, drawers, view headers, and all 13 Settings tabs with a cohesive inline `<svg>` symbol sprite (`avs/ui/icons.js`), locale-safe SVG label preservation (`EN`/`ES`), and bottom-anchored non-overlapping toasts.
 * 🟢 **SpecPulse (`v2.0.0` — PC Ward Safeguard) & World Eye (`v2.0.0`):** Living SVG hardware telemetry, Vulkan diagnostics, **PC Ward** OOM/split-GGUF/`mmproj`/disk circuit breaker (`python -m avs.specpulse_ui`), plus offline 3D Vector Earth with UTC solar terminator, `adsb.fi v3` keyless flight enrichment, military radar, and NASA EONET hazards (`python -m avs.world_eye_ui`).
@@ -103,7 +103,7 @@ Fieldkit LLM `v11.2.0 — Granite` follows the permanent rules in [`FIELDKIT_LLM
 ---
 
 <a id="features"></a>
-## Key Features (`v11.2.0 Granite`)
+## Key Features (`v11.2.1 Granite`)
 
 | Module | What It Does |
 | :--- | :--- |
@@ -131,7 +131,7 @@ flowchart LR
     L1["Launch.bat / Launch.sh"] --> M["manager.py (GUI + CLI)"]
     M --> LOCK["requirements.lock.txt + .venv"]
   end
-  subgraph R["2. Modular v11.2.0 Granite Runtime"]
+  subgraph R["2. Modular v11.2.1 Granite Runtime"]
     SRV["assistant_server.py (lan_guard + Strongbox 423)"]
     RTR["avs/routers/ (16 APIRouters · 354 Routes)"]
     ENG["FieldOS v1.2.0 (Kernel · Polyglot Workbench · Lazy-GBNF · Policy · SpecPulse · World Eye · Kiln)"]
@@ -149,7 +149,7 @@ flowchart LR
   ENG <--> MOD
 ```
 
-Fieldkit LLM `v11.2.0 — Granite` cleanly separates its **3-File Bootstrapper** (`Launch.bat`, `Launch.sh`, `manager.py`) from its **Live Modular Runtime** (`assistant_server.py`, `ui_studio.html`, `avs/ui/*`, and `74` cycle-free `avs/` modules) and **MYOF Mini-Mainframe** (`MYOF/`, `v2.9.0`):
+Fieldkit LLM `v11.2.1 — Granite` cleanly separates its **3-File Bootstrapper** (`Launch.bat`, `Launch.sh`, `manager.py`) from its **Live Modular Runtime** (`assistant_server.py`, `ui_studio.html`, `avs/ui/*`, and `74` cycle-free `avs/` modules) and **MYOF Mini-Mainframe** (`MYOF/`, `v2.9.0`):
 
 * **`avs/routers/` (`16` Modular FastAPI Routers · `354` Locked Routes)** — `13` core routers (`strongbox_routes`, `mcp_routes`, `workspace_routes`, `vram_routes`, `tree_routes`, `jobs_routes`, `error_ticket_routes`, `file_hosts`, `world_routes`, `specpulse_routes`, `explorer_routes`, `theme_routes`, `plugin_routes`) + `3` modular/cartridge routers (`media_kiln_routes`, `lang_skills_routes`, `inference_routes`), backed by `avs/schemas/openapi_contract.json` and `avs/schemas/rpc_contracts.json` (`84` RPC actions, `122` built-in tools, `22` error codes).
 * **`avs/kernel.py`, `avs/workbench.py`, `avs/inference_boost.py`, `avs/llama_sidecar.py`** — FieldOS `v1.2.0` shallow 7-branch kernel (`45/45` 3-way parity), Polyglot Workbench (`Python` + `Node/JS/TS` `vault.mjs` + `Bash`/`PowerShell`/`Ruby`/`PHP`/`Lua`/`Perl`), Lazy-GBNF 3-dialect tool decoding, and optional native `llama-server` sidecar with disk KV prompt caching.
@@ -176,7 +176,7 @@ Built directly into Fieldkit LLM as a **zero-overhead on-demand overlay** (pause
 <a id="quick-start"></a>
 ## Quick Start (Windows, macOS &amp; Linux / Unix)
 
-1. Download the **3-File Bootstrapper** (`Fieldkit_LLM_Bootstrapper_v11.2.0.zip`) from the [**Bootstrapper Release**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper) — it automatically self-updates and hydrates the latest `main` runtime on launch (or grab the self-contained [**MYOF Mini-Runtime Starter (`Fieldkit_MYOF_MiniMainframe_v2.9.0.zip`)**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF) / browse [`MYOF/`](MYOF/README.md) to build your own fork).
+1. Download the **3-File Bootstrapper** (`Fieldkit_LLM_Bootstrapper_v11.2.1.zip`) from the [**Bootstrapper Release**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper) — it automatically self-updates and hydrates the latest `main` runtime on launch (or grab the self-contained [**MYOF Mini-Runtime Starter (`Fieldkit_MYOF_MiniMainframe_v2.9.0.zip`)**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF) / browse [`MYOF/`](MYOF/README.md) to build your own fork).
 2. Extract into any portable folder.
 3. Launch using the command for your operating system:
 
@@ -235,12 +235,17 @@ Want a brand-new AI tool, a custom theme, a polyglot Workbench script, or a life
 <a id="changelog"></a>
 ## Changelog
 
+### `v11.2.1 — Granite` (Full Hotfix Audit, Small-LLM Tool Mastery, Launcher Hardening &amp; Brand Sanitization)
+* **Small-LLM Tool &amp; Environment Mastery (`assistant_server.py`, `avs/inference_boost.py`, `avs/kernel.py`):** Fixed `toolbox.*` block extraction alongside `vault.*`, added relaxed single-quote/trailing-comma dict parsing, corrected `safe_auto` pre-import guidance (prevents `NameError: os`), added live `Python` / `Date` / `Trust` / `OSWorld` fields to `build_pc_reality_anchor()`, gated `FRONTEND_DESIGN_CRAFT_PROMPT` to UI turns (saving ~665 chars on non-UI prompts), fixed anti-stub ReAct synthesis so small models never parrot `"Calling tool(s): run_workbench"`, and routed Python `/code/run_sandbox` through `run_polyglot_workbench()` for REPL auto-print + RPC access.
+* **Workbench &amp; Launcher Hardening (`avs/workbench.py`, `Launch.sh`, `Launch.bat`, `MYOF/Launch.bat`, `avs/updater.py`):** Expanded `vault.mjs` from 12 to 34 convenience RPC helpers; cleared all `shellcheck` warnings on `Launch.sh` with pure ASCII + `python3.13`; added `Python313`, console flag passthrough (`--boot-check-only`, `--help`, `-h`, `--version`, `--verify`), and apostrophe-safe PowerShell path handling to `Launch.bat`; skipped dotfiles &amp; `MYOF/` in emergency zipball unpackers while preserving existing `custom_*`/`tag_lists/`/`presets/`/`strongbox.vault`; removed `.github/` from OTA updates and made corrupt `manifest.json` abort safely.
+* **Migration Polish &amp; QoL (`manager.py`, `ui_studio.html`, `avs/ui/*.js`, `avs/error_hub.py`, `custom_tools/*`):** Fixed broken `AetherVault-Studio` bug-report URL to `EnZeeeRu/fieldkit-llm`, updated `PROJECT_NAME` / `PROJECT_SHORT` identity hydration, rebranded `manager.py` Command Deck &amp; legacy `AetherVault Studio` / `Aries Script Shield` / `AetherVault Media` visible labels to `Fieldkit LLM` / `Script Shield` / `Fieldkit Media` (preserving internal filenames &amp; PDF/SVG paths), added live origin hydration for CLI/SDK/Spotify snippets, added `fieldkit_status` MCP alias alongside `aethervault_status`, added a 1-click **4 · Verify Tools (`@wings`)** welcome button, and guarded `/workspace/browse_folder` against headless/LAN hangs.
+
 ### `v11.2.0 — Granite` (Ground-Up Manifesto Audit, Polyglot Workbench, Small-LLM Parity, Zero-CDN SVG UI &amp; `MYOF v2.9.0`)
 * **Zero-CDN Offline Purity &amp; Inline SVG Icon System (`avs/ui/icons.js`, `ui_studio.html`, `avs/ui/*`, `locales/*.json`):** Eliminated eager third-party `unpkg.com` Leaflet loads from `<head>` (now lazy opt-in `window.ensureLeafletLoaded()` with automatic offline 3D Vector Earth fallback) and removed Google favicon tracking URLs from `avs/web_explorer.py` and `avs/ui/search.js` (replaced with deterministic zero-network SVG domain badges). Shipped a cohesive ~50-symbol inline `<svg>` sprite across sidebar, HUD, composer, view toolbars, drawers, all 13 Settings tabs, and `MYOF/custom_ui/hello_wmw`, added SVG-preserving `applyStudioLocale()`, and moved `#persistent-toast-stack` to bottom-right so toasts never overlap modal close buttons.
 * **Polyglot Workbench &amp; `vault.py` Shim Overhaul (`avs/workbench.py`, `assistant_server.py`, `avs/schemas/rpc_contracts.json`):** Defined the missing `_rpc_long(..., timeout=180.0)` helper in the subprocess shim, synced `web(query, engine, max_results)`, `generate_image`, `generate_music`, and callable `vault.coder` across `84/84` RPC contracts, added REPL auto-print on final expressions so small local models omitting `print()` still capture return values, and added `run_polyglot_workbench()` + auto-generated `vault.mjs` RPC bridge for Node/JS/TS, Bash, PowerShell, Ruby, PHP, Lua, and Perl.
 * **Small Local LLM Parity (`avs/inference_boost.py`, `avs/model_polish.py`, `assistant_server.py`):** Expanded Lazy-GBNF grammar & validator to all 3 common local-LLM JSON tool dialects (`action/args`, `tool/arguments`, `name/arguments`), bridged Lazy-GBNF and FieldOS dotted actions (`search.web`, `files.list`, etc.) directly into `extract_inline_tool_calls()`, and hardened assistant-mode `*emote*` stripping in `model_polish.py` to protect fenced code blocks, `**bold**`, and math expressions (`a * b * c`).
 * **Security, Headless Stability &amp; Dynamic Repo Identity (`assistant_server.py`, `manager.py`, `avs/updater.py`, `avs/error_hub.py`, `avs/world_feeds.py`):** Hardened `GET /api/source_preview` with secret/vault denylist + Safe Auto/LAN root enforcement; caught headless X11 `XauthError` on `pyautogui` import and `TclError` on `manager.py` / `MYOF/myof_manager.py` GUIs; eliminated SQLite WAL last-handle benchmark flake in `avs/chat_store.py`; fixed FastAPI `0.162+` router harness lookup in `tests/test_dirty_upgrade.py`; and replaced stale repo/version defaults with dynamic `project_meta` resolution.
-* **MYOF Fork Factory `v2.9.0` (`MYOF/`):** Fixed stale upstream repo slug in `MYOF/bootstrapper_sample/bootstrapper.py`, expanded `CARTRIDGE_DEFS["media_kiln"]` to cover all Kiln modules/routes/assets, synced `MYOF/avs/` byte-for-byte parity (`FieldOS v1.2.0`, `Windshield v1.1.0`), polished `Hello-WMW` with inline SVGs, and refreshed both GitHub Release ZIPs (`Fieldkit_LLM_Bootstrapper_v11.2.0.zip` &amp; `Fieldkit_MYOF_MiniMainframe_v2.9.0.zip`).
+* **MYOF Fork Factory `v2.9.0` (`MYOF/`):** Fixed stale upstream repo slug in `MYOF/bootstrapper_sample/bootstrapper.py`, expanded `CARTRIDGE_DEFS["media_kiln"]` to cover all Kiln modules/routes/assets, synced `MYOF/avs/` byte-for-byte parity (`FieldOS v1.2.0`, `Windshield v1.1.0`), polished `Hello-WMW` with inline SVGs, and refreshed both GitHub Release ZIPs (`Fieldkit_LLM_Bootstrapper_v11.2.1.zip` &amp; `Fieldkit_MYOF_MiniMainframe_v2.9.0.zip`).
 
 ### `v11.1.0 — Granite` (Fieldkit LLM Surface Rebrand, 16 Modular Routers, Native `llama-server` Sidecar, Lazy GBNF &amp; Pass 5/6 Hardening)
 * **Zero-Cycle Modularity, 16 Routers (`354` Routes) &amp; Power-of-10 Gate:** Rebranded surface identity to Fieldkit LLM (`Fieldkit Slate` default theme + `FIELDKIT_LLM_MANIFESTO.md`), extracted `lang_skills_routes.py`, `inference_routes.py`, and `media_kiln_routes.py` alongside `13` core routers (`0` import cycles across `74` `avs/` modules), shipped `avs/llama_sidecar.py`, `avs/inference_boost.py`, `avs/file_undo.py`, `avs/ui/artifacts.js`, `scripts/release_check.py`, and `scripts/myof_init.py`.

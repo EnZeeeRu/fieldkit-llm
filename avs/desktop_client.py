@@ -1,5 +1,5 @@
 """
-avs/desktop_client.py — Native pywebview Standalone Desktop Client for AetherVault Studio (v7.15 Lamppost).
+avs/desktop_client.py — Native pywebview Standalone Desktop Client for Fieldkit LLM (v7.15 Lamppost).
 Uses the OS's built-in modern WebView (Windows WebView2, macOS WebKit, Linux GTK/WebKit) via `pywebview`
 (BSD-3-Clause, ~0.2 MB) — zero 160 MB Chromium download, zero Chrome-for-Testing warning banners,
 persistent localStorage/cookies, and native Windows OS translucency + DWM Mica/Acrylic backdrops!
@@ -20,7 +20,7 @@ if str(ROOT_DIR) not in sys.path:
 
 def run_native_window(
     url: str,
-    title: str = "AetherVault Studio v7.15 Lamppost",
+    title: str = "Fieldkit LLM",
     width: int = 1360,
     height: int = 860,
     opacity_pct: int = 100,
@@ -82,9 +82,9 @@ def run_native_window(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="AetherVault Studio Native Desktop Client")
+    ap = argparse.ArgumentParser(description="Fieldkit LLM Native Desktop Client")
     ap.add_argument("--url", default="http://127.0.0.1:8000")
-    ap.add_argument("--title", default="AetherVault Studio v7.15 Lamppost")
+    ap.add_argument("--title", default="Fieldkit LLM")
     ap.add_argument("--width", type=int, default=1360)
     ap.add_argument("--height", type=int, default=860)
     ap.add_argument("--opacity", type=int, default=100)

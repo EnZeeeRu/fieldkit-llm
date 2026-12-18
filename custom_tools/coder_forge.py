@@ -1,11 +1,11 @@
 """
-custom_tools/coder_forge.py — Official AetherVault Studio Coder & Behavioral Sandbox Plugin (`Forge`).
+custom_tools/coder_forge.py — Official Fieldkit LLM Coder & Behavioral Sandbox Plugin (`Forge`).
 Provides:
   - `@coder` / `/forge` (`forge_sandbox_run`): Run Python snippets inside the strictly contained
     Behavioral Sandbox (secret-stripped env, audit-hook blocked network/shell/external writes).
   - `@maketool` (`forge_create_tool`): Author, Script-Shield-check, sandbox-test & hot-load
     new `custom_tools/<name>.py` plugins on the fly (follows AOCC.md).
-  - `@detonate` (`forge_detonate_audit`): Analyze any script/file via Static Aries Script Shield
+  - `@detonate` (`forge_detonate_audit`): Analyze any script/file via Static FieldOS Script Shield
     + Contained Behavioral Detonation + optional BYOK VirusTotal Hash-Only Lookup!
 """
 from __future__ import annotations
@@ -90,7 +90,7 @@ def forge_create_tool(name: str = "", code: str = "", test_code: str = "", toolb
 
 @avs_tool(
     name="forge_detonate_audit",
-    description="Analyze a script file or Python snippet with Static Aries Script Shield + Contained Behavioral Detonation + optional BYOK VirusTotal hash lookup.",
+    description="Analyze a script file or Python snippet with Static FieldOS Script Shield + Contained Behavioral Detonation + optional BYOK VirusTotal hash lookup.",
     trust_tier="safe_auto",
     aliases=("detonate", "analyze_script", "malware_check"),
     category="security",

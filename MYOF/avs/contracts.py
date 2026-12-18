@@ -1,4 +1,4 @@
-"""Shared contracts, error codes, and input/output validators for AetherVault Studio (Power of 10 style)."""
+"""Shared contracts, error codes, and input/output validators for Fieldkit LLM (Power of 10 style)."""
 from dataclasses import dataclass, field
 from typing import Any, Optional
 

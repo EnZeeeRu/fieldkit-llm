@@ -1,9 +1,10 @@
 """
-avs/inference_boost.py — Lazy GBNF Constrained Decoding & Small-LLM Structured Tool Bridge (v11.2.0).
+avs/inference_boost.py — Lazy GBNF Constrained Decoding & Small-LLM Structured Tool Bridge (v11.2.1).
 100% Python Standard Library · NASA/JPL Power-of-10 Compliant.
 """
 from __future__ import annotations
 
+import ast
 import json
 import re
 from pathlib import Path
@@ -77,33 +78,57 @@ def build_lazy_gbnf_payload(
     }
 
 
+def _parse_relaxed_tool_dict(raw_text: str) -> Tuple[Optional[Any], str]:
+    """Parses strict JSON first, then falls back to trailing-comma cleanup and safe ast.literal_eval."""
+    s = str(raw_text or "").strip()
+    if not s:
+        return None, "Empty payload."
+    try:
+        return json.loads(s), ""
+    except Exception as exc_first:
+        repaired = re.sub(r",\s*([}\]])", r"\1", s)
+        try:
+            return json.loads(repaired), ""
+        except Exception:
+            try:
+                return ast.literal_eval(repaired), ""
+            except Exception:
+                return None, f"Invalid JSON: {exc_first}"
+
+
 def validate_tool_call_json(raw_json: str) -> Tuple[bool, Dict[str, Any], str]:
     """Validates a decoded tool-call JSON payload (action/args, tool/arguments, or name/arguments)."""
-    try:
-        obj = json.loads(str(raw_json or "").strip())
-    except Exception as exc:
-        return False, {}, f"Invalid JSON: {exc}"
+    obj, err = _parse_relaxed_tool_dict(raw_json)
+    if err:
+        return False, {}, err
     if not isinstance(obj, dict):
         return False, {}, "Tool payload must be a JSON object."
     act = obj.get("action") or obj.get("tool") or obj.get("name")
     args = obj.get("args") if "args" in obj else (obj.get("arguments") if "arguments" in obj else obj.get("parameters"))
     if isinstance(args, str):
-        try:
-            args = json.loads(args)
-        except Exception:
-            args = None
+        parsed_args, args_err = _parse_relaxed_tool_dict(args)
+        args = parsed_args if not args_err else None
     if not isinstance(act, str) or not act.strip():
         return False, {}, "Missing non-empty 'action' / 'tool' / 'name' string."
     if args is None:
         args = {}
     if not isinstance(args, dict):
         return False, {}, "Tool arguments must be a JSON object."
-    return True, {"action": act.strip(), "args": args}, ""
+    clean_act = act.strip()
+    if "::" not in clean_act:
+        clean_act = clean_act.lower()
+    return True, {"action": clean_act, "args": args}, ""
 
 
 def fieldos_action_to_workbench_code(action: str, args: Dict[str, Any], allowed_branches: Optional[Dict[str, Any]] = None) -> Optional[str]:
-    """Translates a dotted FieldOS action (`search.web` or `toolbox.files.read`) into safe Workbench code."""
-    clean = str(action or "").strip()
+    """Translates a dotted FieldOS (`search.web`, `toolbox.files.read`) or `vault.<method>` action into safe Workbench code."""
+    clean = str(action or "").strip().lower()
+    safe_args = {str(k): v for k, v in (args or {}).items() if _SAFE_IDENT_RE.match(str(k))}
+    if clean.startswith("vault."):
+        v_method = clean[6:]
+        if "." not in v_method and _SAFE_IDENT_RE.match(v_method):
+            return f"print(vault.{v_method}(**{json.dumps(safe_args, ensure_ascii=False)}))"
+        return None
     if clean.startswith("toolbox."):
         clean = clean[8:]
     if "." not in clean:
@@ -113,7 +138,6 @@ def fieldos_action_to_workbench_code(action: str, args: Dict[str, Any], allowed_
         return None
     if allowed_branches is not None and branch not in allowed_branches:
         return None
-    safe_args = {str(k): v for k, v in (args or {}).items() if _SAFE_IDENT_RE.match(str(k))}
     return f"print(toolbox.{branch}.{method}(**{json.dumps(safe_args, ensure_ascii=False)}))"
 
 
@@ -126,10 +150,12 @@ def run_self_test() -> str:
     assert not p_off["enabled"] and p_off["params"] == {}
     ok, parsed, err = validate_tool_call_json('{"action": "files.list", "args": {"query": "."}}')
     assert ok and parsed["action"] == "files.list" and not err
-    ok_nm, parsed_nm, _ = validate_tool_call_json('{"name": "search.web", "arguments": {"query": "fieldkit"}}')
-    assert ok_nm and parsed_nm["action"] == "search.web"
+    ok_sq, parsed_sq, _ = validate_tool_call_json("{'tool': 'Search.Web', 'arguments': {'query': 'fieldkit',}}")
+    assert ok_sq and parsed_sq["action"] == "search.web"
     wb = fieldos_action_to_workbench_code("files.list", {"query": "."})
     assert wb is not None and "toolbox.files.list(" in wb
+    wb_v = fieldos_action_to_workbench_code("vault.pc_info", {})
+    assert wb_v is not None and "vault.pc_info(" in wb_v
     assert fieldos_action_to_workbench_code("__import__.os", {}) is None
     bad_ok, _, _ = validate_tool_call_json('{"action": "", "args": []}')
     assert not bad_ok

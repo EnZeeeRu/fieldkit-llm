@@ -1,6 +1,6 @@
 # Custom Windshield (WMW) Shells — `custom_ui/`
 
-Build your own frontend shell on top of **ArVOS (AetherVault OS)** without ever editing `ui_studio.html` or `assistant_server.py` (so `git pull upstream main` stays 100% conflict-free).
+Build your own frontend shell on top of **FieldOS (Fieldkit OS)** without ever editing `ui_studio.html` or `assistant_server.py` (so `git pull upstream main` stays 100% conflict-free).
 
 ## Quick Start (60 Seconds)
 1. Copy `_template_wmw/` to a new folder without the leading underscore, e.g. `custom_ui/my_wmw/`.

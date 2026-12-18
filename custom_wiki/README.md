@@ -1,6 +1,6 @@
 # 📖 `custom_wiki/` — Community & Addon Encyclopedia Entries (Never Wiped by OTA)
 
-Drop any `.md` or `.json` file into `custom_wiki/` (files starting with `_` are ignored as templates) and it automatically appears inside AetherVault Studio's **2000s Encarta Visual Encyclopedia** (**Settings → 📖 Visual Manual → 🧩 Addons**), searchable both by humans and by your local AI via `[[SELF:manual|...]]`!
+Drop any `.md` or `.json` file into `custom_wiki/` (files starting with `_` are ignored as templates) and it automatically appears inside Fieldkit LLM's **2000s Encarta Visual Encyclopedia** (**Settings → 📖 Visual Manual → 🧩 Addons**), searchable both by humans and by your local AI via `[[SELF:manual|...]]`!
 
 ## Option 1 — Drop a Plain Markdown File (`custom_wiki/my_addon.md`)
 ```markdown

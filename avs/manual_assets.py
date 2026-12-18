@@ -20,7 +20,7 @@ SVG_ARCHITECTURE = """<svg viewBox="0 0 720 205" width="100%" xmlns="http://www.
     </linearGradient>
   </defs>
   <rect x="2" y="2" width="716" height="201" rx="12" fill="url(#bgGrad1)" stroke="#2e334d" stroke-width="1.5"/>
-  <text x="20" y="26" fill="#a78bfa" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">FIELDKIT LLM v11.2.0 GRANITE (FieldOS v1.2.0) :: 3-LAYER PORTABLE ARCHITECTURE</text>
+  <text x="20" y="26" fill="#a78bfa" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">FIELDKIT LLM v11.2.1 GRANITE (FieldOS v1.2.0) :: 3-LAYER PORTABLE ARCHITECTURE</text>
 
   <!-- Layer 1: Frozen Bootstrapper -->
   <rect x="18" y="42" width="196" height="142" rx="10" fill="#14182a" stroke="#7c3aed" stroke-width="1.5"/>
@@ -595,7 +595,7 @@ MANUAL_SECTIONS_EN = [
             "MODULAR THEME ENGINE & LIFECYCLE HOOKS v1 (avs/theme_kit.py, avs/themes/, custom_themes/):\n"
             "- All 12 stock themes (including 90s Web Classic, 2000s Web 2.0 Portal & 2010s Flat/Holo) load dynamically from avs/themes/, while user themes hot-load from custom_themes/ with Zero-Telemetry CSS sanitization, Export Look as Theme, and CLI validation (python -m avs.theme_kit test).\n"
             "- Custom plugins can declare optional HOOKS (before_prompt_build, after_model_reply, on_tool_result) to extend AVS safely without modifying core files.\n"
-            "- EXPLORER FIX, ARIES COMMAND DECK MANAGER, DEFAULT BROWSER & NARROW-WINDOW POLISH (v8.5.6): Fixed Explorer thumbnail/streaming recursion in _resolve_effective_cloud_path(), remade manager.py into the Aries Command Deck summonable from the Studio footer (POST /api/system/launch_manager), switched default launch to Default Web Browser, fixed narrow-window topbar wrapping & toast overlap, and made avs/webdav.py stdlib-safe for tests/smoke.py.\n"
+            "- EXPLORER FIX, FIELDKIT COMMAND DECK MANAGER, DEFAULT BROWSER & NARROW-WINDOW POLISH (v8.5.6): Fixed Explorer thumbnail/streaming recursion in _resolve_effective_cloud_path(), remade manager.py into the Fieldkit Command Deck summonable from the Studio footer (POST /api/system/launch_manager), switched default launch to Default Web Browser, fixed narrow-window topbar wrapping & toast overlap, and made avs/webdav.py stdlib-safe for tests/smoke.py.\n"
             "- 100% CAPABILITY DISCOVERY, ON-DEMAND PLUGIN AI_INSTRUCTIONS & LIVE ERROR VIEWER (v8.5.5): All 103 built-in vault.* methods are indexed across 20 vault.help() topics with a 1-line Topic Index in the prompt; Python and Polyglot plugins support optional ai_instructions + examples (loaded on demand via vault.toolbox.schema or @tag and scanned by Script Shield); Bugfixing tab adds View Live Error Log & Copy Bug Report for ERR-01..ERR-22.\n"
             "- UNIFIED ERROR AUDIT HUB, ON_ERROR HOOK & ATOMIC EXPORTS (v8.5.4): Chat crashes, Tool Gauntlet failures (ERR-GAUNTLET), Self-Heal verification (ERR-VERIFY), Export errors (ERR-EXPORT), CLI Smoke Suite failures (ERR-SMOKE), and Workbench vault.report_error() all feed one unified error_audit.log + Bugfixing history + on_error plugin hook; workspace .zip exports stage atomically via .zip.tmp with auto-cleanup, and Escape/ARIA polish covers all modals.\n"
             "- CROSS-MODULE HARDENING & FULL WORKBENCH PARITY (v8.5.2): Locked /workspace/import_zip behind Strongbox auth when enabled, wired zero-click custom_tools/ auto-watch into every turn, added full Polyglot (.js/.sh/.ps1) Edit/Test/Delete + Script Shield gating on Toolset Forge Save, mirrored all 15 AI-parity methods into subprocess vault RPC, and hooked on_tool_result + custom mode temperature across Workbench and Auto-Continue passes.\n"
@@ -603,7 +603,7 @@ MANUAL_SECTIONS_EN = [
             "- ENCRYPTED LOCAL STRONGBOX, 2FA AUTHENTICATOR & .AVSVAULT BACKUPS (v8.5.0): Optional OWASP scrypt + AES-256-GCM envelope encryption (Settings -> BYOK & Credentials Vault) locking api_keys_vault.json, memory_core.db, profile & Spotify cache on Lock/Shutdown. Generates 8 single-use offline Recovery Codes (zero backdoors), supports Google Authenticator / Authy / Aegis via 100% offline SVG QR codes, unifies PC/Mobile LAN/Telegram (/unlock & /lock with auto-delete), and automatically encrypts portable exports as .avsvault files requiring your credentials on any AVS install.\n"
             "- WARNING (UNLOCKED SESSIONS & USB): While Strongbox is unlocked, live files are readable locally until you lock or safely shut down. Power cuts or unplugging a USB drive bypass auto-sealing — always click Lock first.\n"
             "- CAUTION (LAN HTTP & TELEGRAM): Plain http:// LAN access is for trusted private home routers only (use HTTPS/Tailscale on untrusted networks). Telegram /unlock traverses Telegram servers even with deleteMessage — always enable 2FA TOTP. Upfront MIT AS-IS notice: you accept full responsibility and zero author liability.\n"
-            "- ARIES SCRIPT SHIELD, MINI SPECPULSE HUD, UNIFIED BYOK VAULT & POLYGLOT TOOLBOX (v8.4.0): Offline AST/Polyglot/Theme/Mode/BiDi security scanner with SHA-256 quarantine, cryptographic manifest.json official whitelist, opt-in BYOK VirusTotal hash-only lookups (0 code uploaded), and portable Malwarebytes Free / ClamAV handoff. All service secrets (Spotify, Telegram, Bluesky, Brave, VirusTotal, Cloud, MCP, GitHub) live in local api_keys_vault.json. Use the 5-category Settings rail, dedicated Local Models & VRAM tab, Live Mini SpecPulse sidebar canvas, and .avspack.zip Mod Packs!\n"
+            "- SCRIPT SHIELD, MINI SPECPULSE HUD, UNIFIED BYOK VAULT & POLYGLOT TOOLBOX (v8.4.0): Offline AST/Polyglot/Theme/Mode/BiDi security scanner with SHA-256 quarantine, cryptographic manifest.json official whitelist, opt-in BYOK VirusTotal hash-only lookups (0 code uploaded), and portable Malwarebytes Free / ClamAV handoff. All service secrets (Spotify, Telegram, Bluesky, Brave, VirusTotal, Cloud, MCP, GitHub) live in local api_keys_vault.json. Use the 5-category Settings rail, dedicated Local Models & VRAM tab, Live Mini SpecPulse sidebar canvas, and .avspack.zip Mod Packs!\n"
             "- STEAM-STYLE EVERGREEN BOOTSTRAPPER & ZERO-CLICK AUTO-WATCH: Launch.bat (WinForms GUI) and Launch.sh (osascript/zenity/kdialog) install Python 3.11 graphically if missing; manager.py displays a dark-glass splash while auto-hydrating from GitHub, installing .venv packages, and self-relaunching on updates. Newly dropped custom_tools/ (try copying _hello_world.py), custom_themes/, and custom_modes/ auto-load on the very next turn with zero restarts.\n"
             "- VISUAL EDITORS, CUSTOM MODES, X-RAY & AOCC.md (MIT): Use Theme Studio (Settings -> Theme), Toolset Forge (Settings -> Plugins), and Mode Studio (Settings -> Persona & Modes) to create and test real custom_themes/, custom_tools/, and custom_modes/ files with zero coding — or paste MIT-licensed AOCC.md into any AI model. Click X-Ray in the top bar to inspect live prompts, fired hooks, and tool RPC traces.\n"
             "HEADLESS SERVER-RACK MODE & MEDIA DROPS (avs/rack_ops.py, avs/webdav.py, deploy/):\n"
@@ -628,7 +628,7 @@ MANUAL_SECTIONS_EN = [
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
             "HARDENED MCP 2026-07-28 CLIENT BRIDGE (Settings -> Integrations -> MCP Client Bridge):\n"
-            "- Connect external HTTPS/loopback HTTP or local sandboxed stdio MCP servers routed through Aries Script Shield.\n"
+            "- Connect external HTTPS/loopback HTTP or local sandboxed stdio MCP servers routed through Script Shield.\n"
             "- Every tool definition is canonically SHA-256 pinned (1-byte description poisoning auto-quarantines), namespaced strictly as server_id::tool, protected by SSRF Guard + OAuth 2.1/PKCE S256 + RFC 8707/RFC 9207/CIMD, with Zero LLM Key Passthrough and an un-truncated stdio Launch Gate.\n"
             "ISOLATED PER-WORKSPACE RAG & BUNDLED MODEL PRESETS (Settings -> Models):\n"
             "- Switch isolated workspaces from the top bar; each workspace uses its own SQLite WAL/FTS5 + sparse vector store (workspaces/<id>/rag_index.db) sealed by Strongbox and backed up in .ZIP exports with zero cross-workspace leakage.\n"
@@ -687,12 +687,12 @@ MANUAL_SECTIONS_EN = [
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.2.0",
-        "title": "16. v11.2.0 Granite: Polyglot Workbench, Small-LLM Parity, Zero-CDN SVG UI, 16 Routers & MYOF v2.9.0",
-        "summary": "AVS Runtime v11.2.0 (Granite) · FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · MYOF v2.9.0.",
+        "badge": "GRANITE v11.2.1",
+        "title": "16. v11.2.1 Granite: Polyglot Workbench, Small-LLM Parity, Zero-CDN SVG UI, 16 Routers & MYOF v2.9.0",
+        "summary": "AVS Runtime v11.2.1 (Granite) · FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · MYOF v2.9.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "Fieldkit LLM v11.2.0 Granite aligns every backend, UI, and MYOF module with the permanent offline-first, zero-telemetry Manifesto under NASA/JPL Power-of-10 safety gates:\n"
+            "Fieldkit LLM v11.2.1 Granite aligns every backend, UI, and MYOF module with the permanent offline-first, zero-telemetry Manifesto under NASA/JPL Power-of-10 safety gates:\n"
             "- 16 Modular FastAPI Routers (354 Locked OpenAPI Routes, 84 RPC Contracts, 122 Built-In Tools, 0 Cycles): 13 core routers plus 3 modular/cartridge routers (media_kiln_routes, lang_skills_routes, inference_routes), verified by scripts/release_check.py and tests/test_backend_wiring.py.\n"
             "- FieldOS v1.2.0 — Polyglot Workbench & Small-LLM Parity: Fixed subprocess vault.py shim (_rpc_long, web(engine, max_results), generate_image, generate_music, callable vault.coder), added REPL auto-print for small 2B-9B models, shipped polyglot execution (Python, Node/JS/TS via zero-dep vault.mjs, Bash, PowerShell, Ruby, PHP, Lua, Perl), bridged 3-dialect Lazy-GBNF JSON tool calls into extract_inline_tool_calls(), and hardened model_polish.py to preserve fenced code and math.\n"
             "- Windshield v1.1.0 — Zero-CDN Inline SVG UI: Eliminated eager unpkg.com Leaflet loads and Google favicon tracking URLs (opt-in lazy Leaflet with automatic offline 3D Vector Earth fallback + deterministic local SVG domain badges); shipped inline SVG sprite (avs/ui/icons.js) across chrome, composer, HUD, all 13 Settings tabs & Hello-WMW with SVG-safe locale switching and bottom-anchored toasts.\n"
@@ -853,7 +853,7 @@ MANUAL_SECTIONS_ES = [
             "- /toggle <ajuste> <valor> : Cambia ajustes en vivo (workspace_mode, workbench_trust, brain_mode, theme_preset, etc.).\n"
             "- /py <código> | /pip <paquete> | /log [filtro] [líneas] : Subproceso Python, instalación PyPI o lectura de error_audit.log.\n"
             "- /<codename> [args] | /tool <codename|tag> [args] | Menú @ en Chat : Ejecutá cualquier script de custom_tools/ por su codename o tag (ej. /parliament <tema>, /courier status) o abrí el botón @ en el chat para ver comandos integrados y el submenú deslizable de Scripts Personalizados.\n"
-            "- /gpu | /cooldown on|off | /plugins | /rack | /dlna | /webdav | /vibe : Control completo de Vulkan/VRAM, plugins Aries, modo servidor headless, DLNA Drop para Roku/VLC, WebDAV y módulo Vibe.\n"
+            "- /gpu | /cooldown on|off | /plugins | /rack | /dlna | /webdav | /vibe : Control completo de Vulkan/VRAM, plugins FieldOS, modo servidor headless, DLNA Drop para Roku/VLC, WebDAV y módulo Vibe.\n"
             "- /telegram | /tunnel | /update | /restart : Estado de Telegram, acceso remoto, actualización OTA verificada con SHA-256 o reinicio limpio.\n"
             "ACCESO EN PC Y TELÉFONO: En esta PC hacé clic en http://127.0.0.1:8000 (visible al iniciar y en el botón 📱 LAN / PC arriba). En tu teléfono o tablet en el mismo Wi-Fi, abrí la IP http://<LAN_IP>:8000 o escaneá el código QR."
         ),
@@ -940,15 +940,15 @@ MANUAL_SECTIONS_ES = [
             "MOTOR DE TEMAS MODULAR Y HOOKS DE CICLO DE VIDA v1 (avs/theme_kit.py, avs/themes/, custom_themes/):\n"
             "- Los 12 temas base (incluyendo 90s Web Classic, 2000s Web 2.0 Portal y 2010s Flat/Holo) cargan desde avs/themes/, y tus temas propios desde custom_themes/ con guardia CSS cero-telemetría, botón Exportar Tema y validador CLI (python -m avs.theme_kit test).\n"
             "- Los plugins soportan HOOKS opcionales (before_prompt_build, after_model_reply, on_tool_result) para hackear y extender AVS sin tocar el núcleo.\n"
-            "- FIX EXPLORER, ARIES COMMAND DECK MANAGER, NAVEGADOR POR DEFECTO Y UI RESPONSIVE (v8.5.6): Corregida recursion infinita en _resolve_effective_cloud_path() que rompia miniaturas multimedia, manager.py redisenado como Aries Command Deck invocable desde el pie de Studio, lanzamiento por defecto en Navegador Web, barra superior sin saltos ni toasts superpuestos, y avs/webdav.py compatible con smoke.py sin venv.\n"
+            "- FIX EXPLORER, FIELDKIT COMMAND DECK MANAGER, NAVEGADOR POR DEFECTO Y UI RESPONSIVE (v8.5.6): Corregida recursion infinita en _resolve_effective_cloud_path() que rompia miniaturas multimedia, manager.py redisenado como Fieldkit Command Deck invocable desde el pie de Studio, lanzamiento por defecto en Navegador Web, barra superior sin saltos ni toasts superpuestos, y avs/webdav.py compatible con smoke.py sin venv.\n"
             "- DESCUBRIMIENTO 100% DE HERRAMIENTAS, AI_INSTRUCTIONS BAJO DEMANDA Y VISOR DE ERRORES EN VIVO (v8.5.5): Los 103 metodos vault.* estan indexados en 20 temas de vault.help() con indice de 1 linea en el prompt; los plugins Python y Poliglotas soportan ai_instructions + examples (cargados bajo demanda con vault.toolbox.schema o @tag y escaneados por Script Shield); la pestana Bugfixing suma Ver Log en Vivo y Copiar Reporte para ERR-01..ERR-22.\n"
             "- SISTEMA UNIFICADO DE ERRORES, HOOK ON_ERROR Y EXPORTACIONES ATOMICAS (v8.5.4): Fallos de chat, Tool Gauntlet (ERR-GAUNTLET), Self-Heal (ERR-VERIFY), Exportacion (ERR-EXPORT), Smoke Suite (ERR-SMOKE) y vault.report_error() reportan al mismo error_audit.log + pestana Bugfixing + hook on_error de plugins; exportaciones .zip usan staging atomico .zip.tmp y mejoras Escape/ARIA en modales.\n"
-            "- ENDURECIMIENTO MODULAR Y PARIDAD WORKBENCH (v8.5.2): /workspace/import_zip exige sesion Strongbox cuando esta activado, deteccion cero-clics de custom_tools/ en cada turno, soporte poliglota (.js/.sh/.ps1) completo en Editar/Probar/Eliminar + Aries Script Shield al guardar en Toolset Forge, paridad RPC completa en subprocesos y hook on_tool_result + temperatura de modo en continuaciones.\n"
+            "- ENDURECIMIENTO MODULAR Y PARIDAD WORKBENCH (v8.5.2): /workspace/import_zip exige sesion Strongbox cuando esta activado, deteccion cero-clics de custom_tools/ en cada turno, soporte poliglota (.js/.sh/.ps1) completo en Editar/Probar/Eliminar + Script Shield al guardar en Toolset Forge, paridad RPC completa en subprocesos y hook on_tool_result + temperatura de modo en continuaciones.\n"
             "- SANDBOX DE COMPORTAMIENTO, PLUGIN FORGE Y RETROCOMPATIBILIDAD (v8.5.1): Usa @coder / /forge para ejecutar Python en un sandbox aislado sin secretos (sys.addaudithook bloquea red/shell/escrituras externas), @maketool para que AVS cree y verifique nuevos plugins segun AOCC.md, y @detonate para combinar Shield Estatico + Detonacion + VirusTotal solo por hash. Las exportaciones antiguas v1-v8 .ZIP y carpetas heredadas se actualizan automaticamente.\n"
             "- STRONGBOX LOCAL CIFRADO, 2FA Y BACKUPS .AVSVAULT (v8.5.0): Cifrado opcional OWASP scrypt + AES-256-GCM (Ajustes -> Bóveda BYOK) que sella api_keys_vault.json, memory_core.db, perfil y caché de Spotify al bloquear o cerrar. Genera 8 Códigos de Recuperación offline de un solo uso (sin puertas traseras), soporta Google Authenticator / Authy / Aegis con código QR SVG 100% offline, unifica PC/LAN/Telegram (/unlock y /lock con borrado automático) y cifra tus exportaciones como .avsvault.\n"
             "- ADVERTENCIA (SESION DESBLOQUEADA Y USB): Mientras Strongbox esta desbloqueado, los archivos vivos son legibles localmente hasta bloquear o cerrar. Cortes de luz o desconectar un USB omiten el sellado automatico — toca Bloquear primero.\n"
             "- PRECAUCION (HTTP LAN Y TELEGRAM): El acceso LAN http:// es solo para redes hogarenas privadas (usa HTTPS/Tailscale en redes no confiables). /unlock por Telegram pasa por servidores de Telegram aunque se borre el mensaje — activa 2FA TOTP. Aviso previo MIT TAL CUAL: el usuario asume toda responsabilidad y cero responsabilidad del autor.\n"
-            "- ARIES SCRIPT SHIELD, MINI SPECPULSE HUD, BÓVEDA BYOK UNIFICADA Y TOOLBOX POLÍGLOTA (v8.4.0): Escáner offline AST/Políglota/Temas/Modos/BiDi con cuarentena SHA-256, lista blanca criptográfica oficial contra manifest.json, consultas VirusTotal opcionales SOLO POR HASH (0 código subido) y entrega portátil a Malwarebytes Free / ClamAV. Todas tus claves viven en api_keys_vault.json local. Explorá los 5 grupos de Ajustes, la pestaña dedicada de Modelos Locales y VRAM, el Mini SpecPulse en vivo y los paquetes .avspack.zip!\n"
+            "- SCRIPT SHIELD, MINI SPECPULSE HUD, BÓVEDA BYOK UNIFICADA Y TOOLBOX POLÍGLOTA (v8.4.0): Escáner offline AST/Políglota/Temas/Modos/BiDi con cuarentena SHA-256, lista blanca criptográfica oficial contra manifest.json, consultas VirusTotal opcionales SOLO POR HASH (0 código subido) y entrega portátil a Malwarebytes Free / ClamAV. Todas tus claves viven en api_keys_vault.json local. Explorá los 5 grupos de Ajustes, la pestaña dedicada de Modelos Locales y VRAM, el Mini SpecPulse en vivo y los paquetes .avspack.zip!\n"
             "- BOOTSTRAPPER ESTILO STEAM Y DETECCIÓN AUTOMÁTICA CERO-CLICS: Launch.bat (interfaz WinForms) y Launch.sh (osascript/zenity/kdialog) instalan Python 3.11 gráficamente si falta; manager.py muestra una pantalla de progreso mientras descarga AVS desde GitHub, instala .venv y se reinicia solo al actualizarse. Cualquier archivo nuevo en custom_tools/ (probá copiar _hello_world.py), custom_themes/ o custom_modes/ se detecta al instante en el siguiente mensaje.\n"
             "- EDITORES VISUALES, MODOS PERSONALIZADOS, X-RAY Y AOCC.md (MIT): Usá Theme Studio (Ajustes -> Tema), Toolset Forge (Ajustes -> Plugins) y Mode Studio (Ajustes -> Identidad y Modos) para crear archivos reales en custom_themes/, custom_tools/ y custom_modes/ sin programar — o pegá AOCC.md (MIT) en cualquier IA. Tocá X-Ray en la barra superior para ver el prompt real, hooks ejecutados y trazas RPC en vivo.\n"
             "MODO SERVIDOR HEADLESS, DLNA DROP Y WEBDAV (avs/rack_ops.py, avs/webdav.py, deploy/):\n"
@@ -971,7 +971,7 @@ MANUAL_SECTIONS_ES = [
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
             "PUENTE CLIENTE MCP 2026-07-28 ENDURECIDO (Ajustes -> Integraciones -> Cliente MCP):\n"
-            "- Conectá servidores MCP externos por HTTPS/loopback o stdio local encapsulado pasando por Aries Script Shield.\n"
+            "- Conectá servidores MCP externos por HTTPS/loopback o stdio local encapsulado pasando por Script Shield.\n"
             "- Cada herramienta queda fijada con SHA-256 canónico (cuarentena automática ante manipulación), espacio de nombres server_id::tool, guardia SSRF, OAuth 2.1/PKCE S256 y Cero Passthrough de claves LLM.\n"
             "ESPACIOS RAG AISLADOS Y PRESETS DE MODELO (Ajustes -> Modelos):\n"
             "- Cambiá de espacio desde la barra superior; cada espacio usa su propia base SQLite WAL/FTS5 + vectores (workspaces/<id>/rag_index.db) sellada por Strongbox e incluida en backups .ZIP sin fugas entre espacios.\n"
@@ -1030,12 +1030,12 @@ MANUAL_SECTIONS_ES = [
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.2.0",
-        "title": "16. v11.2.0 Granite: Workbench Políglota, Paridad Local LLM, UI SVG sin CDN, 16 Routers y MYOF v2.9.0",
-        "summary": "AVS Runtime v11.2.0 (Granite) · FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · MYOF v2.9.0.",
+        "badge": "GRANITE v11.2.1",
+        "title": "16. v11.2.1 Granite: Workbench Políglota, Paridad Local LLM, UI SVG sin CDN, 16 Routers y MYOF v2.9.0",
+        "summary": "AVS Runtime v11.2.1 (Granite) · FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · MYOF v2.9.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "Fieldkit LLM v11.2.0 Granite consolida toda la plataforma bajo el manifiesto offline-first y sin telemetría sobre una arquitectura modular sin ciclos guiada por NASA/JPL Power-of-10:\n"
+            "Fieldkit LLM v11.2.1 Granite consolida toda la plataforma bajo el manifiesto offline-first y sin telemetría sobre una arquitectura modular sin ciclos guiada por NASA/JPL Power-of-10:\n"
             "- 16 Routers Modulares FastAPI (354 rutas bloqueadas, 84 contratos RPC, 122 herramientas integradas, 0 ciclos): 13 routers core + 3 routers modulares/cartucho (media_kiln_routes, lang_skills_routes, inference_routes).\n"
             "- FieldOS v1.2.0 — Workbench Políglota y Paridad para Modelos Pequeños (2B–9B): Correcciones en el shim vault.py (_rpc_long, web/image/music/coder, auto-print estilo REPL), ejecución políglota (Python, Node/JS/TS con puente vault.mjs, Bash, PowerShell, Ruby, PHP, Lua y Perl), puente Lazy-GBNF de 3 dialectos JSON hacia extract_inline_tool_calls() y pulidor model_polish.py seguro para código y matemática.\n"
             "- Windshield v1.1.0 — UI SVG sin CDN y Cero Telemetría: Se eliminaron cargas externas de unpkg/Google favicons (Leaflet ahora carga bajo demanda online con fallback automático al Globo 3D Vectorial offline + insignias SVG deterministas), sprite inline SVG (avs/ui/icons.js) en toda la interfaz, etiquetas i18n seguras para SVG y notificaciones ancladas abajo.\n"
@@ -1086,7 +1086,7 @@ _SECTION_COPILOT_PROMPTS = {
     "portable_privacy_license": "Explain Fieldkit LLM's split license (MIT code vs. CC BY-NC 4.0 artwork/manuals) and how Strongbox AES-256-GCM protects my local databases.",
     "lamppost_flagship_systems": "Show me how to pin a custom `.safetensors` image checkpoint or LoRA in `/models/loras/` and generate a local soundtrack.",
     "aries_v8_platform": "Read `custom_tools/_template_tool.py` and build a custom `@avs_tool` plugin with a `CONFIG_SCHEMA` popup.",
-    "compass_v9_ecosystem": "Explain how to connect a local MCP server safely through Aries Script Shield and run a Split-Chat A/B benchmark between two models.",
+    "compass_v9_ecosystem": "Explain how to connect a local MCP server safely through Script Shield and run a Split-Chat A/B benchmark between two models.",
     "ether_v10": "Use World Eye (`toolbox.search.world(...)`) to brief me on live flights, earthquakes, weather, and NASA hazards near my location.",
     "ether_v102": "Read `avs/theme_kit.py` and design a sleek custom theme JSON + CSS backdrop inside `custom_themes/` that uses the standard `--bg/--panel/--accent` tokens.",
     "granite_v11": "Read `MYOF_MANUAL.md` and `avs/wmw_socket.py`, then walk me through running `python MYOF/scripts/myof_wizard.py`, `verify_my_fork.py`, and `pack_bootstrapper.py` to launch my own GitHub fork!",
@@ -1331,7 +1331,7 @@ def get_manual_sections(lang: str = "en", *, base_dir=None, include_custom_wiki:
     return normalized
 
 
-def generate_manual_pdf(output_path, *, version: str = "11.2.0", codename: str = "Granite", lang: str = "en"):
+def generate_manual_pdf(output_path, *, version: str = "11.2.1", codename: str = "Granite", lang: str = "en"):
     """
     Generates a clean, printable `AetherVault_Studio_Manual.pdf` directly from `MANUAL_SECTIONS_*`
     using ReportLab so the downloadable PDF and in-app Visual Manual stay 100% synchronized.

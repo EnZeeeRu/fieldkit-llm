@@ -1,4 +1,4 @@
-/* avs/ui/v9_cockpit.js — AetherVault Studio v10.1.0 Ether Core Cockpit Helpers */
+/* avs/ui/v9_cockpit.js — Fieldkit LLM Core Cockpit Helpers */
 (function () {
   "use strict";
 
@@ -350,7 +350,7 @@
       const r = await fetch("/api/presets/" + encodeURIComponent(presetId) + "/apply", { method: "POST" });
       const d = await r.json();
       if (typeof window.showToast === "function") {
-        window.showToast(d.ok ? ("🎛️ Applied ArVOS Preset: " + ((d.preset && d.preset.name) || presetId)) : ("⚠️ " + (d.error || "Preset apply failed")));
+        window.showToast(d.ok ? ("🎛️ Applied FieldOS Preset: " + ((d.preset && d.preset.name) || presetId)) : ("⚠️ " + (d.error || "Preset apply failed")));
       }
       await window.refreshArvosPresetsAndPolicyUI();
       if (typeof window.refreshStatus === "function") window.refreshStatus();
@@ -371,7 +371,7 @@
       const r = await fetch("/api/presets/" + encodeURIComponent(pid) + "/reset", { method: "POST" });
       const d = await r.json();
       if (typeof window.showToast === "function") {
-        window.showToast(d.ok ? "↩️ Reset to curated stock ArVOS Preset & Balanced policy." : ("⚠️ " + (d.error || "Reset failed")));
+        window.showToast(d.ok ? "↩️ Reset to curated stock FieldOS Preset & Balanced policy." : ("⚠️ " + (d.error || "Reset failed")));
       }
       await window.refreshArvosPresetsAndPolicyUI();
       if (typeof window.refreshStatus === "function") window.refreshStatus();

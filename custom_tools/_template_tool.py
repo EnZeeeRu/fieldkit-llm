@@ -1,5 +1,5 @@
 """
-custom_tools/_template_tool.py — Starter Template for ArVOS (AetherVault Studio v10.0.0 Ether) Native Plugins.
+custom_tools/_template_tool.py — Starter Template for FieldOS (Fieldkit LLM v10.0.0 Ether) Native Plugins.
 Files starting with `_` are ignored by auto-loader. Copy and rename this file (e.g. `my_tool.py`)
 to make AVS auto-detect and hot-load it immediately!
 """

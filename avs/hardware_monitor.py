@@ -813,7 +813,7 @@ SPECPULSE_DASHBOARD_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SpecPulse :: AetherVault Hardware Telemetry</title>
+<title>SpecPulse :: Fieldkit LLM Hardware Telemetry</title>
 <style>
   :root {
     --bg: #070b14;
@@ -914,7 +914,7 @@ SPECPULSE_DASHBOARD_HTML = """<!DOCTYPE html>
 <header>
   <div class="brand">
     <div class="pulse-dot"></div>
-    <h1>SPEC<span>PULSE</span> <small style="font-size:0.7rem;color:var(--muted);font-weight:500;">// AetherVault Studio</small></h1>
+    <h1>SPEC<span>PULSE</span> <small style="font-size:0.7rem;color:var(--muted);font-weight:500;">// Fieldkit LLM</small></h1>
   </div>
   <div class="meta-bar">
     <div>HOST: <strong id="hdrHost">...</strong></div>

@@ -1,5 +1,5 @@
 """
-custom_tools/ftp_drop.py — Optional Aries Plugin Recipe: On-Demand LAN FTP Drop for Legacy Devices.
+custom_tools/ftp_drop.py — Optional FieldOS Plugin Recipe: On-Demand LAN FTP Drop for Legacy Devices.
 Stays completely OFF (0 sockets, 0% CPU) until explicitly started. Requires optional `pyftpdlib`.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ PLUGIN_META = {
     "codename": "Courier",
     "tag": "courier",
     "version": "1.0.0",
-    "author": "AetherVault Studio",
+    "author": "Fieldkit LLM",
     "icon": "📡",
     "category": "media",
     "description": "Optional on-demand FTP drop server pointed at dlna_media/ for FileZilla or legacy TV boxes.",
@@ -72,7 +72,7 @@ def ftp_drop_control(action: str = "status", toolbox: Any = None, vault: Any = N
     base = Path(__file__).resolve().parent.parent
     folder = (base / str(cfg.get("target_folder") or "dlna_media")).resolve()
     if base not in folder.parents and folder != base:
-        return {"ok": False, "error": "Target folder must stay inside the AetherVault directory."}
+        return {"ok": False, "error": "Target folder must stay inside the Fieldkit LLM directory."}
     folder.mkdir(parents=True, exist_ok=True)
     port = int(cfg.get("port") or 2121)
     auth = DummyAuthorizer()

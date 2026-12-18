@@ -340,8 +340,8 @@ def format_progressive_help(branch: str = "", allowed_branches: Optional[Iterabl
     if q in _BOPIT_SECRET_TOPICS:
         return (
             BOPIT_PTERO_ASCII
-            + "\n\n=== 🎛️ HACK IT. MOD IT. FORK IT! (ArVOS Toolbox Secret) ===\n"
-            + "AetherVault Studio & ArVOS are MIT-licensed to be the open source of open source\n"
+            + "\n\n=== 🎛️ HACK IT. MOD IT. FORK IT! (FieldOS Toolbox Secret) ===\n"
+            + "Fieldkit LLM & FieldOS are MIT-licensed to be the open source of open source\n"
             + "for local LLMs, modders, and the Hugging Face community:\n"
             + "  • Hack it : Register new kernel branches via avs.kernel.register_branch()\n"
             + "  • Mod it  : Drop hot-reload plugins in custom_tools/ or themes in custom_themes/\n"
@@ -437,7 +437,7 @@ def build_dashboard(
         lines.append(f"- Model Adapter: {model_adapter_hint}")
     if host_specs_hint:
         lines.append(f"- Host PC Ward: {host_specs_hint}")
-    lines.append("- Workbench Rule: Run concise Python against `toolbox.<branch>` (call `toolbox.help('<branch>')` before guessing args).")
+    lines.append("- Workbench Rule: Run concise Python in a ```workbench block against `toolbox.<branch>` or `vault.<method>` (call `toolbox.help('<branch>')` before guessing args).")
     text = "\n".join(lines)
     if len(text) > MAX_DASHBOARD_CHARS:
         text = text[: MAX_DASHBOARD_CHARS - 3].rstrip() + "..."

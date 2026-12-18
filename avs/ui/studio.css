@@ -1,4 +1,4 @@
-/* avs/ui/studio.css — AetherVault Studio v7.15 Lamppost Modern UI Layer */
+/* avs/ui/studio.css — Fieldkit LLM Windshield Modern UI Layer */
 #chat-box { padding: 22px 24px 12px 24px !important; gap: 16px !important; }
 #chat-box > .msg-row, #chat-box > .avs-welcome-stage { width: 100%; max-width: 840px; margin-left: auto; margin-right: auto; }
 .msg-row { max-width: 840px !important; }

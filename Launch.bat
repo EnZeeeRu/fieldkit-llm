@@ -22,6 +22,10 @@ goto :resolve_pyw
 where py >nul 2>&1
 if errorlevel 1 goto :try_python
 del /q "%TMP_PY%" >nul 2>&1
+py -3.13 -c "import sys; print(sys.executable if sys.version_info.major == 3 and sys.version_info.minor in range(10, 99) else '')" > "%TMP_PY%" 2>nul
+if exist "%TMP_PY%" set /p PY_CMD=<"%TMP_PY%"
+del /q "%TMP_PY%" >nul 2>&1
+if defined PY_CMD goto :resolve_pyw
 py -3.12 -c "import sys; print(sys.executable if sys.version_info.major == 3 and sys.version_info.minor in range(10, 99) else '')" > "%TMP_PY%" 2>nul
 if exist "%TMP_PY%" set /p PY_CMD=<"%TMP_PY%"
 del /q "%TMP_PY%" >nul 2>&1
@@ -49,11 +53,15 @@ del /q "%TMP_PY%" >nul 2>&1
 if defined PY_CMD goto :resolve_pyw
 
 :try_known_paths
+if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" set "PY_CMD=%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
+if defined PY_CMD goto :resolve_pyw
 if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set "PY_CMD=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
 if defined PY_CMD goto :resolve_pyw
 if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" set "PY_CMD=%LOCALAPPDATA%\Programs\Python\Python311\python.exe"
 if defined PY_CMD goto :resolve_pyw
 if exist "%LOCALAPPDATA%\Programs\Python\Python310\python.exe" set "PY_CMD=%LOCALAPPDATA%\Programs\Python\Python310\python.exe"
+if defined PY_CMD goto :resolve_pyw
+if exist "%ProgramFiles%\Python313\python.exe" set "PY_CMD=%ProgramFiles%\Python313\python.exe"
 if defined PY_CMD goto :resolve_pyw
 if exist "%ProgramFiles%\Python312\python.exe" set "PY_CMD=%ProgramFiles%\Python312\python.exe"
 if defined PY_CMD goto :resolve_pyw
@@ -120,7 +128,7 @@ set "PS_BOOT=%~dp0.temp_cache\avs_py_bootstrap_%RANDOM%.ps1"
 >> "%PS_BOOT%" echo   try {
 >> "%PS_BOOT%" echo     $st.Text = 'Downloading official Python 3.11.9 installer from python.org...'
 >> "%PS_BOOT%" echo     [System.Windows.Forms.Application]::DoEvents()
->> "%PS_BOOT%" echo     $exe = Join-Path '%~dp0.temp_cache' 'python-3.11.9-amd64.exe'
+>> "%PS_BOOT%" echo     $exe = Join-Path $env:AVS_TMP_CACHE 'python-3.11.9-amd64.exe'
 >> "%PS_BOOT%" echo     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 >> "%PS_BOOT%" echo     Invoke-WebRequest -Uri 'https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe' -OutFile $exe -UseBasicParsing
 >> "%PS_BOOT%" echo     $st.Text = 'Running Python 3.11 silent setup (this takes ~30 seconds)...'
@@ -133,6 +141,7 @@ set "PS_BOOT=%~dp0.temp_cache\avs_py_bootstrap_%RANDOM%.ps1"
 >> "%PS_BOOT%" echo $f.Close()
 >> "%PS_BOOT%" echo if ($ok) { exit 0 } else { exit 1 }
 
+set "AVS_TMP_CACHE=%~dp0.temp_cache"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%PS_BOOT%"
 set "PS_RC=%errorlevel%"
 del /q "%PS_BOOT%" >nul 2>&1
@@ -195,7 +204,8 @@ set "HYD_PY=%TEMP%\avs_hydrate_%RANDOM%.py"
 >> "%HYD_PY%" echo if not raw:
 >> "%HYD_PY%" echo     print("[BOOTSTRAP ERROR] Could not download release archive from GitHub.")
 >> "%HYD_PY%" echo     sys.exit(1)
->> "%HYD_PY%" echo keep_user = {"memory_core.db", "workspace_config.json", "api_keys_vault.json", "user_profile_card.json", "error_audit.log"}
+>> "%HYD_PY%" echo keep_user = {"memory_core.db", "workspace_config.json", "api_keys_vault.json", "user_profile_card.json", "error_audit.log", "strongbox.vault"}
+>> "%HYD_PY%" echo preserve_prefixes = ("custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "custom_ui/", "custom_wiki/", "tag_lists/", "presets/")
 >> "%HYD_PY%" echo count = 0
 >> "%HYD_PY%" echo with zipfile.ZipFile(io.BytesIO(raw), "r") as zf:
 >> "%HYD_PY%" echo     for info in zf.infolist():
@@ -205,10 +215,13 @@ set "HYD_PY=%TEMP%\avs_hydrate_%RANDOM%.py"
 >> "%HYD_PY%" echo         if len(parts) != 2 or not parts[1]:
 >> "%HYD_PY%" echo             continue
 >> "%HYD_PY%" echo         rel = parts[1].strip("/")
->> "%HYD_PY%" echo         if ".." in rel.split("/") or rel in keep_user:
+>> "%HYD_PY%" echo         segs = rel.split("/")
+>> "%HYD_PY%" echo         if ".." in segs or any(s.startswith(".") for s in segs) or rel.startswith("MYOF/") or rel in keep_user:
 >> "%HYD_PY%" echo             continue
 >> "%HYD_PY%" echo         dest = (root / rel).resolve()
 >> "%HYD_PY%" echo         if root not in dest.parents and dest != root:
+>> "%HYD_PY%" echo             continue
+>> "%HYD_PY%" echo         if dest.exists() and rel.startswith(preserve_prefixes):
 >> "%HYD_PY%" echo             continue
 >> "%HYD_PY%" echo         dest.parent.mkdir(parents=True, exist_ok=True)
 >> "%HYD_PY%" echo         data = zf.read(info.filename)
@@ -240,6 +253,11 @@ set "USE_CONSOLE=0"
 for %%A in (%*) do if /I "%%~A"=="--cli" set "USE_CONSOLE=1"
 for %%A in (%*) do if /I "%%~A"=="--debug" set "USE_CONSOLE=1"
 for %%A in (%*) do if /I "%%~A"=="--headless" set "USE_CONSOLE=1"
+for %%A in (%*) do if /I "%%~A"=="--boot-check-only" set "USE_CONSOLE=1"
+for %%A in (%*) do if /I "%%~A"=="--help" set "USE_CONSOLE=1"
+for %%A in (%*) do if /I "%%~A"=="-h" set "USE_CONSOLE=1"
+for %%A in (%*) do if /I "%%~A"=="--version" set "USE_CONSOLE=1"
+for %%A in (%*) do if /I "%%~A"=="--verify" set "USE_CONSOLE=1"
 for %%A in (%*) do if /I "%%~A"=="--safe" set "AVS_SAFE_MODE=1"
 for %%A in (%*) do if /I "%%~A"=="--safe" set "USE_CONSOLE=1"
 if "%USE_CONSOLE%"=="1" goto :run_console

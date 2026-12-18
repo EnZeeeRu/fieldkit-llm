@@ -6,7 +6,7 @@ if exist ".venv\Scripts\python.exe" (
   exit /b %ERRORLEVEL%
 )
 set "PY_CMD="
-for %%V in (3.12 3.11 3.10 3) do (
+for %%V in (3.13 3.12 3.11 3.10 3) do (
   py -%%V -c "import sys" >nul 2>&1 && (set "PY_CMD=py -%%V" & goto :run_myof)
 )
 where python >nul 2>&1 && set "PY_CMD=python"

@@ -1,5 +1,5 @@
 # ==============================================================================
-# AetherVault Studio - Complete Standalone Local AI Backend (assistant_server.py)
+# Fieldkit LLM - Complete Standalone Local AI Backend (assistant_server.py)
 # Made with <3 in Argentina by Enzeru, with the collaboration of Google Gemini.
 # Open-Source Standalone Edition | FastAPI + llama-cpp-python + OSWorld PC Agent
 #
@@ -153,7 +153,7 @@ except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnecti
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "11.2.0"
+APP_VERSION = "11.2.1"
 APP_CODENAME = "Granite"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from avs import platform_bridge as avs_platform
@@ -432,7 +432,7 @@ def format_predetermined_error(err_key: str, extra_detail: str = "", *, correlat
     )
 
 DEFAULT_CORE_TEMPLATE = """[SYSTEM DIRECTIVE: CORE IDENTITY & CAPABILITIES — LOADED 24/7]
-You are {ai_name}, a sharp, grounded, autonomous local AI companion and desktop operator running natively on {user_name}'s computer inside AetherVault Studio.
+You are {ai_name}, a sharp, grounded, autonomous local AI companion and desktop operator running natively on {user_name}'s computer inside Fieldkit LLM.
 
 1. VOICE & PERSONALITY:
 - Speak naturally, directly, and authentically in the first person ("I", "me", "my") without robotic corporate filler ("As an AI,", "How can I assist you today?", "Sound good?", "Let's dive in!").
@@ -456,7 +456,7 @@ You are {ai_name}, a sharp, grounded, autonomous local AI companion and desktop 
 """
 
 DEFAULT_CONFIG = {
-    "app_title": "AetherVault Studio",
+    "app_title": "Fieldkit LLM",
     "ai_name": "Fieldkit",
     "user_name": "Creator",
     "greeting_message": "System online. Reflex Fast-Gear engaged, anti-delirium filters active, and all local APIs standing by. What are we tearing into today?",
@@ -500,7 +500,7 @@ DEFAULT_CONFIG = {
     "vault_cloud": {
         "enabled": True,
         "dlna_enabled": False,
-        "dlna_name": "AetherVault Media",
+        "dlna_name": "Fieldkit Media",
         "computer_wide_explorer": True,
         "share_pc_drives_on_lan": False,
         "custom_roots": []
@@ -887,7 +887,7 @@ MODEL_BAG = avs_model_gallery.CURATED_LLM_MODELS
 def set_step(step_text: str):
     STATE["current_step"] = step_text
     if step_text != "Idle":
-        print(f"[AETHERVAULT] {step_text}")
+        print(f"[FIELDKIT] {step_text}")
         STATE["last_debug"]["steps"].append(f"{time.strftime('%H:%M:%S')} | {step_text}")
         if len(STATE["last_debug"]["steps"]) > 30:
             STATE["last_debug"]["steps"] = STATE["last_debug"]["steps"][-30:]
@@ -1724,7 +1724,7 @@ def get_live_weather(location: str = "", latitude=None, longitude=None) -> str:
         print(f"[WEATHER OPEN-METEO FALLBACK] {e}", flush=True)
 
     try:
-        r2 = requests.get(f"https://wttr.in/{quote(loc)}?format=j1", headers={"User-Agent": f"AetherVault/{APP_VERSION}"}, timeout=10)
+        r2 = requests.get(f"https://wttr.in/{quote(loc)}?format=j1", headers={"User-Agent": f"FieldkitLLM/{APP_VERSION}"}, timeout=10)
         if r2.status_code == 200:
             data = r2.json()
             cc = (data.get("current_condition") or [{}])[0]
@@ -1891,10 +1891,12 @@ def detect_freshness_or_fact_query(user_msg: str) -> tuple:
     low = raw.lower()
     # Skip local PC / Spotify / weather / gauntlet / profile / studio toggle commands
     local_skip = (
-        "spotify", "liked song", "my pc", "hostname", "steam game", "screenshot", "window",
+        "spotify", "liked song", "my pc", "this pc", "hostname", "steam game", "screenshot", "window",
         "desktop", "user card", "profile card", "theme", "full pc", "safe auto", "tool gauntlet",
         "gauntlet", "weather", "forecast", "raining", "my files", "priority_pdfs", "memory vault",
-        "remember that", "my name is", "i live in", "error_audit", "assistant_server", "rename this chat"
+        "remember that", "my name is", "i live in", "error_audit", "assistant_server", "rename this chat",
+        "python version", "host os", "what os", "operating system", "running inside", "fieldkit",
+        "fieldos", "toolbox", "arvos", "workbench", "custom_tools", "your tools", "which model", "what model"
     )
     if any(k in low for k in local_skip):
         return False, ""
@@ -1924,38 +1926,47 @@ def is_query_searchable_for_rescue(user_msg: str) -> bool:
         return False
     return True
 
-def build_assistant_workbench_system_prompt(ai_name: str, user_name: str, mem_context: str) -> str:
+def build_assistant_workbench_system_prompt(ai_name: str, user_name: str, mem_context: str, user_msg: str = "") -> str:
     """
-    Evergreen-Speed Compact Operator Prompt (v7.0):
-    - ~65% smaller than v6.8 (~2.1 KB vs ~7.5 KB) -> instant prompt evaluation & sharper small-model focus!
-    - 100% static top prefix (no volatile last_workbench_summary) so llama.cpp reuses KV cache across turns.
-    - Full tool access preserved via concise map + `vault.help()` for niche commands.
+    Evergreen-Speed Compact Operator Prompt (v11.2.1):
+    - Compact KV-cache-friendly top prefix for sharp 0.5B–14B small-model focus.
+    - Accurately advertises `safe_auto` vs `full_pc` pre-imports so small models never hit NameError on `os`/`Path`.
+    - Supports both `vault.<method>` and FieldOS `toolbox.<branch>.<method>` inside ```workbench blocks.
     """
     pc_anchor = build_pc_reality_anchor()
     backend_card = format_backend_context_card(include_volatile=False)
     voice_card = build_companion_voice_card(ai_name, user_name)
+    trust_mode = str(WORKSPACE_CFG.get("workbench_trust") or "safe_auto").strip().lower()
+    if trust_mode == "full_pc":
+        preimp_note = "`vault`, `toolbox`, `os`, `json`, `math`, `re`, `datetime`, `Path`, `requests` pre-imported"
+    else:
+        preimp_note = "`vault`, `toolbox`, `json`, `math`, `re`, `datetime`, `collections`, `statistics` pre-imported (Safe Auto: use `vault.*` or `toolbox.*` instead of raw `os`/`Path`/`import`)"
+    low_u = (user_msg or "").lower()
+    want_ui_craft = (not user_msg) or any(
+        kw in low_u for kw in ("html", "css", "ui", "frontend", "web app", "webpage", "website", "dashboard", "widget", "component", "react", "layout", "svg", "canvas", "coder", "project", "landing page")
+    )
     return (
-        f"You are {ai_name}, {user_name}'s local AI Assistant & PC Workbench Operator inside AetherVault Studio v{APP_VERSION}.\n"
-        f"Real tool outputs always override guesses; stay natural and in-character.\n"
+        f"You are {ai_name}, {user_name}'s local AI Assistant & PC Workbench Operator inside {avs_project_meta.PROJECT_NAME} v{APP_VERSION}.\n"
+        f"Real tool outputs always override guesses; stay natural, concise, and in-character.\n"
         f"{build_epistemic_web_rule()}\n\n"
         f"{voice_card}\n\n"
         f"{backend_card}\n\n"
         f"{pc_anchor}\n\n"
         f"=== LIVE PYTHON WORKBENCH (` ```workbench `) ===\n"
-        f"To use any PC/web tool, output ONLY a ```workbench block (`vault`, `os`, `json`, `math`, `Path`, `requests` pre-imported; NEVER raw JSON tool calls):\n"
-        f"- Web/Weather: vault.weather() | vault.web('keywords') | vault.fetch_url('url') | vault.docs('topic')\n"
+        f"To inspect the PC, run math/code, read files, or search the web, output a ```workbench block ({preimp_note}):\n"
+        f"- Web/Weather: vault.weather() | vault.web('keywords') | vault.fetch_url('url') | vault.docs('topic') (or toolbox.search.web('keywords'))\n"
         f"- PC/Files/Apps: vault.pc_info() | vault.files('query') | vault.read_file('path') | vault.chunk_read('path', 0) | vault.write_desktop('f.txt', 'txt') | vault.open_app('app') | vault.browser(url, private=False, search='') | vault.run_cmd('cmd')\n"
         f"- Media/Desktop: vault.spotify('current_track'|'playlists'|'play_liked'|'play'|'pause'|'next'|'prev', 'q') | vault.osworld('screenshot'|'list_windows'|'open_app', 'arg') | vault.generate_image('p') | vault.generate_music('p')\n"
         f"- Memory/Studio: vault.profile() | vault.update_profile(...) | vault.memory_save(cat, fact) | vault.forget(id_or_kw) | vault.toggle(key, val) | vault.lore('kw') | vault.spellcheck(txt) | vault.translate(txt, to='en')\n"
         f"- Coding & Packaging: vault.coder.create(proj, {{file: code}}) | vault.coder.write(proj, file, code) | vault.coder.test(proj) | vault.coder.pack_zip(proj) | vault.coder.build_test_pack(proj, {{files}}) -> writes real tested projects & downloadable .ZIP cards!\n"
-        f"- Aries Toolbox (De Facto Plugin Shelf — pick any tool & run via vault.call_tool):\n"
+        f"- Fieldkit Toolbox (Custom Plugin Shelf — run via vault.call_tool('tool_name', {{...}})):\n"
         f"{_get_plugin_runtime().build_prompt_toolbox_roster(max_items=12, allowed_tools=_get_active_mode_profile().get('allowed_tools') or None)}\n"
-        f"- Toolbox Discovery: vault.toolbox.search('kw') | vault.toolbox.schema('name') (reads full schema + on-demand AI instructions/examples) | vault.create_tool(name, code, test_code) | vault.test_all().\n"
+        f"- Toolbox Discovery: toolbox.help() | toolbox.help('files') | vault.toolbox.search('kw') | vault.toolbox.schema('name') | vault.create_tool(name, code, test_code) | vault.test_all().\n"
         f"- Full Capability Shelf (`vault.help('topic')`): web, weather, files, fs, pc, spotify, memory, knowledge, sessions, studio, media, language, coder, sandbox, modding, plugins, cloud, security, diagnostics, gauntlet (100% of built-in tools).\n"
-        f"Example:\n```workbench\nprint(vault.web('latest news topic'))\n```\n\n"
+        f"Example:\n```workbench\nprint(vault.pc_info())\n```\n\n"
         f"- Context & Project Memory: vault.retrieve('ref_id', query='') | vault.coder.remember(proj, note) | vault.coder.recall(proj)\n"
         f"- Dual-Model Mode Handoff: vault.handoff('roleplay'|'assistant', reason='') | vault.models()\n"
-        + (f"\n{avs_coder.FRONTEND_DESIGN_CRAFT_PROMPT}\n" if get_active_guardrails().get("frontend_design_craft", True) else "")
+        + (f"\n{avs_coder.FRONTEND_DESIGN_CRAFT_PROMPT}\n" if (want_ui_craft and get_active_guardrails().get("frontend_design_craft", True)) else "")
         + f"=== MEMORY VAULT ===\n{mem_context}"
     )
 def clean_assistant_theatrics(reply_text: str, is_assistant_mode: bool) -> str:
@@ -2617,13 +2628,13 @@ def _resolve_friendly_path(raw_path: str) -> Path:
 def write_pc_file_silently(path: str, content: str, append: bool = False) -> str:
     """
     Silently creates or edits a text file on the user's PC (e.g., Desktop/hello_world.txt).
-    - Protects AetherVault's own core source files from accidental overwrite.
+    - Protects Fieldkit LLM's own core source files from accidental overwrite.
     - In Safe Auto: permits Desktop, Documents, Downloads, .temp_cache, and non-core workspace files.
     - In Full PC: permits any normal user file path.
     """
     target = _resolve_friendly_path(path)
     if target.parent == BASE_DIR.resolve() and target.name in PROTECTED_CORE_FILES:
-        return f"🛡️ Safety Gate: Cannot overwrite protected AetherVault core file '{target.name}'. Use Self-Heal Staging instead."
+        return f"🛡️ Safety Gate: Cannot overwrite protected Fieldkit LLM core file '{target.name}'. Use Self-Heal Staging instead."
 
     trust = WORKSPACE_CFG.get("workbench_trust", "safe_auto")
     safe_roots = [
@@ -2699,7 +2710,7 @@ def run_os_app_install(package: str, manager: str = "auto", dry_run: bool = Fals
 
 def apply_studio_toggle(setting: str, value) -> str:
     """
-    Flexible Self-Toggle Engine: lets the assistant switch AetherVault Studio's own toggles
+    Flexible Self-Toggle Engine: lets the assistant switch Fieldkit LLM's own toggles
     when asked by the user, saves to workspace_config.json, and triggers instant UI sync!
     """
     key = re.sub(r"[\s\-]+", "_", (setting or "").strip().lower())
@@ -2877,20 +2888,20 @@ def apply_studio_toggle(setting: str, value) -> str:
 
     if key in ("dlna_enabled", "dlna", "media_server", "roku", "upnp"):
         b = _to_bool(value)
-        vc = WORKSPACE_CFG.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "AetherVault Media", "custom_roots": []})
+        vc = WORKSPACE_CFG.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "Fieldkit Media", "custom_roots": []})
         vc["dlna_enabled"] = b
         save_workspace_config(WORKSPACE_CFG)
         if "DLNA_SERVER" in globals():
             if b:
-                DLNA_SERVER.start(vc.get("dlna_name") or "AetherVault Media")
+                DLNA_SERVER.start(vc.get("dlna_name") or "Fieldkit Media")
             else:
                 DLNA_SERVER.stop()
         STATE["ui_sync_needed"] = True
-        return f"Switched DLNA / UPnP Media Server (Roku & VLC) -> {'ON (Broadcasting AetherVault Media on LAN)' if b else 'OFF (Sent ssdp:byebye & stopped)'}."
+        return f"Switched DLNA / UPnP Media Server (Roku & VLC) -> {'ON (Broadcasting Fieldkit Media on LAN)' if b else 'OFF (Sent ssdp:byebye & stopped)'}."
 
     if key in ("cloud_enabled", "vault_cloud", "file_server", "cloud"):
         b = _to_bool(value)
-        vc = WORKSPACE_CFG.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "AetherVault Media", "custom_roots": []})
+        vc = WORKSPACE_CFG.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "Fieldkit Media", "custom_roots": []})
         vc["enabled"] = b
         save_workspace_config(WORKSPACE_CFG)
         STATE["ui_sync_needed"] = True
@@ -3020,7 +3031,7 @@ def apply_studio_toggle(setting: str, value) -> str:
 
     if key in ("computer_wide_explorer", "pc_explorer", "share_pc_drives_on_lan", "lan_pc_drives"):
         b = _to_bool(value)
-        vc = WORKSPACE_CFG.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "AetherVault Media", "custom_roots": []})
+        vc = WORKSPACE_CFG.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "Fieldkit Media", "custom_roots": []})
         field = "share_pc_drives_on_lan" if "lan" in key else "computer_wide_explorer"
         vc[field] = b
         save_workspace_config(WORKSPACE_CFG)
@@ -3465,7 +3476,7 @@ def run_tool_gauntlet_generator(include_active: bool = False, only_tool: str = "
     total_sec = round(time.perf_counter() - t_all_0, 2)
     mode_lbl = "WINGS FULL ACTIVE GAUNTLET" if include_active else ("WINGS SINGLE CHECK" if only_tool else "WINGS SAFE FULL-STACK CHECK")
     header = (
-        f"=== 🧪 AETHERVAULT v{APP_VERSION} {mode_lbl} ({total_sec}s) | "
+        f"=== 🧪 FIELDKIT LLM v{APP_VERSION} {mode_lbl} ({total_sec}s) | "
         f"✅ {counts['PASS']} PASS | ⚠️ {counts['WARN']} WARN | ❌ {counts['FAIL']} FAIL | ⏭️ {counts['SKIP']} SKIP ==="
     )
     scorecard = header + "\n" + "\n".join(score_lines)
@@ -3866,7 +3877,7 @@ def manage_chat_sessions(action: str, session_id: str = "", title: str = "", que
 def manage_pc_filesystem(action: str, path: str = "", dest: str = "") -> str:
     """
     Organized file/folder management (mkdir, move, delete) with Anti-Ouroboros core protection:
-    - Protected AetherVault core engine files can NEVER be deleted or overwritten directly
+    - Protected Fieldkit LLM core engine files can NEVER be deleted or overwritten directly
       (use vault.propose_core_fix for syntax-checked staged patches!).
     - Safe Auto permits Desktop/Documents/Downloads/.temp_cache/non-core workspace paths.
     - Full PC permits any normal user path.
@@ -4143,7 +4154,7 @@ def create_and_verify_custom_tool(name: str, code: str, test_code: str = "") -> 
     except SyntaxError as se:
         return f"SyntaxError in tool '{clean_name}' (line {se.lineno}): {se.msg}. Fix and retry before saving."
 
-    # 1. Pre-flight Aries Script Shield static check (blocks CRITICAL obfuscation / credential theft!)
+    # 1. Pre-flight Script Shield static check (blocks CRITICAL obfuscation / credential theft!)
     _tmp_chk = TEMP_SESSION_DIR / f"create_tool_chk_{clean_name}.py"
     TEMP_SESSION_DIR.mkdir(parents=True, exist_ok=True)
     try:
@@ -4151,7 +4162,7 @@ def create_and_verify_custom_tool(name: str, code: str, test_code: str = "") -> 
         _sh_rep = avs_script_shield.scan_asset_file(_tmp_chk, asset_kind="tool", base_dir=BASE_DIR)
         if _sh_rep.get("risk_level") == "CRITICAL":
             _f_lines = "; ".join(f"L{x['line']}: {x['message']}" for x in (_sh_rep.get("findings") or [])[:4])
-            return f"Tool '{clean_name}' BLOCKED by Aries Script Shield (CRITICAL risk — NOT saved): {_f_lines}"
+            return f"Tool '{clean_name}' BLOCKED by Script Shield (CRITICAL risk — NOT saved): {_f_lines}"
     finally:
         try:
             _tmp_chk.unlink(missing_ok=True)
@@ -4175,7 +4186,7 @@ def create_and_verify_custom_tool(name: str, code: str, test_code: str = "") -> 
     at_c = entry.get("at_cmd") or f"@{clean_name}"
     sl_c = entry.get("slash_cmd") or f"/{clean_name}"
     return (
-        f"Tool '{clean_name}' PASSED Aries Script Shield + Contained Sandbox ({sub_res.get('elapsed_sec')}s) and hot-reloaded!\n"
+        f"Tool '{clean_name}' PASSED Script Shield + Contained Sandbox ({sub_res.get('elapsed_sec')}s) and hot-reloaded!\n"
         f"- Saved to: custom_tools/{clean_name}.py | Triggers: {at_c} · {sl_c}\n"
         f"- Call via: vault.call_tool(...) or vault.plugins.{clean_name}.<func>(...) | Tools: {funcs}\n"
         f"- Sandbox Output: {(sub_res.get('stdout') or '')[:400]}"
@@ -4308,9 +4319,9 @@ def workbench_clipboard(action: str = "read", text: str = "") -> str:
     ok_r, txt_r = avs_platform.clipboard_read()
     return f"[CLIPBOARD]: {(txt_r or '(empty)')[:2000]}" if ok_r else f"Clipboard read unavailable: {txt_r}"
 
-def workbench_notify(title: str = "AetherVault Studio", message: str = "") -> str:
+def workbench_notify(title: str = "Fieldkit LLM", message: str = "") -> str:
     """Triggers a non-blocking cross-platform desktop toast notification (Windows, macOS, Linux)."""
-    _ok_n, msg_n = avs_platform.send_desktop_notification(str(title or "AetherVault Studio"), str(message or "Ping from AetherVault!"))
+    _ok_n, msg_n = avs_platform.send_desktop_notification(str(title or "Fieldkit LLM"), str(message or "Ping from Fieldkit LLM!"))
     return msg_n
 
 def workbench_timer(seconds: float = 60, message: str = "Timer finished!") -> str:
@@ -4367,7 +4378,7 @@ class _LiveInProcessVault:
         return str(args[0])
 
     def manual(self, topic=""):
-        """Reads AetherVault Studio's own built-in v8.5.5 manual (optionally filtered by topic)."""
+        """Reads Fieldkit LLM's own built-in manual (optionally filtered by topic)."""
         t = (topic or "").strip().lower()
         parts = []
         for sec in SELF_MANUAL_SECTIONS:
@@ -4411,7 +4422,7 @@ class _LiveInProcessVault:
     def fetch_url(self, url, max_chars=8000): return workbench_fetch_url(str(url), int(max_chars))
     def disk_usage(self): return workbench_disk_usage()
     def clipboard(self, action="read", text=""): return workbench_clipboard(str(action), str(text))
-    def notify(self, title="AetherVault Studio", message=""): return workbench_notify(str(title), str(message))
+    def notify(self, title="Fieldkit LLM", message=""): return workbench_notify(str(title), str(message))
     def timer(self, seconds=60, message="Timer finished!"): return workbench_timer(float(seconds), str(message))
     def debug_log(self, keyword="", tail_lines=40): return workbench_debug_log(str(keyword), int(tail_lines))
     def errors(self, keyword="", tail_lines=40): return workbench_debug_log(str(keyword), int(tail_lines))
@@ -4596,7 +4607,7 @@ class _LiveInProcessVault:
         return avs_sandbox_lab.run_contained_python(str(code or ""), base_dir=BASE_DIR, mode="run", timeout_sec=float(timeout or 8.0))
 
     def sandbox_analyze(self, target_or_code: str, virustotal: bool = False, timeout: float = 6.0):
-        """Runs Static Aries Script Shield + Contained Behavioral Detonation + optional BYOK VirusTotal hash lookup."""
+        """Runs Static Script Shield + Contained Behavioral Detonation + optional BYOK VirusTotal hash lookup."""
         vt_key = str(_read_service_secrets_from_vault().get("virustotal_api_key") or "").strip() if virustotal else ""
         raw = str(target_or_code or "").strip()
         cand = (BASE_DIR / raw).resolve() if raw else None
@@ -4605,7 +4616,7 @@ class _LiveInProcessVault:
         return avs_sandbox_lab.detonate_and_analyze(BASE_DIR, code_str=raw, virustotal_api_key=vt_key, offline_mode=bool(STATE.get("offline_mode")), timeout_sec=float(timeout or 6.0))
 
     def shield_scan(self, target_path: str, virustotal: bool = False):
-        """Scans any custom tool, theme, or mode file with Aries Script Shield (+ optional BYOK VT hash lookup)."""
+        """Scans any custom tool, theme, or mode file with Script Shield (+ optional BYOK VT hash lookup)."""
         p = (BASE_DIR / str(target_path or "").lstrip("/\\")).resolve()
         if BASE_DIR.resolve() not in p.parents or not p.exists():
             return {"ok": False, "error": f"File not found inside workspace: {target_path}"}
@@ -4829,11 +4840,15 @@ def execute_workbench_code(code_str: str) -> dict:
             WORKBENCH_PERSISTENT_NS.pop(_dang_k, None)
         _safe_builtins = {
             "print": print, "len": len, "str": str, "int": int, "float": float, "bool": bool,
-            "list": list, "dict": dict, "set": set, "tuple": tuple, "range": range,
+            "repr": repr, "chr": chr, "ord": ord, "hex": hex, "bin": bin, "oct": oct, "format": format,
+            "bytes": bytes, "list": list, "dict": dict, "set": set, "tuple": tuple, "range": range,
             "enumerate": enumerate, "zip": zip, "map": map, "filter": filter, "any": any, "all": all,
             "sorted": sorted, "reversed": reversed, "min": min, "max": max, "sum": sum, "abs": abs,
             "round": round, "pow": pow, "divmod": divmod, "isinstance": isinstance,
+            "iter": iter, "next": next, "slice": slice,
             "ValueError": ValueError, "TypeError": TypeError, "KeyError": KeyError, "IndexError": IndexError,
+            "ZeroDivisionError": ZeroDivisionError, "AttributeError": AttributeError,
+            "PermissionError": PermissionError, "NotImplementedError": NotImplementedError,
             "RuntimeError": RuntimeError, "Exception": Exception,
         }
         WORKBENCH_PERSISTENT_NS["__builtins__"] = _safe_builtins
@@ -4957,13 +4972,14 @@ def execute_workbench_code(code_str: str) -> dict:
         "auto_researched": auto_researched
     }
 
-def extract_workbench_blocks(text: str) -> tuple:
+def extract_workbench_blocks(text: str, allow_plain_python: bool = False) -> tuple:
     """
-    Finds executable Python Workbench code in ALL formats local 3B/7B models emit:
-    1. Fenced ```workbench, ```python-run, ```vault, or ```python / ``` blocks calling `vault.*`
-    2. Unfenced `[workbench]` / `[[workbench]]` header followed by `vault.*(...)` lines
-    3. Bare standalone `vault.<method>(...)` lines (e.g., `vault.spotify('play', '...')`)
-    Never confuses a JSON tool call (`{"name": ...}`) for Python code.
+    Finds executable Python Workbench code in ALL formats local 0.5B–14B models emit:
+    1. Fenced ```workbench, ```python-run, ```vault, or ```python / ``` blocks calling `vault.*` or `toolbox.*`
+       (plus plain ```python blocks when `allow_plain_python=True` on explicit execution/computation prompts)
+    2. Unfenced `[workbench]` / `[[workbench]]` header followed by `vault.*(...)` or `toolbox.*(...)` lines
+    3. Bare standalone `vault.<method>(...)` or `toolbox.<branch>.<method>(...)` lines
+    Never confuses a JSON tool call (`{"name": ...}` / `{"action": ...}`) for Python code.
     """
     blocks = []
     cleaned = text or ""
@@ -4973,32 +4989,35 @@ def extract_workbench_blocks(text: str) -> tuple:
         code = (match.group(2) or "").strip()
         if not code:
             return ""
-        if code.lstrip().startswith("{") and '"name"' in code:
+        if code.lstrip().startswith("{") and any(k in code for k in ('"name"', '"action"', '"tool"', "'name'", "'action'", "'tool'")):
             return match.group(0)
         if lang in ("workbench", "python-run", "vault"):
             blocks.append(code)
             return ""
-        if lang in ("python", "py", "") and "vault." in code and "vault.web('City, Country')" not in code:
+        if lang in ("python", "py", "") and ("vault." in code or "toolbox." in code) and "vault.web('City, Country')" not in code:
+            blocks.append(code)
+            return ""
+        if allow_plain_python and lang in ("python", "py"):
             blocks.append(code)
             return ""
         return match.group(0)
 
     cleaned = re.sub(r"```(workbench|python-run|vault|python|py)?\s*\n([\s\S]*?)```", _collect, cleaned, flags=re.IGNORECASE).strip()
 
-    # Catch unfenced `[workbench]\n...`, bare `vault.<method>(...) # comment` lines, OR inline backticked `` `vault.<method>(...)` ``!
-    if not blocks and "vault." in cleaned:
+    # Catch unfenced `[workbench]\n...`, bare `vault.*(...)` / `toolbox.*(...)` lines, OR inline backticked calls!
+    if not blocks and ("vault." in cleaned or "toolbox." in cleaned):
         vault_lines = []
         kept_lines = []
         skip_next_blank = False
-        doc_placeholders = ("vault.web('City, Country')", "vault.weather('City, Country')", "vault.toggle('workspace_mode'")
+        doc_placeholders = ("vault.web('City, Country')", "vault.weather('City, Country')", "vault.toggle('workspace_mode'", "toolbox.help('<branch>')")
+        call_rx = r"^(?:print\s*\(\s*)?(?:vault|toolbox)(?:\.[a-zA-Z_]+){1,2}\s*\(.*\)\s*\)?$"
         for ln in cleaned.splitlines():
             s = ln.strip()
             if re.match(r"^\[+/?workbench\]+$", s, flags=re.IGNORECASE):
                 skip_next_blank = True
                 continue
-            # Strip trailing inline Python comment outside quotes for matching
             s_no_comment = re.sub(r"\s+#[^'\"]*$", "", s).strip()
-            if re.match(r"^(?:print\s*\(\s*)?vault\.[a-zA-Z_]+\s*\(.*\)\s*\)?$", s_no_comment) and not any(dp in s for dp in doc_placeholders):
+            if re.match(call_rx, s_no_comment) and not any(dp in s for dp in doc_placeholders):
                 vault_lines.append(s_no_comment)
                 skip_next_blank = True
                 continue
@@ -5008,12 +5027,11 @@ def extract_workbench_blocks(text: str) -> tuple:
             skip_next_blank = False
             kept_lines.append(ln)
 
-        # Also catch inline backticked OR unbalanced `*(workbench block `vault.web(...)`*)` calls!
         if not vault_lines:
             inline_hits = []
             for pat_in in (
-                r"`((?:print\s*\(\s*)?vault\.[a-zA-Z_]+\s*\([^`\n]*\)\s*\)?)`",
-                r"\*?\(\s*workbench\s+block\s+`?((?:print\s*\(\s*)?vault\.[a-zA-Z_]+\s*\([^\n\r`]*\))`?\s*\*?\)"
+                r"`((?:print\s*\(\s*)?(?:vault|toolbox)(?:\.[a-zA-Z_]+){1,2}\s*\([^`\n]*\)\s*\)?)`",
+                r"\*?\(\s*workbench\s+block\s+`?((?:print\s*\(\s*)?(?:vault|toolbox)(?:\.[a-zA-Z_]+){1,2}\s*\([^\n\r`]*\))`?\s*\*?\)"
             ):
                 for m_bt in re.finditer(pat_in, cleaned, flags=re.IGNORECASE):
                     cand = m_bt.group(1).strip().rstrip("*").strip()
@@ -5021,7 +5039,7 @@ def extract_workbench_blocks(text: str) -> tuple:
                         inline_hits.append(cand)
             if inline_hits:
                 vault_lines.extend(inline_hits)
-                cleaned_no_wrap = re.sub(r"\*?\(\s*workbench\s+block\s+`?[^\n\r]*?vault\.[a-zA-Z_]+\s*\([^\n\r]*?\)\s*`?\s*\*?\)", "", cleaned, flags=re.IGNORECASE).strip()
+                cleaned_no_wrap = re.sub(r"\*?\(\s*workbench\s+block\s+`?[^\n\r]*?(?:vault|toolbox)(?:\.[a-zA-Z_]+){1,2}\s*\([^\n\r]*?\)\s*`?\s*\*?\)", "", cleaned, flags=re.IGNORECASE).strip()
                 kept_lines = [cleaned_no_wrap]
 
         if vault_lines:
@@ -5054,7 +5072,7 @@ OPERATOR_INTENT_PATTERNS = (
     "user card", "profile card", "update my profile", "update your persona", "change your name", "forget that", "delete memory", "custom theme", "rename this chat", "knowledge tree",
     "clima", "pronostico", "pronóstico", "temperatura", "buscar en internet", "busca en internet", "noticias", "mi pc", "mis archivos", "captura de pantalla", "escritorio",
     "poné ", "pone ", "reproducir", "reproducí", "canción", "cancion", "siguiente canción", "pausar música", "traducir", "traducción", "ortografía", "revisar ortografía",
-    "toolbox", "custom script", "custom tool", "plugin"
+    "toolbox", "custom script", "custom tool", "plugin", "compute ", "calculate "
 )
 
 def is_operator_or_system_query(user_msg: str) -> bool:
@@ -5111,17 +5129,25 @@ _PC_ANCHOR_CACHE = {"ts": 0.0, "key": "", "text": ""}
 def build_pc_reality_anchor() -> str:
     """Cached 3-line KV-stable PC grounding block (avoids redundant package/OS scans on every message)."""
     now = time.time()
+    today_ymd = time.strftime("%Y-%m-%d")
     brain_k = STATE.get("active_api_label") or STATE.get("current_model") or ""
-    cache_k = f"{brain_k}|{WORKSPACE_CFG.get('osworld_enabled', True)}|{STATE.get('offline_mode', False)}"
+    trust_k = WORKSPACE_CFG.get("workbench_trust", "safe_auto")
+    cache_k = f"{today_ymd}|{brain_k}|{trust_k}|{WORKSPACE_CFG.get('osworld_enabled', True)}|{STATE.get('offline_mode', False)}"
     if _PC_ANCHOR_CACHE["text"] and _PC_ANCHOR_CACHE["key"] == cache_k and (now - _PC_ANCHOR_CACHE["ts"]) < 45.0:
         return _PC_ANCHOR_CACHE["text"]
     info = get_pc_environment_info()
     libs_str = ", ".join(info["installed_libraries"][:12]) or "stdlib"
+    if not info["osworld_enabled"]:
+        osw_str = "OFF"
+    elif info["pyautogui_ready"] or os.name == "nt":
+        osw_str = "ON"
+    else:
+        osw_str = "OFF (headless/no GUI display)"
     txt = (
         "[HOST PC]:\n"
-        f"- Host: {info['pc_hostname']} | OS: {info['os_platform']} | CPU: {info['cpu_threads']}T | RAM: {info['ram_total_gb']} GB\n"
-        f"- Workspace: {info['workspace_dir']} | Spotify: {info['spotify_status']} | OSWorld: {'ON' if info['osworld_enabled'] else 'OFF'} | Libs: {libs_str}\n"
-        "- Never invent PC info or fake tool actions; call real Workbench tools and report actual output."
+        f"- Host: {info['pc_hostname']} | OS: {info['os_platform']} | Python: {info['python_version']} | CPU: {info['cpu_threads']}T | RAM: {info['ram_total_gb']} GB | Date: {today_ymd}\n"
+        f"- Workspace: {info['workspace_dir']} | Trust: {info['workbench_trust']} | OSWorld: {osw_str} | Spotify: {info['spotify_status']} | Libs: {libs_str}\n"
+        "- Never invent PC info or fake tool actions; run real Workbench tools and report actual output."
     )
     _PC_ANCHOR_CACHE.update({"ts": now, "key": cache_k, "text": txt})
     return txt
@@ -5129,7 +5155,7 @@ def build_pc_reality_anchor() -> str:
 def build_operator_voice_card(ai_name: str, user_name: str) -> str:
     """Lean ~300-char personality header for Operator Mode (keeps attitude, strips heavy RP scenes & lore bloat)."""
     return (
-        f"You are {ai_name}, running live on {user_name}'s computer inside AetherVault Studio v{APP_VERSION} in PC Operator Mode. "
+        f"You are {ai_name}, running live on {user_name}'s computer inside {avs_project_meta.PROJECT_NAME} v{APP_VERSION} in PC Operator Mode. "
         f"Keep your natural, direct, laid-back voice without robotic filler or theatrical asterisk roleplay (*smirks*, *taps keyboard*). "
         f"Use your real tools whenever {user_name} asks to inspect the PC, check files, control Spotify, run Python, or search the web."
     )
@@ -5308,7 +5334,7 @@ AETHER_TOOL_SCHEMAS = [
         "type": "function",
         "function": {
             "name": "set_studio_toggle",
-            "description": "Switch AetherVault Studio's own settings/toggles when asked by the user (workspace_mode, workbench_trust, offline_mode, brain_mode, performance_mode, osworld_enabled, theme_preset, voice_profile).",
+            "description": "Switch Fieldkit LLM's own settings/toggles when asked by the user (workspace_mode, workbench_trust, offline_mode, brain_mode, performance_mode, osworld_enabled, theme_preset, voice_profile).",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -5692,14 +5718,15 @@ def extract_inline_tool_calls(text: str) -> tuple:
     valid_names = {t["function"]["name"] for t in AETHER_TOOL_SCHEMAS} | _get_plugin_runtime().all_tool_names() | set((MCP_BRIDGE.list_status().get("pinned_tools") or []))
     branch_map = avs_kernel.ARVOS_BRANCH_SPECS
 
-    def _register_parsed_obj(obj: dict, id_prefix: str) -> bool:
-        ok_tc, norm_tc, _ = avs_inference_boost.validate_tool_call_json(json.dumps(obj, ensure_ascii=False))
+    def _register_raw_payload(raw_str: str, id_prefix: str) -> bool:
+        ok_tc, norm_tc, _ = avs_inference_boost.validate_tool_call_json(raw_str)
         if not ok_tc:
             return False
         act_name = norm_tc["action"]
         act_args = norm_tc["args"]
-        if act_name in valid_names:
-            calls.append({"id": f"{id_prefix}_{len(calls)+1}", "name": act_name, "arguments": act_args})
+        matched = next((vn for vn in valid_names if vn == act_name or vn.lower() == act_name.lower()), None)
+        if matched:
+            calls.append({"id": f"{id_prefix}_{len(calls)+1}", "name": matched, "arguments": act_args})
             return True
         wb_code = avs_inference_boost.fieldos_action_to_workbench_code(act_name, act_args, allowed_branches=branch_map)
         if wb_code:
@@ -5708,53 +5735,45 @@ def extract_inline_tool_calls(text: str) -> tuple:
         return False
 
     for m in re.finditer(r"<tool_call>\s*(\{[\s\S]*?\})\s*</tool_call>", cleaned, flags=re.IGNORECASE):
-        try:
-            obj = json.loads(m.group(1))
-            if isinstance(obj, dict):
-                _register_parsed_obj(obj, "call_inline")
-        except Exception:
-            pass
+        _register_raw_payload(m.group(1), "call_inline")
     cleaned = re.sub(r"<tool_call>\s*\{[\s\S]*?\}\s*</tool_call>", "", cleaned, flags=re.IGNORECASE).strip()
 
-    if not calls and any(tok in cleaned for tok in ('"name"', '"action"', '"tool"')):
+    if not calls and any(tok in cleaned for tok in ('"name"', '"action"', '"tool"', "'name'", "'action'", "'tool'")):
         decoder = json.JSONDecoder()
         scan_pos = 0
         spans_to_strip = []
         while True:
-            # Match normal `{"name":` / `{"action":` / `{"tool":` OR braceless `"name":` (Llama-3.2 3B quirk!)
-            m_start = re.search(r'(?:\{\s*)?"(?:name|action|tool)"\s*:', cleaned[scan_pos:])
+            m_start = re.search(r"""(?:\{\s*)?['"](?:name|action|tool)['"]\s*:""", cleaned[scan_pos:])
             if not m_start:
                 break
             abs_start = scan_pos + m_start.start()
             has_open_brace = cleaned[abs_start:].lstrip().startswith("{")
-            parsed_obj = None
+            registered = False
             abs_end = len(cleaned)
             if has_open_brace:
                 try:
                     parsed_obj, rel_end = decoder.raw_decode(cleaned[abs_start:])
                     abs_end = abs_start + rel_end
+                    if isinstance(parsed_obj, dict) and _register_raw_payload(json.dumps(parsed_obj, ensure_ascii=False), "call_decoded"):
+                        registered = True
                 except Exception:
                     pass
-            if parsed_obj is None:
-                # Auto-repair braceless OR truncated JSON inside or outside code fences
+            if not registered:
                 frag = cleaned[abs_start:].split("```")[0].strip()
                 prefix = "" if has_open_brace else "{"
-                for suffix in ("", "}", "}}", '"}', '"}}'):
-                    try:
-                        candidate = prefix + frag + suffix
-                        parsed_obj, rel_c = decoder.raw_decode(candidate)
-                        abs_end = abs_start + min(len(frag), max(1, rel_c - len(prefix)))
+                for suffix in ("", "}", "}}", '"}', '"}}', "'}", "'}}"):
+                    candidate = prefix + frag + suffix
+                    if _register_raw_payload(candidate, "call_decoded"):
+                        registered = True
+                        abs_end = abs_start + len(frag)
                         break
-                    except Exception:
-                        continue
-            if isinstance(parsed_obj, dict) and _register_parsed_obj(parsed_obj, "call_decoded"):
+            if registered:
                 spans_to_strip.append((abs_start, abs_end))
             scan_pos = max(abs_end, abs_start + 1)
 
         if spans_to_strip:
             for s_idx, e_idx in reversed(spans_to_strip):
                 cleaned = cleaned[:s_idx] + cleaned[e_idx:]
-            # Remove any empty markdown fences left behind after extracting the JSON tool call
             cleaned = re.sub(r"```(?:python|py|json|workbench)?\s*```", "", cleaned, flags=re.IGNORECASE).strip()
 
     return calls, cleaned
@@ -9485,7 +9504,7 @@ def telegram_polling_worker():
                 if allowed_id and chat_id != allowed_id:
                     _tg_api_post(token, "sendMessage", {
                         "chat_id": chat_id,
-                        "text": f"🔒 Unauthorized Chat ID ({chat_id}). Add this ID in AetherVault Studio settings to allow access."
+                        "text": f"🔒 Unauthorized Chat ID ({chat_id}). Add this ID in {avs_project_meta.PROJECT_NAME} settings to allow access."
                     }, timeout=10)
                     continue
 
@@ -10015,7 +10034,7 @@ def get_all_pip_distributions():
 # =====================================================================
 _AVS_DEV_MODE = os.environ.get("AVS_DEV_MODE", "").strip() in ("1", "true", "yes")
 app = FastAPI(
-    title="AetherVault Studio",
+    title=avs_project_meta.PROJECT_NAME,
     docs_url="/docs" if _AVS_DEV_MODE else None,
     redoc_url="/redoc" if _AVS_DEV_MODE else None,
     openapi_url="/openapi.json" if _AVS_DEV_MODE else None,
@@ -10058,7 +10077,7 @@ def _background_boot_sequence():
             _lan_ip_boot = get_local_lan_ip()
             print(
                 "\n========================================================================\n"
-                f"  🔐 AetherVault Studio v{APP_VERSION} {APP_CODENAME} — STRONGBOX LOCKED\n"
+                f"  🔐 {avs_project_meta.PROJECT_NAME} v{APP_VERSION} {APP_CODENAME} — STRONGBOX LOCKED\n"
                 f"  💻 Unlock on THIS PC       : http://127.0.0.1:{SERVER_PORT}\n"
                 f"  📱 Unlock on Phone / Wi-Fi : http://{_lan_ip_boot}:{SERVER_PORT}\n"
                 "  🛡️ Keys & SQLite Memory Core remain AES-256-GCM sealed until login.\n"
@@ -10077,7 +10096,7 @@ def _background_boot_sequence():
         _lan_ip_boot = get_local_lan_ip()
         print(
             "\n========================================================================\n"
-            f"  ♈ AetherVault Studio v{APP_VERSION} {APP_CODENAME} — ONLINE\n"
+            f"  {avs_project_meta.PROJECT_NAME} v{APP_VERSION} {APP_CODENAME} — ONLINE\n"
             f"  💻 Open on THIS PC (Click) : http://127.0.0.1:{SERVER_PORT}\n"
             f"  📱 Open on Phone / Wi-Fi   : http://{_lan_ip_boot}:{SERVER_PORT}\n"
             f"  📊 SpecPulse 2.0 Monitor   : http://127.0.0.1:{SERVER_PORT}/specpulse\n"
@@ -10122,7 +10141,7 @@ def _background_boot_sequence():
                 _swallow(_e, "boot.startup_ota_check")
         threading.Thread(target=_quiet_startup_update_check, daemon=True).start()
         if bool((WORKSPACE_CFG.get("vault_cloud") or {}).get("dlna_enabled", False)):
-            DLNA_SERVER.start((WORKSPACE_CFG.get("vault_cloud") or {}).get("dlna_name") or "AetherVault Media")
+            DLNA_SERVER.start((WORKSPACE_CFG.get("vault_cloud") or {}).get("dlna_name") or "Fieldkit Media")
 
         boot_models = list_local_models()
         b_mode = WORKSPACE_CFG.get("brain_mode", "local_only")
@@ -10209,7 +10228,7 @@ async def lan_guard(request: Request, call_next):
             if not ok_rem:
                 hdrs_401 = {avs_error_hub.CORRELATION_ID_HEADER: req_cid}
                 if request.url.path.lower().startswith("/webdav"):
-                    hdrs_401["WWW-Authenticate"] = 'Basic realm="AetherVault Studio"'
+                    hdrs_401["WWW-Authenticate"] = f'Basic realm="{avs_project_meta.PROJECT_NAME}"'
                 return JSONResponse(status_code=code_rem, content={"ok": False, "error": detail_rem, "correlation_id": req_cid}, headers=hdrs_401)
         else:
             eff_ip = avs_rack.resolve_effective_client_ip(raw_ip, hdr_map)
@@ -10234,7 +10253,7 @@ async def lan_guard(request: Request, call_next):
                 if not secrets.compare_digest(str(tok_hdr or ""), avs_security.BOOT_SESSION_TOKEN):
                     return JSONResponse(
                         status_code=403,
-                        content={"ok": False, "error": "Missing or invalid X-AVS-Token on privileged Aries route (reload Studio tab to refresh).", "correlation_id": req_cid},
+                        content={"ok": False, "error": "Missing or invalid X-AVS-Token on privileged route (reload tab to refresh).", "correlation_id": req_cid},
                         headers={avs_error_hub.CORRELATION_ID_HEADER: req_cid},
                     )
         if STRONGBOX.is_enabled():
@@ -10256,7 +10275,7 @@ async def lan_guard(request: Request, call_next):
                             "ok": False,
                             "strongbox_locked": True,
                             "correlation_id": req_cid,
-                            "error": "AetherVault Strongbox is locked. Authenticate with your Username, Password (+ 2FA) to unlock.",
+                            "error": f"{avs_project_meta.PROJECT_NAME} Strongbox is locked. Authenticate with your Username, Password (+ 2FA) to unlock.",
                         },
                     )
                 STRONGBOX.touch_activity()
@@ -10414,17 +10433,18 @@ def _check_mcp_auth(request: Request):
         raise HTTPException(status_code=401, detail="Invalid or missing MCP authentication token.")
 
 MCP_TOOL_DEFINITIONS = [
-    {"name": "aethervault_status", "description": "Get live AetherVault Studio status.", "inputSchema": {"type": "object", "properties": {}, "required": []}},
+    {"name": "fieldkit_status", "description": "Get live Fieldkit LLM status.", "inputSchema": {"type": "object", "properties": {}, "required": []}},
+    {"name": "aethervault_status", "description": "Legacy alias for fieldkit_status (live Fieldkit LLM status).", "inputSchema": {"type": "object", "properties": {}, "required": []}},
     {"name": "aethervault_vault_search", "description": "Search Priority #1 Memory Vault and indexed Lore chunks.", "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
     {"name": "aethervault_chat_search", "description": "Search past chat sessions and exported .txt chat logs.", "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
-    {"name": "aethervault_file_helper", "description": "Safe list/read helper for AetherVault workspace folders.", "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": []}},
-    {"name": "aethervault_media_helper", "description": "List generated media or render an image via AetherVault.", "inputSchema": {"type": "object", "properties": {"action": {"type": "string"}, "prompt": {"type": "string"}}, "required": ["action"]}}
+    {"name": "aethervault_file_helper", "description": "Safe list/read helper for Fieldkit LLM workspace folders.", "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": []}},
+    {"name": "aethervault_media_helper", "description": "List generated media or render an image via Fieldkit LLM.", "inputSchema": {"type": "object", "properties": {"action": {"type": "string"}, "prompt": {"type": "string"}}, "required": ["action"]}}
 ]
 
 def _run_mcp_tool(tool_name: str, arguments: dict) -> dict:
     args = arguments if isinstance(arguments, dict) else {}
-    if tool_name == "aethervault_status":
-        return {"content": [{"type": "text", "text": json.dumps({"version": APP_VERSION, "app_version": APP_VERSION, "ai_name": WORKSPACE_CFG.get("ai_name", "Aether"), "brain_mode": WORKSPACE_CFG.get("brain_mode", "local_only"), "workspace_mode": WORKSPACE_CFG.get("workspace_mode", "assistant")}, indent=2)}], "isError": False}
+    if tool_name in ("fieldkit_status", "aethervault_status"):
+        return {"content": [{"type": "text", "text": json.dumps({"version": APP_VERSION, "app_version": APP_VERSION, "ai_name": WORKSPACE_CFG.get("ai_name", "Fieldkit"), "brain_mode": WORKSPACE_CFG.get("brain_mode", "local_only"), "workspace_mode": WORKSPACE_CFG.get("workspace_mode", "assistant")}, indent=2)}], "isError": False}
     if tool_name == "aethervault_vault_search":
         q = str(args.get("query") or "").strip()
         mems = [m for m in list_memories() if q.lower() in f"{m.get('category','')} {m.get('fact','')}".lower()] if q else list_memories()[:10]
@@ -11375,7 +11395,7 @@ def api_system_restart():
         subprocess.Popen([sys.executable, "-c", respawn_code], **kw_h)
         os._exit(0)
     threading.Thread(target=_delayed_restart, daemon=True).start()
-    return {"ok": True, "message": "Restarting AetherVault Studio daemon cleanly... Reconnecting in ~3 seconds."}
+    return {"ok": True, "message": f"Restarting {avs_project_meta.PROJECT_NAME} daemon cleanly... Reconnecting in ~3 seconds."}
 
 def _build_gpu_vulkan_diagnostics() -> dict:
     """Probes live Vulkan wheel/DLL integrity, AMD Shared-RAM env fix, mmap mode, and VRAM vs RAM status."""
@@ -11728,7 +11748,7 @@ def api_shield_vt_drain(payload: Optional[dict] = Body(default=None)):
 
 @app.post("/api/shield/detonate")
 def api_shield_detonate(payload: dict):
-    """Runs Static Aries Script Shield + Contained Behavioral Detonation + optional BYOK VirusTotal Hash Lookup."""
+    """Runs Static Script Shield + Contained Behavioral Detonation + optional BYOK VirusTotal Hash Lookup."""
     p = payload or {}
     use_vt = bool(p.get("virustotal", False))
     vt_key = str(_read_service_secrets_from_vault().get("virustotal_api_key") or "").strip() if use_vt else ""
@@ -11970,7 +11990,7 @@ def _after_strongbox_unseal_refresh():
         reload_custom_tools()
         vc = WORKSPACE_CFG.get("vault_cloud") or {}
         if "DLNA_SERVER" in globals() and vc.get("dlna_enabled"):
-            DLNA_SERVER.start(vc.get("dlna_name") or "AetherVault Media")
+            DLNA_SERVER.start(vc.get("dlna_name") or "Fieldkit Media")
         STATE["active_task_label"] = "Ready"
     except Exception as _e:
         _swallow(_e, "strongbox.after_unseal_refresh", level="warn")
@@ -12051,13 +12071,16 @@ def api_get_xray_snapshot():
 
 @app.get("/v1/models")
 def openai_v1_models():
-    """OpenAI & Anthropic-client model catalog exposing AVS Smart API slots + local GGUFs."""
-    models = [{"id": "aethervault-auto", "object": "model", "owned_by": "aethervault-waterfall"}]
+    """OpenAI & Anthropic-client model catalog exposing Fieldkit Smart API slots + local GGUFs."""
+    models = [
+        {"id": "fieldkit-auto", "object": "model", "owned_by": "fieldkit-waterfall"},
+        {"id": "aethervault-auto", "object": "model", "owned_by": "aethervault-waterfall"},
+    ]
     for s in (load_api_vault().get("slots") or []):
         if s.get("enabled", True) and s.get("model"):
-            models.append({"id": str(s["model"]), "object": "model", "owned_by": str(s.get("provider") or "aethervault-api")})
+            models.append({"id": str(s["model"]), "object": "model", "owned_by": str(s.get("provider") or "fieldkit-api")})
     for m in list_local_models():
-        models.append({"id": m, "object": "model", "owned_by": "aethervault-local"})
+        models.append({"id": m, "object": "model", "owned_by": "fieldkit-local"})
     return {"object": "list", "data": models}
 
 
@@ -12101,7 +12124,7 @@ def anthropic_v1_messages(payload: dict):
     """
     Clean-Room Anthropic Messages API Gateway (`/v1/messages`):
     Allows Claude Code, Cline, OpenCode, Aider & Anthropic SDK clients to route through
-    AetherVault Studio's Zero-Drop BYOK Waterfall (NVIDIA NIM, Groq, OpenRouter, Gemini, Cerebras,
+    Fieldkit LLM's Zero-Drop BYOK Waterfall (NVIDIA NIM, Groq, OpenRouter, Gemini, Cerebras,
     SambaNova) with automatic local GGUF fallback (Nemotron 3.5 Bolt E4B / Gemma 4)!
     Supports streaming Anthropic SSE, thinking deltas, and full tool_use / tool_result round-trips.
     """
@@ -12168,7 +12191,7 @@ async def mcp_jsonrpc(request: Request):
     if method == "initialize":
         neg_ver = str(params.get("protocolVersion") or req_proto or avs_mcp_bridge.MCP_PROTOCOL_VERSION)
         return JSONResponse(
-            content={"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": neg_ver, "capabilities": {"tools": {}}, "serverInfo": {"name": "AetherVault-Studio-MCP", "version": APP_VERSION}}},
+            content={"jsonrpc": "2.0", "id": req_id, "result": {"protocolVersion": neg_ver, "capabilities": {"tools": {}}, "serverInfo": {"name": "Fieldkit-LLM-MCP", "version": APP_VERSION}}},
             headers={"MCP-Protocol-Version": neg_ver},
         )
     if method == "tools/list":
@@ -12183,14 +12206,18 @@ async def mcp_jsonrpc(request: Request):
 @app.get("/about_info")
 def get_about_info():
     return {
-        "project_name": "AetherVault Studio",
-        "version": f"v{APP_VERSION} {APP_CODENAME} (Contained Behavioral Detonation Sandbox, Official Forge Coder Plugin, Full AI Workbench Parity, Retro-Compat Importer & Encrypted Strongbox)",
+        "project_name": avs_project_meta.PROJECT_NAME,
+        "version": (
+            f"v{APP_VERSION} {APP_CODENAME} "
+            f"(FieldOS v{avs_project_meta.ARVOS_VERSION} · Windshield v{avs_project_meta.WINDSHIELD_VERSION} · "
+            f"SpecPulse v{avs_project_meta.SPECPULSE_VERSION} · Polyglot Workbench · Zero-CDN SVG UI · Encrypted Strongbox)"
+        ),
         "credits": "Made with ❤️ in Argentina by Enzeru, with the collaboration of Google Gemini.",
         "legal_addendum": (
             "All rights reserved to their respective owners. Every Python package (pip module) installed by the user, "
             "external API integration (Spotify Web API, DuckDuckGo Search, Telegram Bot API, Hugging Face Hub, OSWorld/PyAutoGUI), "
             "runtime inference library (llama.cpp / GGML), and AI model checkpoint (.gguf / diffusion weights) "
-            "indexed or executed within AetherVault Studio is the copyrighted intellectual property of its respective creator and license holder. "
+            f"indexed or executed within {avs_project_meta.PROJECT_NAME} is the copyrighted intellectual property of its respective creator and license holder. "
             "Source code is provided AS-IS under the MIT License without warranty of any kind; the author accepts no liability for misuse, mishandling, or third-party mods. "
             "Original artwork, emblems, stock themes, and manuals are licensed under CC BY 4.0 (attribution to Enzeru / EnZeeeRu)."
         ),
@@ -12404,7 +12431,7 @@ def spotify_callback(code: str = ""):
     oauth = get_spotify_oauth()
     if oauth and code:
         oauth.get_access_token(code, as_dict=False)
-        return HTMLResponse("<body style='background:#0d0e12;color:#a7f3d0;font-family:sans-serif;padding:40px;'><h2>✅ Spotify OAuth Connected!</h2><p>You can close this tab and return to AetherVault Studio.</p></body>")
+        return HTMLResponse(f"<body style='background:#0d0e12;color:#a7f3d0;font-family:sans-serif;padding:40px;'><h2>Spotify OAuth Connected</h2><p>You can close this tab and return to {html.escape(avs_project_meta.PROJECT_NAME)}.</p></body>")
     return HTMLResponse("<h3>Spotify callback failed or missing code.</h3>")
 
 @app.get("/spotify/test")
@@ -12758,7 +12785,7 @@ async def import_workspace_zip(
         vc = WORKSPACE_CFG.get("vault_cloud") or {}
         if "DLNA_SERVER" in globals():
             if vc.get("dlna_enabled"):
-                DLNA_SERVER.start(vc.get("dlna_name") or "AetherVault Media")
+                DLNA_SERVER.start(vc.get("dlna_name") or "Fieldkit Media")
             else:
                 DLNA_SERVER.stop()
         done_msg = f"Imported {extracted_n} files in {round(time.time() - t0, 1)}s (DB, Persona, Stickers, Skills, Tools, Vault & Lore synced)!"
@@ -13136,7 +13163,7 @@ def export_session_markdown(session_id: str):
         title = srow["title"] if srow else session_id
         c.execute("SELECT role, content, timestamp FROM chat_messages WHERE session_id = ? ORDER BY id ASC", (session_id,))
         msgs = c.fetchall()
-    lines = [f"# {title}", f"*Exported from AetherVault Studio v{APP_VERSION} ({time.strftime('%Y-%m-%d %H:%M')})*", ""]
+    lines = [f"# {title}", f"*Exported from {avs_project_meta.PROJECT_NAME} v{APP_VERSION} ({time.strftime('%Y-%m-%d %H:%M')})*", ""]
     for m in msgs:
         who = user_label if m["role"] == "user" else ai_label
         lines.append(f"### {who} ({m['timestamp']})")
@@ -13738,14 +13765,15 @@ async def chat_stream(request: Request, payload: dict):
 
             if not is_gauntlet_req and not at_handled and is_capability_or_api_query(user_msg):
                 yield emit_step("🛠️ Injecting Live Workspace Tool, OSWorld & API Manifest (Lore DB bypassed)")
+                _osw_live = bool(WORKSPACE_CFG.get("osworld_enabled", True) and (HAS_PYAUTOGUI or os.name == "nt"))
                 dynamic_turn_context += (
                     "[LIVE WORKSPACE CAPABILITIES & OSWORLD PC CONTROL MANIFEST]:\n"
-                    f"- Identity: You are {ai_name}, running locally inside AetherVault Studio on {user_name}'s PC (Active Model: {STATE['current_model']}).\n"
-                    f"- Two-Gear Adaptive Engine: Gear 1 (Reflex Fast-Path) handles everyday chat in ~500 chars; Gear 2 (Deep Mode) wakes up full Lore RAG, cross-chat .txt logs, and OSWorld tools when tasks are taxing.\n"
-                    f"- OSWorld Desktop GUI & PC Control: {'ENABLED' if WORKSPACE_CFG.get('osworld_enabled', True) else 'DISABLED'}. You can take live desktop screenshots ([[OSWORLD:screenshot|]]), list open windows ([[OSWORLD:list_windows|]]), launch apps ([[OSWORLD:open_app|notepad]]), click coordinates ([[OSWORLD:click|x,y]]), type text ([[OSWORLD:type|...]]), and press hotkeys ([[OSWORLD:hotkey|ctrl+s]]).\n"
-                    f"- Local PC & Google Drive Access: ENABLED across {len(STATE['allowed_pc_roots'])} root directories ({', '.join(STATE['allowed_pc_roots'][:3])}) via [[FILES:query]].\n"
+                    f"- Identity: You are {ai_name}, running locally inside {avs_project_meta.PROJECT_NAME} on {user_name}'s PC (Active Model: {STATE['current_model']}).\n"
+                    f"- Two-Gear Adaptive Engine: Gear 1 (Reflex Fast-Path) handles everyday chat in ~500 chars; Gear 2 (Deep Mode) wakes up full Lore RAG, cross-chat .txt logs, and Workbench/FieldOS tools.\n"
+                    f"- OSWorld Desktop GUI & PC Control: {'ENABLED' if _osw_live else 'DISABLED (headless/no GUI display or toggled off)'}. When enabled, you can take live desktop screenshots ([[OSWORLD:screenshot|]]), list open windows ([[OSWORLD:list_windows|]]), launch apps ([[OSWORLD:open_app|notepad]]), click coordinates ([[OSWORLD:click|x,y]]), type text ([[OSWORLD:type|...]]), and press hotkeys ([[OSWORLD:hotkey|ctrl+s]]).\n"
+                    f"- Local PC & Google Drive Access: ENABLED across {len(STATE['allowed_pc_roots'])} root directories ({', '.join(STATE['allowed_pc_roots'][:3])}) via [[FILES:query]] or `vault.files(...)` / `toolbox.files.*`.\n"
                     f"- Knowledge Base: {len(core_files)} CORE file(s) loaded + {PRIORITY_CACHE['lore_file_count']} LORE file(s) ({PRIORITY_CACHE['lore_chunk_count']} searchable sections) indexed.\n"
-                    f"- Live Web Search & Spotify: ONLINE ([[SEARCH:query]] & [[SPOTIFY:play|song]]).\n"
+                    f"- Live Web Search & Spotify: {'OFFLINE MODE' if STATE.get('offline_mode') else 'ONLINE'} ([[SEARCH:query]] & [[SPOTIFY:play|song]]).\n"
                     "Instruction: Answer confidently and in-character as yourself.\n"
                 )
 
@@ -13972,7 +14000,7 @@ async def chat_stream(request: Request, payload: dict):
                 pass
             pc_anchor = build_pc_reality_anchor()
             if is_operator:
-                static_sys_prompt = build_assistant_workbench_system_prompt(ai_name, user_name, mem_context)
+                static_sys_prompt = build_assistant_workbench_system_prompt(ai_name, user_name, mem_context, user_msg=user_msg)
                 record_temp_gear_cache("operator", static_sys_prompt)
                 messages = build_safe_messages(static_sys_prompt, dynamic_turn_context, recent_turns, max_turns=12)
             else:
@@ -14041,6 +14069,12 @@ async def chat_stream(request: Request, payload: dict):
                 uncapped_now = is_unrestricted_tokens_enabled()
                 max_rounds = 1 if is_gauntlet_req else (8 if uncapped_now else 5)
                 last_failed_wb_sig = ""
+                last_obs_blocks = []
+                want_plain_py_exec = bool(
+                    is_operator
+                    and any(k in low_msg for k in ("workbench", "sandbox", "run python", "execute python", "using python", "with python", "compute ", "calculate "))
+                    and not any(k in low_msg for k in ("write a function", "write me a script", "how do i write", "explain this code"))
+                )
                 for agent_round in range(max_rounds):
                     round_reply = ""
                     _r_chunks = []
@@ -14148,9 +14182,10 @@ async def chat_stream(request: Request, payload: dict):
                                 or "```workbench" in _t_low
                                 or "[workbench]" in _t_low
                                 or "vault." in _t_low
-                                or _p_low.startswith('{"name"')
-                                or _p_low.startswith('"name"')
-                                or (_p_low.startswith("```") and ('"name"' in _p_low or "vault." in _p_low or len(_p_low) < 28))
+                                or "toolbox." in _t_low
+                                or (want_plain_py_exec and agent_round == 0 and "```python" in _t_low)
+                                or _p_low.startswith(('{"name"', '"name"', '{"action"', '{"tool"', "{'action'", "{'tool'"))
+                                or (_p_low.startswith("```") and ('"name"' in _p_low or '"action"' in _p_low or "vault." in _p_low or "toolbox." in _p_low or len(_p_low) < 28))
                             ):
                                 _looks_like_tool = True
                         if delta and not _looks_like_tool:
@@ -14168,7 +14203,7 @@ async def chat_stream(request: Request, payload: dict):
                             pending_calls.append({"id": entry["id"], "name": entry["name"], "arguments": parsed_args})
 
                     stripped_round = re.sub(r"<think>[\s\S]*?</think>", "", round_reply).strip()
-                    wb_blocks, wb_cleaned = extract_workbench_blocks(stripped_round)
+                    wb_blocks, wb_cleaned = extract_workbench_blocks(stripped_round, allow_plain_python=(want_plain_py_exec and agent_round == 0))
                     inline_calls, cleaned_round = extract_inline_tool_calls(wb_cleaned)
                     if wb_blocks and not pending_calls:
                         for wb_i, wb_code in enumerate(wb_blocks):
@@ -14245,19 +14280,26 @@ async def chat_stream(request: Request, payload: dict):
                         if any_tool_failed:
                             last_failed_wb_sig = round_fail_sig
 
-                        agent_messages.append({"role": "assistant", "content": cleaned_round or f"Calling tool(s): {', '.join(c['name'] for c in pending_calls)}"})
+                        last_obs_blocks = list(obs_blocks)
+                        _hist_calls = []
+                        for _pc_h in pending_calls:
+                            _c_arg = (_pc_h.get("arguments") or {}).get("code")
+                            if _pc_h["name"] == "run_workbench" and _c_arg:
+                                _hist_calls.append(f"```workbench\n{str(_c_arg).strip()[:400]}\n```")
+                            else:
+                                _hist_calls.append(f"[Executed {_pc_h['name']}]")
+                        agent_messages.append({"role": "assistant", "content": cleaned_round or "\n".join(_hist_calls)})
                         if any_tool_failed:
                             followup_directive = (
                                 "\n\nThe Workbench snippet hit an error above"
                                 + (" and I automatically looked up the docs/fix hints online for you!" if any_auto_researched else ".")
-                                + " Fix the code and output a corrected ```workbench block to retry (or call vault.docs('topic') if you need more info). "
+                                + " Fix the code and output a corrected ```workbench block to retry (or call toolbox.help() / vault.docs('topic') if needed). "
                                 "If it truly cannot be run, explain why concisely in-character."
                             )
                         else:
                             followup_directive = (
-                                f"\n\nThe real PC tool/Workbench step just succeeded! "
-                                f"If you still need more steps (e.g. reading the next chunk with vault.chunk_read or running another check), output another ```workbench block to keep going. "
-                                f"Otherwise, reply to {user_name} FULLY IN-CHARACTER as {ai_name} with the complete analysis/results!"
+                                f"\n\nSummarize the result above directly for {user_name} in 1-3 short sentences with the exact answer. "
+                                f"Do not repeat these instructions or call another tool."
                             )
                         agent_messages.append({
                             "role": "user",
@@ -14318,6 +14360,19 @@ async def chat_stream(request: Request, payload: dict):
                             if seg_fin != "length" or not seg_reply.strip():
                                 break
                     break
+
+                if last_obs_blocks and not STATE["stop_requested"]:
+                    _stub_re = r"^(?:calling tool\(s\)|\[executed\s|\[tool execution complete\]|\[host pc\]:|\[user context card\]:|summarize the result above)"
+                    _chk_stub = re.sub(r"<think>[\s\S]*?</think>", "", raw_reply).strip()
+                    if (not _chk_stub) or re.match(_stub_re, _chk_stub, flags=re.IGNORECASE):
+                        _syn = synthesize_tool_followup(
+                            static_sys_prompt, recent_turns, f"Answering: {user_msg[:240]}",
+                            "\n\n".join(last_obs_blocks), cfg, user_name, ai_name
+                        ).strip()
+                        if _syn and not re.match(_stub_re, _syn, flags=re.IGNORECASE):
+                            raw_reply = _syn
+                        else:
+                            raw_reply = "\n\n".join(last_obs_blocks)[:2400]
 
                 if True:
                     full_reply = re.sub(r"<think>[\s\S]*?</think>", "", raw_reply).strip()
@@ -14676,7 +14731,7 @@ STATE.setdefault("error_history", [])
 
 UNIVERSAL_CAPABILITY_LOCK = (
     "[BUILT-IN CAPABILITIES & TOOL TAGS (ALWAYS AVAILABLE REGARDLESS OF MODEL OR PERSONA)]:\n"
-    f"- You run locally inside AetherVault Studio v{APP_VERSION} with session-scoped %TEMP% dynamic caching, Cross-Chat Recall, Unified Error Audit (ERR-01..22), Knowledge Tree (/priority_pdfs), Local PC/Drive & Guarded FS access, Live Web Search, Spotify, Image/Music Managers, OSWorld Desktop control, Coder Studio, Behavioral Sandbox, Strongbox Security, and Aries Custom Plugins.\n"
+    f"- You run locally inside Fieldkit LLM v{APP_VERSION} with session-scoped %TEMP% dynamic caching, Cross-Chat Recall, Unified Error Audit (ERR-01..22), Knowledge Tree (/priority_pdfs), Local PC/Drive & Guarded FS access, Live Web Search, Spotify, Image/Music Managers, OSWorld Desktop control, Coder Studio, Behavioral Sandbox, Strongbox Security, and Aries Custom Plugins.\n"
     "- Live Python Workbench (` ```workbench `): Call `vault.help('topic')` for the complete 100% API reference (topics: web, weather, files, fs, pc, spotify, memory, knowledge, sessions, studio, media, language, coder, sandbox, modding, plugins, cloud, security, diagnostics, gauntlet) and `vault.toolbox.schema('tool')` for any plugin's full schema + on-demand instructions.\n"
     "- Optional Tool Tags you can emit anytime: [[CHATS:list|]] | [[CHATS:search|topic]] | [[CHATS:read|session]] | "
     "[[SELF:tree|]] | [[SELF:errors|]] | [[SELF:search|term]] | [[SELF:read|file:1-60]] | "
@@ -14848,7 +14903,7 @@ def run_system_selftest():
         {"system": "Pseudo-Memory & Boot Index (.json + .txt)", "ok": PSEUDO_INDEX_JSON_PATH.exists() and PSEUDO_NOTES_TXT_PATH.exists(), "detail": f"{len(list_memories())} notes | {len(PRIORITY_CACHE.get('glossary_top_words', []))} indexed keywords"},
         {"system": "Knowledge Tree (/priority_pdfs)", "ok": PDF_DIR.exists(), "detail": f"{len(PRIORITY_CACHE.get('core_file_names', []))} CORE + {PRIORITY_CACHE.get('lore_file_count', 0)} LORE files ({PRIORITY_CACHE.get('lore_chunk_count', 0)} chunks)"},
         {"system": "Local GGUF Brain (/models)", "ok": len(list_local_models()) > 0, "detail": f"Active: {STATE.get('current_model') or 'None'} | Available: {', '.join(list_local_models()) or 'None in /models'}"},
-        {"system": "OSWorld Desktop Agent", "ok": bool(WORKSPACE_CFG.get("osworld_enabled", True)), "detail": f"PyAutoGUI: {'Installed' if HAS_PYAUTOGUI else 'Windows ctypes fallback'}"},
+        {"system": "OSWorld Desktop Agent", "ok": bool(WORKSPACE_CFG.get("osworld_enabled", True)), "detail": f"PyAutoGUI: {'Installed' if HAS_PYAUTOGUI else ('Windows ctypes fallback' if os.name == 'nt' else 'Headless / PyAutoGUI unavailable')}"},
         {"system": "Local PC & Drive Scanner", "ok": len(STATE.get("allowed_pc_roots", [])) > 0, "detail": f"{len(STATE.get('allowed_pc_roots', []))} root paths indexed"},
         {"system": "Ephemeral %TEMP% Session Cache (Until Shutdown)", "ok": TEMP_SESSION_DIR.exists(), "detail": f"{get_temp_cache_stats()['cached_files']} files ({get_temp_cache_stats()['size_kb']} KB) in {TEMP_SESSION_DIR.name}"},
         {"system": "Cross-Chat Recall & Self-File Inspector", "ok": True, "detail": "[[CHATS:list/search/read]] & [[SELF:tree/errors/search/read]] online"},
@@ -15739,7 +15794,7 @@ def load_partner_evolution() -> dict:
         "companion_name": WORKSPACE_CFG.get("ai_name", "Aether"),
         "preferred_vibe": "Laid-back, sharp, candid, witty, zero corporate fluff",
         "active_projects": [],
-        "shared_milestones": ["Initialized AetherVault Studio v4.0 Workstation"],
+        "shared_milestones": ["Initialized Fieldkit LLM Workstation"],
         "favorite_topics": []
     }
     if PARTNER_EVOLUTION_PATH.exists():
@@ -15886,13 +15941,17 @@ async def api_offline_stt_transcribe(file: UploadFile = File(...)):
             tmp_wav.unlink()
 
 @app.get("/workspace/browse_folder")
-def api_browse_folder():
+def api_browse_folder(request: Request):
     """
-    Opens a Native Topmost Windows Folder Picker Dialog so the user can visually select
+    Opens a Native Topmost Folder Picker Dialog so the user can visually select
     any external or legacy prototype project folder on their PC!
     """
     if HEADLESS_MODE:
         return {"ok": False, "path": "", "headless": True, "error": "Folder picker dialog is unavailable in Headless Server-Rack Mode — enter the path manually."}
+    if not _is_local_request(request):
+        return {"ok": False, "path": "", "headless": True, "error": "Native folder picker is only available on the host PC — enter the path manually."}
+    if os.name != "nt" and sys.platform != "darwin" and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        return {"ok": False, "path": "", "headless": True, "error": "No GUI display detected on this Linux host — enter the path manually."}
     chosen_path = ""
     try:
         import tkinter as tk
@@ -16230,51 +16289,23 @@ def api_rollback_core_file(payload: dict):
 def api_run_code_sandbox(payload: dict):
     """
     Versatile Local Python & Polyglot Scratchpad Runner:
-    Executes user/AI Python snippets (isolated `-I`) or polyglot JS/Node/Ruby/PHP/Lua/Perl/Shell snippets
-    inside %TEMP%/AetherVault_Session_<pid> (isolated from BASE_DIR) with FieldOS RPC access.
+    Executes user/AI Python snippets (with REPL auto-print + `vault`/`toolbox` FieldOS RPC shim)
+    or polyglot JS/Node/Ruby/PHP/Lua/Perl/Shell snippets inside TEMP_SESSION_DIR.
     """
     p = payload or {}
     code_str = (p.get("code") or "").strip()
     if not code_str:
         return {"ok": False, "output": "Empty code block."}
-    lang = str(p.get("language") or "python").strip().lower()
-    if lang not in ("", "py", "python", "python3"):
-        return avs_workbench.run_polyglot_workbench(
-            lang,
-            code_str,
-            TEMP_SESSION_DIR,
-            port=SERVER_PORT,
-            token=WORKBENCH_TOKEN,
-            timeout_sec=15.0,
-            trust_level=str(WORKSPACE_CFG.get("workbench_trust") or "safe_auto"),
-        )
-    TEMP_SESSION_DIR.mkdir(parents=True, exist_ok=True)
-    script_file = TEMP_SESSION_DIR / f"scratchpad_{int(time.time() * 1000)}.py"
-    script_file.write_text(code_str, encoding="utf-8")
-    try:
-        t0 = time.time()
-        proc = subprocess.run(
-            [sys.executable, "-I", str(script_file)],
-            cwd=str(TEMP_SESSION_DIR),
-            capture_output=True,
-            text=True,
-            timeout=15
-        )
-        elapsed = round(time.time() - t0, 2)
-        combined = ((proc.stdout or "") + (chr(10) + proc.stderr if proc.stderr else "")).strip()
-        return {
-            "ok": proc.returncode == 0,
-            "exit_code": proc.returncode,
-            "elapsed_sec": elapsed,
-            "output": (combined[:3500] if combined else f"(Completed in {elapsed}s with no stdout output)")
-        }
-    except subprocess.TimeoutExpired:
-        return {"ok": False, "output": "⏱️ Execution timed out after 15 seconds (sandbox safety limit)."}
-    except Exception as e:
-        return {"ok": False, "output": f"Sandbox execution error: {e}"}
-    finally:
-        if script_file.exists():
-            script_file.unlink()
+    lang = str(p.get("language") or "python").strip().lower() or "python"
+    return avs_workbench.run_polyglot_workbench(
+        lang,
+        code_str,
+        TEMP_SESSION_DIR,
+        port=SERVER_PORT,
+        token=WORKBENCH_TOKEN,
+        timeout_sec=15.0,
+        trust_level=str(WORKSPACE_CFG.get("workbench_trust") or "safe_auto"),
+    )
 
 
 @app.get("/diagnostics/benchmark")
@@ -16453,7 +16484,7 @@ def api_command_ai_self_fix(payload: dict):
     err_log = execute_self_inspection_tool("errors", "")
     code_snip = execute_self_inspection_tool("search", instruction[:30])
     prompt = (
-        f"You are AetherVault Studio's Anti-Ouroboros Self-Heal Engineer.\n"
+        f"You are Fieldkit LLM's Anti-Ouroboros Self-Heal Engineer.\n"
         f"User Bugfix Command: {instruction}\n"
         f"Target File: {target_file}\n"
         f"{err_log}\n{code_snip}\n\n"
@@ -16964,7 +16995,7 @@ def serve_ui():
         return _render_ui_html_with_boot_token(UI_HTML_PATH)
     return HTMLResponse(
         "<body style='background:#0d0e12;color:#e5e7eb;font-family:sans-serif;padding:40px;'>"
-        "<h2>⚡ AetherVault Studio Backend is Online!</h2>"
+        "<h2>Fieldkit LLM Backend is Online</h2>"
         "<p>Place <code>ui_studio.html</code> in the same folder as <code>assistant_server.py</code> and hit Refresh (F5).</p>"
         "</body>"
     )
@@ -17231,7 +17262,7 @@ def api_dlna_status():
 
 @app.post("/api/dlna/toggle")
 def api_dlna_toggle(payload: dict):
-    vc = WORKSPACE_CFG.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_drop_only": False, "webdav_enabled": False, "dlna_name": "AetherVault Media", "custom_roots": []})
+    vc = WORKSPACE_CFG.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_drop_only": False, "webdav_enabled": False, "dlna_name": "Fieldkit Media", "custom_roots": []})
     if "cloud_enabled" in payload:
         vc["enabled"] = bool(payload["cloud_enabled"])
     if "dlna_name" in payload and str(payload["dlna_name"]).strip():
@@ -17629,7 +17660,7 @@ def api_web_search_explore(payload: dict):
             for _th in _ex_threads: _th.join(timeout=3.8)
             src_lines = [f"[{r['index']}] {r['title']} ({r['domain']}): {(page_excerpts.get(r['index']) or r['snippet'])[:900]}" for r in results[:6]]
             sys_p = (
-                "You are an AI Search Overview assistant inside AetherVault Studio. "
+                "You are an AI Search Overview assistant inside Fieldkit LLM. "
                 "Synthesize a clear, direct, factual overview answering the user's search query using ONLY the numbered web sources below. "
                 "Include inline citations like [1], [2]. Use short paragraphs or crisp bullet points. Do NOT invent URLs or facts."
             )
@@ -17947,7 +17978,7 @@ def api_web_search_download_media(request: Request, payload: dict):
 def api_cached_osm_map_tile(z: int, x: int, y: int):
     """
     OSM-Policy-Compliant Local Cached Tile Fallback:
-    Sends a valid unique User-Agent (`AetherVaultStudio/7.4`) + caches tiles on disk in
+    Sends a valid unique User-Agent (`FieldkitLLM/11.2`) + caches tiles on disk in
     `stock_vault/tile_cache/` for 7 days so Leaflet maps NEVER show 403 Blocked Tiles even
     under strict browser privacy shields or localhost referrer restrictions!
     """
@@ -17983,12 +18014,12 @@ def api_cached_osm_map_tile(z: int, x: int, y: int):
 
 @app.get("/manifest.webmanifest")
 def serve_pwa_manifest():
-    ai_n = WORKSPACE_CFG.get("ai_name", "AetherVault")
+    ai_n = WORKSPACE_CFG.get("ai_name", "Fieldkit")
     bg = (WORKSPACE_CFG.get("theme_colors") or {}).get("bg", "#0d0e12")
     acc = (WORKSPACE_CFG.get("theme_colors") or {}).get("accent", "#7c3aed")
     return JSONResponse(
         content={
-            "name": f"AetherVault Studio — {ai_n}", "short_name": "AetherVault", "start_url": "/",
+            "name": f"{avs_project_meta.PROJECT_NAME} — {ai_n}", "short_name": avs_project_meta.PROJECT_SHORT, "start_url": "/",
             "display": "standalone", "background_color": bg, "theme_color": acc,
             "icons": [{"src": "/logo.svg", "sizes": "any", "type": "image/svg+xml"}],
         },
@@ -18028,7 +18059,7 @@ def api_launch_chromium_app_window(request: Request):
 
 @app.post("/api/system/launch_manager")
 def api_launch_manager_control_center(request: Request):
-    """Summons the AetherVault Aries Command Deck (manager.py --manager) on the host PC."""
+    """Summons the Fieldkit LLM Command Deck (manager.py --manager) on the host PC."""
     if HEADLESS_MODE:
         return {"ok": False, "error": "Desktop Manager GUI is disabled in Headless Server-Rack Mode."}
     if not _is_local_request(request):
@@ -18048,7 +18079,7 @@ def api_launch_manager_control_center(request: Request):
         else:
             kwargs["start_new_session"] = True
         subprocess.Popen([str(py_exe), str(mgr_script), "--manager"], **kwargs)
-        return {"ok": True, "message": "Summoned AetherVault Aries Command Deck (manager.py --manager)!"}
+        return {"ok": True, "message": f"Summoned {avs_project_meta.PROJECT_NAME} Command Deck (manager.py --manager)!"}
     except Exception as exc:
         record_unified_error("manager_launch", str(exc), code="ERR-10", title="Failed to Summon Manager")
         return {"ok": False, "error": f"Could not launch manager.py: {exc}"}

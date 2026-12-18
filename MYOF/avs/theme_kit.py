@@ -1,5 +1,5 @@
 """
-avs/theme_kit.py — Modular Theme Kit & Custom CSS Sanitizer (AetherVault Studio v9.1.0 Compass).
+avs/theme_kit.py — Modular Theme Kit & Custom CSS Sanitizer (Fieldkit LLM Granite).
 Zero third-party dependencies (100% Python stdlib).
 """
 from __future__ import annotations
@@ -383,7 +383,7 @@ class ThemeManager:
         self,
         name: str,
         colors: Dict[str, Any],
-        tagline: str = "Custom theme exported from AetherVault Studio",
+        tagline: str = "Custom theme exported from Fieldkit LLM",
         author: str = "Local Creator",
         icon: str = "🎨",
         custom_css: str = "",

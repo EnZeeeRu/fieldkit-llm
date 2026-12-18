@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-tests/smoke.py — Automated integrity & unit smoke suite for AetherVault Studio.
+tests/smoke.py — Automated integrity & unit smoke suite for Fieldkit LLM.
 Runs with 100% Python standard library (zero external server needed).
 """
 import ast
@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 
 def main() -> int:
-    print("=== AetherVault Studio Automated Smoke Suite ===")
+    print("=== Fieldkit LLM Automated Smoke Suite ===")
 
     # 1. Compile & AST-parse every Python file in root and avs/
     py_files = [ROOT / "manager.py", ROOT / "assistant_server.py"] + sorted((ROOT / "avs").rglob("*.py"))

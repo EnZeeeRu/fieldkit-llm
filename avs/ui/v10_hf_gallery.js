@@ -1,4 +1,4 @@
-/* avs/ui/v10_hf_gallery.js — AetherVault Studio v10.1.3 "Hugging Face Everything Box" Live Gallery & Media Studio Picker */
+/* avs/ui/v10_hf_gallery.js — Fieldkit LLM "Hugging Face Everything Box" Live Gallery & Media Studio Picker */
 (function () {
   "use strict";
 
@@ -112,7 +112,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (typeof window.showToast === "function") window.showToast("🎨/🎵 Saved active Media Studio models (ArVOS synced)!");
+      if (typeof window.showToast === "function") window.showToast("🎨/🎵 Saved active Media Studio models (FieldOS synced)!");
     } catch (_) {}
   };
 

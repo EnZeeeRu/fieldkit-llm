@@ -1,5 +1,5 @@
 """
-avs/routers — Modular FastAPI APIRouter Package for AetherVault Studio (AVS-910-A5).
+avs/routers — Modular FastAPI APIRouter Package for Fieldkit LLM (AVS-910-A5).
 
 Carves domain endpoints out of assistant_server.py into focused, independently auditable
 router modules with zero circular imports and zero route path changes:

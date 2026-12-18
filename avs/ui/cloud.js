@@ -89,7 +89,7 @@
     if (cloudChk) cloudChk.checked = Boolean(window.cloudState.cloudEnabled);
     if (dlnaBadge) {
       dlnaBadge.innerText = window.cloudState.dlna.enabled
-        ? `📺 DLNA ON (${window.cloudState.dlna.friendly_name || "AetherVault Media"})`
+        ? `📺 DLNA ON (${window.cloudState.dlna.friendly_name || "Fieldkit Media"})`
         : "📺 DLNA OFF (0% CPU)";
       dlnaBadge.style.borderColor = window.cloudState.dlna.enabled ? "#10b981" : "var(--border)";
       dlnaBadge.style.color = window.cloudState.dlna.enabled ? "#a7f3d0" : "#9ca3af";
@@ -458,7 +458,7 @@
     const dlEl = document.getElementById("cloud-prev-dl");
     if (!modal || !bodyEl) return;
     if (titleEl) titleEl.innerText = "📱 Connect Any Phone, VLC or Roku TV on Wi-Fi";
-    if (dlEl) { dlEl.style.display = "inline-block"; dlEl.href = m3u; dlEl.download = "AetherVault_Media.m3u"; }
+    if (dlEl) { dlEl.style.display = "inline-block"; dlEl.href = m3u; dlEl.download = "Fieldkit_Media.m3u"; }
     bodyEl.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:12px;font-size:0.84rem;">
         <div class="card">
@@ -471,7 +471,7 @@
         </div>
         <div class="card">
           <b>2. Roku TV (Roku Media Player) &amp; VLC Local Network</b>
-          <div style="margin-top:6px;color:#cbd5e1;">Flip <b>📺 DLNA ON</b> in Explorer (or ask your companion <i>"turn on DLNA"</i>). Open <b>Roku Media Player</b> on your TV or <b>VLC → Local Network → UPnP</b> and pick <b>AetherVault Media</b>!</div>
+          <div style="margin-top:6px;color:#cbd5e1;">Flip <b>📺 DLNA ON</b> in Explorer (or ask your companion <i>"turn on DLNA"</i>). Open <b>Roku Media Player</b> on your TV or <b>VLC → Local Network → UPnP</b> and pick <b>Fieldkit Media</b>!</div>
           <div style="font-size:0.74rem;color:#fde68a;margin-top:6px;">Tip: On Windows, set your Wi-Fi network profile to <b>Private</b> so Windows Firewall allows local SSDP multicast (UDP 1900).</div>
         </div>
         <div class="card">

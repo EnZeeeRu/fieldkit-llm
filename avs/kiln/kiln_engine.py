@@ -347,7 +347,7 @@ _EMBEDDED_SINGLETON: Optional[Dict[str, Any]] = None
 
 
 def get_embedded_kiln() -> Dict[str, Any]:
-    """Lazily boots ONE background asyncio worker loop + KilnOrchestrator inside AetherVault Studio."""
+    """Lazily boots ONE background asyncio worker loop + KilnOrchestrator inside Fieldkit LLM."""
     global _EMBEDDED_SINGLETON
     with _EMBEDDED_LOCK:
         if _EMBEDDED_SINGLETON is not None:
@@ -362,7 +362,7 @@ def get_embedded_kiln() -> Dict[str, Any]:
         t_loop.start()
         orch = KilnOrchestrator()
         orch.registry.sync_untracked_image_weights()
-        orch.push_log("[MEDIAKILN] Embedded KilnStudio v0.3.4 engine online inside AetherVault Studio.")
+        orch.push_log("[MEDIAKILN] Embedded KilnStudio v0.3.4 engine online inside Fieldkit LLM.")
         asyncio.run_coroutine_threadsafe(orch.worker_loop(), loop)
         _EMBEDDED_SINGLETON = {
             "orch": orch,

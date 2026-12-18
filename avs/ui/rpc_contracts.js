@@ -128,8 +128,8 @@
     },
     "ERR_SHIELD_BLOCK": {
       "code": "ERR-21",
-      "title": "Aries Script Shield Blocked Risky Script",
-      "message": "Aries Script Shield detected CRITICAL-risk patterns and blocked or quarantined the script.",
+      "title": "Script Shield Blocked Risky Script",
+      "message": "Script Shield detected CRITICAL-risk patterns and blocked or quarantined the script.",
       "fix": "Review the Script Shield findings before trusting or saving the script."
     },
     "ERR_STRONGBOX_ERROR": {

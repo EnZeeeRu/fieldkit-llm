@@ -1,5 +1,5 @@
 """
-avs/strongbox.py — AetherVault Studio v8.5.0 Encrypted Local Strongbox & 2FA Engine.
+avs/strongbox.py — Fieldkit LLM v8.5.0 Encrypted Local Strongbox & 2FA Engine.
 Zero-Telemetry, 100% Offline Cryptography:
   - KDF: OWASP-aligned `hashlib.scrypt` (N=2^16, r=8, p=2, 64 MiB RAM, 16-byte random salt per slot)
   - Cipher: Authenticated AES-256-GCM (`cryptography.hazmat.primitives.ciphers.aead.AESGCM`)
@@ -311,7 +311,7 @@ def verify_totp(secret_b32: str, code: str, timestamp: Optional[float] = None, s
     return False
 
 
-def build_totp_uri(username: str, secret_b32: str, issuer: str = "AetherVault Studio") -> str:
+def build_totp_uri(username: str, secret_b32: str, issuer: str = "Fieldkit LLM") -> str:
     label = urllib.parse.quote(f"{issuer}:{username}")
     iss_q = urllib.parse.quote(issuer)
     return f"otpauth://totp/{label}?secret={secret_b32}&issuer={iss_q}&algorithm=SHA1&digits=6&period=30"
@@ -1560,7 +1560,7 @@ class StrongboxManager:
             return wrap_zip_as_avsvault(zip_bytes, meta, self._mvk)
 
     def sign_metadata_hmac(self, domain: str, payload_bytes: bytes) -> Optional[str]:
-        """Signs metadata (e.g. Aries Script Shield SHA-256 pins) using a domain-separated MVK subkey."""
+        """Signs metadata (e.g. Script Shield SHA-256 pins) using a domain-separated MVK subkey."""
         with self._lock:
             if not self.is_enabled() or self._mvk is None:
                 return None

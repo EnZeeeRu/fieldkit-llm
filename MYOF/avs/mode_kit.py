@@ -1,5 +1,5 @@
 """
-avs/mode_kit.py — AetherVault Studio v8.2.0 Modular Custom Modes Engine & Mode Studio Backend.
+avs/mode_kit.py — Fieldkit LLM Modular Custom Modes Engine & Mode Studio Backend.
 100% Python standard library.
 - Loads stock OTA-managed modes from `avs/modes/` (`assistant`, `roleplay`, `worldbuilder`, `architect`)
 - Hot-loads user/modder modes from `custom_modes/` (files starting with `_` are ignored; never wiped by OTA)
@@ -20,7 +20,7 @@ FALLBACK_MODES: Dict[str, Dict[str, Any]] = {
         "id": "assistant",
         "name": "Assistant",
         "icon": "🛠️",
-        "tagline": "PC Workbench, Aries Toolbox & zero lore bleed",
+        "tagline": "PC Workbench, FieldOS Toolbox & zero lore bleed",
         "author": "Enzeru (EnZeeeRu)",
         "version": "1.0.0",
         "base_engine": "assistant",

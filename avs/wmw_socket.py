@@ -2,7 +2,7 @@
 avs/wmw_socket.py — ArVOS Industrial WMW Socket & Plug Contract (v1.0.0, MIT License).
 100% Python Standard Library.
 
-Turns AetherVault's internal "exposed wires" into a single standardized, self-describing
+Turns Fieldkit LLM's internal "exposed wires" into a single standardized, self-describing
 industrial plug (`GET /api/wmw/plug`). Any frontend shell — stock Windshield, Hello-WMW,
 or a custom React/Vue/Svelte/Vanilla studio — calls `arvos.plug()` once on boot to discover:
   - Active runtime tier (`full_avs` vs `myof_mini`) & independent module versions

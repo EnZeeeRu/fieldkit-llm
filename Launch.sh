@@ -2,7 +2,7 @@
 # Fieldkit LLM - Evergreen Cross-Platform Bootstrapper (macOS / Linux)
 set -u
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT_DIR"
+cd "$ROOT_DIR" || exit 1
 export PYTHONUTF8=1
 export PYTHONIOENCODING=utf-8
 export AVS_ROOT="$ROOT_DIR"
@@ -12,7 +12,7 @@ find_python() {
         PY_CMD="$ROOT_DIR/.venv/bin/python"
         return 0
     fi
-    for cand in python3.12 python3.11 python3.10 python3 python; do
+    for cand in python3.13 python3.12 python3.11 python3.10 python3 python; do
         if command -v "$cand" >/dev/null 2>&1; then
             if "$cand" -c "import sys; assert sys.version_info >= (3, 10)" >/dev/null 2>&1; then
                 PY_CMD="$(command -v "$cand")"
@@ -26,7 +26,7 @@ find_python() {
 has_gui() {
     for arg in "$@"; do
         case "$arg" in
-            --cli|--headless) return 1 ;;
+            --cli|--headless|--boot-check-only|--help|-h|--version|--verify) return 1 ;;
         esac
     done
     if [ "$(uname -s)" = "Darwin" ]; then
@@ -53,11 +53,12 @@ detect_install_cmd() {
 
 install_python_gui() {
     local cmd="$1"
+    local no_sudo_cmd="${cmd//sudo /}"
     if [ "$(uname -s)" = "Darwin" ] && command -v osascript >/dev/null 2>&1; then
         osascript -e 'display dialog "Python 3.10+ is required to run Fieldkit LLM.
 
 Install Python 3.11 automatically now?" with title "Fieldkit LLM Setup" buttons {"Cancel", "Install Python"} default button "Install Python"' >/dev/null 2>&1 || return 1
-        osascript -e 'display notification "Installing Python 3.11 — Studio will launch automatically when finished." with title "Fieldkit LLM"' >/dev/null 2>&1 || true
+        osascript -e 'display notification "Installing Python 3.11 - Fieldkit LLM will launch automatically when finished." with title "Fieldkit LLM"' >/dev/null 2>&1 || true
         sh -c "$cmd"
         return $?
     elif command -v zenity >/dev/null 2>&1; then
@@ -66,8 +67,8 @@ Install Python 3.11 automatically now?" with title "Fieldkit LLM Setup" buttons 
 Install Python 3 + Tk automatically now?" || return 1
         (
             echo "# Installing Python 3.10+ and GUI runtime..."
-            if command -v pkexec >/dev/null 2>&1 && echo "$cmd" | grep -q "^sudo "; then
-                pkexec sh -c "$(echo "$cmd" | sed 's/sudo //g')"
+            if command -v pkexec >/dev/null 2>&1 && [[ "$cmd" == sudo\ * ]]; then
+                pkexec sh -c "$no_sudo_cmd"
             else
                 sh -c "$cmd"
             fi
@@ -79,13 +80,16 @@ Install Python 3 + Tk automatically now?" || return 1
 Install Python 3 + Tk automatically now?" --title "Fieldkit LLM Setup" || return 1
         local dbus_ref
         dbus_ref="$(kdialog --progressbar "Installing Python 3.10+ for Fieldkit LLM..." 0 --title "Fieldkit LLM Setup" 2>/dev/null || true)"
-        if command -v pkexec >/dev/null 2>&1 && echo "$cmd" | grep -q "^sudo "; then
-            pkexec sh -c "$(echo "$cmd" | sed 's/sudo //g')"
+        if command -v pkexec >/dev/null 2>&1 && [[ "$cmd" == sudo\ * ]]; then
+            pkexec sh -c "$no_sudo_cmd"
         else
             sh -c "$cmd"
         fi
         local rc=$?
-        [ -n "$dbus_ref" ] && qdbus $dbus_ref close >/dev/null 2>&1 || true
+        if [ -n "$dbus_ref" ]; then
+            read -r -a _dbus_parts <<< "$dbus_ref"
+            qdbus "${_dbus_parts[@]}" close >/dev/null 2>&1 || true
+        fi
         return $rc
     fi
     return 2
@@ -151,7 +155,8 @@ if not raw:
     print("[BOOTSTRAP ERROR] Could not download release archive from GitHub.")
     sys.exit(1)
 
-keep_user = {"memory_core.db", "workspace_config.json", "api_keys_vault.json", "user_profile_card.json", "error_audit.log"}
+keep_user = {"memory_core.db", "workspace_config.json", "api_keys_vault.json", "user_profile_card.json", "error_audit.log", "strongbox.vault"}
+preserve_existing_prefixes = ("custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "custom_ui/", "custom_wiki/", "tag_lists/", "presets/")
 count = 0
 with zipfile.ZipFile(io.BytesIO(raw), "r") as zf:
     for info in zf.infolist():
@@ -161,10 +166,13 @@ with zipfile.ZipFile(io.BytesIO(raw), "r") as zf:
         if len(parts) != 2 or not parts[1]:
             continue
         rel = parts[1].strip("/")
-        if ".." in rel.split("/") or rel in keep_user:
+        segs = rel.split("/")
+        if ".." in segs or any(s.startswith(".") for s in segs) or rel.startswith("MYOF/") or rel in keep_user:
             continue
         dest = (root / rel).resolve()
         if root not in dest.parents and dest != root:
+            continue
+        if dest.exists() and rel.startswith(preserve_existing_prefixes):
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
         data = zf.read(info.filename)
@@ -177,7 +185,9 @@ with zipfile.ZipFile(io.BytesIO(raw), "r") as zf:
 print(f"[BOOTSTRAP OK] Downloaded and installed {count} release files from {repo}!")
 PYEOF
     HYD_RC=$?
-    [ -f "$ROOT_DIR/Launch.sh" ] && chmod +x "$ROOT_DIR/Launch.sh" 2>/dev/null || true
+    if [ -f "$ROOT_DIR/Launch.sh" ]; then
+        chmod +x "$ROOT_DIR/Launch.sh" 2>/dev/null || true
+    fi
     if [ "$HYD_RC" -ne 0 ] || [ ! -f "$ROOT_DIR/manager.py" ]; then
         echo "[ERROR] Could not download manager.py from GitHub. Check your internet connection."
         exit 1

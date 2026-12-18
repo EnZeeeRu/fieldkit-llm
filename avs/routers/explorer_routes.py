@@ -105,7 +105,7 @@ def build_router(ctx: Dict[str, Any]) -> Any:
         if not p.exists() or not p.is_dir():
             return {"ok": False, "error": f"Folder not found: '{raw_p}'"}
         cfg = get_cfg()
-        vc = cfg.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "AetherVault Media", "custom_roots": []})
+        vc = cfg.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "Fieldkit Media", "custom_roots": []})
         c_roots = list(vc.get("custom_roots") or [])
         rid = re.sub(r"[^a-zA-Z0-9_-]", "_", p.name.lower()).strip("_") or f"drive_{int(time.time())}"
         if any(r.get("id") == rid for r in c_roots):
@@ -126,7 +126,7 @@ def build_router(ctx: Dict[str, Any]) -> Any:
     def api_cloud_files_toggle_root(payload: dict) -> Dict[str, Any]:
         rid = str((payload or {}).get("id") or "").strip()
         cfg = get_cfg()
-        vc = cfg.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "AetherVault Media", "custom_roots": []})
+        vc = cfg.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "Fieldkit Media", "custom_roots": []})
         for r in (vc.get("custom_roots") or []):
             if r.get("id") == rid:
                 if "cloud" in payload:
@@ -140,7 +140,7 @@ def build_router(ctx: Dict[str, Any]) -> Any:
     def api_cloud_files_remove_root(payload: dict) -> Dict[str, Any]:
         rid = str((payload or {}).get("id") or "").strip()
         cfg = get_cfg()
-        vc = cfg.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "AetherVault Media", "custom_roots": []})
+        vc = cfg.setdefault("vault_cloud", {"enabled": True, "dlna_enabled": False, "dlna_name": "Fieldkit Media", "custom_roots": []})
         vc["custom_roots"] = [r for r in (vc.get("custom_roots") or []) if r.get("id") != rid]
         save_ws_cfg(cfg)
         return {"ok": True, "roots": get_eff_roots(is_local_client=True)}
@@ -323,7 +323,7 @@ def build_router(ctx: Dict[str, Any]) -> Any:
         return StreamingResponse(
             io.BytesIO(body.encode("utf-8")),
             media_type="audio/x-mpegurl; charset=utf-8",
-            headers={"Content-Disposition": 'inline; filename="AetherVault_Media.m3u"'},
+            headers={"Content-Disposition": 'inline; filename="Fieldkit_Media.m3u"'},
         )
 
 

@@ -41,4 +41,4 @@ Exact step-by-step code recipes for wiring a custom runtime to **Windshield**, *
 ## Guides
 * **[`AGENTS.md`](AGENTS.md)** — Compact operating contract for AI coding assistants & local coder models.
 * **[`MYOF_MANUAL.md`](../MYOF_MANUAL.md)** — Full zero-to-hero GitHub repo & forking walkthrough, Industrial Plug pins, and copy-paste AI Co-Pilot prompts.
-* **[`README.md`](../README.md)** — Main Fieldkit LLM `v11.2.0 — Granite` flagship home ([Permanent Bootstrapper Release](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper)).
+* **[`README.md`](../README.md)** — Main Fieldkit LLM `v11.2.1 — Granite` flagship home ([Permanent Bootstrapper Release](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper)).

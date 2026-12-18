@@ -1,1 +1,1 @@
-"""AetherVault Studio (AVS) modular runtime package."""
+"""Fieldkit LLM (AVS) modular runtime package."""

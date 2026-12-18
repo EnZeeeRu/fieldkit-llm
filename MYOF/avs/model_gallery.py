@@ -1,5 +1,5 @@
 """
-avs/model_gallery.py — AetherVault Studio v10.1.3 "Hugging Face Everything Box"
+avs/model_gallery.py — Fieldkit LLM "Hugging Face Everything Box"
 Curated multi-ecosystem LLM, Image (Diffusers + Single-File .safetensors + LoRA),
 and Music/Audio catalogs + live Hugging Face Hub search & local media scanner.
 100% Python Standard Library (zero mandatory third-party deps).
@@ -21,7 +21,7 @@ CURATED_LLM_MODELS: List[Dict[str, Any]] = [
         "ecosystem": "⚡ NVIDIA Nemotron (Tools & Agents)",
         "family": "nemotron_bolt",
         "specialty": "tools",
-        "name": "⚡ NVIDIA Nemotron-3.5-Bolt-E4B (~4-6GB — Tools & ArVOS Winner)",
+        "name": "⚡ NVIDIA Nemotron-3.5-Bolt-E4B (~4-6GB — Tools & FieldOS Winner)",
         "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB",
         "file": "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf",
         "license": "OpenMDW-1.1 / Apache-2.0 (NVIDIA Gemma-4-E4B Post-Train)",

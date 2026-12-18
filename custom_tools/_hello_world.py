@@ -37,7 +37,7 @@ PLUGIN_META = {
 )
 def hello_world(name: str = "World") -> Dict[str, Any]:
     who = str(name or "World").strip() or "World"
-    msg = f"🦉 Hello, {who}! ArVOS (AetherVault Studio) Toolbox auto-loaded this custom tool."
+    msg = f"🦉 Hello, {who}! FieldOS (Fieldkit LLM) Toolbox auto-loaded this custom tool."
     return {"ok": True, "summary": msg, "greeting": msg}
 
 

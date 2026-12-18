@@ -186,7 +186,7 @@
       <div class="avs-sleeper-hero">
         <div class="avs-sleeper-brand-row">
           <img src="/logo.svg" class="avs-sleeper-logo" alt="Fieldkit LLM">
-          <span class="avs-sleeper-badge" id="avs-welcome-ver-badge">Fieldkit LLM v11.2.0 Granite · FieldOS v1.2.0</span>
+          <span class="avs-sleeper-badge" id="avs-welcome-ver-badge">Fieldkit LLM v11.2.1 Granite · FieldOS v1.2.0</span>
           <button type="button" class="avs-sleeper-dismiss" onclick="this.closest('.avs-welcome-stage').remove()" title="Dismiss welcome stage" aria-label="Dismiss welcome stage">✕</button>
         </div>
         <h2 class="avs-sleeper-title">Good to see you. What are we building with ${escapeHtml(aiName)}?</h2>
@@ -196,6 +196,7 @@
         <button type="button" class="avs-qs-step" id="avs-qs-hw" onclick="openStudioModal('tab-diagnostics')"><span>1</span> ${ico("activity", "avs-svg-ico-sm")} Hardware Ready</button>
         <button type="button" class="avs-qs-step" id="avs-qs-model" onclick="openStudioModal('tab-models')"><span>2</span> ${ico("cpu", "avs-svg-ico-sm")} Select Brain</button>
         <button type="button" class="avs-qs-step" id="avs-qs-vault" onclick="openStudioModal('tab-smartapi')"><span>3</span> ${ico("shield", "avs-svg-ico-sm")} Vault Verified</button>
+        <button type="button" class="avs-qs-step" id="avs-qs-wings" onclick="runQuickStarterPrompt('@wings')" title="Run 17-step live Tool & Workbench self-check"><span>4</span> ${ico("wrench", "avs-svg-ico-sm")} Verify Tools</button>
       </div>
       <div class="avs-starter-grid">
         <div class="avs-starter-card" onclick="runQuickStarterPrompt('Check my PC specs, RAM, and GPU status.')">
@@ -223,8 +224,15 @@
     fetch("/status", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => {
       const mEl = document.getElementById("avs-qs-model");
       const vEl = document.getElementById("avs-qs-vault");
+      const bEl = document.getElementById("avs-welcome-ver-badge");
       if (mEl && d && d.current_model) mEl.innerHTML = "<span>2</span> " + ico("check", "avs-svg-ico-sm") + " " + escapeHtml(String(d.current_model).slice(0, 22));
       if (vEl && d) vEl.innerHTML = "<span>3</span> " + (d.strongbox_enabled ? (ico("lock", "avs-svg-ico-sm") + " Strongbox Active") : (ico("shield", "avs-svg-ico-sm") + " Vault Ready"));
+      if (bEl && d && d.module_versions) {
+        const mv = d.module_versions;
+        const pName = (d.project_meta && d.project_meta.project_name) || "Fieldkit LLM";
+        const cn = d.app_codename || "Granite";
+        if (mv.avs_runtime) bEl.textContent = pName + " v" + mv.avs_runtime + " " + cn + " · FieldOS v" + (mv.arvos || "1.2.0");
+      }
     }).catch(() => {});
   };
   const _syncComposerPills = () => {

@@ -2,10 +2,18 @@
 (function () {
   "use strict";
 
+  let _projectName = "Fieldkit LLM";
   let _supportEmail = "enzeeeru@proton.me";
-  let _githubIssuesUrl = "https://github.com/EnZeeeRu/AetherVault-Studio/issues/new";
+  let _githubIssuesUrl = "https://github.com/EnZeeeRu/fieldkit-llm/issues/new";
   let _relayConfigured = false;
   const _esc = function (v) { return window.AvsDom ? window.AvsDom.escHtml(v) : String(v == null ? "" : v); };
+
+  fetch("/api/wmw/plug", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (plug) {
+    if (!plug) return;
+    if (plug.modules && plug.modules.project_name) _projectName = plug.modules.project_name;
+    if (plug.github && plug.github.issues_url) _githubIssuesUrl = plug.github.issues_url;
+    else if (plug.github && plug.github.repo) _githubIssuesUrl = "https://github.com/" + plug.github.repo + "/issues/new";
+  }).catch(function () {});
 
   async function fetchTicketBundle(ticketId, userNote, category, targetComponent) {
     const r = await fetch("/api/errors/ticket_bundle", {
@@ -138,7 +146,7 @@
       return;
     }
     const to = d.support_email || _supportEmail;
-    const subj = encodeURIComponent("[AetherVault Studio] Support Ticket " + (d.ticket_id || ""));
+    const subj = encodeURIComponent("[" + _projectName + "] Support Ticket " + (d.ticket_id || ""));
     const body = encodeURIComponent((d.bundle_text || "").slice(0, 1800));
     window.location.href = "mailto:" + to + "?subject=" + subj + "&body=" + body;
   };

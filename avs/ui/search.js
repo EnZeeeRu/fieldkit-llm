@@ -434,7 +434,7 @@
     { tab: "tab-diagnostics", elId: "gauntlet-modal-badge", title: "Step-by-Step Live Tool Gauntlet & Self-Test", keys: "gauntlet test diagnostics benchmark tools" },
     { tab: "tab-diagnostics", elId: "selfheal-target-file", title: "Anti-Ouroboros Self-Heal, Golden Rollback & Python Sandbox", keys: "self heal bugfix rollback golden backup sandbox error log err" },
     { tab: "tab-manual", elId: "manual-search-input", title: "Visual Interactive Manual & Illustrated PDF (EN/ES)", keys: "manual pdf guide documentation diagram help" },
-    { tab: "tab-about", elId: "about-release-emblem", title: "About AetherVault Studio, Version Lineage & Licenses", keys: "about license mit copyright credits version emblem lamppost" },
+    { tab: "tab-about", elId: "about-release-emblem", title: "About Fieldkit LLM, Version Lineage & Licenses", keys: "about license mit copyright credits version emblem granite fieldkit" },
   ];
 
   let cfgSearchSelIdx = -1;

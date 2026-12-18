@@ -1,6 +1,6 @@
 """
 avs/dlna_server.py — Pure-Python Toggleable DLNA / UPnP Media Server (v7.15 Lamppost).
-Broadcasts AetherVault Media over local LAN via SSDP multicast (239.255.255.250:1900)
+Broadcasts Fieldkit Media over local LAN via SSDP multicast (239.255.255.250:1900)
 and serves UPnP Device Description + ContentDirectory:1 SOAP Browse XML over the active
 FastAPI HTTP port so Roku Media Player and VLC auto-discover shared folders with 0% CPU when OFF.
 """
@@ -36,7 +36,7 @@ class DLNAMediaServer:
         self._get_lan_ip = get_lan_ip_fn
         self._get_port = get_port_fn
         self._get_roots = get_roots_fn
-        self.friendly_name = "AetherVault Media"
+        self.friendly_name = "Fieldkit Media"
         self.udn = f"uuid:{_stable_uuid('AetherVaultStudio-DLNA-v71')}"
         self._running = False
         self._stop_evt = threading.Event()
@@ -225,8 +225,8 @@ class DLNAMediaServer:
   <device>
     <deviceType>urn:schemas-upnp-org:device:MediaServer:1</deviceType>
     <friendlyName>{html.escape(self.friendly_name)}</friendlyName>
-    <manufacturer>AetherVault Studio</manufacturer>
-    <modelName>AetherVault Media Server</modelName>
+    <manufacturer>Fieldkit LLM</manufacturer>
+    <modelName>Fieldkit Media Server</modelName>
     <modelNumber>7.15</modelNumber>
     <UDN>{self.udn}</UDN>
     <dlna:X_DLNADOC>DMS-1.50</dlna:X_DLNADOC>

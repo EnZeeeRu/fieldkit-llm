@@ -1,5 +1,5 @@
 """
-avs/toolbox.py — Unified ArVOS tool manifest, progressive help & OpenAI schema helper.
+avs/toolbox.py — Unified FieldOS tool manifest, progressive help & OpenAI schema helper.
 v^v^  Hack it. Mod it. Fork it! — Try `toolbox.help("bopit")` or open `avs/kernel.py`.
 """
 from typing import Any, Dict, Iterable, List, Optional
@@ -8,7 +8,7 @@ from avs import kernel
 
 
 class _UnifiedToolbox:
-    """Provides ArVOS progressive branch help, dashboard metadata, surgical hints & OpenAI schemas."""
+    """Provides FieldOS progressive branch help, dashboard metadata, surgical hints & OpenAI schemas."""
 
     def __init__(self) -> None:
         self._topics: Dict[str, str] = {
@@ -39,7 +39,7 @@ class _UnifiedToolbox:
                 "type": "function",
                 "function": {
                     "name": "run_workbench",
-                    "description": "Execute Python code inside AetherVault's Workbench with the pre-imported `toolbox` (ArVOS) bridge.",
+                    "description": "Execute Python code inside Fieldkit LLM's Workbench with the pre-imported `toolbox` (FieldOS) and `vault` bridges.",
                     "parameters": {
                         "type": "object",
                         "properties": {"code": {"type": "string"}},

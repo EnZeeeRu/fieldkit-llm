@@ -1,4 +1,4 @@
-/* avs/ui/v10_ux.js — AetherVault Studio v10.1.1 Ether Modular UX, Theme Engine 2.0 & Mobile QoL */
+/* avs/ui/v10_ux.js — Fieldkit LLM Modular UX, Theme Engine 2.0 & Mobile QoL */
 (function () {
   "use strict";
 
@@ -172,7 +172,7 @@
     { id: "v_tg", label: "✈️ Switch to Telegram Hub", keys: "telegram bot phone", run: function () { if (window.switchMainView) window.switchMainView("telegram"); } },
     { id: "act_new", label: "✨ New Chat Session (Ctrl+Shift+O)", keys: "new chat session clear", run: function () { if (typeof window.startNewChat === "function") window.startNewChat(); } },
     { id: "act_split", label: "⚖️ Split-Chat Side-by-Side Compare", keys: "split diff compare", run: function () { if (window.openSplitChatModal) window.openSplitChatModal(); } },
-    { id: "act_xray", label: "🩻 Toggle Live X-Ray Inspector", keys: "xray debug prompt arvos", run: function () { if (window.toggleXrayDrawer) window.toggleXrayDrawer(); } },
+    { id: "act_xray", label: "🩻 Toggle Live X-Ray Inspector", keys: "xray debug prompt fieldos", run: function () { if (window.toggleXrayDrawer) window.toggleXrayDrawer(); } },
     { id: "act_theme", label: "🎨 Open Theme Studio & Window Shapes", keys: "theme studio svg 90s vaporwave aero", run: function () { if (window.openStudioModal) window.openStudioModal("tab-theme"); } },
     { id: "act_backup", label: "📦 Open Backups & Mod Pack Builder", keys: "backup zip modpack export import", run: function () { if (window.openStudioModal) window.openStudioModal("tab-backup"); } },
     { id: "act_diag", label: "🩺 Open Diagnostics, Jobs & Bug Reporter", keys: "diagnostics bug ticket jobs", run: function () { if (window.openStudioModal) window.openStudioModal("tab-diagnostics"); } },

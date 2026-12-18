@@ -1,5 +1,5 @@
 """
-avs/specpulse_ui.py — SpecPulse 2.0 Living SVG Hardware Telemetry & Vulkan/VRAM Diagnostic Dashboard (v8.0.0 Aries).
+avs/specpulse_ui.py — SpecPulse 2.0 Living SVG Hardware Telemetry & Vulkan/VRAM Diagnostic Dashboard (v8.0.0 FieldOS).
 Zero external dependencies; consumes existing `/api/specpulse/*` and `/api/specpulse/gpu_diag` endpoints.
 Pauses telemetry automatically when the tab/overlay is hidden (0% background CPU).
 """
@@ -524,7 +524,7 @@ SPECPULSE_V2_HTML = r"""<!DOCTYPE html>
         _kv('Host', _specs.hostname || 'localhost') +
         _kv('OS', (osObj.system || '') + ' ' + (osObj.release || '') + ' (' + (osObj.arch || '') + ')');
     } else if (_selected === 'ai') {
-      titleEl.textContent = '🔬 Component Inspector :: AVS Aries AI Core';
+      titleEl.textContent = '🔬 Component Inspector :: AVS FieldOS AI Core';
       badgeEl.textContent = 'ARIES';
       bodyEl.innerHTML =
         _kv('Active Model', _gpuDiag.current_model || 'None (Standby / Sleeping)') +

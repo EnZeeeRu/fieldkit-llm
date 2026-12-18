@@ -1,5 +1,5 @@
 """
-custom_tools/council.py — AetherVault Studio v8.0.0 Aries Flagship POC Plugin: The 5-Agent Council.
+custom_tools/council.py — Fieldkit LLM v8.0.0 FieldOS Flagship POC Plugin: The 5-Agent Council.
 Demonstrates:
   - `@avs_tool(...)` auto-registration + automatic JSON parameter schema
   - Tier 1 declarative `CONFIG_SCHEMA` auto-popup (`Settings -> Plugins -> Configure`)

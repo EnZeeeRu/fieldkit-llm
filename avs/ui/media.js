@@ -172,7 +172,7 @@
     const posTag = hasNav ? `[${(window._lbActiveMeta.index || 0) + 1}/${gal.length}] ` : "";
     img.classList.remove("zoomed");
     img.src = src;
-    if (dl) { dl.href = src; dl.download = title || "aethervault_image.png"; }
+    if (dl) { dl.href = src; dl.download = title || "fieldkit_image.png"; }
     if (meta) meta.innerText = posTag + (title || "Full-Resolution Preview");
     img.onload = () => {
       if (meta) meta.innerText = `${posTag}${title || "Image"} — ${img.naturalWidth} × ${img.naturalHeight} px (Original Resolution)`;

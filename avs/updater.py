@@ -1,5 +1,5 @@
 """
-avs/updater.py — GitHub Version Checker, Smart Delta Sync & Full Update Download Engine (v8.0.0 Aries).
+avs/updater.py — GitHub Version Checker, Smart Delta Sync & Full Update Download Engine (Fieldkit LLM).
 100% Python standard library (`urllib.request`, `zipfile`, `hashlib`, `ast`, `json`).
 Features:
   - Uses GitHub REST API `X-GitHub-Api-Version: 2026-03-10` + ETag `If-None-Match` caching.
@@ -57,7 +57,7 @@ OTA_SHIPPED_CUSTOM_TOOLS = {
     "custom_ui/_template_wmw/wmw.json",
     "custom_ui/_template_wmw/arvos_client.js",
 }
-OTA_MANAGED_PREFIXES = ("avs/", "locales/", "tests/", "deploy/", "scripts/", ".github/")
+OTA_MANAGED_PREFIXES = ("avs/", "locales/", "tests/", "deploy/", "scripts/")
 
 
 def is_managed_ota_path(rel_path: str) -> bool:
@@ -454,7 +454,7 @@ def apply_staged_zipball_bytes(
                 staged_files[rel] = raw_b
 
         if not staged_files:
-            return {"ok": False, "error": "Archive contained 0 managed AetherVault runtime files."}
+            return {"ok": False, "error": "Archive contained 0 managed Fieldkit LLM runtime files."}
 
         # 1. Verify against archive's manifest.json SHA-256 (if included)
         remote_ver = ""
@@ -465,6 +465,8 @@ def apply_staged_zipball_bytes(
                 return {"ok": False, "error": f"OTA Integrity Mismatch: {_sig_msg}"}
             try:
                 m_obj = json.loads(staged_files["manifest.json"].decode("utf-8"))
+                if not isinstance(m_obj, dict):
+                    return {"ok": False, "error": "Staged manifest.json is not a valid JSON object — aborted safely (0 live files touched)."}
                 remote_ver = str(m_obj.get("version") or "")
                 remote_code = str(m_obj.get("codename") or "")
                 m_files = m_obj.get("files") or {}
@@ -476,7 +478,10 @@ def apply_staged_zipball_bytes(
                             "error": f"SHA-256 integrity mismatch for '{rel}' inside update package — aborted safely (0 live files touched).",
                         }
             except Exception as me:
-                warnings_list.append(f"Could not parse staged manifest.json: {me}")
+                return {
+                    "ok": False,
+                    "error": f"Staged manifest.json is malformed ({me}) — aborted safely (0 live files touched).",
+                }
 
         # 2. Pre-flight Python Syntax & AST Gate across ALL staged .py files BEFORE writing a single live file!
         for rel, raw_b in staged_files.items():

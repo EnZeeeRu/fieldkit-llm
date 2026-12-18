@@ -111,7 +111,7 @@ OTA_SHIPPED_CUSTOM = {
     "custom_ui/_template_wmw/wmw.json",
     "custom_ui/_template_wmw/arvos_client.js",
 }
-OTA_MANAGED_PREFIXES = ("avs/", "locales/", "tests/", "deploy/", "scripts/", ".github/")
+OTA_MANAGED_PREFIXES = ("avs/", "locales/", "tests/", "deploy/", "scripts/")
 
 QUICK_MODELS = [
     ("Gemma-4-E4B-it Unsloth GGUF (~5.0 GB - Default Roleplay & Lore Brain)",
@@ -1532,7 +1532,7 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
     rt_v = detect_runtime_version()
     rt_c = detect_runtime_codename()
     ver_badge = f"Runtime v{rt_v} {rt_c}".strip() if rt_v != "unhydrated" else "First-Time Setup"
-    tk.Label(titles, text="AETHERVAULT STUDIO", font=("Segoe UI", 15, "bold"), bg=BG, fg="#ffffff", anchor="w").pack(fill="x")
+    tk.Label(titles, text="FIELDKIT LLM", font=("Segoe UI", 15, "bold"), bg=BG, fg="#ffffff", anchor="w").pack(fill="x")
     lbl_sub = tk.Label(titles, text=f"{BOOTSTRAPPER_TAG}  |  {ver_badge}", font=("Segoe UI", 9), bg=BG, fg="#a78bfa", anchor="w")
     lbl_sub.pack(fill="x", pady=(2, 0))
 
@@ -1756,7 +1756,7 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
 
 
 def run_control_center_gui(auto_open_studio: bool = False) -> None:
-    """AetherVault Ether Command Deck — Polished 100% Stdlib Cross-Platform Bootstrapper & Control Center."""
+    """Fieldkit LLM Command Deck — Polished 100% Stdlib Cross-Platform Bootstrapper & Control Center."""
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
 
@@ -1777,7 +1777,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
 
     root = tk.Tk()
     rt_v, rt_c = detect_runtime_version(), detect_runtime_codename()
-    root.title(f"Fieldkit LLM - {rt_c or 'Ether'} Command Deck (v{rt_v} {rt_c})")
+    root.title(f"Fieldkit LLM - Command Deck (v{rt_v} {rt_c})")
     root.geometry("1040x700")
     root.minsize(900, 580)
     root.configure(bg=BG)
@@ -1797,7 +1797,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
 
     hdr_mid = tk.Frame(hdr, bg=HEADER)
     hdr_mid.pack(side="left", fill="x", expand=True)
-    tk.Label(hdr_mid, text="AETHERVAULT STUDIO (FieldOS)  ·  COMMAND DECK", font=("Segoe UI", 13, "bold"), bg=HEADER, fg="#ffffff").pack(anchor="w")
+    tk.Label(hdr_mid, text="FIELDKIT LLM (FieldOS)  ·  COMMAND DECK", font=("Segoe UI", 13, "bold"), bg=HEADER, fg="#ffffff").pack(anchor="w")
 
     lan_url = f"http://{get_local_lan_ip()}:{SERVER_PORT}"
     local_url = f"http://127.0.0.1:{SERVER_PORT}"
@@ -2254,7 +2254,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
         run_bg("Export Portable Workspace .ZIP", lambda: export_portable_workspace_zip(include_keys=False, log_fn=ui_log))
 
     def do_import():
-        p = filedialog.askopenfilename(title="Select AetherVault Workspace .ZIP", filetypes=[("ZIP Archives", "*.zip")])
+        p = filedialog.askopenfilename(title="Select Fieldkit LLM Workspace .ZIP", filetypes=[("ZIP Archives", "*.zip")])
         if p:
             run_bg("Import Portable Workspace .ZIP", lambda: import_portable_workspace_zip(Path(p), log_fn=ui_log))
 
@@ -2393,13 +2393,13 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
     btn_run.pack(side="right")
     _bind_hover(btn_run, ACCENT, ACCENT_HOV, "#ffffff", "#ffffff")
 
-    ui_log(f"=== Fieldkit LLM · {rt_c or 'Ether'} Command Deck (Runtime v{rt_v} {rt_c}) ===")
+    ui_log(f"=== Fieldkit LLM · Command Deck (Runtime v{rt_v} {rt_c}) ===")
     ui_log(f"Localhost: {local_url}  |  LAN (Phone/Wi-Fi): {lan_url}")
     ui_log("Tip: Scroll the left Command Deck with your mouse wheel, click URL pills to copy, or type /help below.")
     def _bg_open_studio_foreground() -> None:
         try:
             via = open_studio_ui()
-            ui_log(f"[OK] Studio opened in {via} - Ether Command Deck staying open in background.")
+            ui_log(f"[OK] Fieldkit LLM opened in {via} - Command Deck staying open in background.")
         except Exception as exc:
             ui_log(f"[WARN] Could not auto-open browser: {exc}")
 
@@ -2424,7 +2424,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
 def run_cli_mode(argv: List[str]) -> int:
     rt_v, rt_c = detect_runtime_version(), detect_runtime_codename()
     print("=" * 68)
-    print(f"  AETHERVAULT STUDIO - {BOOTSTRAPPER_TAG} (CLI / Headless)")
+    print(f"  FIELDKIT LLM - {BOOTSTRAPPER_TAG} (CLI / Headless)")
     print(f"  Runtime: v{rt_v} {rt_c} | {platform.system()} ({platform.machine()}) | Python {platform.python_version()}")
     print("=" * 68)
     boot_stock_check()

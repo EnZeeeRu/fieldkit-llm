@@ -1,11 +1,11 @@
-# 🧰 AetherVault Studio Custom Tools (`custom_tools/` — `v8.5.1 Aries`)
+# 🧰 Fieldkit LLM Custom Tools (`custom_tools/` — `v8.5.1 Aries`)
 
 Drop any top-level Python (`.py`) or **Polyglot** (`.js`, `.mjs`, `.ts`, `.sh`, `.ps1`, `.bat`, `.rb`, `.lua`, `.pl`) tool into this folder and AVS **zero-click auto-detects** it on the very next turn—no restarts, no core edits, and **never wiped by OTA updates**.
 
 > **Important Rules:**
 > * Files starting with `_` (starters) are ignored until you copy & remove the leading `_`.
 > * **Subfolders are strictly reserved for sub-apps** (`custom_tools/my_app/`): AVS only scans top-level files and rejects symlinks.
-> * Every script is scanned offline by **🛡️ Aries Script Shield** (`avs/script_shield.py`) before loading; official shipped tools are SHA-256 whitelisted against `manifest.json`.
+> * Every script is scanned offline by **🛡️ Script Shield** (`avs/script_shield.py`) before loading; official shipped tools are SHA-256 whitelisted against `manifest.json`.
 
 ## Shipped Plugins & Starters
 * **`council.py` (`🏛️ Parliament` · `@council` · `/parliament`)** — Official 5-agent adversarial synthesis council.
@@ -27,4 +27,4 @@ See **[`../AOCC.md`](../AOCC.md)** (*Any Owl Can Code* — MIT License) and **[`
 - Keep `description` short (`<= 90` chars) for the always-on Toolbox shelf.
 - Add optional `ai_instructions` (`<= 600` chars) and `examples` (up to 3 calls) in `@avs_tool(...)`, `PLUGIN_META`, or Polyglot `AVS_TOOL_START` JSON headers.
 - They never bloat the base system prompt: the AI loads them on demand via `vault.toolbox.schema('tool_name')` (marked `[+guide]`), and AVS auto-injects them on `@tag` / `/codename` turns.
-- **Aries Script Shield** automatically scans `ai_instructions` and `synthesis_hint` for prompt-injection hijack patterns.
+- **Script Shield** automatically scans `ai_instructions` and `synthesis_hint` for prompt-injection hijack patterns.

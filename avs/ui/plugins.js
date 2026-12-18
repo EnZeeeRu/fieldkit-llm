@@ -1,4 +1,4 @@
-/* avs/ui/plugins.js — AetherVault Studio v8.0.0 Aries: Plugins Tab, Tier 1 Config Popup & Opt-In Vibe Inspector */
+/* avs/ui/plugins.js — Fieldkit LLM: Plugins Tab, Tier 1 Config Popup & Opt-In Vibe Inspector */
 (function () {
   let _pluginsCache = {};
   let _activeConfigPlugin = null;
@@ -312,9 +312,9 @@ window.scaffoldToolsetForgeCode = function () {
   const tag = (document.getElementById("tf-tag") ? document.getElementById("tf-tag").value.trim() : "") || name.toLowerCase();
   const tier = document.getElementById("tf-tier") ? document.getElementById("tf-tier").value : "safe_auto";
   const param = (document.getElementById("tf-param") ? document.getElementById("tf-param").value.trim() : "") || "query";
-  const desc = (document.getElementById("tf-desc") ? document.getElementById("tf-desc").value.trim() : "") || "Custom AetherVault plugin tool.";
+  const desc = (document.getElementById("tf-desc") ? document.getElementById("tf-desc").value.trim() : "") || "Custom Fieldkit LLM plugin tool.";
   const aiInstr = document.getElementById("tf-ai-instructions") ? document.getElementById("tf-ai-instructions").value.trim() : "";
-  const code = '"""' + title + ' — AetherVault Studio Custom Tool."""\n'
+  const code = '"""' + title + ' — Fieldkit LLM Custom Tool."""\n'
     + 'from avs.tool_sdk import avs_tool\n\n'
     + 'PLUGIN_META = {\n'
     + '    "title": ' + JSON.stringify(title) + ',\n'
@@ -341,7 +341,7 @@ window.saveToolsetForgePlugin = async function () {
   const name = document.getElementById("tf-filename") ? document.getElementById("tf-filename").value.trim() : "";
   const code = document.getElementById("tf-code") ? document.getElementById("tf-code").value : "";
   const out = document.getElementById("tf-status-out");
-  if (out) { out.style.display = "block"; out.textContent = "⏳ Running Aries Script Shield + Sandbox verification..."; }
+  if (out) { out.style.display = "block"; out.textContent = "⏳ Running Script Shield + Sandbox verification..."; }
   const r = await fetch("/api/custom_tools/save", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

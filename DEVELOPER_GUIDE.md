@@ -159,13 +159,13 @@ HOOKS = {
 ## 7. `.avspack.zip` Mod Packs (`avs/modpack.py`)
 
 Bundle selected Tools (+ matching `custom_tools/<stem>/` sub-app folders), Custom Themes, and Custom Modes into one `.avspack.zip` under **Settings → 📦 Mod Packs & .ZIP Backup**.
-* **Pre-Install Permission Diff (`POST /api/modpack/inspect`):** Writes 0 bytes to disk; enforces Zip-Bomb limits (max 200 files, max 25 MB uncompressed, max 100:1 ratio), blocks POSIX symlinks, restricts unpack paths strictly to `custom_tools/`, `custom_themes/`, and `custom_modes/`, and runs **Aries Script Shield** across every tool, theme, and mode before installing.
+* **Pre-Install Permission Diff (`POST /api/modpack/inspect`):** Writes 0 bytes to disk; enforces Zip-Bomb limits (max 200 files, max 25 MB uncompressed, max 100:1 ratio), blocks POSIX symlinks, restricts unpack paths strictly to `custom_tools/`, `custom_themes/`, and `custom_modes/`, and runs **Script Shield** across every tool, theme, and mode before installing.
 
 ---
 
-## 8. Security Architecture: Aries Script Shield, BYOK Vault & Local Strongbox
+## 8. Security Architecture: Script Shield, BYOK Vault & Local Strongbox
 
-1. **Aries Script Shield (`avs/script_shield.py`):**
+1. **Script Shield (`avs/script_shield.py`):**
    * **Layer 1 (Always-On Offline):** Scans tools (Python AST + Polyglot), themes (CSS/script breakout), and modes (prompt-hijack/key-exfiltration) plus Trojan Source BiDi/invisible Unicode & Shannon entropy checks.
    * **Cryptographic Official Whitelist:** Official shipped AVS tools (`council.py`, `ftp_drop.py`, `_hello_world.py`, `_template_tool.py`, `_polyglot_demo.js`) are verified against `manifest.json` SHA-256—any 1-byte modification immediately revokes whitelist status.
    * **Layer 2 (SHA-256 Quarantine & Local Threat DB):** CRITICAL third-party files quarantine in `stock_vault/script_trust.json` before `exec_module()` ever runs until the user reviews findings and approves that exact SHA-256 hash. Local `stock_vault/threat_hashes.json` can be refreshed on demand.
@@ -205,17 +205,17 @@ python -m avs.sandbox_lab selftest
 
 
 ## Unified Error Audit Hub (`v8.5.6`)
-All 22 structured error codes (**`ERR-01`..`ERR-22`**) — `format_predetermined_error()`, global HTTP exceptions, **Tool Gauntlet** (`ERR-15`), **Self-Heal Verify** (`ERR-16`), **Workspace Export/Import** (`ERR-17`), **CLI Smoke Suite** (`ERR-18`), **Workbench** (`ERR-19` / `vault.report_error()`), **Plugin Runtime** (`ERR-20`), **Aries Script Shield** (`ERR-21`), and **Strongbox** (`ERR-22`) — flow through `record_unified_error()` into `error_audit.log` (2 MB auto-rotation), `GET /api/errors/recent`, `STATE['error_history']` + `STATE['last_debug']['last_issue']`, and `HOOKS['on_error']` across enabled plugins.
+All 22 structured error codes (**`ERR-01`..`ERR-22`**) — `format_predetermined_error()`, global HTTP exceptions, **Tool Gauntlet** (`ERR-15`), **Self-Heal Verify** (`ERR-16`), **Workspace Export/Import** (`ERR-17`), **CLI Smoke Suite** (`ERR-18`), **Workbench** (`ERR-19` / `vault.report_error()`), **Plugin Runtime** (`ERR-20`), **Script Shield** (`ERR-21`), and **Strongbox** (`ERR-22`) — flow through `record_unified_error()` into `error_audit.log` (2 MB auto-rotation), `GET /api/errors/recent`, `STATE['error_history']` + `STATE['last_debug']['last_issue']`, and `HOOKS['on_error']` across enabled plugins.
 
 
 ## 100% Capability Discovery & On-Demand Plugin Guides (`v8.5.6`)
 - Every public `_LiveInProcessVault` method is indexed in `WORKBENCH_HELP_TOPICS` (20 topics, 100% coverage verified by `tests/smoke.py`) and discoverable via `vault.help('topic')` + `GET /api/capabilities/summary`.
-- Custom Python & Polyglot plugins support optional `ai_instructions` + `examples` (scanned by Aries Script Shield for prompt-injection hijacks and loaded on demand via `vault.toolbox.schema('name')` or `@tag`/`/codename`).
+- Custom Python & Polyglot plugins support optional `ai_instructions` + `examples` (scanned by Script Shield for prompt-injection hijacks and loaded on demand via `vault.toolbox.schema('name')` or `@tag`/`/codename`).
 
 
 ---
 
-## 10. Modular Architecture, Contracts, i18n & Ticketed Error Hub (`v11.2.0 Granite`)
+## 10. Modular Architecture, Contracts, i18n & Ticketed Error Hub (`v11.2.1 Granite`)
 
 ```mermaid
 flowchart TB
@@ -237,7 +237,7 @@ flowchart TB
 
 ---
 
-## 11. `v11.2.0 — Granite` Platform Architecture (FieldOS `v1.2.0` · Windshield `v1.1.0` · MYOF `v2.9.0`)
+## 11. `v11.2.1 — Granite` Platform Architecture (FieldOS `v1.2.0` · Windshield `v1.1.0` · MYOF `v2.9.0`)
 
 - **Manifesto & Agent Contracts:** See [`FIELDKIT_LLM_MANIFESTO.md`](FIELDKIT_LLM_MANIFESTO.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`AGENTS.md`](AGENTS.md), and [`SECURITY.md`](SECURITY.md).
 - **1-File Fork Identity (`avs/project_meta.py`):** Centralizes `GITHUB_REPO`, `SUPPORT_EMAIL`, `UI_SHELL`, `CARTRIDGES`, `BUG_REPORT_RELAY_URL`, and `OTA_SIGNING_PUBKEY_B64` for instant MIT forks.

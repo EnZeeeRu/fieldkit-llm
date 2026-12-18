@@ -126,8 +126,8 @@
     },
     "ERR_SHIELD_BLOCK": {
       "code": "ERR-21",
-      "title": "Aries Script Shield Blocked Risky Script",
-      "message": "Aries Script Shield detected CRITICAL-risk patterns and blocked or quarantined the script.",
+      "title": "Script Shield Blocked Risky Script",
+      "message": "Script Shield detected CRITICAL-risk patterns and blocked or quarantined the script.",
       "fix": "Review the Script Shield findings before trusting or saving the script."
     },
     "ERR_STRONGBOX_ERROR": {
@@ -2096,7 +2096,7 @@
       }
     },
     "sandbox_analyze": {
-      "description": "Detonate and analyze script via Aries Script Shield + Sandbox Lab",
+      "description": "Detonate and analyze script via Script Shield + Sandbox Lab",
       "trust_tier": "safe_auto",
       "timeout_sec": 60,
       "request": {
@@ -2322,7 +2322,7 @@
       }
     },
     "shield_scan": {
-      "description": "Run static Aries Script Shield scan",
+      "description": "Run static Script Shield scan",
       "trust_tier": "safe_auto",
       "timeout_sec": 30,
       "request": {

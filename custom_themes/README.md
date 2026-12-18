@@ -1,4 +1,4 @@
-# 🎨 AetherVault Studio Theme Making Kit (`custom_themes/` — `v8.5.0 Aries`)
+# 🎨 Fieldkit LLM Theme Making Kit (`custom_themes/` — `v8.5.0 Aries`)
 
 Drop a `<my_theme>.json` file **or** a `<my_theme>/` folder (`theme.json` + optional `theme.css`) here and AVS **zero-click auto-detects** it on the very next refresh—or build, live-preview, clone, and export packs visually in **Settings → 🎨 Theme Studio & Cropper** (never wiped by OTA updates; bundleable into `.avspack.zip` mod packs).
 *(Files/folders starting with `_` like `_template_theme/` are ignored; symlinks are rejected.)*
