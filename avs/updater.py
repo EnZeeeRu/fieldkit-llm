@@ -331,22 +331,25 @@ def check_github_updates(
     newer_manifest_ver = (not local_ahead) and is_remote_version_newer(loc_ver, remote_ver)
     newer_release_ver = (not local_ahead) and bool(rel_tag_semver) and is_remote_version_newer(loc_ver, rel_tag_semver)
     has_real_file_diffs = bool(runtime_changes or bootstrap_changes)
-    # Anti-Ghost-Update & Anti-Downgrade Rule: never offer an older remote version as an update!
+    # Version-Gated Anti-Ghost-Update Rule: every hotfix carries its own version bump.
+    # Same-version file-hash drift is surfaced as quiet diagnostic info, never as a fake update banner!
     newer_ver = bool(newer_manifest_ver or (newer_release_ver and has_real_file_diffs))
-    update_available = (not local_ahead) and bool(has_real_file_diffs or newer_manifest_ver)
+    update_available = (not local_ahead) and bool(newer_manifest_ver or (newer_release_ver and has_real_file_diffs))
     short_sha = commit_sha[:7] if commit_sha else "main"
 
     if local_ahead:
         summary = f"✅ Local v{loc_ver} {loc_code} is ahead of {slug}@{short_sha} (v{remote_ver} {remote_code}). No downgrade needed."
     elif update_available:
         parts = []
-        if newer_ver:
-            parts.append(f"New version v{remote_ver}" + (f" {remote_code}" if remote_code else "") + f" (installed v{loc_ver})")
+        parts.append(f"New version v{remote_ver}" + (f" {remote_code}" if remote_code else "") + f" (installed v{loc_ver})")
         if runtime_changes:
-            parts.append(f"{len(runtime_changes)} runtime file(s) updated")
+            parts.append(f"{len(runtime_changes)} runtime file(s)")
         if bootstrap_changes:
-            parts.append(f"{len(bootstrap_changes)} bootstrapper file(s) updated")
+            parts.append(f"{len(bootstrap_changes)} bootstrapper file(s)")
         summary = f"✨ Update available on {slug}@{short_sha}: " + " · ".join(parts)
+    elif has_real_file_diffs:
+        diff_n = len(runtime_changes) + len(bootstrap_changes)
+        summary = f"✅ Up to date (v{loc_ver} {loc_code}). {diff_n} file(s) differ locally from {slug}@{short_sha} (no new version)."
     else:
         summary = f"✅ Up to date! Installed v{loc_ver} {loc_code} matches {slug}@{short_sha} ({up_to_date_count}/{len(remote_files)} files verified)."
 

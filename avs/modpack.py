@@ -31,7 +31,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from avs import mode_kit, script_shield, theme_kit, tool_sdk
 
-ALLOWED_PACK_PREFIXES = ("custom_tools/", "custom_themes/", "custom_modes/", "custom_ui/", "custom_locales/", "presets/")
+ALLOWED_PACK_PREFIXES = ("custom_tools/", "custom_themes/", "custom_modes/", "custom_ui/", "custom_locales/", "custom_wiki/", "presets/")
 MAX_PACK_FILES = 200
 MAX_PACK_UNCOMPRESSED_BYTES = 25 * 1024 * 1024
 MAX_COMPRESSION_RATIO = 100.0

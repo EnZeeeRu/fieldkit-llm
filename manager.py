@@ -589,7 +589,7 @@ def check_for_updates(
                 rem_v = str(chk.get("remote_version") or loc_v)
                 rem_c = str(chk.get("remote_codename") or loc_c)
                 loc_ahead = bool(chk.get("local_ahead", False)) or (_parse_ver_tuple(loc_v) > _parse_ver_tuple(rem_v))
-                avail = (not loc_ahead) and (bool(chk.get("update_available")) or bool(bt_ch))
+                avail = (not loc_ahead) and bool(chk.get("update_available"))
                 notes = str(chk.get("release_notes") or "").strip()
                 return {
                     "ok": True,
@@ -641,12 +641,13 @@ def check_for_updates(
         changed = (not dest.exists()) or (bool(exp_sha) and not _matches_sha256_tolerant(dest.read_bytes(), str(exp_sha), rel))
         if changed:
             (bt_ch if is_bt else rt_ch).append(rel)
-    avail = (not loc_ahead) and ((rem_t > loc_t) or bool(rt_ch) or bool(bt_ch))
+    avail = (not loc_ahead) and ((loc_v == "unhydrated") or (rem_t > loc_t))
     raw_notes = m_obj.get("release_notes") or []
     notes = "\n".join(f"- {x}" for x in raw_notes[:3]) if isinstance(raw_notes, list) else str(raw_notes)[:360]
+    diff_cnt = len(rt_ch) + len(bt_ch)
     summary = (
-        f"Update available: v{loc_v} -> v{rem_v} {rem_c} ({len(rt_ch) + len(bt_ch)} file(s))"
-        if avail else f"Up to date (v{loc_v} {loc_c})."
+        f"Update available: v{loc_v} -> v{rem_v} {rem_c} ({diff_cnt} file(s))"
+        if avail else (f"Up to date (v{loc_v} {loc_c}). {diff_cnt} local file(s) differ (no new version)." if diff_cnt else f"Up to date (v{loc_v} {loc_c}).")
     )
     return {
         "ok": True,
@@ -2150,13 +2151,16 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
             rem_c = chk.get("remote_codename", "")
             chg_n = int(chk.get("total_changes") or 0)
             notes = str(chk.get("release_notes") or "").strip()[:360]
-            ui_log(f"[UPDATE] Newer release detected: v{loc_v} -> v{rem_v} {rem_c} ({chg_n} file(s)).")
+            all_chg = list(chk.get("runtime_changes") or []) + list(chk.get("bootstrap_changes") or [])
+            preview_files = ", ".join(all_chg[:10]) + (f" (+{len(all_chg) - 10} more)" if len(all_chg) > 10 else "")
+            ui_log(f"[UPDATE] Newer release detected: v{loc_v} -> v{rem_v} {rem_c} ({chg_n} file(s))" + (f": {preview_files}" if preview_files else "."))
 
             def _ask_install():
                 msg = (
                     f"Update available for Fieldkit LLM!\n\n"
                     f"Installed:  v{loc_v}\n"
                     f"Available:  v{rem_v} {rem_c} ({chg_n} file(s) changed)\n"
+                    + (f"Files: {preview_files}\n" if preview_files else "")
                     + (f"\nHighlights:\n{notes}\n" if notes else "")
                     + "\nInstall this update now?"
                 )

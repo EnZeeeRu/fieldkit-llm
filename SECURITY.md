@@ -1,6 +1,6 @@
 # Security Policy & Threat Model — Fieldkit LLM (AVS) / FieldOS
 
-Fieldkit LLM (`v11.2.1 — Granite`) is a local-first, zero-telemetry portable AI workstation distributed under the **MIT License ("AS IS")**. Security boundaries are enforced deterministically in Python at the execution edge rather than relying solely on LLM prompt instructions.
+Fieldkit LLM (`v11.2.2 — Granite`) is a local-first, zero-telemetry portable AI workstation distributed under the **MIT License ("AS IS")**. Security boundaries are enforced deterministically in Python at the execution edge rather than relying solely on LLM prompt instructions.
 
 ---
 

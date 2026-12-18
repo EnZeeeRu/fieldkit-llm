@@ -1,4 +1,4 @@
-# Fieldkit LLM v11.2.1 Granite — Reproducible Cross-Platform Dependency Lockfile
+# Fieldkit LLM v11.2.2 Granite — Reproducible Cross-Platform Dependency Lockfile
 # Compatible with Python 3.10 - 3.13+ across Windows (x64/ARM64), macOS (Apple Silicon/Intel), and Linux.
 # Used by `manager.py` (automatic .venv installer + offline wheel cache) and `deploy/Dockerfile`.
 

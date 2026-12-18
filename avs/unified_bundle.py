@@ -32,9 +32,11 @@ ALLOWED_MOD_PREFIXES = (
     "custom_locales/", "custom_wiki/", "presets/",
 )
 SAFE_PERSONA_CFG_KEYS = (
-    "ai_name", "greeting_message", "workspace_mode", "vibe_state_enabled",
-    "active_theme", "chat_layout", "window_shape", "active_image_model",
-    "active_lora_model", "kiln_vae_on_cpu", "kiln_hires_fix", "kiln_scheduler",
+    "ai_name", "greeting_message", "persona_prompt", "avatar_url", "wallpaper_url",
+    "wallpaper_opacity", "theme_preset", "theme_colors", "voice_profile", "tts_speed",
+    "workspace_mode", "vibe_state_enabled", "active_theme", "chat_layout",
+    "window_shape", "active_image_model", "active_lora_model",
+    "kiln_vae_on_cpu", "kiln_hires_fix", "kiln_scheduler",
 )
 SCANNABLE_TOOL_EXTS = (".py", ".js", ".mjs", ".cjs", ".sh", ".ps1", ".bat", ".cmd")
 
@@ -227,14 +229,19 @@ def _add_persona_to_zip(zf: zipfile.ZipFile, root: Path, cfg: Dict[str, Any], *,
 
     assets_dir = (root / "custom_assets").resolve()
     for url_key in ("avatar_url", "wallpaper_url"):
-        raw_u = str(cfg.get(url_key) or "").strip()
-        if raw_u.startswith("/custom_assets/"):
+        raw_u = str(cfg.get(url_key) or "").strip().split("?", 1)[0].split("#", 1)[0]
+        fname = ""
+        if raw_u.startswith("/custom_asset/"):
+            fname = Path(raw_u[len("/custom_asset/"):]).name
+        elif raw_u.startswith("/custom_assets/"):
             fname = Path(raw_u[len("/custom_assets/"):]).name
+        if fname:
             ap = (assets_dir / fname).resolve()
             if assets_dir in ap.parents and ap.is_file() and ap.stat().st_size <= 15 * 1024 * 1024:
                 arc = f"persona/assets/{fname}"
-                zf.write(ap, arcname=arc)
-                added.append(arc)
+                if arc not in added:
+                    zf.write(ap, arcname=arc)
+                    added.append(arc)
     return added
 
 
@@ -383,9 +390,9 @@ def _scan_zip_entries(zf: zipfile.ZipFile, root: Optional[Path] = None) -> Dict[
                 conflicts.append(norm)
             if _shield_check_mod_bytes(norm, data, root):
                 critical_files.append(norm)
-        elif norm.startswith("persona/"):
+        elif norm.startswith("persona/") or norm in ("priority_pdfs/CORE_PERSONA.txt", "priority_pdfs/README.txt"):
             allowed.append(norm)
-            _inspect_persona_entry(norm, data, persona_preview)
+            _inspect_persona_entry("persona/CORE_PERSONA.txt" if norm.startswith("priority_pdfs/") else norm, data, persona_preview)
         elif norm == "media_kiln/catalog.json":
             allowed.append(norm)
             try:
@@ -470,6 +477,20 @@ def inspect_unified_bundle_bytes(raw_bytes: bytes, base_dir: Path) -> Dict[str, 
         return {"ok": False, "status_code": 400, "error": f"Invalid archive or JSON file: {exc}"}
 
 
+def _normalize_persona_asset_url(raw_val: Any, ts_ms: int) -> str:
+    raw = str(raw_val or "").strip()
+    if not raw:
+        return ""
+    clean = raw.split("?", 1)[0].split("#", 1)[0]
+    if clean.startswith("/custom_assets/"):
+        fname = Path(clean[len("/custom_assets/"):]).name
+        return f"/custom_asset/{fname}?t={ts_ms}" if fname else ""
+    if clean.startswith("/custom_asset/"):
+        fname = Path(clean[len("/custom_asset/"):]).name
+        return f"/custom_asset/{fname}?t={ts_ms}" if fname else ""
+    return raw
+
+
 def _apply_persona_files(
     zf: zipfile.ZipFile,
     root: Path,
@@ -480,12 +501,15 @@ def _apply_persona_files(
     backups: List[str],
 ) -> int:
     applied = 0
+    ts_ms = int(time.time() * 1000)
     info_map = {info.filename.replace("\\", "/").lstrip("/"): info for info in zf.infolist() if not info.is_dir()}
+    has_manifest_prompt = False
     if "persona/persona_manifest.json" in info_map:
         pm = json.loads(_read_member_bounded(zf, info_map["persona/persona_manifest.json"], budget).decode("utf-8"))
         for k in SAFE_PERSONA_CFG_KEYS:
             if k in pm:
-                cfg[k] = pm[k]
+                cfg[k] = _normalize_persona_asset_url(pm[k], ts_ms) if k in ("avatar_url", "wallpaper_url") else pm[k]
+        has_manifest_prompt = bool(str(pm.get("persona_prompt") or "").strip())
         applied += 1
     elif "persona/character_card_v2.json" in info_map:
         card = _parse_standalone_character_card(_read_member_bounded(zf, info_map["persona/character_card_v2.json"], budget))
@@ -495,9 +519,15 @@ def _apply_persona_files(
                 cfg["greeting_message"] = card["greeting_message"]
             if card["core_persona"]:
                 _write_with_backup(root / "priority_pdfs" / "CORE_PERSONA.txt", card["core_persona"].encode("utf-8"), root, backup_stamp, conflicts, backups)
+                cfg["persona_prompt"] = card["core_persona"]
+                has_manifest_prompt = True
             applied += 1
-    if "persona/CORE_PERSONA.txt" in info_map:
-        _write_with_backup(root / "priority_pdfs" / "CORE_PERSONA.txt", _read_member_bounded(zf, info_map["persona/CORE_PERSONA.txt"], budget), root, backup_stamp, conflicts, backups)
+    core_key = next((k for k in ("persona/CORE_PERSONA.txt", "priority_pdfs/CORE_PERSONA.txt", "priority_pdfs/README.txt") if k in info_map), "")
+    if core_key:
+        core_bytes = _read_member_bounded(zf, info_map[core_key], budget)
+        _write_with_backup(root / "priority_pdfs" / "CORE_PERSONA.txt", core_bytes, root, backup_stamp, conflicts, backups)
+        if not has_manifest_prompt:
+            cfg["persona_prompt"] = core_bytes.decode("utf-8", errors="replace").strip()[:16000]
         applied += 1
     if "persona/user_profile_card.json" in info_map:
         _write_with_backup(root / "user_profile_card.json", _read_member_bounded(zf, info_map["persona/user_profile_card.json"], budget), root, backup_stamp, conflicts, backups)
@@ -603,7 +633,7 @@ def _critical_block_response(insp: Dict[str, Any]) -> Dict[str, Any]:
         "has_critical": True,
         "critical_files": crit_files,
         "error": (
-            "Installation blocked by Aries Script Shield: bundle contains CRITICAL-risk file(s) "
+            "Installation blocked by Script Shield: bundle contains CRITICAL-risk file(s) "
             f"({', '.join(crit_files[:5]) or 'flagged script'}). Audit first and pass allow_critical=true to override."
         ),
     }

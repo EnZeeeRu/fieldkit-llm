@@ -153,7 +153,7 @@ except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnecti
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "11.2.1"
+APP_VERSION = "11.2.2"
 APP_CODENAME = "Granite"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from avs import platform_bridge as avs_platform
@@ -1251,6 +1251,10 @@ def init_db():
             c.execute("ALTER TABLE dynamic_memory ADD COLUMN hits INTEGER DEFAULT 1")
         if "norm_key" not in dm_cols:
             c.execute("ALTER TABLE dynamic_memory ADD COLUMN norm_key TEXT DEFAULT ''")
+        if "timestamp" not in dm_cols:
+            c.execute("ALTER TABLE dynamic_memory ADD COLUMN timestamp TEXT DEFAULT ''")
+            if "updated_at" in dm_cols:
+                c.execute("UPDATE dynamic_memory SET timestamp = COALESCE(updated_at, '') WHERE timestamp = '' OR timestamp IS NULL")
         c.execute("""CREATE TABLE IF NOT EXISTS chat_sessions (
                         id TEXT PRIMARY KEY,
                         title TEXT,
@@ -1268,6 +1272,8 @@ def init_db():
             c.execute("ALTER TABLE chat_messages ADD COLUMN thought_trace TEXT DEFAULT ''")
         if "is_partial" not in cm_cols:
             c.execute("ALTER TABLE chat_messages ADD COLUMN is_partial INTEGER DEFAULT 0")
+        if "timestamp" not in cm_cols:
+            c.execute("ALTER TABLE chat_messages ADD COLUMN timestamp TEXT DEFAULT ''")
         avs_chat_store.ensure_chat_store_schema(conn)
         avs_conv_tree.ensure_conversation_tree_schema(conn)
 
@@ -1928,7 +1934,7 @@ def is_query_searchable_for_rescue(user_msg: str) -> bool:
 
 def build_assistant_workbench_system_prompt(ai_name: str, user_name: str, mem_context: str, user_msg: str = "") -> str:
     """
-    Evergreen-Speed Compact Operator Prompt (v11.2.1):
+    Evergreen-Speed Compact Operator Prompt (v11.2.2):
     - Compact KV-cache-friendly top prefix for sharp 0.5B–14B small-model focus.
     - Accurately advertises `safe_auto` vs `full_pc` pre-imports so small models never hit NameError on `os`/`Path`.
     - Supports both `vault.<method>` and FieldOS `toolbox.<branch>.<method>` inside ```workbench blocks.
@@ -12546,6 +12552,8 @@ def export_workspace_zip(include_keys: int = 0, scope: str = "full", sections: s
         _presets_dir_exp = BASE_DIR / "presets"
         _custom_ui_dir_exp = BASE_DIR / "custom_ui"
         _custom_loc_dir_exp = BASE_DIR / "custom_locales"
+        _custom_wiki_dir_exp = BASE_DIR / "custom_wiki"
+        _tag_lists_dir_exp = BASE_DIR / "tag_lists"
         if _sec_set:
             export_list = []
             _sv_list = []
@@ -12558,7 +12566,7 @@ def export_workspace_zip(include_keys: int = 0, scope: str = "full", sections: s
                 export_list.extend([GLOSSARY_PATH, PSEUDO_INDEX_JSON_PATH, PARTNER_EVOLUTION_PATH])
                 _dir_list.append(MEMORY_DIR)
             if "lore" in _sec_set:
-                _dir_list.extend([PDF_DIR, _ws_root_exp])
+                _dir_list.extend([PDF_DIR, _ws_root_exp, _custom_wiki_dir_exp])
             if "persona" in _sec_set:
                 export_list.extend([CONFIG_PATH, USER_PROFILE_CARD_PATH, VIBE_STATE_PATH, STICKERS_PATH, SKILLS_PATH])
                 _dir_list.append(ASSETS_DIR)
@@ -12572,7 +12580,7 @@ def export_workspace_zip(include_keys: int = 0, scope: str = "full", sections: s
                 _dir_list.append(_presets_dir_exp)
             if "media" in _sec_set:
                 _sv_list.append("stock_vault/file_hosts.db")
-                _dir_list.extend([GEN_IMG_DIR, GEN_AUDIO_DIR, VAULT_FILES_DIR, DOWNLOADED_MEDIA_DIR, CODED_PROJECTS_DIR])
+                _dir_list.extend([GEN_IMG_DIR, GEN_AUDIO_DIR, VAULT_FILES_DIR, DOWNLOADED_MEDIA_DIR, CODED_PROJECTS_DIR, _tag_lists_dir_exp])
             _stock_vault_rel_files = tuple(_sv_list)
             _exp_dirs = tuple(_dir_list)
         else:
@@ -12584,8 +12592,8 @@ def export_workspace_zip(include_keys: int = 0, scope: str = "full", sections: s
                 _stock_vault_rel_files = ()
             _exp_dirs = (
                 (CUSTOM_TOOLS_DIR, CUSTOM_THEMES_DIR, CUSTOM_MODES_DIR, _custom_ui_dir_exp, _custom_loc_dir_exp, _presets_dir_exp) if _sc == "mods"
-                else ((PDF_DIR, MEMORY_DIR, CHAT_LOG_DIR, _ws_root_exp) if _sc == "lore"
-                      else (PDF_DIR, MEMORY_DIR, CHAT_LOG_DIR, ASSETS_DIR, GEN_IMG_DIR, GEN_AUDIO_DIR, CUSTOM_TOOLS_DIR, CUSTOM_THEMES_DIR, CUSTOM_MODES_DIR, _custom_ui_dir_exp, _custom_loc_dir_exp, VAULT_FILES_DIR, DOWNLOADED_MEDIA_DIR, CODED_PROJECTS_DIR, _ws_root_exp, _presets_dir_exp))
+                else ((PDF_DIR, MEMORY_DIR, CHAT_LOG_DIR, _ws_root_exp, _custom_wiki_dir_exp) if _sc == "lore"
+                      else (PDF_DIR, MEMORY_DIR, CHAT_LOG_DIR, ASSETS_DIR, GEN_IMG_DIR, GEN_AUDIO_DIR, CUSTOM_TOOLS_DIR, CUSTOM_THEMES_DIR, CUSTOM_MODES_DIR, _custom_ui_dir_exp, _custom_loc_dir_exp, _custom_wiki_dir_exp, _tag_lists_dir_exp, VAULT_FILES_DIR, DOWNLOADED_MEDIA_DIR, CODED_PROJECTS_DIR, _ws_root_exp, _presets_dir_exp))
             )
         if include_keys and (_sc == "full" or bool(_sec_set)):
             if API_VAULT_PATH.exists():
@@ -12662,6 +12670,93 @@ def export_workspace_zip(include_keys: int = 0, scope: str = "full", sections: s
         raise HTTPException(500, f"Workspace export failed: {exp_err}")
 
 
+def _replace_sqlite_db_clean(dest_db: Path, *, raw_bytes: Optional[bytes] = None, src_path: Optional[Path] = None) -> None:
+    """Replaces a SQLite DB without stale -wal/-shm files shadowing imported chats, memories, or lore rows."""
+    dest_db = Path(dest_db)
+    dest_db.parent.mkdir(parents=True, exist_ok=True)
+    if dest_db.exists():
+        try:
+            avs_sqlite_wal.wal_checkpoint_truncate(dest_db, reason="pre_import_replace")
+        except Exception:
+            pass
+    for suffix in ("-wal", "-shm"):
+        sidecar = Path(str(dest_db) + suffix)
+        try:
+            if sidecar.exists():
+                sidecar.unlink(missing_ok=True)
+        except Exception:
+            pass
+    if raw_bytes is not None:
+        _atomic_write_bytes(dest_db, raw_bytes)
+        return
+    if src_path is not None and src_path.is_file():
+        src_wal = Path(str(src_path) + "-wal")
+        src_shm = Path(str(src_path) + "-shm")
+        if src_wal.exists() and src_wal.stat().st_size > 0:
+            import tempfile as _imp_tmp
+            with _imp_tmp.TemporaryDirectory(prefix="avs_db_stage_") as tdir:
+                st_db = Path(tdir) / src_path.name
+                shutil.copy2(src_path, st_db)
+                shutil.copy2(src_wal, Path(str(st_db) + "-wal"))
+                if src_shm.exists():
+                    shutil.copy2(src_shm, Path(str(st_db) + "-shm"))
+                try:
+                    c_tmp = sqlite3.connect(str(st_db), timeout=10.0)
+                    c_tmp.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                    c_tmp.close()
+                except Exception:
+                    pass
+                _atomic_write_bytes(dest_db, st_db.read_bytes())
+        else:
+            _atomic_write_bytes(dest_db, src_path.read_bytes())
+
+
+def _refresh_persona_runtime_cache() -> None:
+    """Syncs CORE_PERSONA.txt, PRIORITY_CACHE, and session_main greeting immediately after any import."""
+    global WORKSPACE_CFG
+    try:
+        core_txt = ""
+        if CORE_README_PATH.is_file():
+            core_txt = CORE_README_PATH.read_text(encoding="utf-8", errors="ignore").strip()
+        elif (PDF_DIR / "README.txt").is_file():
+            core_txt = (PDF_DIR / "README.txt").read_text(encoding="utf-8", errors="ignore").strip()
+        if core_txt:
+            PRIORITY_CACHE["core_rules_text"] = f"--- [CORE FILE: CORE_PERSONA.txt] ---\n{sanitize_lore_and_core_text(core_txt)[:4000]}"
+            PRIORITY_CACHE["reflex_core_digest"] = build_reflex_persona_digest(
+                core_txt, WORKSPACE_CFG.get("ai_name", "Fieldkit"), WORKSPACE_CFG.get("user_name", "Creator")
+            )
+            cur_p = str(WORKSPACE_CFG.get("persona_prompt") or "").strip()
+            def_p = str(DEFAULT_CONFIG.get("persona_prompt") or "").strip()
+            if not cur_p or cur_p == def_p:
+                WORKSPACE_CFG["persona_prompt"] = core_txt[:16000]
+                save_workspace_config(WORKSPACE_CFG)
+        new_g = str(WORKSPACE_CFG.get("greeting_message") or "").strip()
+        if new_g:
+            with get_db() as conn:
+                row = conn.execute("SELECT id FROM chat_messages WHERE session_id = 'session_main' AND role = 'assistant' ORDER BY id ASC LIMIT 1").fetchone()
+                if row:
+                    conn.execute("UPDATE chat_messages SET content = ? WHERE id = ?", (new_g, row["id"]))
+                    conn.commit()
+    except Exception as _rp_err:
+        _swallow(_rp_err, "import.refresh_persona_runtime", level="warn")
+
+
+def _remap_legacy_zip_rel(rel_m: str) -> str:
+    """Maps legacy/bundle paths (`persona/*`, `media_kiln/tag_lists/*`, root `README.txt`) onto live Fieldkit paths."""
+    low = rel_m.lower()
+    if low == "persona/core_persona.txt":
+        return "priority_pdfs/CORE_PERSONA.txt"
+    if low == "persona/user_profile_card.json":
+        return "user_profile_card.json"
+    if low.startswith("persona/assets/"):
+        return f"custom_assets/{Path(rel_m).name}"
+    if low.startswith("media_kiln/tag_lists/") and low.endswith((".txt", ".csv")):
+        return f"tag_lists/{Path(rel_m).name}"
+    if "/" not in rel_m and (low == "readme.txt" or low.endswith("_core_package.txt")):
+        return f"priority_pdfs/{Path(rel_m).name}"
+    return rel_m
+
+
 @app.post("/workspace/import_zip")
 async def import_workspace_zip(
     file: UploadFile = File(...),
@@ -12701,11 +12796,14 @@ async def import_workspace_zip(
 
         base_res = BASE_DIR.resolve()
         extracted_n = 0
+        pending_persona_manifest = None
+        pending_char_card = None
         with zipfile.ZipFile(temp_zip, "r") as zf:
             import stat as _zstat
             raw_infos = [
                 zi for zi in zf.infolist()
                 if not zi.filename.endswith("/")
+                and not zi.filename.lower().endswith(("-wal", "-shm"))
                 and not (".." in zi.filename or zi.filename.startswith("/") or zi.filename.startswith("\\") or ":" in zi.filename)
                 and not _zstat.S_ISLNK((zi.external_attr >> 16) & 0xFFFF)
             ]
@@ -12713,7 +12811,13 @@ async def import_workspace_zip(
             strip_prefix = ""
             top_roots = {zi.filename.replace("\\", "/").split("/", 1)[0] for zi in raw_infos if "/" in zi.filename.replace("\\", "/")}
             has_root_files = any("/" not in zi.filename.replace("\\", "/") for zi in raw_infos)
-            _known_dirs = {"priority_pdfs", "memory_vault", "chat_logs", "custom_assets", "custom_tools", "custom_themes", "custom_modes", "vault_files", "downloaded_media", "coded_projects", "generated_images", "generated_audio", "workspaces", "presets", "stock_vault"}
+            _known_dirs = {
+                "priority_pdfs", "memory_vault", "chat_logs", "custom_assets", "custom_tools",
+                "custom_themes", "custom_modes", "custom_ui", "custom_locales", "custom_wiki",
+                "vault_files", "downloaded_media", "coded_projects", "generated_images",
+                "generated_audio", "workspaces", "presets", "stock_vault", "tag_lists",
+                "persona", "media_kiln",
+            }
             if not has_root_files and len(top_roots) == 1:
                 only_root = next(iter(top_roots))
                 if only_root not in _known_dirs:
@@ -12726,6 +12830,15 @@ async def import_workspace_zip(
                     rel_m = rel_m[len(strip_prefix):]
                 if not rel_m or ".." in rel_m or rel_m.startswith("/"):
                     continue
+                if rel_m.lower() == "persona/persona_manifest.json":
+                    pending_persona_manifest = zf.read(zi.filename)
+                    continue
+                if rel_m.lower() == "persona/character_card_v2.json":
+                    pending_char_card = zf.read(zi.filename)
+                    continue
+                if rel_m.lower() in ("avspack_manifest.json", "modpack_manifest.json", "media_kiln/catalog.json"):
+                    continue
+                rel_m = _remap_legacy_zip_rel(rel_m)
                 _imp_secs = {s.strip().lower() for s in str(sections or "").split(",") if s.strip()}
                 if _imp_secs:
                     _rm_low = rel_m.lower()
@@ -12736,9 +12849,9 @@ async def import_workspace_zip(
                         _allow_m = True
                     if "memories" in _imp_secs and (_rm_low.startswith("memory_vault/") or _rm_low in ("glossary_index.json", "pseudo_memory_index.json", "partner_evolution.json")):
                         _allow_m = True
-                    if "lore" in _imp_secs and (_rm_low.startswith("priority_pdfs/") or _rm_low.startswith("workspaces/")):
+                    if "lore" in _imp_secs and (_rm_low.startswith("priority_pdfs/") or _rm_low.startswith("workspaces/") or _rm_low.startswith("custom_wiki/")):
                         _allow_m = True
-                    if "persona" in _imp_secs and (_rm_low.startswith("custom_assets/") or _rm_low in ("workspace_config.json", "user_profile_card.json", "vibe_state.json", "telegram_stickers.json", "custom_skills.json")):
+                    if "persona" in _imp_secs and (_rm_low.startswith("custom_assets/") or _rm_low in ("workspace_config.json", "user_profile_card.json", "vibe_state.json", "telegram_stickers.json", "custom_skills.json", "priority_pdfs/core_persona.txt", "priority_pdfs/readme.txt")):
                         _allow_m = True
                     if "themes_modes" in _imp_secs and (_rm_low.startswith("custom_themes/") or _rm_low.startswith("custom_modes/") or _rm_low.startswith("custom_ui/") or _rm_low.startswith("custom_locales/")):
                         _allow_m = True
@@ -12746,15 +12859,19 @@ async def import_workspace_zip(
                         _allow_m = True
                     if "presets" in _imp_secs and _rm_low.startswith("presets/"):
                         _allow_m = True
-                    if "media" in _imp_secs and (_rm_low.startswith(("generated_images/", "generated_audio/", "vault_files/", "downloaded_media/", "coded_projects/")) or _rm_low == "stock_vault/file_hosts.db"):
+                    if "media" in _imp_secs and (_rm_low.startswith(("generated_images/", "generated_audio/", "vault_files/", "downloaded_media/", "coded_projects/", "tag_lists/")) or _rm_low == "stock_vault/file_hosts.db"):
                         _allow_m = True
                     if not _allow_m:
                         continue
                 target_out = (BASE_DIR / rel_m).resolve()
                 if base_res not in target_out.parents and target_out != base_res:
                     continue
-                target_out.parent.mkdir(parents=True, exist_ok=True)
-                _atomic_write_bytes(target_out, zf.read(zi.filename))
+                raw_entry = zf.read(zi.filename)
+                if target_out.suffix.lower() == ".db":
+                    _replace_sqlite_db_clean(target_out, raw_bytes=raw_entry)
+                else:
+                    target_out.parent.mkdir(parents=True, exist_ok=True)
+                    _atomic_write_bytes(target_out, raw_entry)
                 extracted_n += 1
                 if idx_m == len(raw_infos) or (idx_m % 5 == 0):
                     pct = min(78, 26 + int((idx_m / total_m) * 52))
@@ -12766,8 +12883,34 @@ async def import_workspace_zip(
         _set_transfer_state(phase="Syncing Database, Memory Vault & Lore index...", percent=84)
         init_db()
         WORKSPACE_CFG = load_workspace_config()
-        save_workspace_config(WORKSPACE_CFG)  # Auto-migrates legacy secrets -> api_keys_vault.json & normalizes 127.0.0.1!
+        if pending_persona_manifest:
+            try:
+                from avs import unified_bundle as avs_unified_bundle
+                _pm = json.loads(pending_persona_manifest.decode("utf-8"))
+                _ts_now = int(time.time() * 1000)
+                for _pk in avs_unified_bundle.SAFE_PERSONA_CFG_KEYS:
+                    if _pk in _pm:
+                        WORKSPACE_CFG[_pk] = (
+                            avs_unified_bundle._normalize_persona_asset_url(_pm[_pk], _ts_now)
+                            if _pk in ("avatar_url", "wallpaper_url") else _pm[_pk]
+                        )
+                extracted_n += 1
+            except Exception:
+                pass
+        elif pending_char_card:
+            from avs import unified_bundle as avs_unified_bundle
+            _card = avs_unified_bundle._parse_standalone_character_card(pending_char_card)
+            if _card:
+                WORKSPACE_CFG["ai_name"] = _card["ai_name"]
+                if _card.get("greeting_message"):
+                    WORKSPACE_CFG["greeting_message"] = _card["greeting_message"]
+                if _card.get("core_persona"):
+                    WORKSPACE_CFG["persona_prompt"] = _card["core_persona"]
+                    _atomic_write_bytes(CORE_README_PATH, _card["core_persona"].encode("utf-8"))
+                extracted_n += 1
+        save_workspace_config(WORKSPACE_CFG)  # Auto-migrates legacy secrets -> api_keys_vault.json & normalizes paths/URLs!
         run_silent_legacy_migration()
+        _refresh_persona_runtime_cache()
         sync_memory_vault_file()
         sync_priority_files(force=True)
         sync_pseudo_memory_and_index()
@@ -12810,25 +12953,57 @@ def import_legacy_folder(payload: dict):
 
     imported_items = []
     try:
-        if (src / "priority_pdfs").exists() or (src / "memory_core.db").exists() or (src / "workspace_config.json").exists():
+        if (src / "priority_pdfs").exists() or (src / "memory_core.db").exists() or (src / "workspace_config.json").exists() or (src / "persona").exists():
             for fname in (
                 "memory_core.db", "workspace_config.json", "user_profile_card.json",
-                "glossary_index.json", "telegram_stickers.json", "custom_skills.json",
-                "custom_tools_config.json", "partner_evolution.json", "api_keys_vault.json",
+                "glossary_index.json", "pseudo_memory_index.json", "vibe_state.json",
+                "telegram_stickers.json", "custom_skills.json", "custom_tools_config.json",
+                "custom_requirements.txt", "partner_evolution.json", "api_keys_vault.json",
             ):
                 f_src = src / fname
                 if f_src.exists() and f_src.is_file() and not f_src.is_symlink():
-                    shutil.copy2(f_src, BASE_DIR / fname)
+                    if fname.endswith(".db"):
+                        _replace_sqlite_db_clean(BASE_DIR / fname, src_path=f_src)
+                    else:
+                        shutil.copy2(f_src, BASE_DIR / fname)
                     imported_items.append(fname)
             for dname in (
                 "priority_pdfs", "memory_vault", "chat_logs", "custom_assets",
-                "custom_tools", "custom_themes", "custom_modes", "vault_files",
-                "downloaded_media", "coded_projects", "generated_images", "generated_audio",
+                "custom_tools", "custom_themes", "custom_modes", "custom_ui",
+                "custom_locales", "custom_wiki", "vault_files", "downloaded_media",
+                "coded_projects", "generated_images", "generated_audio",
+                "workspaces", "presets", "tag_lists",
             ):
                 d_src = src / dname
                 if d_src.exists() and d_src.is_dir() and not d_src.is_symlink():
-                    shutil.copytree(d_src, BASE_DIR / dname, dirs_exist_ok=True)
+                    for fp in sorted(d_src.rglob("*")):
+                        if fp.is_file() and not fp.is_symlink() and not fp.name.endswith(("-wal", "-shm")):
+                            rel_fp = fp.relative_to(d_src)
+                            dest_fp = BASE_DIR / dname / rel_fp
+                            if fp.suffix.lower() == ".db":
+                                _replace_sqlite_db_clean(dest_fp, src_path=fp)
+                            else:
+                                dest_fp.parent.mkdir(parents=True, exist_ok=True)
+                                shutil.copy2(fp, dest_fp)
                     imported_items.append(f"/{dname}")
+            sv_src = src / "stock_vault"
+            if sv_src.exists() and sv_src.is_dir() and not sv_src.is_symlink():
+                for sv_rel in ("script_trust.json", "mcp_trust.json", "file_hosts.db", "job_queue.db", "vt_cache.db"):
+                    sf = sv_src / sv_rel
+                    if sf.exists() and sf.is_file() and not sf.is_symlink():
+                        if sf.suffix.lower() == ".db":
+                            _replace_sqlite_db_clean(BASE_DIR / "stock_vault" / sv_rel, src_path=sf)
+                        else:
+                            (BASE_DIR / "stock_vault").mkdir(parents=True, exist_ok=True)
+                            shutil.copy2(sf, BASE_DIR / "stock_vault" / sv_rel)
+                        imported_items.append(f"stock_vault/{sv_rel}")
+            if (src / "persona").is_dir():
+                if (src / "persona" / "CORE_PERSONA.txt").is_file():
+                    shutil.copy2(src / "persona" / "CORE_PERSONA.txt", CORE_README_PATH)
+                    imported_items.append("persona/CORE_PERSONA.txt")
+                if (src / "persona" / "assets").is_dir():
+                    shutil.copytree(src / "persona" / "assets", ASSETS_DIR, dirs_exist_ok=True)
+                    imported_items.append("persona/assets")
         else:
             count = 0
             for f in src.rglob("*"):
@@ -12844,6 +13019,7 @@ def import_legacy_folder(payload: dict):
         WORKSPACE_CFG = load_workspace_config()
         save_workspace_config(WORKSPACE_CFG)
         run_silent_legacy_migration()
+        _refresh_persona_runtime_cache()
         sync_memory_vault_file()
         sync_priority_files(force=True)
         sync_pseudo_memory_and_index()
@@ -15982,23 +16158,25 @@ def api_browse_folder(request: Request):
 def inspect_external_folder_contents(src: Path) -> dict:
     if not src.exists() or not src.is_dir():
         return {"valid": False, "summary": "Folder not found on disk."}
-    core_files = [f for f in ("memory_core.db", "workspace_config.json", "partner_evolution.json", "pseudo_memory_index.json", "glossary_index.json") if (src / f).exists()]
+    core_files = [f for f in ("memory_core.db", "workspace_config.json", "user_profile_card.json", "partner_evolution.json", "pseudo_memory_index.json", "glossary_index.json", "vibe_state.json") if (src / f).exists()]
     pdf_files = list((src / "priority_pdfs").rglob("*")) if (src / "priority_pdfs").exists() else list(src.rglob("*.pdf")) + list(src.rglob("*.txt")) + list(src.rglob("*.md"))
     pdf_count = sum(1 for p in pdf_files if p.is_file() and p.suffix.lower() in {".pdf", ".txt", ".md"})
     chat_logs = len(list((src / "chat_logs").glob("*.txt"))) if (src / "chat_logs").exists() else 0
     assets = len(list((src / "custom_assets").glob("*"))) if (src / "custom_assets").exists() else 0
+    extra_dirs = [d for d in ("custom_tools", "custom_themes", "custom_modes", "custom_ui", "custom_locales", "custom_wiki", "workspaces", "presets", "tag_lists", "persona", "stock_vault") if (src / d).is_dir()]
     ggufs = [p.name for p in src.rglob("*.gguf") if p.is_file()]
     return {
         "valid": True,
-        "is_aethervault_project": bool(core_files or (src / "priority_pdfs").exists()),
+        "is_aethervault_project": bool(core_files or (src / "priority_pdfs").exists() or (src / "persona").exists()),
         "core_files_found": core_files,
+        "extra_dirs_found": extra_dirs,
         "knowledge_files_count": pdf_count,
         "chat_logs_count": chat_logs,
         "custom_assets_count": assets,
         "gguf_models_found": ggufs,
         "summary": (
-            f"Detected {'AetherVault/Prototype Workspace' if core_files else 'Knowledge Folder'}: "
-            f"Core Files ({', '.join(core_files) or 'None'}) | {pdf_count} Knowledge Docs | "
+            f"Detected {'Fieldkit LLM / Legacy AetherVault Workspace' if (core_files or (src / 'persona').exists()) else 'Knowledge Folder'}: "
+            f"Core Files ({', '.join(core_files) or 'None'}) | Extra ({', '.join(extra_dirs) or 'None'}) | {pdf_count} Knowledge Docs | "
             f"{chat_logs} Chat Logs | {assets} Custom Assets | {len(ggufs)} GGUF Model(s)"
         )
     }
@@ -18450,6 +18628,7 @@ else:
             "get_theme_manager": _get_theme_manager,
             "get_mode_manager": _get_mode_manager,
             "sync_priority_files": sync_priority_files,
+            "refresh_persona_runtime": _refresh_persona_runtime_cache,
             "record_unified_error": record_unified_error,
         })
         if isinstance(_mk_rtr, avs_routers._CompatRouter):

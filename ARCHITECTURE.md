@@ -1,4 +1,4 @@
-# Architecture — Fieldkit LLM (`v11.2.1 — Granite`)
+# Architecture — Fieldkit LLM (`v11.2.2 — Granite`)
 
 Fieldkit LLM is organized into **3 Independent Forkable Core Pillars** (**🔵 FieldOS** backend · **🟠 Windshield** frontend/themes/mods · **🟢 SpecPulse** hardware telemetry & **PC Ward** safeguard) plus **5 Optional Plug-In Cartridges** (**`PersonaCore`** · **`CrateShelf`** · **`World Eye`** · **`MediaKiln`** · **`BridgeRack`**), built on a **5-color signal architecture** governed by NASA/JPL **Power-of-10** safety checks (`avs/power10_guard.py`) and [`FIELDKIT_LLM_MANIFESTO.md`](FIELDKIT_LLM_MANIFESTO.md) so humans, fork maintainers, and compact 4B–14B local coder models can reason about and extend every layer without friction:
 
@@ -26,7 +26,7 @@ Fieldkit LLM is organized into **3 Independent Forkable Core Pillars** (**🔵 F
                   |  Mounted on Portable Host + 🔴 Strongbox / Power-of-10
                   v
 +-----------------------------------------------------------------------+
-| 🟣 AVS RUNTIME v11.2.1 GRANITE (Portable Engine Board & MYOF v2.9.0)  |
+| 🟣 AVS RUNTIME v11.2.2 GRANITE (Portable Engine Board & MYOF v2.9.0)  |
 |    Launch.bat · Launch.sh · manager.py · assistant_server.py          |
 |    avs/project_meta.py · avs/wmw_socket.py · avs/power10_guard.py     |
 |    MYOF/ (Hello-WMW · Fork Wizard · Fork Dyno · Sample Bootstrapper)  |
@@ -39,7 +39,7 @@ Fieldkit LLM is organized into **3 Independent Forkable Core Pillars** (**🔵 F
 
 | Signal | Module | Responsibility |
 | :---: | :--- | :--- |
-| 🟣 | `avs/project_meta.py` | **1-File Fork Identity & 6 Independent Versions:** `AVS_RUNTIME_VERSION (11.2.1 Granite)`, `ARVOS_VERSION (1.2.0)`, `WINDSHIELD_VERSION (1.1.0)`, `SPECPULSE_VERSION (2.0.0)`, `WORLD_EYE_VERSION (2.0.0)`, `WMW_SOCKET_VERSION (1.0.0)`. |
+| 🟣 | `avs/project_meta.py` | **1-File Fork Identity & 6 Independent Versions:** `AVS_RUNTIME_VERSION (11.2.2 Granite)`, `ARVOS_VERSION (1.2.0)`, `WINDSHIELD_VERSION (1.1.0)`, `SPECPULSE_VERSION (2.0.0)`, `WORLD_EYE_VERSION (2.0.0)`, `WMW_SOCKET_VERSION (1.0.0)`. |
 | 🟣 | `avs/wmw_socket.py` | **FieldOS Industrial WMW Socket (`v1.0.0`):** Standardized `GET /api/wmw/plug` capability, endpoint, NDJSON stream, CSS Theme Token & GitHub fork contract shared identically by Full AVS and MYOF Mini-Runtime. |
 | 🔴 | `avs/power10_guard.py` | **NASA/JPL Power-of-10 Static Safety Auditor:** Enforces zero direct recursion, fixed loop bounds, concise functions, zero `eval`/`exec`/`shell=True`, and zero bare `except:` across all modular Granite files. |
 | 🔵 | `avs/kernel.py`, `avs/workbench.py` & `avs/inference_boost.py` | **FieldOS Kernel (`v1.2.0`), Polyglot Workbench & Lazy-GBNF:** ~250-token KV-safe Dashboard, 7 shallow branches (`45/45` parity across `_LiveInProcessVault`, subprocess `vault.py` shim with REPL auto-print, and MYOF), polyglot execution (`Python`, `Node/JS/TS` via `vault.mjs`, `Bash`, `PowerShell`, `Ruby`, `PHP`, `Lua`, `Perl`), and 3-dialect Lazy-GBNF tool calling. |

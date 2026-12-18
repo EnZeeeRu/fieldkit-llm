@@ -1,5 +1,5 @@
 """
-avs/inference_boost.py — Lazy GBNF Constrained Decoding & Small-LLM Structured Tool Bridge (v11.2.1).
+avs/inference_boost.py — Lazy GBNF Constrained Decoding & Small-LLM Structured Tool Bridge (v11.2.2).
 100% Python Standard Library · NASA/JPL Power-of-10 Compliant.
 """
 from __future__ import annotations

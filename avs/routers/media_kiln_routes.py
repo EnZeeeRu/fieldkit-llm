@@ -222,7 +222,15 @@ def _after_bundle_install(res: Dict[str, Any], cfg: Dict[str, Any], ctx: Dict[st
     if res.get("persona_applied"):
         ctx["save_cfg"](cfg)
         try:
-            ctx["sync_priority_files"]()
+            ref_fn = ctx.get("refresh_persona_runtime")
+            if callable(ref_fn):
+                ref_fn()
+            ctx["sync_priority_files"](force=True)
+        except TypeError:
+            try:
+                ctx["sync_priority_files"]()
+            except Exception:
+                pass
         except Exception:
             pass
     try:
