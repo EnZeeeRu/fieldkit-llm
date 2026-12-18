@@ -20,7 +20,7 @@ SVG_ARCHITECTURE = """<svg viewBox="0 0 720 205" width="100%" xmlns="http://www.
     </linearGradient>
   </defs>
   <rect x="2" y="2" width="716" height="201" rx="12" fill="url(#bgGrad1)" stroke="#2e334d" stroke-width="1.5"/>
-  <text x="20" y="26" fill="#a78bfa" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">FIELDKIT LLM v11.2.2 GRANITE (FieldOS v1.2.0) :: 3-LAYER PORTABLE ARCHITECTURE</text>
+  <text x="20" y="26" fill="#a78bfa" font-family="Segoe UI,system-ui,sans-serif" font-size="11" font-weight="700" letter-spacing="1.2">FIELDKIT LLM v11.2.3 GRANITE (FieldOS v1.2.0) :: 3-LAYER PORTABLE ARCHITECTURE</text>
 
   <!-- Layer 1: Frozen Bootstrapper -->
   <rect x="18" y="42" width="196" height="142" rx="10" fill="#14182a" stroke="#7c3aed" stroke-width="1.5"/>
@@ -687,12 +687,12 @@ MANUAL_SECTIONS_EN = [
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.2.2",
-        "title": "16. v11.2.2 Granite: Polyglot Workbench, Small-LLM Parity, Zero-CDN SVG UI, 16 Routers & MYOF v2.9.0",
-        "summary": "AVS Runtime v11.2.2 (Granite) · FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · MYOF v2.9.0.",
+        "badge": "GRANITE v11.2.3",
+        "title": "16. v11.2.3 Granite: Polyglot Workbench, Small-LLM Parity, Zero-CDN SVG UI, 16 Routers & MYOF v2.9.0",
+        "summary": "AVS Runtime v11.2.3 (Granite) · FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · MYOF v2.9.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "Fieldkit LLM v11.2.2 Granite aligns every backend, UI, and MYOF module with the permanent offline-first, zero-telemetry Manifesto under NASA/JPL Power-of-10 safety gates:\n"
+            "Fieldkit LLM v11.2.3 Granite aligns every backend, UI, and MYOF module with the permanent offline-first, zero-telemetry Manifesto under NASA/JPL Power-of-10 safety gates:\n"
             "- 16 Modular FastAPI Routers (354 Locked OpenAPI Routes, 84 RPC Contracts, 122 Built-In Tools, 0 Cycles): 13 core routers plus 3 modular/cartridge routers (media_kiln_routes, lang_skills_routes, inference_routes), verified by scripts/release_check.py and tests/test_backend_wiring.py.\n"
             "- FieldOS v1.2.0 — Polyglot Workbench & Small-LLM Parity: Fixed subprocess vault.py shim (_rpc_long, web(engine, max_results), generate_image, generate_music, callable vault.coder), added REPL auto-print for small 2B-9B models, shipped polyglot execution (Python, Node/JS/TS via zero-dep vault.mjs, Bash, PowerShell, Ruby, PHP, Lua, Perl), bridged 3-dialect Lazy-GBNF JSON tool calls into extract_inline_tool_calls(), and hardened model_polish.py to preserve fenced code and math.\n"
             "- Windshield v1.1.0 — Zero-CDN Inline SVG UI: Eliminated eager unpkg.com Leaflet loads and Google favicon tracking URLs (opt-in lazy Leaflet with automatic offline 3D Vector Earth fallback + deterministic local SVG domain badges); shipped inline SVG sprite (avs/ui/icons.js) across chrome, composer, HUD, all 13 Settings tabs & Hello-WMW with SVG-safe locale switching and bottom-anchored toasts.\n"
@@ -1030,12 +1030,12 @@ MANUAL_SECTIONS_ES = [
     },
     {
         "id": "granite_v11",
-        "badge": "GRANITE v11.2.2",
-        "title": "16. v11.2.2 Granite: Workbench Políglota, Paridad Local LLM, UI SVG sin CDN, 16 Routers y MYOF v2.9.0",
-        "summary": "AVS Runtime v11.2.2 (Granite) · FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · MYOF v2.9.0.",
+        "badge": "GRANITE v11.2.3",
+        "title": "16. v11.2.3 Granite: Workbench Políglota, Paridad Local LLM, UI SVG sin CDN, 16 Routers y MYOF v2.9.0",
+        "summary": "AVS Runtime v11.2.3 (Granite) · FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · World Eye v2.0.0 · MYOF v2.9.0.",
         "svg": SVG_COMPASS_ECOSYSTEM,
         "body": (
-            "Fieldkit LLM v11.2.2 Granite consolida toda la plataforma bajo el manifiesto offline-first y sin telemetría sobre una arquitectura modular sin ciclos guiada por NASA/JPL Power-of-10:\n"
+            "Fieldkit LLM v11.2.3 Granite consolida toda la plataforma bajo el manifiesto offline-first y sin telemetría sobre una arquitectura modular sin ciclos guiada por NASA/JPL Power-of-10:\n"
             "- 16 Routers Modulares FastAPI (354 rutas bloqueadas, 84 contratos RPC, 122 herramientas integradas, 0 ciclos): 13 routers core + 3 routers modulares/cartucho (media_kiln_routes, lang_skills_routes, inference_routes).\n"
             "- FieldOS v1.2.0 — Workbench Políglota y Paridad para Modelos Pequeños (2B–9B): Correcciones en el shim vault.py (_rpc_long, web/image/music/coder, auto-print estilo REPL), ejecución políglota (Python, Node/JS/TS con puente vault.mjs, Bash, PowerShell, Ruby, PHP, Lua y Perl), puente Lazy-GBNF de 3 dialectos JSON hacia extract_inline_tool_calls() y pulidor model_polish.py seguro para código y matemática.\n"
             "- Windshield v1.1.0 — UI SVG sin CDN y Cero Telemetría: Se eliminaron cargas externas de unpkg/Google favicons (Leaflet ahora carga bajo demanda online con fallback automático al Globo 3D Vectorial offline + insignias SVG deterministas), sprite inline SVG (avs/ui/icons.js) en toda la interfaz, etiquetas i18n seguras para SVG y notificaciones ancladas abajo.\n"
@@ -1331,7 +1331,7 @@ def get_manual_sections(lang: str = "en", *, base_dir=None, include_custom_wiki:
     return normalized
 
 
-def generate_manual_pdf(output_path, *, version: str = "11.2.2", codename: str = "Granite", lang: str = "en"):
+def generate_manual_pdf(output_path, *, version: str = "11.2.3", codename: str = "Granite", lang: str = "en"):
     """
     Generates a clean, printable `AetherVault_Studio_Manual.pdf` directly from `MANUAL_SECTIONS_*`
     using ReportLab so the downloadable PDF and in-app Visual Manual stay 100% synchronized.

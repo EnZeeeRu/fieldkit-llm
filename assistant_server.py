@@ -153,7 +153,7 @@ except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnecti
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "11.2.2"
+APP_VERSION = "11.2.3"
 APP_CODENAME = "Granite"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from avs import platform_bridge as avs_platform
@@ -1934,7 +1934,7 @@ def is_query_searchable_for_rescue(user_msg: str) -> bool:
 
 def build_assistant_workbench_system_prompt(ai_name: str, user_name: str, mem_context: str, user_msg: str = "") -> str:
     """
-    Evergreen-Speed Compact Operator Prompt (v11.2.2):
+    Evergreen-Speed Compact Operator Prompt (v11.2.3):
     - Compact KV-cache-friendly top prefix for sharp 0.5B–14B small-model focus.
     - Accurately advertises `safe_auto` vs `full_pc` pre-imports so small models never hit NameError on `os`/`Path`.
     - Supports both `vault.<method>` and FieldOS `toolbox.<branch>.<method>` inside ```workbench blocks.
@@ -7771,6 +7771,10 @@ def sync_memory_vault_file():
         c.execute("SELECT id, category, fact, timestamp FROM dynamic_memory WHERE COALESCE(active, 1) = 1 ORDER BY id DESC")
         rows = c.fetchall()
     vault_file = MEMORY_DIR / "learned_memories.txt"
+    if not rows and vault_file.is_file():
+        existing_txt = vault_file.read_text(encoding="utf-8", errors="ignore").strip()
+        if existing_txt and existing_txt != "No memories stored yet." and re.search(r"^\[\d+\]\s+\(", existing_txt, re.M):
+            return
     lines = [f"[{r['id']}] ({r['category']}) {r['fact']} -- {r['timestamp']}" for r in rows]
     vault_file.write_text("\n".join(lines) if lines else "No memories stored yet.\n", encoding="utf-8")
 
@@ -16247,6 +16251,162 @@ def api_import_folder_v4(payload: dict):
     except Exception as fe:
         _set_transfer_state(active=False, status="error", phase="Folder import failed", error=str(fe))
         return {"ok": False, "error": str(fe)}
+
+
+def _reconcile_workspace_directory() -> dict:
+    """Deterministic zero-LLM workspace scanner & self-healer for migrated/legacy folders."""
+    global WORKSPACE_CFG
+    repaired = []
+    warnings = []
+    cfg_dirty = False
+
+    # 1. Relocate stray legacy persona/* or root *_core_package.txt files into canonical paths
+    legacy_core = BASE_DIR / "persona" / "CORE_PERSONA.txt"
+    if legacy_core.is_file() and not CORE_README_PATH.is_file():
+        CORE_README_PATH.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(legacy_core, CORE_README_PATH)
+        repaired.append("Relocated persona/CORE_PERSONA.txt -> priority_pdfs/CORE_PERSONA.txt")
+    legacy_assets = BASE_DIR / "persona" / "assets"
+    if legacy_assets.is_dir():
+        moved_a = 0
+        for af in sorted(legacy_assets.iterdir()):
+            if af.is_file() and not af.is_symlink():
+                dest_a = ASSETS_DIR / af.name
+                if not dest_a.exists():
+                    shutil.copy2(af, dest_a)
+                    moved_a += 1
+        if moved_a:
+            repaired.append(f"Copied {moved_a} asset(s) from persona/assets/ -> custom_assets/")
+    for rf in sorted(BASE_DIR.glob("*_core_package.txt")):
+        if rf.is_file() and not (PDF_DIR / rf.name).exists():
+            shutil.copy2(rf, PDF_DIR / rf.name)
+            repaired.append(f"Relocated {rf.name} -> priority_pdfs/{rf.name}")
+
+    # 2. Repair DB schema + recover orphaned memories from memory_vault/learned_memories.txt
+    init_db()
+    restored_mems = 0
+    mem_txt = MEMORY_DIR / "learned_memories.txt"
+    if mem_txt.is_file():
+        try:
+            with get_db() as conn:
+                existing_facts = {str(r["fact"] or "").strip().lower() for r in conn.execute("SELECT fact FROM dynamic_memory WHERE COALESCE(active, 1) = 1").fetchall()}
+            for line in mem_txt.read_text(encoding="utf-8", errors="ignore").splitlines():
+                m_ln = re.match(r"^\[\d+\]\s+\(([^)]+)\)\s+(.+?)(?:\s+--\s+[\d\-: ]+)?$", line.strip())
+                if m_ln:
+                    cat, fact = m_ln.group(1).strip(), m_ln.group(2).strip()
+                    if fact and fact.lower() not in existing_facts:
+                        save_to_memory(cat, fact, sync_pseudo=False)
+                        existing_facts.add(fact.lower())
+                        restored_mems += 1
+        except Exception as _me:
+            warnings.append(f"learned_memories.txt scan warning: {_me}")
+    if restored_mems:
+        repaired.append(f"Recovered {restored_mems} memory note(s) from memory_vault/learned_memories.txt")
+
+    # 3. Repair avatar_url / wallpaper_url & legacy /custom_assets/ paths
+    img_exts = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".bmp"}
+    ts_now = int(time.time() * 1000)
+    for cfg_key, prefix in (("avatar_url", "custom_avatar_"), ("wallpaper_url", "custom_wallpaper_")):
+        raw_u = str(WORKSPACE_CFG.get(cfg_key) or "").strip()
+        clean_u = raw_u.split("?", 1)[0].split("#", 1)[0]
+        if clean_u.startswith("/custom_assets/"):
+            fname = Path(clean_u[len("/custom_assets/"):]).name
+            WORKSPACE_CFG[cfg_key] = f"/custom_asset/{fname}?t={ts_now}"
+            cfg_dirty = True
+            repaired.append(f"Normalized {cfg_key} -> /custom_asset/{fname}")
+            clean_u = f"/custom_asset/{fname}"
+        target_ok = False
+        if clean_u.startswith("/custom_asset/"):
+            target_ok = (ASSETS_DIR / Path(clean_u[len("/custom_asset/"):]).name).is_file()
+        if not target_ok and ASSETS_DIR.is_dir():
+            cands = sorted(
+                [p for p in ASSETS_DIR.iterdir() if p.is_file() and p.suffix.lower() in img_exts and p.name.lower().startswith(prefix)],
+                key=lambda x: x.stat().st_mtime,
+                reverse=True,
+            )
+            if cands:
+                WORKSPACE_CFG[cfg_key] = f"/custom_asset/{cands[0].name}?t={ts_now}"
+                cfg_dirty = True
+                repaired.append(f"Auto-linked {cfg_key} -> {cands[0].name}")
+
+    # 4. Sync CORE_PERSONA.txt / legacy README.txt -> persona_prompt if missing or stock default
+    core_src = CORE_README_PATH if CORE_README_PATH.is_file() else ((PDF_DIR / "README.txt") if (PDF_DIR / "README.txt").is_file() else None)
+    if core_src is not None:
+        core_txt = core_src.read_text(encoding="utf-8", errors="ignore").strip()
+        cur_p = str(WORKSPACE_CFG.get("persona_prompt") or "").strip()
+        def_p = str(DEFAULT_CONFIG.get("persona_prompt") or "").strip()
+        if core_txt and (not cur_p or cur_p == def_p):
+            WORKSPACE_CFG["persona_prompt"] = core_txt[:16000]
+            cfg_dirty = True
+            repaired.append(f"Synced PersonaCore prompt from {core_src.name}")
+
+    # 5. Migrate any inline legacy secrets out of workspace_config.json -> api_keys_vault.json & re-index all files
+    WORKSPACE_CFG = load_workspace_config() if not cfg_dirty else WORKSPACE_CFG
+    save_workspace_config(WORKSPACE_CFG)
+    run_silent_legacy_migration()
+    _refresh_persona_runtime_cache()
+    sync_memory_vault_file()
+    sync_priority_files(force=True)
+    sync_pseudo_memory_and_index()
+    reload_custom_tools()
+    _get_theme_manager().reload()
+    _get_mode_manager().reload()
+
+    # 6. Build crisp inventory + missing-fields checklist (zero fake personal data!)
+    vault_slots = load_api_vault().get("slots") or []
+    pcard = load_user_profile_card()
+    with get_db() as conn:
+        n_sess = conn.execute("SELECT COUNT(*) FROM chat_sessions").fetchone()[0]
+        n_msgs = conn.execute("SELECT COUNT(*) FROM chat_messages").fetchone()[0]
+        n_mems = conn.execute("SELECT COUNT(*) FROM dynamic_memory WHERE COALESCE(active, 1) = 1").fetchone()[0]
+        n_pdfs = conn.execute("SELECT COUNT(*) FROM priority_pdfs").fetchone()[0]
+
+    missing_fields = []
+    if not str(pcard.get("location") or "").strip():
+        missing_fields.append("User Card: location / map pin not set (optional, used for local weather)")
+    if not vault_slots and not list_local_models():
+        missing_fields.append("No local .gguf model in /models and no BYOK API key slot in api_keys_vault.json")
+    if not str(WORKSPACE_CFG.get("persona_prompt") or "").strip():
+        missing_fields.append("PersonaCore: persona_prompt is empty")
+
+    inventory = {
+        "sessions": int(n_sess),
+        "messages": int(n_msgs),
+        "memories": int(n_mems),
+        "knowledge_files": int(n_pdfs),
+        "api_slots": len(vault_slots),
+        "local_gguf_models": len(list_local_models()),
+        "custom_assets": len([p for p in ASSETS_DIR.iterdir() if p.is_file()]) if ASSETS_DIR.is_dir() else 0,
+        "custom_tools": len([p for p in CUSTOM_TOOLS_DIR.iterdir() if p.is_file() and not p.name.startswith("_") and p.name != "README.md"]) if CUSTOM_TOOLS_DIR.is_dir() else 0,
+        "custom_themes": len([p for p in CUSTOM_THEMES_DIR.iterdir() if p.is_dir() and not p.name.startswith("_")]) if CUSTOM_THEMES_DIR.is_dir() else 0,
+        "custom_modes": len([p for p in CUSTOM_MODES_DIR.glob("*.json") if not p.name.startswith("_")]) if CUSTOM_MODES_DIR.is_dir() else 0,
+        "custom_uis": len([p for p in (BASE_DIR / "custom_ui").iterdir() if p.is_dir() and not p.name.startswith("_")]) if (BASE_DIR / "custom_ui").is_dir() else 0,
+        "presets": len(list((BASE_DIR / "presets").glob("*.json"))) if (BASE_DIR / "presets").is_dir() else 0,
+        "tag_lists": len([p for p in (BASE_DIR / "tag_lists").iterdir() if p.is_file()]) if (BASE_DIR / "tag_lists").is_dir() else 0,
+    }
+    return {
+        "ok": True,
+        "repaired": repaired,
+        "warnings": warnings,
+        "missing_fields": missing_fields,
+        "inventory": inventory,
+        "summary": (
+            f"Indexed {inventory['sessions']} chat(s), {inventory['memories']} memory note(s), "
+            f"{inventory['knowledge_files']} doc(s), {inventory['custom_assets']} asset(s), "
+            f"{inventory['api_slots']} API slot(s), {inventory['local_gguf_models']} GGUF model(s)."
+            + (f" Auto-repaired {len(repaired)} item(s)." if repaired else " All paths already aligned.")
+        ),
+    }
+
+
+@app.post("/workspace/auto_reconcile")
+def api_workspace_auto_reconcile():
+    """Scans the active Fieldkit workspace directory, repairs stale/legacy links, and re-indexes everything (no GGUF required)."""
+    try:
+        return _reconcile_workspace_directory()
+    except Exception as exc:
+        record_unified_error("auto_reconcile", str(exc), code="ERR-17", title="Workspace Auto-Scan Failed")
+        return {"ok": False, "error": str(exc)}
 
 @app.post("/chat/regenerate")
 def api_regenerate_last(payload: dict):

@@ -385,7 +385,7 @@
     if (!chip || !lanUrl) return;
     const clean = String(lanUrl).replace(/^https?:\/\//i, "");
     const ico = (typeof window.fkIcon === "function") ? window.fkIcon("phone", "avs-svg-ico-sm") : "";
-    chip.innerHTML = ico + "<span>LAN: " + esc(clean) + "</span>";
+    chip.innerHTML = ico + "<span>LAN: " + escHtml(clean) + "</span>";
     chip.title = "Open on your phone Wi-Fi: " + lanUrl + " (Click for Localhost & QR)";
   };
 

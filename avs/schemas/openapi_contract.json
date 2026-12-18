@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Fieldkit LLM Frozen Public Contract",
-    "version": "11.2.2",
+    "version": "11.2.3",
     "codename": "Granite"
   },
   "x-avs-contract": {
@@ -36,7 +36,7 @@
       "ui_shells": "GET /api/ui/shells",
       "unload_model": "POST /unload_model"
     },
-    "route_count": 354
+    "route_count": 355
   },
   "paths": {
     "/": {
@@ -3458,6 +3458,16 @@
     "/workbench/subprocess": {
       "post": {
         "summary": "POST /workbench/subprocess",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/auto_reconcile": {
+      "post": {
+        "summary": "POST /workspace/auto_reconcile",
         "responses": {
           "200": {
             "description": "OK"

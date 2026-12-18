@@ -1,4 +1,4 @@
-# 🔌 MYOF Manual — Make Your Own Fork (`AVS Runtime v11.2.2 Granite` · `FieldOS v1.2.0` · `Windshield v1.1.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `MYOF v2.9.0`)
+# 🔌 MYOF Manual — Make Your Own Fork (`AVS Runtime v11.2.3 Granite` · `FieldOS v1.2.0` · `Windshield v1.1.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `MYOF v2.9.0`)
 
 **MYOF ("Make Your Own Fork")** turns Fieldkit LLM into a clean **Fork Factory** backed by a standardized **FieldOS Industrial WMW Plug (`GET /api/wmw/plug` + `arvos_client.js`)**. Whether you have never touched GitHub before, or you are pairing with a compact 4B–14B local coder model to ship your own MIT-licensed AI studio, this manual routes every step in plain English.
 
@@ -24,7 +24,7 @@ Every module carries its own Semantic Version surfaced on boot, in `manifest.jso
 
 | Module | Version | Role |
 | :--- | :---: | :--- |
-| **`AVS Runtime`** | **`11.2.2`** (`Granite`) | Portable engine board, permanent 3-file bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`), `16` modular routers (`354` routes), Power-of-10 static gate, and dotfile-free `manifest.json`. |
+| **`AVS Runtime`** | **`11.2.3`** (`Granite`) | Portable engine board, permanent 3-file bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`), `16` modular routers (`354` routes), Power-of-10 static gate, and dotfile-free `manifest.json`. |
 | **`FieldOS`** | **`1.2.0`** | Agent OS kernel (`avs/kernel.py`, `avs/policy.py`, `avs/workbench.py` Polyglot Workbench + `vault.mjs`, `avs/inference_boost.py` Lazy-GBNF, `avs/model_gallery.py`, `avs/strongbox.py`, `84` RPCs, `45/45` 3-way branch parity). |
 | **`Windshield`** | **`1.1.0`** | Official flagship WMW (*Where's My Windshield?*) zero-CDN inline-SVG browser cockpit (`ui_studio.html`, `avs/ui/icons.js`, 2000s Encarta Encyclopedia, Theme Engine 2.0 with `13` skins). |
 | **`SpecPulse`** | **`2.0.0`** | Modular & standalone Living SVG hardware monitor & PC Ward safeguard (`python -m avs.specpulse_ui --port 8090 --open`). |

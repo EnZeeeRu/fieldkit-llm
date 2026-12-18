@@ -51,7 +51,7 @@
     "tab_diagnostics": "Diagnostics & Health",
     "tab_manual": "Visual Manual",
     "tab_about": "Transparency & About",
-    "manual_title": "Fieldkit LLM v11.2.2 Granite — Interactive Visual Encyclopedia",
+    "manual_title": "Fieldkit LLM v11.2.3 Granite — Interactive Visual Encyclopedia",
     "manual_subtitle": "5-Color Signal Map, clickable schematic, live Industrial WMW Plug inspector, AI Co-Pilot recipes & Community Addon Wiki (custom_wiki/).",
     "manual_search_ph": "Search encyclopedia & addon wiki (e.g. Granite, MYOF, World Eye, SpecPulse, custom_wiki, ERR-04)...",
     "manual_open_pdf": "Open PDF",
@@ -75,7 +75,7 @@
     "run_smoke": "Run Smoke Self-Test",
     "open_folder": "Open Workspace Folder"
   },
-  "manual_title": "Fieldkit LLM v11.2.2 Granite — Interactive Visual Encyclopedia",
+  "manual_title": "Fieldkit LLM v11.2.3 Granite — Interactive Visual Encyclopedia",
   "manual_subtitle": "5-Color Signal Map, clickable schematic, live Industrial WMW Plug inspector, AI Co-Pilot recipes & Community Addon Wiki (custom_wiki/).",
   "manual_search_ph": "Search encyclopedia & addon wiki (e.g. Granite, MYOF, World Eye, SpecPulse, custom_wiki, ERR-04)..."
 }

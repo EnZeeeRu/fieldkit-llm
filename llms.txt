@@ -1,13 +1,13 @@
-# Fieldkit LLM (v11.2.2 — Granite)
+# Fieldkit LLM (v11.2.3 — Granite)
 
 > 100% portable, MIT-licensed, zero-telemetry local AI workstation, modular agent OS (FieldOS v1.2.0 with Polyglot Workbench & Lazy-GBNF), zero-CDN inline SVG browser cockpit (Windshield v1.1.0), standalone hardware telemetry & PC Ward OOM safeguard (SpecPulse 2.0), keyless OSINT & aviation radar (World Eye 2.0), and fork factory (MYOF v2.9.0). Designed as a structured "mech suit" so compact 2B–14B local models and human builders of any skill level can build, mod, and ship reliably.
 
 ## Core Agent & Architecture Entry Points
 - [FIELDKIT_LLM_MANIFESTO.md](FIELDKIT_LLM_MANIFESTO.md): Permanent engineering directives (offline-first, zero data gathering, portable, mid-tier PCs, hackable, lean deps).
 - [AGENTS.md](AGENTS.md): Compact progressive-disclosure operating contract & mandatory verification commands for coding agents.
-- [ARCHITECTURE.md](ARCHITECTURE.md): 6-module system map (AVS Runtime v11.2.2, FieldOS v1.2.0, Windshield v1.1.0, SpecPulse v2.0.0, World Eye v2.0.0, WMW Socket v1.0.0) and 16 modular FastAPI routers (354 routes).
+- [ARCHITECTURE.md](ARCHITECTURE.md): 6-module system map (AVS Runtime v11.2.3, FieldOS v1.2.0, Windshield v1.1.0, SpecPulse v2.0.0, World Eye v2.0.0, WMW Socket v1.0.0) and 16 modular FastAPI routers (354 routes).
 - [SECURITY.md](SECURITY.md): Threat model, deterministic policy boundaries, SSRF/CSRF/Strongbox protection, and vulnerability reporting.
-- [README.md](README.md): Project overview, GitHub Release download links (Bootstrapper v11.2.2 & MYOF v2.9.0), Quick Start, features, and complete release changelog.
+- [README.md](README.md): Project overview, GitHub Release download links (Bootstrapper v11.2.3 & MYOF v2.9.0), Quick Start, features, and complete release changelog.
 
 ## Forking, Modding & Industrial Plug
 - [MYOF_MANUAL.md](MYOF_MANUAL.md): Zero-to-hero GitHub & forking walkthrough, 5-color signal map, Industrial WMW Plug guide, and copy-paste AI Co-Pilot prompt recipes.
