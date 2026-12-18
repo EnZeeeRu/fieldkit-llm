@@ -60,7 +60,7 @@
     "avs/file_hosts.py": "ee540bb834ff26ca606e3ee4a0fa9e0751de70059049144de05b35fd144ea4c4",
     "avs/file_undo.py": "823c97dc78ae5a90fe3a11fe6f3fd9ba09efb70a80193d3e1dfeb81ba5777250",
     "avs/fs_ops.py": "481456ebdbe46109b2e4096215290dde4225320500284cd6006f6af2843a754d",
-    "avs/hardware_monitor.py": "ddb8ca3015df9083618256f6f5f4bf72d9b9c728891aa817e4500f3ab4c3658f",
+    "avs/hardware_monitor.py": "148b9081bc49774e971747585e1142f3b3c49a8b2d530d459fa00b5d1f39f966",
     "avs/inference_boost.py": "1d9aeaa9d9a2e02656104d5c5b5a1bf7ba273c3516058a3cb5b959ac9aed88d2",
     "avs/introspect.py": "bd4cc39a681f034e8db5c2ae61cdd7af35b5e3eecdf3a11d0283e15885179cfe",
     "avs/job_queue.py": "ac83d73630601c97fb791abc91d8e827003c929b95539f0e199f5bd527142f05",

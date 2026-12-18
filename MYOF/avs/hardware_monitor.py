@@ -517,19 +517,20 @@ class GpuLivePoller:
     def __init__(self) -> None:
         self.util_percent: float = 0.0
         self.vram_used_mb: float = 0.0
-        self.sensor_status: str = "OK" if HAS_WMI else "Sensor Unavailable"
+        self._has_probe: bool = bool(HAS_WMI or IS_WINDOWS)
+        self.sensor_status: str = "OK" if self._has_probe else "Sensor Unavailable"
         self.breaker = SensorCircuitBreaker(
             failure_threshold=3,
             cooldown_sec=30.0,
-            poll_interval_sec=1.5,
-            sensor_timeout_sec=1.2,
+            poll_interval_sec=1.5 if HAS_WMI else 4.0,
+            sensor_timeout_sec=5.0,
         )
         self._running = False
         self._stop_event = threading.Event()
         self._thread = None
 
     def start(self) -> None:
-        if not HAS_WMI or self._running:
+        if not self._has_probe or self._running:
             return
         self._stop_event.clear()
         self._running = True
@@ -547,39 +548,62 @@ class GpuLivePoller:
 
     def get_breaker_status(self) -> Dict[str, Any]:
         st = self.breaker.status_dict()
-        if not HAS_WMI:
+        if not self._has_probe:
             st["sensor_status"] = "Sensor Unavailable"
         return st
 
+    @staticmethod
+    def _aggregate_engine_util(rows: List[Tuple[str, float]]) -> float:
+        buckets: Dict[str, float] = {}
+        for raw_name, pct in rows:
+            name = (raw_name or "").lower()
+            m_eng = re.search(r"engtype_([a-z0-9_]+)", name)
+            eng_key = m_eng.group(1) if m_eng else ("compute" if "compute" in name else "")
+            if not eng_key:
+                continue
+            buckets[eng_key] = buckets.get(eng_key, 0.0) + max(0.0, float(pct or 0.0))
+        return round(min(100.0, max(buckets.values(), default=0.0)), 1)
+
     def _poll_wmi_once(self, c: Any) -> Tuple[float, float]:
         engines = c.Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine()
-        util_3d = 0.0
-        for eng in engines:
-            name = str(eng.Name or "").lower()
-            if "engtype_3d" in name or "engtype_compute" in name:
-                util_3d += float(eng.UtilizationPercentage or 0)
-        util_val = round(min(util_3d, 100.0), 1)
-
+        eng_rows = [(str(eng.Name or ""), float(eng.UtilizationPercentage or 0)) for eng in engines]
+        util_val = self._aggregate_engine_util(eng_rows)
         mem_rows = c.Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory()
-        max_ded = 0
-        for row in mem_rows:
-            ded = int(row.DedicatedUsage or 0)
-            if ded > max_ded:
-                max_ded = ded
-        vram_val = round(max_ded / (1024 ** 2), 1)
-        return util_val, vram_val
+        max_ded = max((int(row.DedicatedUsage or 0) for row in mem_rows), default=0)
+        return util_val, round(max_ded / (1024 ** 2), 1)
+
+    def _poll_ps_cim_once(self) -> Tuple[float, float]:
+        ps_cmd = (
+            "$e=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine -ErrorAction SilentlyContinue"
+            "|Select-Object Name,UtilizationPercentage);"
+            "$m=@(Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUAdapterMemory -ErrorAction SilentlyContinue"
+            "|Select-Object DedicatedUsage);"
+            "@{e=$e;m=$m}|ConvertTo-Json -Depth 3 -Compress"
+        )
+        p = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps_cmd],
+            capture_output=True, text=True, timeout=6,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        if p.returncode != 0 or not (p.stdout or "").strip():
+            raise RuntimeError("ps gpu probe empty")
+        data = json.loads(p.stdout.strip())
+        eng_rows = [(str(x.get("Name") or ""), float(x.get("UtilizationPercentage") or 0)) for x in _as_list(data.get("e"))]
+        util_val = self._aggregate_engine_util(eng_rows)
+        max_ded = max((int(x.get("DedicatedUsage") or 0) for x in _as_list(data.get("m"))), default=0)
+        return util_val, round(max_ded / (1024 ** 2), 1)
 
     def _run_poller_session(self) -> None:
-        c = wmi.WMI()
+        c = wmi.WMI() if HAS_WMI else None
         try:
             while self._running and not self._stop_event.is_set():
                 if self.breaker.allow_poll():
                     t0 = time.monotonic()
                     try:
-                        util_v, vram_v = self._poll_wmi_once(c)
+                        util_v, vram_v = self._poll_wmi_once(c) if c is not None else self._poll_ps_cim_once()
                         elapsed = time.monotonic() - t0
                         if elapsed > self.breaker.sensor_timeout_sec:
-                            tripped = self.breaker.record_failure(f"WMI GPU poll timeout ({elapsed:.2f}s)")
+                            tripped = self.breaker.record_failure(f"GPU poll slow ({elapsed:.2f}s)")
                             if tripped:
                                 self.sensor_status = "Sensor Unavailable"
                         else:
@@ -588,7 +612,7 @@ class GpuLivePoller:
                             self.sensor_status = "OK"
                             self.breaker.record_success()
                     except Exception as exc:
-                        tripped = self.breaker.record_failure(f"WMI error: {type(exc).__name__}")
+                        tripped = self.breaker.record_failure(f"GPU poll error: {type(exc).__name__}")
                         if tripped:
                             self.sensor_status = "Sensor Unavailable"
                 else:
@@ -599,11 +623,12 @@ class GpuLivePoller:
 
     def _loop(self) -> None:
         com_inited = False
-        try:
-            pythoncom.CoInitialize()
-            com_inited = True
-        except Exception:
-            com_inited = False
+        if HAS_WMI:
+            try:
+                pythoncom.CoInitialize()
+                com_inited = True
+            except Exception:
+                com_inited = False
         try:
             self._run_poller_session()
         except Exception:
