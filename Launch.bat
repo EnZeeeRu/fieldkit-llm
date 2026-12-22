@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-title Fieldkit LLM - Evergreen Bootstrapper
+title Fieldkit LLM - Bootstrapper & Updater
 cd /d "%~dp0"
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"

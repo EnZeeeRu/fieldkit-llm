@@ -1331,7 +1331,7 @@ def get_manual_sections(lang: str = "en", *, base_dir=None, include_custom_wiki:
     return normalized
 
 
-def generate_manual_pdf(output_path, *, version: str = "11.2.4", codename: str = "Granite", lang: str = "en"):
+def generate_manual_pdf(output_path, *, version: str = "12.0.0-beta.1", codename: str = "Relay", lang: str = "en"):
     """
     Generates a clean, printable `AetherVault_Studio_Manual.pdf` directly from `MANUAL_SECTIONS_*`
     using ReportLab so the downloadable PDF and in-app Visual Manual stay 100% synchronized.

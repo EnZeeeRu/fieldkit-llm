@@ -153,8 +153,8 @@ except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnecti
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "11.2.7"
-APP_CODENAME = "Granite"
+APP_VERSION = "12.0.0-beta.1"
+APP_CODENAME = "Relay"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from avs import platform_bridge as avs_platform
 from avs import toolbox as avs_toolbox
@@ -9070,7 +9070,7 @@ TELEGRAM_BOT_COMMANDS = [
     {"command": "getfile", "description": "📤 Download a lore/PDF file to Telegram"},
     {"command": "sync", "description": "☁️ Sync Nextcloud/WebDAV or Google Drive lore"},
     {"command": "pullurl", "description": "🔗 Pull Google Doc/Drive URL into Knowledge Tree"},
-    {"command": "checkupdate", "description": "🔍 Check GitHub for newer AetherVault version"},
+    {"command": "checkupdate", "description": "🔍 Check GitHub for newer Fieldkit LLM version"},
     {"command": "update", "description": "🔄 Pull GitHub OTA update (or /update full)"},
     {"command": "help", "description": "📖 Show all commands"},
 ]
@@ -10851,7 +10851,7 @@ def api_terminal_exec(payload: dict):
 
     if cmd in ("/help", "help", "?"):
         return {"ok": True, "output": (
-            "=== AETHERVAULT v" + APP_VERSION + " WEB TERMINAL COMMANDS ===\n"
+            "=== FIELDKIT LLM v" + APP_VERSION + " " + APP_CODENAME + " WEB TERMINAL COMMANDS ===\n"
             "  /help                     Show this command list\n"
             "  /status                   Live model, GPU, RAM, mode & trust status\n"
             "  /specs                    Deep SpecPulse hardware inventory (64-bit VRAM, CPU, GPU)\n"
@@ -10867,7 +10867,7 @@ def api_terminal_exec(payload: dict):
             "  /gpu                      Perch Vulkan DLL, AMD VRAM fix & 3-Tier Memory status\n"
             "  /cooldown on|off          Unload & close VRAM right after every reply\n"
             "  /<codename> [args]        Execute any enabled custom tool by codename or tag (or /tool <name> [args])\n"
-            "  /plugins [reload]         List, reload, or toggle Aries custom_tools/ (shows @tag & /codename)\n"            "  /themes [reload]          List or rescan stock & custom_themes/ Theme Engine packs\n"            "  /modes [reload]           List or rescan stock & custom_modes/ workspace modes\n"
+            "  /plugins [reload]         List, reload, or toggle Fieldkit custom_tools/ (shows @tag & /codename)\n"            "  /themes [reload]          List or rescan stock & custom_themes/ Theme Engine packs\n"            "  /modes [reload]           List or rescan stock & custom_modes/ workspace modes\n"
             "  /rack | /dlna | /webdav   Headless rack probes, Roku DLNA Drop & WebDAV\n"
             "  /vibe [on|off|reset]      Opt-in Roleplay Vibe state inspector\n"
             "  /sh <shell_cmd>           Run host shell command (PowerShell on Win, bash on Unix; Full PC)\n"
@@ -15537,7 +15537,7 @@ def execute_self_inspection_tool(cmd: str, arg: str = "") -> str:
     if action == "tree":
         tstats = get_temp_cache_stats()
         lines = [
-            f"=== AETHERVAULT v{APP_VERSION} SELF-ARCHITECTURE & FILE MANIFEST ===",
+            f"=== FIELDKIT LLM v{APP_VERSION} {APP_CODENAME} SELF-ARCHITECTURE & FILE MANIFEST ===",
             f"- Root Directory: {BASE_DIR}",
             f"- Ephemeral %TEMP% Session Cache: {tstats['session_temp_dir']} ({tstats['cached_files']} cached files, {tstats['size_kb']} KB — auto-deletes on shutdown)"
         ]
@@ -16196,7 +16196,7 @@ def search_self_manual(query: str = "") -> str:
         hits = sum(1 for w in q.split() if len(w) >= 3 and w in txt.lower())
         scored.append((hits, txt))
     scored.sort(key=lambda x: x[0], reverse=True)
-    return f"=== AETHERVAULT v{APP_VERSION} BUILT-IN MANUAL REFERENCE ===\n" + "\n\n".join([t for _, t in scored[:3]])
+    return f"=== FIELDKIT LLM v{APP_VERSION} {APP_CODENAME} BUILT-IN MANUAL REFERENCE ===\n" + "\n\n".join([t for _, t in scored[:3]])
 
 @app.get("/manual/content")
 def api_get_manual_content(lang: str = ""):

@@ -186,7 +186,7 @@
       <div class="avs-sleeper-hero">
         <div class="avs-sleeper-brand-row">
           <img src="/logo.svg" class="avs-sleeper-logo" alt="Fieldkit LLM">
-          <span class="avs-sleeper-badge" id="avs-welcome-ver-badge">Fieldkit LLM v11.2.4 Granite · FieldOS v1.2.0</span>
+          <span class="avs-sleeper-badge" id="avs-welcome-ver-badge">Fieldkit LLM v12.0.0-beta.1 Relay · FieldOS v1.2.0</span>
           <button type="button" class="avs-sleeper-dismiss" onclick="this.closest('.avs-welcome-stage').remove()" title="Dismiss welcome stage" aria-label="Dismiss welcome stage">✕</button>
         </div>
         <h2 class="avs-sleeper-title">Good to see you. What are we building with ${escapeHtml(aiName)}?</h2>
@@ -230,7 +230,7 @@
       if (bEl && d && d.module_versions) {
         const mv = d.module_versions;
         const pName = (d.project_meta && d.project_meta.project_name) || "Fieldkit LLM";
-        const cn = d.app_codename || "Granite";
+        const cn = d.app_codename || "Relay";
         if (mv.avs_runtime) bEl.textContent = pName + " v" + mv.avs_runtime + " " + cn + " · FieldOS v" + (mv.arvos || "1.2.0");
       }
     }).catch(() => {});

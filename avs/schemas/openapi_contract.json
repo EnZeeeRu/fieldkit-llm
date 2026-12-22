@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Fieldkit LLM Frozen Public Contract",
-    "version": "11.2.7",
-    "codename": "Granite"
+    "version": "12.0.0-beta.1",
+    "codename": "Relay"
   },
   "x-avs-contract": {
     "append_only": true,
@@ -36,7 +36,7 @@
       "ui_shells": "GET /api/ui/shells",
       "unload_model": "POST /unload_model"
     },
-    "route_count": 355
+    "route_count": 372
   },
   "paths": {
     "/": {
@@ -588,6 +588,16 @@
     "/api/errors/ticket_bundle": {
       "post": {
         "summary": "POST /api/errors/ticket_bundle",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/extra/tokencount": {
+      "post": {
+        "summary": "POST /api/extra/tokencount",
         "responses": {
           "200": {
             "description": "OK"
@@ -1153,6 +1163,26 @@
         }
       }
     },
+    "/api/lan_server/config": {
+      "post": {
+        "summary": "POST /api/lan_server/config",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lan_server/status": {
+      "get": {
+        "summary": "GET /api/lan_server/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/lang/dictionary/add": {
       "post": {
         "summary": "POST /api/lang/dictionary/add",
@@ -1496,6 +1526,86 @@
     "/api/ota/update": {
       "post": {
         "summary": "POST /api/ota/update",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/author_note": {
+      "post": {
+        "summary": "POST /api/persona/author_note",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards": {
+      "get": {
+        "summary": "GET /api/persona/cards",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards/activate": {
+      "post": {
+        "summary": "POST /api/persona/cards/activate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards/import_st": {
+      "post": {
+        "summary": "POST /api/persona/cards/import_st",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards/save": {
+      "post": {
+        "summary": "POST /api/persona/cards/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards/{persona_id}": {
+      "delete": {
+        "summary": "DELETE /api/persona/cards/{persona_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards/{persona_id}/export_st": {
+      "get": {
+        "summary": "GET /api/persona/cards/{persona_id}/export_st",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/lorebook/evaluate": {
+      "post": {
+        "summary": "POST /api/persona/lorebook/evaluate",
         "responses": {
           "200": {
             "description": "OK"
@@ -2194,6 +2304,16 @@
     "/api/transparency": {
       "get": {
         "summary": "GET /api/transparency",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ui/lut_sprite": {
+      "get": {
+        "summary": "GET /api/ui/lut_sprite",
         "responses": {
           "200": {
             "description": "OK"
@@ -3415,6 +3535,56 @@
         }
       }
     },
+    "/v1/completions": {
+      "post": {
+        "summary": "POST /v1/completions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/embeddings": {
+      "post": {
+        "summary": "POST /v1/embeddings",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/fieldkit/load": {
+      "post": {
+        "summary": "POST /v1/fieldkit/load",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/fieldkit/rig_status": {
+      "get": {
+        "summary": "GET /v1/fieldkit/rig_status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/fieldkit/unload": {
+      "post": {
+        "summary": "POST /v1/fieldkit/unload",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/v1/messages": {
       "post": {
         "summary": "POST /v1/messages",
@@ -3568,176 +3738,6 @@
     "/worldeye": {
       "get": {
         "summary": "GET /worldeye",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/v1/completions": {
-      "post": {
-        "summary": "Fieldkit Granite Link POST /v1/completions",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/v1/embeddings": {
-      "post": {
-        "summary": "Fieldkit Granite Link POST /v1/embeddings",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/extra/tokencount": {
-      "post": {
-        "summary": "Fieldkit Granite Link POST /api/extra/tokencount",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/v1/fieldkit/rig_status": {
-      "get": {
-        "summary": "Fieldkit Granite Link GET /v1/fieldkit/rig_status",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/v1/fieldkit/load": {
-      "post": {
-        "summary": "Fieldkit Granite Link POST /v1/fieldkit/load",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/v1/fieldkit/unload": {
-      "post": {
-        "summary": "Fieldkit Granite Link POST /v1/fieldkit/unload",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/lan_server/status": {
-      "get": {
-        "summary": "Fieldkit Granite Link GET /api/lan_server/status",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/lan_server/config": {
-      "post": {
-        "summary": "Fieldkit Granite Link POST /api/lan_server/config",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/persona/cards": {
-      "get": {
-        "summary": "PersonaCore v2.0 GET /api/persona/cards",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/persona/cards/save": {
-      "post": {
-        "summary": "PersonaCore v2.0 POST /api/persona/cards/save",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/persona/cards/activate": {
-      "post": {
-        "summary": "PersonaCore v2.0 POST /api/persona/cards/activate",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/persona/cards/{persona_id}": {
-      "delete": {
-        "summary": "PersonaCore v2.0 DELETE /api/persona/cards/{persona_id}",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/persona/cards/import_st": {
-      "post": {
-        "summary": "PersonaCore v2.0 POST /api/persona/cards/import_st",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/persona/cards/{persona_id}/export_st": {
-      "get": {
-        "summary": "PersonaCore v2.0 GET /api/persona/cards/{persona_id}/export_st",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/persona/lorebook/evaluate": {
-      "post": {
-        "summary": "PersonaCore v2.0 POST /api/persona/lorebook/evaluate",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/persona/author_note": {
-      "post": {
-        "summary": "PersonaCore v2.0 POST /api/persona/author_note",
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/ui/lut_sprite": {
-      "get": {
-        "summary": "Windshield internal UI LUT sprite calibration asset",
         "responses": {
           "200": {
             "description": "OK"

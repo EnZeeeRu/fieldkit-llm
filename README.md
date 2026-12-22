@@ -1,12 +1,12 @@
 <div align="center">
   <img src="aethervault_logo.svg" alt="Fieldkit LLM Logo" width="126" />&nbsp;&nbsp;<img src="release_emblem.svg" alt="Fieldkit LLM Core Emblem" width="126" />
 
-  <h1>Fieldkit LLM v11.2.4 — Granite (AVS · FieldOS · Windshield · SpecPulse · World Eye)</h1>
+  <h1>Fieldkit LLM v12.0.0-beta.1 — Relay (FieldOS · Windshield · SpecPulse · World Eye · MYOF)</h1>
   <p><strong>100% Portable, Zero-Telemetry Local AI Workstation, Polyglot Workbench, Vault Cloud &amp; DLNA Media Server, and Modular Fork Factory</strong></p>
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases">
-      <img src="https://img.shields.io/badge/Release-v11.2.4%20Granite-d97706?style=for-the-badge&logo=github" alt="Release v11.2.4 Granite" />
+      <img src="https://img.shields.io/badge/Beta-v12.0.0--beta.1%20Relay-ff6a00?style=for-the-badge&logo=github" alt="Beta v12.0.0-beta.1 Relay" />
     </a>
     <img src="https://img.shields.io/badge/Python-3.10%2B-38bdf8?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=for-the-badge" alt="Windows | macOS | Linux" />
@@ -16,11 +16,11 @@
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper">
-      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v11.2.4%20(3--File%20Launcher)-ff6a00?style=for-the-badge" alt="Download Bootstrapper v11.2.2" />
+      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v12.0.0--beta.1%20(3--File%20Launcher)-ff6a00?style=for-the-badge" alt="Download Bootstrapper v12.0.0-beta.1" />
     </a>
     &nbsp;
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF">
-      <img src="https://img.shields.io/badge/Download%20MYOF%20Mini--Runtime%20v2.9.0-d97706?style=for-the-badge" alt="Download MYOF Mini-Runtime v2.9.0" />
+      <img src="https://img.shields.io/badge/Download%20MYOF%20Mini--Runtime%20v2.9.1-d97706?style=for-the-badge" alt="Download MYOF Mini-Runtime v2.9.1" />
     </a>
     &nbsp;
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/raw/main/AetherVault_Studio_Manual.pdf">

@@ -341,6 +341,8 @@ def main() -> int:
         assert (ROOT / "avs" / "ui" / ui_asset).exists(), f"Missing modular UI asset: avs/ui/{ui_asset}"
     # v8.0.0 Aries module functional checks (tool_sdk, rack_ops, webdav, vibe_state, specpulse_ui, vram_guard)
     assert updater.is_remote_version_newer("7.15.3", "8.0.0") and not updater.is_remote_version_newer("8.0.0", "8.0.0-beta.1")
+    assert updater.is_remote_version_newer("11.2.4", "12.0.0-beta.1") and updater.is_remote_version_newer("12.0.0-beta.1", "12.0.0")
+    import manager as _mgr_sv; assert _mgr_sv._parse_ver_tuple("11.2.4") < _mgr_sv._parse_ver_tuple("12.0.0-beta.1") < _mgr_sv._parse_ver_tuple("12.0.0")
     assert updater.matches_sha256_tolerant(b"@echo off\nexit /b\n", hashlib.sha256(b"@echo off\r\nexit /b\r\n").hexdigest(), "Launch.bat")
     assert updater.matches_sha256_tolerant(b"@echo off\r\nexit /b\r\n", hashlib.sha256(b"@echo off\nexit /b\n").hexdigest(), "Launch.bat")
     assert len(tool_sdk.normalize_config_schema([{"key": "rounds", "type": "slider", "min": 1, "max": 3, "default": 1}])) == 1

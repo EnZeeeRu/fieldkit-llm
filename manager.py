@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fieldkit LLM — Evergreen Steam-Style Bootstrapper & Control Center (manager.py)
+Fieldkit LLM — Steam-Style Bootstrapper & Command Deck (manager.py)
 100% Python Standard Library (tkinter GUI + automatic CLI fallback on headless/SSH).
 - Version-agnostic across all releases (reads version/codename dynamically from manifest.json)
 - First-time new user experience: graphical splash -> GitHub auto-hydrate -> .venv & package
@@ -554,9 +554,19 @@ def _try_import_avs_updater():
         return None
 
 
-def _parse_ver_tuple(v: str) -> Tuple[int, ...]:
-    nums = [int(x) for x in re.findall(r"\d+", str(v or ""))[:4]]
-    return tuple(nums) if nums else (0,)
+def _parse_ver_tuple(v: str) -> Tuple[Tuple[int, int, int], int, int]:
+    raw = str(v or "").strip().lstrip("vV")
+    parts = raw.split("-", 1)
+    nums = [int(x) for x in re.findall(r"\d+", parts[0])]
+    while len(nums) < 3:
+        nums.append(0)
+    core = (nums[0], nums[1], nums[2])
+    if len(parts) == 1 or not parts[1].strip():
+        return (core, 4, 0)
+    pre = parts[1].strip().lower()
+    stage = 3 if pre.startswith("rc") else (2 if pre.startswith("beta") else (1 if pre.startswith("alpha") else 0))
+    pnums = [int(x) for x in re.findall(r"\d+", pre)]
+    return (core, stage, pnums[0] if pnums else 0)
 
 
 def check_for_updates(
