@@ -1,27 +1,27 @@
 {
   "id": "fieldkit_slate",
-  "name": "Fieldkit Slate",
-  "icon": "🧰",
+  "name": "Fieldkit Carbon Orange",
+  "icon": "fk",
   "category": "classic",
   "featured": true,
   "order": 0,
-  "tagline": "Utilitarian matte slate, crisp hardware telemetry & signal amber",
+  "tagline": "Matte carbon black, machined gunmetal hairlines & Fieldkit signal orange glow",
   "author": "Enzeru (EnZeeeRu)",
-  "preview_gradient": "linear-gradient(135deg,#0e1116 0%,#1a202c 62%,#d97706 100%)",
+  "preview_gradient": "linear-gradient(135deg,#08090c 0%,#141720 62%,#ff6a00 100%)",
   "preview_text_color": "#f8fafc",
   "colors": {
-    "bg": "#0e1116",
-    "sidebar": "#141820",
-    "panel": "#1a202c",
-    "accent": "#d97706",
-    "accent_soft": "#fbbf24",
-    "text": "#e2e8f0",
-    "border": "#2a3342"
+    "bg": "#08090c",
+    "sidebar": "#0d0f14",
+    "panel": "#141720",
+    "accent": "#ff6a00",
+    "accent_soft": "#ff9b42",
+    "text": "#f1f5f9",
+    "border": "#252a35"
   },
   "window_shape": "editorial_pill",
   "chat_layout": "editorial",
   "tokens": {
     "hud_style": "uefi_dark",
-    "hud_accent": "#fbbf24"
+    "hud_accent": "#ff6a00"
   }
 }

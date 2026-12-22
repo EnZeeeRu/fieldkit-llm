@@ -178,7 +178,7 @@
     { id: "act_diag", label: "🩺 Open Diagnostics, Jobs & Bug Reporter", keys: "diagnostics bug ticket jobs", run: function () { if (window.openStudioModal) window.openStudioModal("tab-diagnostics"); } },
     { id: "act_models", label: "🧠 Open Local Models, Presets & Workspaces", keys: "models gguf preset workspace vram", run: function () { if (window.openStudioModal) window.openStudioModal("tab-models"); } },
     { id: "pre_op", label: "🛠️ Preset: PC Operator & Coder (Nemotron Bolt)", keys: "preset operator coder bolt", run: function () { if (window.applyMasterPresetTopbarUI) window.applyMasterPresetTopbarUI("pc_operator"); } },
-    { id: "pre_rp", label: "🎭 Preset: Roleplay & Lore (Gemma 4 Uncensored)", keys: "preset roleplay lore chill", run: function () { if (window.applyMasterPresetTopbarUI) window.applyMasterPresetTopbarUI("roleplay_lore"); } },
+    { id: "pre_rp", label: "🎭 Preset: Roleplay & Lore (Gemma 4 E4B)", keys: "preset roleplay lore chill", run: function () { if (window.applyMasterPresetTopbarUI) window.applyMasterPresetTopbarUI("roleplay_lore"); } },
     { id: "pre_ev", label: "🗣️ Preset: Everyday Companion", keys: "preset everyday default", run: function () { if (window.applyMasterPresetTopbarUI) window.applyMasterPresetTopbarUI("everyday_companion"); } },
     { id: "th_90s", label: "💾 Theme: 90s Web Classic (Sharp Bevel)", keys: "theme 90s retro win95", run: function () { if (window.applyThemePreset) window.applyThemePreset("retro_90s"); } },
     { id: "th_vw", label: "🌴 Theme: Vaporwave (Chamfer + SVG Sun)", keys: "theme vaporwave synth neon", run: function () { if (window.applyThemePreset) window.applyThemePreset("vaporwave"); } },

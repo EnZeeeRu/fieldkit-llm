@@ -119,6 +119,10 @@ def run_gate(ci_mode: bool = False) -> int:
 
     suites = [
         ("tests/smoke.py", [sys.executable, "tests/smoke.py"]),
+        ("tests/test_api_gateway_conformance.py", [sys.executable, "tests/test_api_gateway_conformance.py"]),
+        ("tests/test_personacore_v2.py", [sys.executable, "tests/test_personacore_v2.py"]),
+        ("tests/test_os_terminal_permissions.py", [sys.executable, "tests/test_os_terminal_permissions.py"]),
+        ("tests/test_script_shield_v2.py", [sys.executable, "tests/test_script_shield_v2.py"]),
         ("tests/test_backend_wiring.py", [sys.executable, "tests/test_backend_wiring.py"]),
         ("tests/test_v10_integration.py", [sys.executable, "tests/test_v10_integration.py"]),
         ("tests/test_v9_integration.py", [sys.executable, "tests/test_v9_integration.py"]),

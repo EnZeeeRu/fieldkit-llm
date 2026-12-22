@@ -230,3 +230,113 @@ def is_safe_public_url(url: str, *, allow_private_lan: bool = False) -> Tuple[bo
         return True, ""
 
     return True, ""
+V1_GATEWAY_PREFIXES = (
+    "/v1/",
+    "/api/extra/tokencount",
+)
+
+_TRUSTED_LAN_NETS_V4 = (
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("169.254.0.0/16"),
+    ipaddress.ip_network("100.64.0.0/10"),  # Tailscale / CGNAT
+)
+
+
+def is_v1_gateway_path(path: str) -> bool:
+    p = (path or "").strip().lower()
+    return any(p == pref.rstrip("/") or p.startswith(pref) for pref in V1_GATEWAY_PREFIXES)
+
+
+def is_trusted_lan_ip(ip_str: str) -> bool:
+    """Strictly allows loopback, RFC1918 private LAN, link-local, ULA IPv6, and Tailscale 100.64.0.0/10."""
+    if not ip_str:
+        return False
+    clean = str(ip_str).strip().strip("[]").replace("::ffff:", "")
+    if clean in ("localhost", "testclient"):
+        return True
+    try:
+        obj = ipaddress.ip_address(clean)
+        if obj.version == 4:
+            return any(obj in net for net in _TRUSTED_LAN_NETS_V4)
+        return bool(obj.is_loopback or obj.is_link_local or obj in ipaddress.ip_network("fc00::/7"))
+    except Exception:
+        return False
+
+
+def build_v1_cors_headers(origin_header: str = "") -> dict:
+    orig = (origin_header or "").strip()
+    allow_origin = ""
+    if orig and orig.lower() != "null":
+        parsed = urllib.parse.urlparse(orig)
+        if parsed.scheme in ("http", "https") and is_trusted_lan_ip(parsed.hostname or ""):
+            allow_origin = orig
+    elif orig.lower() == "null":
+        allow_origin = ""
+    return {
+        "Access-Control-Allow-Origin": allow_origin,
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Authorization, Content-Type, X-API-Key, X-AVS-API-Key, X-Fieldkit-Apply-Profile, anthropic-version, x-api-key",
+        "Access-Control-Max-Age": "600",
+        "Vary": "Origin",
+    }
+
+
+def extract_bearer_or_apikey(headers_lower: dict) -> str:
+    auth = str((headers_lower or {}).get("authorization") or "").strip()
+    if auth.lower().startswith("bearer "):
+        return auth[7:].strip()
+    for hk in ("x-api-key", "x-avs-api-key"):
+        val = str((headers_lower or {}).get(hk) or "").strip()
+        if val:
+            return val
+    return ""
+
+
+def check_lan_api_request(
+    client_ip: str,
+    method: str,
+    path: str,
+    headers_lower: dict,
+    *,
+    lan_api_enabled: bool = False,
+    expected_token: str = "",
+    allow_trusted_lan_no_auth: bool = False,
+) -> Tuple[bool, int, str, bool]:
+    """
+    Dedicated security & CORS gate for `/v1/*` and `/api/extra/tokencount` when LAN Model Server is active.
+    Returns `(allowed, status_code, error_detail, is_preflight_options)`.
+    """
+    if not is_v1_gateway_path(path):
+        return False, 403, "Not a /v1 gateway path.", False
+    if not lan_api_enabled:
+        return False, 403, "LAN Model API Server is disabled.", False
+    if (method or "GET").upper() == "OPTIONS":
+        return True, 204, "", True
+
+    tok = (expected_token or "").strip()
+    provided = extract_bearer_or_apikey(headers_lower or {})
+    trusted_ip = is_trusted_lan_ip(client_ip)
+    origin = str((headers_lower or {}).get("origin") or "").strip()
+    origin_trusted = False
+    if not origin:
+        origin_trusted = True
+    else:
+        parsed_origin = urllib.parse.urlparse(origin)
+        origin_trusted = (
+            parsed_origin.scheme in ("http", "https")
+            and is_trusted_lan_ip(parsed_origin.hostname or "")
+        )
+
+    if tok:
+        if provided and secrets.compare_digest(provided, tok):
+            return True, 200, "", False
+        if trusted_ip and allow_trusted_lan_no_auth and not provided and origin_trusted:
+            return True, 200, "", False
+        return False, 401, "Missing or invalid Bearer token for Fieldkit /v1 Model API.", False
+
+    if trusted_ip and origin_trusted:
+        return True, 200, "", False
+    return False, 401, "Remote /v1 access outside private LAN requires a configured Bearer token.", False

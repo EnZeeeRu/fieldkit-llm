@@ -28,14 +28,14 @@ UI_NAME = "Windshield"
 UI_FULL_NAME = "Windshield (WMW Visualizer — Where's My Windshield)"
 
 # --- Independent Module Version Numbers (within AVS Runtime) ---
-AVS_RUNTIME_VERSION = "11.2.4"
+AVS_RUNTIME_VERSION = "11.2.7"
 AVS_RUNTIME_CODENAME = "Granite"
 ARVOS_VERSION = "1.2.0"
 WINDSHIELD_VERSION = "1.1.0"
 SPECPULSE_VERSION = "2.0.0"
 WMW_SOCKET_VERSION = "1.0.0"
 WORLD_EYE_VERSION = "2.0.0"
-PERSONA_CORE_VERSION = "1.0.0"
+PERSONA_CORE_VERSION = "2.0.0"
 
 
 # --- Optional Plug-In Cartridges (Flip False or delete files to strip cleanly!) ---
@@ -51,8 +51,21 @@ CARTRIDGES: Dict[str, bool] = {
 # Active frontend shell served at `/`. Default is `"windshield"` (`ui_studio.html`).
 # Set to a folder name inside `custom_ui/` (e.g. `"hello_wmw"`) to serve your own WMW!
 UI_SHELL = "windshield"
+PROJECT_ORG = "The FieldkitLLM Project"
+MAINTAINER_NAME = "Enzeru (AKA EnZeeeRu)"
+MAINTAINER_ROLE = "Creator & Current Maintainer"
 MAINTAINER_HANDLE = "EnZeeeRu"
-LICENSE_NAME = "MIT (Code) / CC BY-NC 4.0 (Brand Artwork & Manuals)"
+TARGET_MAJOR_VERSION = "12.0.0"
+TARGET_MAJOR_CODENAME = "Relay"
+LICENSE_NAME = "MIT (Source Code & Modules) / CC BY 4.0 (FieldkitLLM Brand, Artwork & Manuals)"
+CC_LICENSE_PLAIN = "FieldkitLLM © 2026 by The FieldkitLLM Project is licensed under Creative Commons Attribution 4.0 International. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/"
+CC_LICENSE_HTML = (
+    '<a href="https://github.com/EnZeeeRu/fieldkit-llm">FieldkitLLM</a> © 2026 by '
+    '<a href="https://github.com/EnZeeeRu/fieldkit-llm">The FieldkitLLM Project</a> is licensed under '
+    '<a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>'
+    '<img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">'
+    '<img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">'
+)
 
 # --- Live Source Code Repo, Upstream Runtime & Support Dispatch (edit here when forking!) ---
 GITHUB_REPO = "EnZeeeRu/fieldkit-llm"
@@ -182,7 +195,11 @@ def get_public_project_meta(base_dir: Optional[Path] = None) -> Dict[str, str]:
         "windshield_version": WINDSHIELD_VERSION,
         "specpulse_version": SPECPULSE_VERSION,
         "runtime_banner": format_runtime_banner(base_dir),
+        "project_org": PROJECT_ORG,
         "maintainer": MAINTAINER_HANDLE,
+        "maintainer_name": MAINTAINER_NAME,
+        "maintainer_role": MAINTAINER_ROLE,
+        "target_release": f"{TARGET_MAJOR_VERSION} ({TARGET_MAJOR_CODENAME})",
         "license": LICENSE_NAME,
         "github_repo": get_github_repo(),
         "upstream_runtime_repo": get_upstream_runtime_repo(),

@@ -1,23 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Fieldkit LLM Core Emblem">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Fieldkit LLM Core Emblem - Relay">
   <defs>
-    <radialGradient id="fkEmbBg" cx="50%" cy="48%" r="54%">
-      <stop offset="0%" stop-color="#1e293b"/>
-      <stop offset="70%" stop-color="#11161f"/>
-      <stop offset="100%" stop-color="#090c11"/>
+    <radialGradient id="fkRelayBg" cx="50%" cy="44%" r="60%">
+      <stop offset="0%" stop-color="#1d212c"/>
+      <stop offset="66%" stop-color="#0d0f14"/>
+      <stop offset="100%" stop-color="#07080b"/>
     </radialGradient>
-    <linearGradient id="fkRing" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fbbf24"/>
-      <stop offset="50%" stop-color="#d97706"/>
-      <stop offset="100%" stop-color="#10b981"/>
+    <linearGradient id="fkRelayOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb86c"/>
+      <stop offset="50%" stop-color="#ff6a00"/>
+      <stop offset="100%" stop-color="#c2410c"/>
     </linearGradient>
+    <linearGradient id="fkRelayBeam" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#ff6a00"/>
+      <stop offset="50%" stop-color="#ffd199"/>
+      <stop offset="100%" stop-color="#ff6a00"/>
+    </linearGradient>
+    <filter id="fkRelayGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
-  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#fkEmbBg)" stroke="#334155" stroke-width="4"/>
-  <!-- Precision Hex Shield -->
-  <polygon points="128,26 212,74 212,182 128,230 44,182 44,74" fill="none" stroke="url(#fkRing)" stroke-width="6" stroke-linejoin="round"/>
-  <polygon points="128,44 196,84 196,172 128,212 60,172 60,84" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="8 6"/>
-  <!-- Modular Hardware Pulse & Local Node -->
-  <path d="M74 132 H98 L110 104 L126 156 L142 114 L154 132 H182" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="108" y="64" width="40" height="12" rx="4" fill="#fbbf24"/>
-  <rect x="100" y="180" width="56" height="10" rx="4" fill="#64748b"/>
-  <circle cx="128" cy="128" r="56" fill="none" stroke="#d97706" stroke-opacity="0.28" stroke-width="2"/>
+  <!-- Matte Carbon Chassis -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#fkRelayBg)" stroke="#262b36" stroke-width="4"/>
+  <!-- Outer Precision Hex Frame with Signal Orange Glow -->
+  <polygon points="128,24 214,73 214,183 128,232 42,183 42,73" fill="none" stroke="url(#fkRelayOrange)" stroke-width="6" stroke-linejoin="round" filter="url(#fkRelayGlow)"/>
+  <polygon points="128,42 198,82 198,174 128,214 58,174 58,82" fill="none" stroke="#2d3342" stroke-width="2" stroke-dasharray="9 6"/>
+  <!-- Dual-Node Relay Signal Arcs (Brain PC <-> Studio / Gemma 4 <-> Nemotron Torch Relay) -->
+  <path d="M84 96 C108 72, 148 72, 172 96" fill="none" stroke="#ff9b42" stroke-width="4.5" stroke-linecap="round" opacity="0.88"/>
+  <path d="M98 108 C114 92, 142 92, 158 108" fill="none" stroke="#ff6a00" stroke-width="3.5" stroke-linecap="round" opacity="0.72"/>
+  <path d="M172 160 C148 184, 108 184, 84 160" fill="none" stroke="#ff9b42" stroke-width="4.5" stroke-linecap="round" opacity="0.88"/>
+  <path d="M158 148 C142 164, 114 164, 98 148" fill="none" stroke="#ff6a00" stroke-width="3.5" stroke-linecap="round" opacity="0.72"/>
+  <!-- High-Speed Relay Carrier Bridge -->
+  <line x1="78" y1="128" x2="178" y2="128" stroke="url(#fkRelayBeam)" stroke-width="6.5" stroke-linecap="round" filter="url(#fkRelayGlow)"/>
+  <!-- Center Relay Core Diamond -->
+  <polygon points="128,110 146,128 128,146 110,128" fill="#0d0f14" stroke="#ffb86c" stroke-width="4" filter="url(#fkRelayGlow)"/>
+  <circle cx="128" cy="128" r="5" fill="#f8fafc"/>
+  <!-- Left & Right Transceiver Nodes -->
+  <circle cx="76" cy="128" r="14" fill="#141720" stroke="#ff6a00" stroke-width="5" filter="url(#fkRelayGlow)"/>
+  <circle cx="76" cy="128" r="4.5" fill="#f8fafc"/>
+  <circle cx="180" cy="128" r="14" fill="#141720" stroke="#ff6a00" stroke-width="5" filter="url(#fkRelayGlow)"/>
+  <circle cx="180" cy="128" r="4.5" fill="#f8fafc"/>
+  <!-- Top & Bottom Anodized Accent Bars -->
+  <rect x="108" y="54" width="40" height="8" rx="4" fill="#ff6a00"/>
+  <rect x="102" y="194" width="52" height="7" rx="3.5" fill="#4b5563"/>
 </svg>

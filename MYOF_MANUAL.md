@@ -450,4 +450,4 @@ Use **`Hello-WMW`** or **`GET /api/system/layer_health`** to isolate faults inde
 ## 8. Licensing & Liability Separation
 
 - **Source Code (`*.py`, `*.js`, `*.css`, `*.html`, `Launch.*`, JSON configs/schemas, `AOCC.md`, `AGENTS.md`, `llms.txt`):** **[MIT License](LICENSE)** — free to hack, mod, fork, and ship commercially or privately, provided **"AS IS"** without warranty or liability.
-- **Personal Brand Artwork & Manuals (`aethervault_logo.svg`, `release_emblem.svg`, `custom_assets/fang_kilroy.png`, `AetherVault_Studio_Manual.pdf`, `README.md`, `MYOF_MANUAL.md`):** **[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** — credit **Enzeru (`EnZeeeRu`)**; non-commercial use only. Swap in your own branding when shipping your fork.
+- **Personal Brand Artwork & Manuals (`aethervault_logo.svg`, `release_emblem.svg`, `AetherVault_Studio_Manual.pdf`, `README.md`, `MYOF_MANUAL.md`):** **[CC BY 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** — credit **Enzeru (`EnZeeeRu`)**; non-commercial use only. Swap in your own branding when shipping your fork.

@@ -548,7 +548,7 @@ MANUAL_SECTIONS_EN = [
             "DUAL LICENSING & ATTRIBUTION:\n"
             "- Source Code: MIT License.\n"
             "- Branding, Logo (aethervault_logo.svg), Manual PDF & Documentation: Creative Commons Attribution 4.0 International (CC BY 4.0) — free for videos/Reels with attribution — credit Enzeru (EnZeeeRu).\n"
-            "- Made with ❤️ in Argentina by Enzeru, in collaboration with Google Gemini."
+            "- Independently created in Argentina by Enzeru (AKA EnZeeeRu) — The FieldkitLLM Project."
         ),
         "tip": "Stock Offline Vault (Option 5 in manager.py) caches Python .whl installers, golden scripts, and local GGUFs so you can rebuild .venv completely offline."
     },
@@ -662,7 +662,7 @@ MANUAL_SECTIONS_EN = [
             "Forking under MIT takes 60 seconds: edit avs/project_meta.py (GITHUB_REPO, SUPPORT_EMAIL, UI_SHELL, BUG_REPORT_RELAY_URL), drop a custom frontend in custom_ui/<name>/ using arvos_client.js, or extend FieldOS via kernel.register_branch()."
         ],
         "bullets": [
-            "Dual-Model Local Pairing: NVIDIA Nemotron-3.5-Bolt-E4B (temp 1.0, top_p 0.95) for tools & scripts + Google Gemma 4 E4B / Uncensored for general chat & roleplay.",
+            "Dual-Model Local Pairing: NVIDIA Nemotron-3.5-Bolt-E4B (temp 1.0, top_p 0.95) for tools & scripts + Google Gemma 4 E4B for general chat & roleplay.",
             "SillyTavern-Style Browser Launch: Opens your predefined default browser at localhost with prominent Phone / LAN Wi-Fi access and isolated Telegram sessions.",
             "Opt-In Bug Reporter: Secret-scrubbed AVS-TKT-* reports with category picker, mailto:, pre-filled GitHub Issue, optional BYOK SMTP, and deploy/bug_report_worker.js."
         ],
@@ -1005,7 +1005,7 @@ MANUAL_SECTIONS_ES = [
             "Fork en 60 segundos bajo MIT: edita avs/project_meta.py, crea tu propio WMW en custom_ui/<nombre>/ con arvos_client.js o registra ramas nuevas con kernel.register_branch()."
         ],
         "bullets": [
-            "Doble Modelo Local: NVIDIA Nemotron-3.5-Bolt-E4B para herramientas y scripts + Google Gemma 4 E4B / Uncensored para chat y roleplay.",
+            "Doble Modelo Local: NVIDIA Nemotron-3.5-Bolt-E4B para herramientas y scripts + Google Gemma 4 E4B para chat y roleplay.",
             "Inicio directo en tu navegador predeterminado con enlace LAN visible para tu teléfono y aislamiento estricto de sesiones de Telegram.",
             "Reportador de errores opt-in con limpieza total de secretos (AVS-TKT-*), GitHub Issues prellenados y Worker de Cloudflare opcional."
         ],

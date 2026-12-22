@@ -78,8 +78,42 @@ def build_lazy_gbnf_payload(
     }
 
 
+def _auto_close_truncated_json(raw_text: str) -> str:
+    """Safely closes unterminated quotes, arrays, and objects when a small LLM hits max_tokens mid-tool-call."""
+    s = str(raw_text or "").strip()
+    if not s or not s.startswith("{"):
+        return s
+    in_str = False
+    esc = False
+    stack: List[str] = []
+    for ch in s[:16384]:
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "{":
+            stack.append("}")
+        elif ch == "[":
+            stack.append("]")
+        elif ch in ("}", "]") and stack and stack[-1] == ch:
+            stack.pop()
+    out = s
+    if in_str:
+        out = out + '"'
+    out = re.sub(r",\s*$", "", out)
+    if stack:
+        out = out + "".join(reversed(stack))
+    return out
+
+
 def _parse_relaxed_tool_dict(raw_text: str) -> Tuple[Optional[Any], str]:
-    """Parses strict JSON first, then falls back to trailing-comma cleanup and safe ast.literal_eval."""
+    """Parses strict JSON, then tries trailing-comma cleanup, truncated-brace repair, and safe ast.literal_eval."""
     s = str(raw_text or "").strip()
     if not s:
         return None, "Empty payload."
@@ -87,13 +121,16 @@ def _parse_relaxed_tool_dict(raw_text: str) -> Tuple[Optional[Any], str]:
         return json.loads(s), ""
     except Exception as exc_first:
         repaired = re.sub(r",\s*([}\]])", r"\1", s)
-        try:
-            return json.loads(repaired), ""
-        except Exception:
+        for cand in (repaired, _auto_close_truncated_json(repaired)):
             try:
-                return ast.literal_eval(repaired), ""
+                return json.loads(cand), ""
             except Exception:
-                return None, f"Invalid JSON: {exc_first}"
+                pass
+            try:
+                return ast.literal_eval(cand), ""
+            except Exception:
+                pass
+        return None, f"Invalid JSON: {exc_first}"
 
 
 def validate_tool_call_json(raw_json: str) -> Tuple[bool, Dict[str, Any], str]:
@@ -157,6 +194,8 @@ def run_self_test() -> str:
     wb_v = fieldos_action_to_workbench_code("vault.pc_info", {})
     assert wb_v is not None and "vault.pc_info(" in wb_v
     assert fieldos_action_to_workbench_code("__import__.os", {}) is None
+    ok_tr, parsed_tr, _ = validate_tool_call_json('{"action": "files.list", "args": {"query": "lore')
+    assert ok_tr and parsed_tr["action"] == "files.list" and parsed_tr["args"]["query"] == "lore"
     bad_ok, _, _ = validate_tool_call_json('{"action": "", "args": []}')
     assert not bad_ok
     return "INFERENCE_BOOST_SELFTEST_OK"

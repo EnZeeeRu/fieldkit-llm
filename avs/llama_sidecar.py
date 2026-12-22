@@ -114,6 +114,7 @@ class LlamaSidecarSupervisor:
         n_ctx: int = 4096,
         n_gpu_layers: int = -1,
         free_vram_gb: Optional[float] = None,
+        parallel_slots: int = 1,
     ) -> Tuple[Optional[List[str]], str]:
         bin_p = find_llama_server_binary(self.base_dir)
         if bin_p is None:
@@ -130,6 +131,7 @@ class LlamaSidecarSupervisor:
             "-c", str(max(1024, int(n_ctx or 4096))),
             "-ngl", str(int(n_gpu_layers)),
             "--slots", "--slot-save-path", str(self.kv_dir),
+            "-np", str(max(1, min(8, int(parallel_slots or 1)))),
         ]
         moe = avs_vg.inspect_gguf_moe_profile(mp, free_vram_gb=free_vram_gb)
         if moe.get("ok") and moe.get("llama_cpp_args"):
@@ -143,8 +145,12 @@ class LlamaSidecarSupervisor:
         n_ctx: int = 4096,
         n_gpu_layers: int = -1,
         free_vram_gb: Optional[float] = None,
+        parallel_slots: int = 1,
     ) -> Dict[str, Any]:
-        cmd, err = self.build_launch_cmd(model_path, n_ctx=n_ctx, n_gpu_layers=n_gpu_layers, free_vram_gb=free_vram_gb)
+        cmd, err = self.build_launch_cmd(
+            model_path, n_ctx=n_ctx, n_gpu_layers=n_gpu_layers,
+            free_vram_gb=free_vram_gb, parallel_slots=parallel_slots,
+        )
         if cmd is None:
             return {"ok": False, "error": err}
         self.stop()
@@ -217,6 +223,7 @@ class LlamaSidecarSupervisor:
         stop: Optional[List[str]] = None,
         lazy_gbnf: bool = False,
         cache_prompt: bool = True,
+        extra_samplers: Optional[Dict[str, Any]] = None,
     ) -> Iterator[Dict[str, Any]]:
         base = _validate_loopback_base_url(self.url)
         payload: Dict[str, Any] = {
@@ -230,6 +237,8 @@ class LlamaSidecarSupervisor:
             "stream": True,
             "cache_prompt": bool(cache_prompt),
         }
+        if isinstance(extra_samplers, dict):
+            payload.update(extra_samplers)
         if lazy_gbnf:
             payload.update(avs_ib.build_lazy_gbnf_payload(enabled=True, engine="native_sidecar")["params"])
         req = urllib.request.Request(
@@ -254,6 +263,66 @@ class LlamaSidecarSupervisor:
                 except Exception:
                     continue
 
+
+    def stream_text_completion(
+        self,
+        prompt: str,
+        *,
+        max_tokens: int = 1024,
+        temperature: float = 0.78,
+        top_p: float = 0.95,
+        stop: Optional[List[str]] = None,
+        extra_samplers: Optional[Dict[str, Any]] = None,
+    ) -> Iterator[Dict[str, Any]]:
+        base = _validate_loopback_base_url(self.url)
+        payload: Dict[str, Any] = {
+            "prompt": str(prompt or ""),
+            "max_tokens": int(max_tokens),
+            "temperature": float(temperature),
+            "top_p": float(top_p),
+            "stop": list(stop or []),
+            "stream": True,
+        }
+        if isinstance(extra_samplers, dict):
+            payload.update(extra_samplers)
+        req = urllib.request.Request(
+            f"{base}/v1/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=120.0) as resp:
+            for _ in range(MAX_SSE_LINES):
+                raw_ln = resp.readline()
+                if not raw_ln:
+                    break
+                ln = raw_ln.decode("utf-8", errors="replace").strip()
+                if not ln.startswith("data:"):
+                    continue
+                body = ln[5:].strip()
+                if body == "[DONE]":
+                    break
+                try:
+                    yield json.loads(body)
+                except Exception:
+                    continue
+
+    def create_embeddings(self, texts: List[str], timeout: float = 20.0) -> Optional[List[List[float]]]:
+        base = _validate_loopback_base_url(self.url)
+        req = urllib.request.Request(
+            f"{base}/v1/embeddings",
+            data=json.dumps({"input": list(texts)}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            rows = data.get("data") or []
+            vecs = [r.get("embedding") for r in rows if isinstance(r, dict) and isinstance(r.get("embedding"), list)]
+            return vecs if len(vecs) == len(texts) else None
+        except Exception:
+            return None
 
 def run_self_test() -> str:
     import tempfile as _tf_sc

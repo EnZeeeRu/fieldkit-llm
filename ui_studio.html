@@ -6,18 +6,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>Fieldkit LLM v11.2.4 Granite — Portable Local AI & OSWorld Workspace</title>
+<title>Fieldkit LLM v11.2.7 Granite — Portable Local AI & OSWorld Workspace</title>
 <link rel="stylesheet" href="/avs_ui/studio.css">
   <link rel="stylesheet" href="/avs_ui/responsive.css">
 <style>
   :root {
-    --bg: #0e1116;
-    --sidebar: #141820;
-    --panel: #1a202c;
-    --accent: #d97706;
-    --accent-soft: #fbbf24;
-    --text: #e2e8f0;
-    --border: #2a3342;
+    --bg: #08090c;
+    --sidebar: #0d0f14;
+    --panel: #141720;
+    --accent: #ff6a00;
+    --accent-soft: #ff9b42;
+    --accent-glow: color-mix(in srgb, var(--accent) 38%, transparent);
+    --text: #f1f5f9;
+    --border: #252a35;
     --wall-opacity: 0.15;
     --wall-blur: 0px;
   }
@@ -82,7 +83,7 @@
     border-radius: 12px;
     background: var(--panel);
     border: 2px solid var(--accent);
-    box-shadow: 0 0 12px rgba(124, 58, 237, 0.35);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 42%, transparent);
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -96,7 +97,7 @@
   }
   .avatar-circle:hover {
     transform: scale(1.06);
-    box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 62%, transparent);
   }
   #sidebar-avatar {
     width: 62px;
@@ -344,7 +345,7 @@
     overflow-y: auto;
   }
   .thought-reasoning-card {
-    background: rgba(124, 58, 237, 0.09);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
     border: 1px solid rgba(167, 139, 250, 0.28);
     border-left: 3px solid var(--accent-soft);
     border-radius: 6px;
@@ -968,7 +969,7 @@
   .gdl-bar-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, #38bdf8, #8b5cf6, #ec4899);
+    background: linear-gradient(90deg, #ff6a00, #ff9b42, #ffb05c);
     transition: width 0.3s ease;
   }
 
@@ -1438,10 +1439,10 @@
   .sb-lock-card {
     width: min(440px, 100%);
     background: #11131d;
-    border: 1.5px solid #8b5cf6;
+    border: 1.5px solid var(--accent);
     border-radius: 14px;
     padding: 22px 22px 18px 22px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9), 0 0 32px rgba(124, 58, 237, 0.28);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.92), 0 0 34px color-mix(in srgb, var(--accent) 34%, transparent);
     color: #e5e7eb;
   }
   .sb-recovery-grid {
@@ -1596,7 +1597,7 @@
       <div class="avatar-circle avs-tidy-avatar" id="sidebar-avatar" onclick="openStudioModal('tab-theme')" title="Click to change or crop Companion Portrait"><img src="/logo.svg" alt="AVS"></div>
       <div style="overflow:hidden; min-width:0;">
         <div id="sidebar-ai-name" style="font-weight:700; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">Aether</div>
-        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">Fieldkit LLM v11.2.4</div>
+        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">Fieldkit LLM v11.2.7</div>
       </div>
     </div>
     <div style="display:flex; gap:4px; align-items:center;">
@@ -1704,7 +1705,7 @@
         </button>
         <button type="button" class="topbar-chip avs-vram-green" id="hud-vram-fit-badge" onclick="openStudioModal('tab-models'); if(window.runVramPreflightUI) runVramPreflightUI();" style="display:none;" title="Real-time GPU VRAM / RAM headroom"><span class="avs-status-dot"></span><span>VRAM</span></button>
         <button type="button" class="topbar-chip" id="avs-undo-timeline-bead" onclick="openUndoTimelineDrawerUI()" style="display:none;border-color:rgba(245,158,11,0.5);color:#fde68a;" title="View recent file changes and 1-click Rollback"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-undo"/></svg><span>0 file changes</span></button>
-        <span class="gear-pill" id="live-step-pill" style="display:none; background:rgba(124,58,237,0.28); color:#e9d5ff; border-color:var(--accent-soft);">Working...</span>
+        <span class="gear-pill" id="live-step-pill" style="display:none; background:color-mix(in srgb, var(--accent) 24%, transparent); color:var(--accent-soft); border-color:var(--accent-soft);">Working...</span>
         <button class="topbar-chip" id="bg-jobs-pill" onclick="openBackgroundJobsDrawer()" style="display:none; border-color:#38bdf8; color:#bae6fd;" title="Crash-Resilient SQLite Background Jobs Queue"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-settings"/></svg><span>Jobs</span></button>
         <span class="gear-pill" id="update-avail-pill" onclick="openStudioModal('tab-terminal'); checkForGithubUpdates(true);" style="display:none; cursor:pointer; background:rgba(245,158,11,0.22); border-color:#f59e0b; color:#fde68a;" title="Newer update available on GitHub"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sparkles"/></svg> Update</span>
         <select class="topbar-select hud-select" id="avs-master-preset-select" onchange="applyMasterPresetTopbarUI(this.value)" title="FieldOS Master Preset (cascades mode, policy, branches, model &amp; samplers)"><option value="everyday_companion">Everyday Companion</option></select>
@@ -2155,7 +2156,7 @@
   <div id="steam-client-footer">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
       <span id="footer-daemon-status" style="display:inline-flex;align-items:center;gap:6px;"><span class="avs-status-dot"></span><span>Background Daemon Ready</span></span>
-      <span id="footer-client-info" class="hide-on-mobile">FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · Fieldkit LLM v11.2.4 Granite</span>
+      <span id="footer-client-info" class="hide-on-mobile">FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · Fieldkit LLM v11.2.7 Granite</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button onclick="openStudioModal('tab-advanced')" title="Speed, Guardrails &amp; Standalone Client Settings"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-zap"/></svg><span>Client &amp; Speed</span></button>
@@ -2445,7 +2446,7 @@
 <div class="modal-backdrop" id="studio-modal">
   <div class="modal-window">
     <div class="modal-top">
-      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="AVS"> Fieldkit LLM v11.2.4 Granite — Configuration, Cropper &amp; Diagnostics</strong>
+      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="AVS"> Fieldkit LLM v11.2.7 Granite — Configuration, Cropper &amp; Diagnostics</strong>
       <div style="display:flex; align-items:center; gap:8px;"><span class="gear-pill" id="modal-hb-pill" style="font-size:0.7rem;" title="Live Server &amp; Download Status"><span class="hb-dot" id="modal-hb-dot"></span><span id="modal-hb-text">Alive</span></span><button class="secondary small-btn" onclick="closeStudioModal()">✕ Close</button></div>
     </div>
 
@@ -2632,7 +2633,7 @@
           </details>
         </div>
 
-        <div class="card" id="avs-model-presets-card" style="margin-bottom:12px; border-color:#a855f7;">
+        <div class="card" id="avs-model-presets-card" style="margin-bottom:12px; border-color:var(--accent);">
           <div class="card-header" style="flex-wrap:wrap; gap:6px;">
             <h3>🎛️ Bundled Model Presets (Secret-Stripped Portable JSON)</h3>
             <button class="secondary small-btn" onclick="refreshModelPresetsUI()">🔄 Refresh</button>
@@ -2779,7 +2780,64 @@
             <label>Core Persona Directive (Synced to /priority_pdfs/CORE_PERSONA.txt)</label>
             <textarea id="cfg-persona" rows="8" spellcheck="true" style="width:100%; font-family:monospace; font-size:0.79rem; line-height:1.45;"></textarea>
           </div>
-          <button id="save-identity-btn" onclick="saveIdentityConfig()" style="width:100%; padding:10px;">💾 Save Companion Personality & Core Persona</button>
+          <button id="save-identity-btn" onclick="saveIdentityConfig()" style="width:100%; padding:10px;">Save Companion Personality &amp; Core Persona</button>
+        </div>
+
+        <!-- PERSONACORE v2.0 STUDIO (Streamlined SillyTavern Blueprint: Multi-Persona, CCv2/v3 PNG, World Info Lorebook & Author's Note) -->
+        <div class="card" id="personacore-v2-studio-card" style="margin-top:12px; border-color:var(--accent);">
+          <div class="card-header" style="flex-wrap:wrap; gap:6px;">
+            <h3><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-user"/></svg> PersonaCore v2.0 Studio (Multi-Persona, SillyTavern Cards &amp; Automated Lorebook)</h3>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <input type="file" id="pc-st-import-input" accept=".png,.json" style="display:none" onchange="importSillyTavernCardUI(this)">
+              <button class="small-btn" onclick="saveCurrentAsPersonaCardUI()">Save Current as Card</button>
+              <button class="secondary small-btn" onclick="document.getElementById('pc-st-import-input').click()">Import SillyTavern (.png / .json)</button>
+              <button class="secondary small-btn" onclick="refreshPersonaCoreStudioUI()">Refresh</button>
+            </div>
+          </div>
+          <p style="font-size:0.73rem; color:#9ca3af; margin:4px 0 8px 0;">
+            Switch complete character personas in 1 click, import/export standard SillyTavern Character Card V2/V3 PNGs (auto-extracting Agent PFP &amp; embedded World Info), and steer scenes with token-budgeted Lorebooks and KV-prefix-safe Author's Notes—while keeping Assistant &amp; FieldOS Workbench untouched.
+          </p>
+          <div id="pc-import-status" style="font-size:0.72rem; color:#a7f3d0; margin-bottom:6px;"></div>
+          <div id="pc-cards-grid" style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;"></div>
+
+          <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+              <span style="font-size:0.74rem; font-weight:700; color:var(--accent-soft);">Depth-Injected Author's Note (KV-Prefix Safe Scene Steering)</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <label style="font-size:0.7rem; color:#9ca3af;">Depth:</label>
+                <select id="pc-author-note-depth" style="width:auto; padding:2px 6px; font-size:0.72rem;">
+                  <option value="1">1 (Immediate)</option>
+                  <option value="2" selected>2 (Balanced)</option>
+                  <option value="3">3 (Subtle)</option>
+                  <option value="4">4 (Deep)</option>
+                </select>
+                <button class="small-btn" onclick="saveAuthorNoteUI()">Save Note</button>
+              </div>
+            </div>
+            <textarea id="pc-author-note-input" rows="2" placeholder="Optional scene tone/pacing steering (supports {{char}} and {{user}} macros; never busts static KV cache prefix)..." style="width:100%; font-size:0.76rem;"></textarea>
+          </div>
+
+          <div id="pc-lore-editor-panel" style="display:none; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:9px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span id="pc-lore-editor-title" style="font-size:0.75rem; font-weight:700; color:#38bdf8;">World Info Lorebook</span>
+              <button class="secondary small-btn" onclick="document.getElementById('pc-lore-editor-panel').style.display='none'">Hide</button>
+            </div>
+            <div id="pc-lore-entries-list" style="max-height:140px; overflow-y:auto; margin-bottom:8px;"></div>
+            <div class="form-grid" style="gap:6px; margin-bottom:6px;">
+              <input id="pc-lore-new-title" placeholder="Entry title (e.g. Volcano High)" style="font-size:0.74rem;">
+              <input id="pc-lore-new-keys" placeholder="Trigger keywords (comma-separated)" style="font-size:0.74rem;">
+            </div>
+            <textarea id="pc-lore-new-content" rows="2" placeholder="Lore entry content (supports {{char}} and {{user}})..." style="width:100%; font-size:0.74rem; margin-bottom:6px;"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+              <label style="font-size:0.72rem; cursor:pointer;"><input type="checkbox" id="pc-lore-new-const"> Constant (Always Active)</label>
+              <button class="small-btn" onclick="addLoreEntryUI()">Add World Info Entry</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <input id="pc-lore-sim-input" placeholder="Test trigger: type a sample chat line..." style="flex:1; font-size:0.73rem;">
+              <button class="secondary small-btn" onclick="testLorebookTriggerUI()">Test Triggers</button>
+            </div>
+            <div id="pc-lore-sim-output" style="font-size:0.71rem; color:#7dd3fc; margin-top:4px;"></div>
+          </div>
         </div>
 
         <!-- 🎛️ VISUAL MODE STUDIO (v8.2.0 Modular custom_modes/*.json Builder) -->
@@ -2910,10 +2968,67 @@
             </div>
 
             <div style="display:flex; gap:6px; margin-top:8px;">
-              <button class="secondary small-btn" onclick="document.getElementById('wall-upload-input').click()">📁 1. Choose Image</button>
-              <button class="small-btn" id="wall-apply-btn" onclick="uploadCroppedAsset('wallpaper')" disabled>✂️ 2. Crop & Apply Wallpaper</button>
-              <button class="secondary small-btn" id="wall-orig-btn" onclick="uploadOriginalAsset('wallpaper')" disabled title="Save untouched original full-res wallpaper with zero compression">✨ Use Original</button>
+              <button class="secondary small-btn" onclick="document.getElementById('wall-upload-input').click()">1. Choose Image</button>
+              <button class="small-btn" id="wall-apply-btn" onclick="uploadCroppedAsset('wallpaper')" disabled>2. Crop &amp; Apply Wallpaper</button>
+              <button class="secondary small-btn" id="wall-orig-btn" onclick="uploadOriginalAsset('wallpaper')" disabled title="Save untouched original full-res wallpaper with zero compression">Use Original</button>
               <button class="secondary small-btn" onclick="clearStudioAsset('wallpaper')">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="card">
+            <div class="card-header">
+              <h3><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-user"/></svg> Your Profile Picture (User PFP)</h3>
+            </div>
+            <div style="font-size:0.73rem; color:#9ca3af; margin:4px 0 8px 0;" id="user-av-file-indicator">Set your personal avatar for Messenger ("Chat-Chat") or Both-PFP mode.</div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="width:60px; height:60px; border-radius:50%; overflow:hidden; border:1.5px solid var(--border); background:var(--bg); flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+                <img id="user-av-preview-img" src="" alt="User PFP" style="display:none; width:100%; height:100%; object-fit:cover;">
+                <div id="user-av-preview-empty" style="display:flex; width:100%; height:100%; align-items:center; justify-content:center; font-weight:700; color:var(--accent-soft);">U</div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px; flex:1;">
+                <input type="file" id="user-avatar-upload-input" accept="image/*" style="display:none" onchange="uploadUserAvatarFileUI(this, false)">
+                <input type="file" id="user-avatar-orig-input" accept="image/*" style="display:none" onchange="uploadUserAvatarFileUI(this, true)">
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="small-btn" onclick="document.getElementById('user-avatar-upload-input').click()">Upload User PFP (512px)</button>
+                  <button class="secondary small-btn" onclick="document.getElementById('user-avatar-orig-input').click()">Use Original</button>
+                  <button class="secondary small-btn" onclick="clearUserAvatarUI()">Clear</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-chat"/></svg> Chat Framing &amp; Wallpaper Polish</h3>
+            </div>
+            <div class="form-grid" style="margin-top:6px; gap:8px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Chat Layout Mode</label>
+                <select id="cfg-chat-layout-mode" onchange="saveChatFramingPrefsUI()">
+                  <option value="editorial">Editorial (Bare LLM Prose)</option>
+                  <option value="messenger">Messenger ("Chat-Chat" Side-by-Side)</option>
+                  <option value="bubbles">Classic Bubbles</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>PFP Display in Chat</label>
+                <select id="cfg-pfp-display-mode" onchange="saveChatFramingPrefsUI()">
+                  <option value="off">Off (Bare Screen)</option>
+                  <option value="agent_only">Agent PFP Only</option>
+                  <option value="user_only">User PFP Only</option>
+                  <option value="both">Both PFPs (Side-by-Side)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Wallpaper Blur (<span id="wall-blur-val">0px</span>)</label>
+                <input type="range" id="cfg-wall-blur" min="0" max="20" step="1" value="0" oninput="document.documentElement.style.setProperty('--wall-blur', this.value + 'px'); document.getElementById('wall-blur-val').textContent = this.value + 'px';" onchange="saveChatFramingPrefsUI()">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Wallpaper Dim / Readability (<span id="wall-dim-val">22%</span>)</label>
+                <input type="range" id="cfg-wall-dim" min="0" max="0.80" step="0.02" value="0.22" oninput="document.documentElement.style.setProperty('--wall-dim', this.value); document.getElementById('wall-dim-val').textContent = Math.round(this.value * 100) + '%';" onchange="saveChatFramingPrefsUI()">
+              </div>
             </div>
           </div>
         </div>
@@ -2953,7 +3068,7 @@
               <strong>🌀 2010s Flat / Holo</strong>
               <span style="font-size:0.7rem;opacity:0.92;">OG Material cards, Holo cyan &amp; blurple</span>
             </button>
-            <button class="special-theme-btn" style="background:linear-gradient(135deg,#0e1116,#1a202c 62%,#d97706);color:#fff;" onclick="applyThemePreset('fieldkit_slate')">
+            <button class="special-theme-btn" style="background:linear-gradient(135deg,#08090c,#141720 62%,#ff6a00);color:#fff;" onclick="applyThemePreset('fieldkit_slate')">
               <strong>🧰 Fieldkit Slate (Default)</strong>
               <span style="font-size:0.7rem;opacity:0.92;">Utilitarian matte slate &amp; signal amber</span>
             </button>
@@ -3229,7 +3344,7 @@
         <div class="card" style="margin-top:12px;">
           <h3>5. Scan &amp; Auto-Reconcile Active Workspace (No GGUF Needed)</h3>
           <p style="font-size:0.76rem; color:#9ca3af; margin:6px 0;">
-            Already copied files manually or migrated an older AetherVault folder? Click below to scan everything on disk, relocate stray legacy paths (<code>persona/*</code>, <code>*_core_package.txt</code>), recover memories from <code>memory_vault/learned_memories.txt</code>, re-index all docs in <code>priority_pdfs/</code>, link missing avatars/wallpapers, migrate legacy secrets, and report any optional missing fields.
+            Already copied files manually or migrated an older Fieldkit or legacy AetherVault folder? Click below to scan everything on disk, relocate stray legacy paths (<code>persona/*</code>, <code>*_core_package.txt</code>), recover memories from <code>memory_vault/learned_memories.txt</code>, re-index all docs in <code>priority_pdfs/</code>, link missing avatars/wallpapers, migrate legacy secrets, and report any optional missing fields.
           </p>
           <button id="ws-reconcile-btn" class="secondary" onclick="runWorkspaceAutoReconcile()" style="padding:8px 14px;">Scan &amp; Reconcile Workspace Now</button>
           <div id="ws-reconcile-box" style="display:none; margin-top:8px; padding:8px 10px; background:var(--bg); border-radius:6px; border:1px solid var(--border); font-size:0.75rem; color:#cbd5e1; white-space:pre-wrap;"></div>
@@ -3238,7 +3353,7 @@
 
       <!-- TAB 3.5: SMART API WATERFALL, HUGGING FACE ROUTER & BYOK KEY RING -->
       <div class="tab-pane" id="tab-smartapi">
-        <div class="card" id="strongbox-settings-card" style="margin-bottom:12px; border-color:#8b5cf6;">
+        <div class="card" id="strongbox-settings-card" style="margin-bottom:12px; border-color:var(--accent);">
           <div class="card-header" style="flex-wrap:wrap; gap:6px;">
             <h3>🔐 Local Encrypted Strongbox &amp; 2FA Authenticator</h3>
             <div style="display:flex; gap:6px; align-items:center;">
@@ -3399,6 +3514,57 @@
             <span id="byok-plugin-secrets-badge" style="font-size:0.71rem; color:#9ca3af;"></span>
           </div>
           <div id="byok-save-msg" style="display:none; margin-top:6px; font-size:0.73rem;"></div>
+        </div>
+        <div class="card" id="lan-model-server-card" style="margin-bottom:12px; border-color:#0ea5e9;">
+          <div class="card-header" style="flex-wrap:wrap; gap:6px;">
+            <h3><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-globe"/></svg> Desktop LAN Model Server &amp; SillyTavern API (/v1)</h3>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="gear-pill" id="lan-srv-status-pill" style="border-color:#64748b; color:#cbd5e1; font-size:0.68rem;">Disabled</span>
+              <button class="secondary small-btn" onclick="refreshLanServerStatusUI()">Refresh</button>
+            </div>
+          </div>
+          <p style="font-size:0.73rem; color:#9ca3af; margin:4px 0 8px 0;">
+            Run heavy GGUF models on this PC and serve an OpenAI + KoboldCPP-compatible <code>/v1</code> API (with raw pass-through, full samplers, <code>/v1/completions</code>, and <code>/v1/embeddings</code>) to your Laptop Fieldkit Studio or SillyTavern over LAN, Tailscale, Cloudflare Tunnel, or ngrok.
+          </p>
+          <div style="display:flex; gap:14px; flex-wrap:wrap; font-size:0.74rem; margin-bottom:8px;">
+            <label style="cursor:pointer;"><input type="checkbox" id="lan-srv-enabled" onchange="saveLanServerConfigUI()"> Serve Model API on LAN (<code>/v1/*</code>)</label>
+            <label style="cursor:pointer;" title="Allows same-Wi-Fi / Tailscale clients to connect without an API key; public IPs always require a Bearer token."><input type="checkbox" id="lan-srv-trusted-noauth" onchange="saveLanServerConfigUI()"> Allow Trusted Private LAN Without Key</label>
+            <label style="cursor:pointer;" title="Off = serve local GGUF only. On = allow BYOK waterfall slots over /v1."><input type="checkbox" id="lan-srv-expose-waterfall" onchange="saveLanServerConfigUI()"> Also Expose Smart API Waterfall</label>
+          </div>
+          <div class="form-grid" style="margin-bottom:8px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Base Endpoint URL (For Laptop Fieldkit &amp; SillyTavern)</label>
+              <div style="display:flex; gap:6px;">
+                <input id="lan-srv-base-url" readonly value="http://127.0.0.1:8000/v1" style="font-family:monospace; font-size:0.75rem;">
+                <button class="secondary small-btn" onclick="copyLanServerFieldUI('url')">Copy URL</button>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Parallel Sidecar Slots (<code>-np</code> for Multi-Client)</label>
+              <select id="lan-srv-parallel-slots" onchange="saveLanServerConfigUI()">
+                <option value="1">1 Slot (Single Client / Lowest VRAM)</option>
+                <option value="2">2 Slots (Laptop Fieldkit + SillyTavern)</option>
+                <option value="4">4 Slots (Multi-Client Rig)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px; font-size:0.73rem;">
+            <span>Bearer Key: <code id="lan-srv-key-display">Not generated yet</code></span>
+            <button class="small-btn" onclick="saveLanServerConfigUI({rotate_key:true})">Generate / Rotate Key</button>
+            <button class="secondary small-btn" onclick="copyLanServerFieldUI('sillytavern')">Copy SillyTavern Setup</button>
+            <button class="secondary small-btn" onclick="probeLanRigStatusUI()">Probe Rig API</button>
+            <button class="secondary small-btn" onclick="copyLanServerFieldUI('fw')">Copy Windows Firewall Rule</button>
+          </div>
+          <div id="lan-srv-reveal-box" style="display:none; margin-bottom:6px; padding:7px 9px; border-radius:7px; background:rgba(14,165,233,0.12); border:1px solid #0ea5e9;">
+            <div style="font-size:0.71rem; color:#bae6fd; margin-bottom:4px;">New LAN API Bearer Token (copy now — stored in <code>api_keys_vault.json</code>):</div>
+            <div style="display:flex; gap:6px;">
+              <input id="lan-srv-reveal-val" readonly style="font-family:monospace; font-size:0.74rem;">
+              <button class="small-btn" onclick="copyLanServerFieldUI('token')">Copy Token</button>
+            </div>
+          </div>
+          <div id="lan-srv-meta-line" style="font-size:0.71rem; color:#9ca3af;"></div>
+          <div id="lan-srv-probe-out" style="font-size:0.71rem; color:#7dd3fc; margin-top:3px;"></div>
+          <code id="lan-srv-fw-cmd" style="display:none;"></code>
         </div>
         <div class="card" style="margin-bottom:12px;">
           <div class="card-header">
@@ -3799,7 +3965,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#a855f7;">
           <div class="card-header">
             <h3>🧩 Plugins &amp; Extensions (<code>custom_tools/</code>)</h3>
-            <span class="gear-pill" id="plugins-count-pill" style="border-color:#a855f7; color:#e9d5ff;">Scanning...</span>
+            <span class="gear-pill" id="plugins-count-pill" style="border-color:var(--accent); color:var(--accent-soft);">Scanning...</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
             Drop any <code>.py</code> plugin using <code>@avs_tool</code>, optional <code>CONFIG_SCHEMA</code> &amp; <code>HOOKS</code> into <code>custom_tools/</code> — or scaffold &amp; test one visually with <b>🛠️ Toolset Forge</b> below (see MIT-licensed <code>AOCC.md</code> &amp; <code>DEVELOPER_GUIDE.md</code>).
@@ -4345,7 +4511,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
               <button class="secondary small-btn" onclick="document.getElementById('web-term-out').textContent=''">Clear</button>
             </div>
           </div>
-          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">Fieldkit LLM v11.2.4 Granite Web Terminal Ready. Type /help for commands.</pre>
+          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">Fieldkit LLM v11.2.7 Granite Web Terminal Ready. Type /help for commands.</pre>
           <div style="display:flex; gap:6px; margin-top:8px;">
             <input id="web-term-input" placeholder="Enter command (e.g. /help, /status, /specs, /py print(2+2), /update)..." style="flex:1; font-family:Consolas,monospace; font-size:0.8rem;" onkeydown="if(event.key==='Enter') runWebTerminalCmd()">
             <button class="small-btn" onclick="runWebTerminalCmd()">Run</button>
@@ -4366,7 +4532,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
       <div class="tab-pane" id="tab-commands">
         <div class="card" style="margin-bottom:12px; border-color:var(--accent);">
           <div class="card-header">
-            <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-keyboard"/></svg> Fieldkit LLM v11.2.4 Granite — Commands &amp; Shortcuts Cheat Sheet</h3>
+            <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-keyboard"/></svg> Fieldkit LLM v11.2.7 Granite — Commands &amp; Shortcuts Cheat Sheet</h3>
             <span class="gear-pill" id="cmd-count-pill">Ready</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
@@ -4458,7 +4624,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
           </div>
           <pre id="avs-ticket-bundle-preview" class="debug-pre" style="display:none; margin-top:8px; max-height:190px; color:#cbd5e1;"></pre>
         </div>
-        <div class="card" id="avs-jobs-center-card" style="margin-bottom:11px; border-color:#8b5cf6;">
+        <div class="card" id="avs-jobs-center-card" style="margin-bottom:11px; border-color:var(--accent);">
           <div class="card-header" style="flex-wrap:wrap; gap:6px;">
             <h3>⚙️ Crash-Resilient Background Job Queue (SQLite Checkpoints)</h3>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -4541,7 +4707,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
           <div style="display:flex; align-items:center; gap:10px;">
             <img src="/logo.svg" style="width:40px; height:40px; flex-shrink:0;" alt="AVS">
             <div>
-              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em; display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-book"/></svg><span class="avs-i18n-lbl">Fieldkit LLM v11.2.4 Granite — Interactive Visual Encyclopedia</span></h3>
+              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em; display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-book"/></svg><span class="avs-i18n-lbl">Fieldkit LLM v11.2.7 Granite — Interactive Visual Encyclopedia</span></h3>
               <div data-i18n="manual_subtitle" style="font-size:0.74rem; color:#cbd5e1; margin-top:2px;">
                 5-Color Signal Map, clickable schematic, live Industrial WMW Plug inspector, AI Co-Pilot recipes &amp; illustrated PDF.
               </div>
@@ -4637,13 +4803,13 @@ print("Sandbox working dir:", os.getcwd())</textarea>
 
       <!-- TAB 6: STYLIZED SVG-ILLUSTRATED ABOUT, RELEASE EMBLEM & COPYRIGHT REGISTRY -->
       <div class="tab-pane" id="tab-about">
-        <div class="credit-banner" style="position:relative; overflow:hidden; padding:18px 16px; background:radial-gradient(circle at 50% 0%, rgba(245,158,11,0.18), rgba(124,58,237,0.22) 48%, rgba(13,14,18,0.95) 100%);">
+        <div class="credit-banner" style="position:relative; overflow:hidden; padding:18px 16px; background:radial-gradient(circle at 50% 0%, rgba(255,106,0,0.26), rgba(255,155,66,0.12) 46%, rgba(8,9,12,0.96) 100%);">
           <!-- Subtle Starry Aurora SVG Backdrop -->
           <svg viewBox="0 0 760 120" width="100%" height="100%" preserveAspectRatio="none" style="position:absolute; inset:0; opacity:0.32; pointer-events:none;" aria-hidden="true">
             <defs>
               <linearGradient id="abAurora" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
-                <stop offset="35%" stop-color="#8b5cf6" stop-opacity="0.7"/>
+                <stop offset="35%" stop-color="#ff6a00" stop-opacity="0.72"/>
                 <stop offset="68%" stop-color="#f59e0b" stop-opacity="0.7"/>
                 <stop offset="100%" stop-color="#ec4899" stop-opacity="0"/>
               </linearGradient>
@@ -4655,13 +4821,13 @@ print("Sandbox working dir:", os.getcwd())</textarea>
 
           <!-- Dual Crest Showcase: Studio Hex Logo + v11.2.4 Granite Release Emblem -->
           <div style="position:relative; z-index:1; display:flex; justify-content:center; align-items:center; gap:18px; margin-bottom:10px; flex-wrap:wrap;">
-            <img src="/logo.svg" id="about-studio-logo" onclick="tapAriesEmblemEgg()" style="width:78px; height:78px; cursor:pointer; transition:transform 0.18s ease; filter:drop-shadow(0 0 12px rgba(124,58,237,0.6));" alt="Fieldkit LLM Logo">
+            <img src="/logo.svg" id="about-studio-logo" onclick="tapAriesEmblemEgg()" style="width:78px; height:78px; cursor:pointer; transition:transform 0.18s ease; filter:drop-shadow(0 0 14px rgba(255,106,0,0.62));" alt="Fieldkit LLM Logo">
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
-              <span style="font-size:0.66rem; letter-spacing:1.6px; text-transform:uppercase; color:#fde68a; font-weight:700;">Modular Edition</span>
-              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">Fieldkit LLM v11.2.4</h2>
+              <span style="font-size:0.66rem; letter-spacing:1.6px; text-transform:uppercase; color:#fde68a; font-weight:700;">The FieldkitLLM Project · Creator &amp; Maintainer: Enzeru (AKA EnZeeeRu)</span>
+              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">Fieldkit LLM v11.2.7</h2>
               <span class="gear-pill" style="border-color:#f59e0b; color:#fef3c7; background:rgba(245,158,11,0.2); font-size:0.72rem; letter-spacing:0.9px;">CODENAME: GRANITE · FieldOS v1.2.0 + WINDSHIELD v1.1.0</span>
             </div>
-            <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(245,158,11,0.55));" alt="v11.2.4 Granite Release Emblem">
+            <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(255,106,0,0.58));" alt="Fieldkit LLM Release Emblem - Relay">
           </div>
 
           <div style="position:relative; z-index:1; font-size:0.9rem; font-weight:600; color:#e0f2fe; display:inline-flex; align-items:center; gap:7px; padding:5px 12px; border-radius:999px; background:rgba(15,23,42,0.72); border:1px solid rgba(116,172,223,0.45);">
@@ -4671,7 +4837,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
               <rect width="24" height="5.33" y="10.67" fill="#74ACDF"/>
               <circle cx="12" cy="8" r="1.9" fill="#F6B40E"/>
             </svg>
-            <span>Made with ❤️ in Argentina by <b>Enzeru (EnZeeeRu)</b>, in collaboration with Google Gemini.</span>
+            <span>Independently built in Argentina by <b>Enzeru (AKA EnZeeeRu)</b> · <b>The FieldkitLLM Project</b>.</span>
           </div>
           <div id="about-tagline-subtitle" style="position:relative; z-index:1; font-size:0.74rem; color:#cbd5e1; margin-top:7px;">
             FieldOS v1.2.0 Polyglot Workbench &amp; Lazy-GBNF • Windshield v1.1.0 Zero-CDN SVG UI • SpecPulse &amp; PC Ward v2.0 • 11-Host CrateShelf • World Eye OSINT • MYOF v2.9.0 • Encrypted Strongbox
@@ -4716,26 +4882,56 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <text x="674" y="82" text-anchor="middle" fill="#fde68a" font-size="7.4" font-family="Segoe UI,sans-serif">FieldOS · Polyglot · SVG</text>
           </svg>
 
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px; margin-top:10px;">
-            <div style="background:var(--bg); border:1px solid #10b981; border-radius:8px; padding:9px; display:flex; gap:9px; align-items:flex-start;">
-              <svg viewBox="0 0 36 36" width="32" height="32" style="flex-shrink:0;"><rect width="36" height="36" rx="8" fill="#064e3b"/><path d="M11 18l5 5 9-10" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin-top:10px;">
+            <!-- MIT License Card with Custom Offline Inline Vector MIT Bar-Monogram Emblem -->
+            <div style="background:#08090c; border:1px solid rgba(16,185,129,0.55); border-radius:10px; padding:10px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 0 14px rgba(16,185,129,0.12);">
+              <svg viewBox="0 0 48 48" width="40" height="40" style="flex-shrink:0;" role="img" aria-label="MIT License Logo">
+                <rect x="2" y="2" width="44" height="44" rx="10" fill="#0d1117" stroke="#10b981" stroke-width="2"/>
+                <!-- Classic Architectural MIT Bar-Monogram (M - I - T) -->
+                <rect x="8" y="13" width="4.2" height="22" rx="1" fill="#f8fafc"/>
+                <rect x="14.5" y="13" width="4.2" height="14" rx="1" fill="#f8fafc"/>
+                <rect x="21" y="13" width="4.2" height="22" rx="1" fill="#f8fafc"/>
+                <rect x="27.5" y="13" width="4.2" height="5" rx="1" fill="#ff6a00"/>
+                <rect x="27.5" y="21" width="4.2" height="14" rx="1" fill="#10b981"/>
+                <rect x="34" y="13" width="6.5" height="4.2" rx="1" fill="#f8fafc"/>
+                <rect x="34" y="20" width="4.2" height="15" rx="1" fill="#f8fafc"/>
+              </svg>
               <div>
-                <div style="font-size:0.78rem; font-weight:700; color:#6ee7b7;">MIT Open-Source Code (AS-IS)</div>
-                <div style="font-size:0.71rem; color:#9ca3af; margin-top:2px;">Hack, mod &amp; fork freely! Provided AS-IS without warranty; author is not liable for misuse or mishandling.</div>
+                <div style="font-size:0.78rem; font-weight:700; color:#6ee7b7;">MIT License · Code &amp; Modules (AS-IS)</div>
+                <div style="font-size:0.70rem; color:#9ca3af; margin-top:2px; line-height:1.38;">Open &amp; free to use, modify, exploit, and fork. Provided AS-IS without warranty; <b>The FieldkitLLM Project</b> &amp; <b>Enzeru (AKA EnZeeeRu)</b> assume zero liability for user actions.</div>
               </div>
             </div>
-            <div style="background:var(--bg); border:1px solid #f59e0b; border-radius:8px; padding:9px; display:flex; gap:9px; align-items:flex-start;">
-              <svg viewBox="0 0 36 36" width="32" height="32" style="flex-shrink:0;"><rect width="36" height="36" rx="8" fill="#451a03"/><circle cx="18" cy="18" r="10" fill="none" stroke="#fbbf24" stroke-width="2.4"/><text x="18" y="21.5" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800" font-family="Segoe UI,sans-serif">CC</text></svg>
+
+            <!-- Creative Commons Attribution 4.0 International Card with Official-Geometry Offline CC + BY Inline SVGs -->
+            <div style="background:#08090c; border:1px solid rgba(255,106,0,0.62); border-radius:10px; padding:10px; display:flex; gap:10px; align-items:flex-start; box-shadow:0 0 16px rgba(255,106,0,0.16);">
+              <svg viewBox="0 0 74 36" width="60" height="30" style="flex-shrink:0; margin-top:3px;" role="img" aria-label="Creative Commons Attribution 4.0 International (CC BY 4.0)">
+                <rect x="1" y="1" width="72" height="34" rx="9" fill="#11141c" stroke="#ff6a00" stroke-width="1.8"/>
+                <!-- Official-geometry CC circle icon (offline inline vector) -->
+                <circle cx="21" cy="18" r="11" fill="none" stroke="#ff9b42" stroke-width="2.1"/>
+                <path d="M19.2 15.2a3.3 3.3 0 1 0 0 5.6 M25.4 15.2a3.3 3.3 0 1 0 0 5.6" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+                <!-- Official-geometry BY attribution figure circle icon (offline inline vector) -->
+                <circle cx="53" cy="18" r="11" fill="none" stroke="#ff9b42" stroke-width="2.1"/>
+                <circle cx="53" cy="13.2" r="2.2" fill="#f8fafc"/>
+                <path d="M49.5 17.5 c0 -1.2 1.4 -1.8 3.5 -1.8 s3.5 0.6 3.5 1.8 v3.4 h-1.6 v4.2 h-3.8 v-4.2 h-1.6 z" fill="#f8fafc"/>
+              </svg>
               <div>
-                <div style="font-size:0.78rem; font-weight:700; color:#fde68a;">CC BY 4.0 Art, Themes &amp; Docs</div>
-                <div style="font-size:0.71rem; color:#9ca3af; margin-top:2px;">Share, showcase &amp; make Reels/videos freely — just credit Enzeru (EnZeeeRu) &amp; link the repo!</div>
+                <div style="font-size:0.78rem; font-weight:700; color:#ffb05c;">CC BY 4.0 · Brand, Logos &amp; Manuals</div>
+                <div style="font-size:0.70rem; color:#cbd5e1; margin-top:2px; line-height:1.38;">
+                  <a href="https://github.com/EnZeeeRu/fieldkit-llm" target="_blank" style="color:#ff9b42; text-decoration:none; font-weight:600;">FieldkitLLM</a> &copy; 2026 by <a href="https://github.com/EnZeeeRu/fieldkit-llm" target="_blank" style="color:#f8fafc; text-decoration:none; font-weight:600;">The FieldkitLLM Project</a> is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:#ff9b42;">Creative Commons Attribution 4.0 International</a>.
+                </div>
               </div>
             </div>
-            <div style="background:var(--bg); border:1px solid #38bdf8; border-radius:8px; padding:9px; display:flex; gap:9px; align-items:flex-start;">
-              <svg viewBox="0 0 36 36" width="32" height="32" style="flex-shrink:0;"><rect width="36" height="36" rx="8" fill="#0c4a6e"/><path d="M18 7l10 4v7c0 6.5-4.3 10.7-10 12.5C12.3 28.7 8 24.5 8 18v-7l10-4z" fill="none" stroke="#38bdf8" stroke-width="2.4"/></svg>
+
+            <!-- Zero Telemetry Vault Card -->
+            <div style="background:#08090c; border:1px solid rgba(56,189,248,0.5); border-radius:10px; padding:10px; display:flex; gap:10px; align-items:flex-start;">
+              <svg viewBox="0 0 48 48" width="40" height="40" style="flex-shrink:0;" role="img" aria-label="Zero Telemetry Shield">
+                <rect x="2" y="2" width="44" height="44" rx="10" fill="#0d1117" stroke="#38bdf8" stroke-width="2"/>
+                <path d="M24 10l12 4.5v8.5c0 7.4-5.1 12.2-12 14.5-6.9-2.3-12-7.1-12-14.5v-8.5L24 10z" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round"/>
+                <path d="M19 24l3.5 3.5L30 20" fill="none" stroke="#ff9b42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
               <div>
-                <div style="font-size:0.78rem; font-weight:700; color:#7dd3fc;">Zero Telemetry Vault</div>
-                <div style="font-size:0.71rem; color:#9ca3af; margin-top:2px;">No analytics, no tracking, no phone-home. Flip Offline Mode to cut 100% traffic.</div>
+                <div style="font-size:0.78rem; font-weight:700; color:#7dd3fc;">Zero Telemetry &amp; Gemma Compliant</div>
+                <div style="font-size:0.70rem; color:#9ca3af; margin-top:2px; line-height:1.38;">100% offline-capable, zero phone-home. Independent open-source workstation respecting Google LLC Gemma Terms &amp; local safety guardrails.</div>
               </div>
             </div>
           </div>
@@ -4764,7 +4960,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <button class="small-btn" onclick="openSupportTicketDrawer('')">🎫 Report Broken Script / Integration / Bug</button>
           </div>
           <div style="font-size:0.74rem; color:#d1d5db; line-height:1.55; margin-top:6px; display:flex; flex-direction:column; gap:5px;">
-            <div><b>🧠 Local AI Models &amp; Inference:</b> <b>Google DeepMind</b> (Gemma 4), <b>NVIDIA</b> (Nemotron-3.5-Bolt-E4B), <b>Georgi Gerganov &amp; contributors</b> (<code>llama.cpp</code>), <b>Unsloth</b> &amp; <b>HauhauCS</b> (community GGUF quantizations).</div>
+            <div><b>🧠 Local AI Models &amp; Inference:</b> <b>Google DeepMind</b> (Gemma 4), <b>NVIDIA</b> (Nemotron-3.5-Bolt-E4B), <b>Georgi Gerganov &amp; contributors</b> (<code>llama.cpp</code>), <b>Unsloth</b> &amp; <b>Bartowski</b> (community GGUF quantizations).</div>
             <div><b>🌍 World Eye Public OSINT &amp; Aviation Feeds:</b> <b>USGS</b> Earthquake Hazards Program (Public Domain), <b>CelesTrak</b> (Dr. T.S. Kelso), <b>adsb.fi</b> Open ADS-B Network (ODbL), <b>The GDELT Project 2.0</b>, <b>Open-Meteo</b> (CC BY 4.0), and <b>OpenStreetMap &amp; Leaflet</b> (ODbL / BSD-2-Clause) — inspired by open-source situational dashboards including <i>WorldView</i>, <i>World Monitor</i>, <i>ShadowBroker</i>, and <i>Crucix</i>.</div>
             <div><b>📂 CrateShelf Explorer &amp; File Hosting:</b> Gofile, Litterbox, Catbox, Pixeldrain, Filebin, BuzzHeavier, storage.to, tmpfiles.org, 1Fichier, AWS SigV4 S3 (Cloudflare R2 / Backblaze B2 / MinIO), and RFC 4918 WebDAV.</div>
             <div><b>🛠️ Core Runtime &amp; Forking:</b> FastAPI, Uvicorn, Pydantic, SQLite, Cryptography, ReportLab, PyMuPDF, Pillow. Forking under MIT? Edit <code>avs/project_meta.py</code> once to re-point your repo, email, and custom WMW shell!</div>
@@ -4800,6 +4996,8 @@ print("Sandbox working dir:", os.getcwd())</textarea>
 <script src="/avs_ui/v10_hf_gallery.js"></script>
 <script src="/avs_ui/artifacts.js"></script>
 <script src="/avs_ui/settings_core.js"></script>
+<script src="/avs_ui/lan_server.js"></script>
+<script src="/avs_ui/persona_studio.js"></script>
 <script>
 // Transparent per-boot security token injector (zero friction for local & LAN UI; blocks drive-by cross-site requests!)
 (function () {
@@ -5054,7 +5252,7 @@ const cropState = {
 };
 
 const THEME_PRESETS = {
-  fieldkit_slate: { bg: "#0e1116", sidebar: "#141820", panel: "#1a202c", accent: "#d97706", accent_soft: "#fbbf24", text: "#e2e8f0", border: "#2a3342" },
+  fieldkit_slate: { bg: "#08090c", sidebar: "#0d0f14", panel: "#141720", accent: "#ff6a00", accent_soft: "#ff9b42", text: "#f1f5f9", border: "#252a35" },
   aether_violet:  { bg: "#0d0e12", sidebar: "#14151c", panel: "#1b1d27", accent: "#7c3aed", accent_soft: "#a78bfa", text: "#e5e7eb", border: "#2b2e3d" },
   visor_cyan:     { bg: "#071018", sidebar: "#0c1926", panel: "#112436", accent: "#0284c7", accent_soft: "#38bdf8", text: "#e0f2fe", border: "#1e3a5f" },
   emerald_matrix: { bg: "#06100b", sidebar: "#0a1912", panel: "#11261b", accent: "#059669", accent_soft: "#34d399", text: "#ecfdf5", border: "#1b4332" },
@@ -5979,7 +6177,7 @@ function applyThemeObject(colors, wallUrl, wallOpacity, avatarUrl, aiName, prese
     r.style.setProperty('--bg', colors.bg || '#0d0e12');
     r.style.setProperty('--sidebar', colors.sidebar || '#14151c');
     r.style.setProperty('--panel', colors.panel || '#1b1d27');
-    r.style.setProperty('--accent', colors.accent || '#7c3aed');
+    r.style.setProperty('--accent', colors.accent || '#ff6a00');
     r.style.setProperty('--accent-soft', colors.accent_soft || '#a78bfa');
     r.style.setProperty('--text', colors.text || '#e5e7eb');
     r.style.setProperty('--border', colors.border || '#2b2e3d');
@@ -6002,7 +6200,7 @@ function applyThemeObject(colors, wallUrl, wallOpacity, avatarUrl, aiName, prese
         avEl.setAttribute('data-av-url', cleanAv);
         avEl.innerHTML = `<img src="${escapeHtml(cleanAv)}" alt="Avatar" onerror="this.onerror=null;this.src='/logo.svg';">`;
       }
-      document.querySelectorAll('#chat-box .avatar-circle').forEach(c => {
+      document.querySelectorAll('#chat-box .assistant-row .avatar-circle').forEach(c => {
         const curImg = c.querySelector('img');
         if (!curImg || curImg.getAttribute('src') !== cleanAv) {
           c.innerHTML = `<img src="${escapeHtml(cleanAv)}" alt="AI" onerror="this.onerror=null;this.src='/logo.svg';">`;
@@ -6027,6 +6225,9 @@ function applyThemeObject(colors, wallUrl, wallOpacity, avatarUrl, aiName, prese
   if (aiName) {
     document.getElementById('sidebar-ai-name').innerText = aiName;
     document.getElementById('user-input').placeholder = `Message ${aiName}...`;
+  }
+  if (typeof window.applyGraniteVisualPreferences === 'function') {
+    window.applyGraniteVisualPreferences(window.workspaceConfig || {});
   }
 }
 
@@ -6582,7 +6783,7 @@ function _renderEncartaView() {
     ? `<div style="margin:10px 0 12px 0; border-radius:10px; overflow:hidden; background:#090d1a; border:1px solid color-mix(in srgb, ${escapeHtml(cur.signal_color || '#38bdf8')} 32%, var(--border)); padding:6px;">${cur.svg}</div>`
     : '';
   const tipHtml = cur.tip
-    ? `<div style="margin-top:12px; padding:9px 12px; border-radius:9px; background:rgba(124,58,237,0.12); border-left:3px solid ${escapeHtml(cur.signal_color || 'var(--accent-soft)')}; font-size:0.76rem; color:#e9d5ff;"><b>💡 Pro Tip:</b> ${escapeHtml(cur.tip)}</div>`
+    ? `<div style="margin-top:12px; padding:9px 12px; border-radius:9px; background:color-mix(in srgb, var(--accent) 14%, transparent); border-left:3px solid ${escapeHtml(cur.signal_color || 'var(--accent-soft)')}; font-size:0.76rem; color:#e9d5ff;"><b>💡 Pro Tip:</b> ${escapeHtml(cur.tip)}</div>`
     : '';
   const safePromptAttr = escapeHtml(cur.ai_prompt || '').replace(/"/g, '&quot;');
   const copilotHtml = cur.ai_prompt
@@ -7173,7 +7374,7 @@ async function refreshStatus() {
     const stPill = document.getElementById('stream-toggle-pill');
     if (stPill) {
       stPill.style.borderColor = streamOnCfg ? '#38bdf8' : 'var(--accent-soft)';
-      stPill.style.background = streamOnCfg ? 'rgba(2,132,199,0.24)' : 'rgba(124,58,237,0.20)';
+      stPill.style.background = streamOnCfg ? 'rgba(2,132,199,0.24)' : 'color-mix(in srgb, var(--accent) 22%, transparent)';
     }
     const perfSel = document.getElementById('perf-select');
     if (document.activeElement !== perfSel && data.performance_mode) {
@@ -7420,7 +7621,7 @@ async function refreshStatus() {
         if (patches.length > 0) {
           patchBox.style.display = 'block';
           patchBox.innerHTML = patches.map(pt => `
-            <div class="issue-alert" style="border-color:#8b5cf6; background:rgba(124,58,237,0.16);">
+            <div class="issue-alert" style="border-color:var(--accent); background:color-mix(in srgb, var(--accent) 16%, transparent);">
               <b>🛡️ [Self-Heal Staged: ${escapeHtml(pt.target_file)}]</b> (${escapeHtml(pt.syntax_msg)})<br>
               <span style="font-size:0.72rem; color:#d1d5db;">Reason: ${escapeHtml(pt.reason)}</span>
               <div style="display:flex; gap:5px; margin-top:5px;">
@@ -7519,11 +7720,11 @@ async function openStudioModal(tabId) {
   document.getElementById('cfg-persona').value = cfg.persona_prompt || '';
   populateUserCardModalFields();
 
-  const cols = cfg.theme_colors || THEME_PRESETS.aether_violet;
+  const cols = cfg.theme_colors || THEME_PRESETS.fieldkit_slate;
   document.getElementById('col-bg').value = cols.bg || '#0d0e12';
   document.getElementById('col-sidebar').value = cols.sidebar || '#14151c';
   document.getElementById('col-panel').value = cols.panel || '#1b1d27';
-  document.getElementById('col-accent').value = cols.accent || '#7c3aed';
+  document.getElementById('col-accent').value = cols.accent || '#ff6a00';
   document.getElementById('col-accent-soft').value = cols.accent_soft || '#a78bfa';
   document.getElementById('col-text').value = cols.text || '#e5e7eb';
   document.getElementById('col-border').value = cols.border || '#2b2e3d';
@@ -7627,6 +7828,7 @@ function switchModalTab(tabId, btnEl) {
   if (target) target.classList.add('active');
   if (btnEl) btnEl.classList.add('active');
   if (tabId === 'tab-about') loadAboutRegistry();
+  if (tabId === 'tab-smartapi' && typeof refreshLanServerStatusUI === 'function') refreshLanServerStatusUI();
   if (tabId === 'tab-models' && typeof refreshHfEverythingBoxUI === 'function') refreshHfEverythingBoxUI();
   if (tabId === 'tab-manual') loadManualTab();
   if (tabId === 'tab-commands') loadCommandsCheatSheet();
@@ -7635,7 +7837,7 @@ function switchModalTab(tabId, btnEl) {
   if (tabId === 'tab-terminal' && typeof refreshRackOpsCard === 'function') refreshRackOpsCard();
   if (tabId === 'tab-integrations') { refreshLanguagePanel(); if (typeof loadTelegramStickersUI === 'function') loadTelegramStickersUI(); if (typeof refreshFileHostsSettingsUI === 'function') refreshFileHostsSettingsUI(); }
   if (tabId === 'tab-diagnostics') { if (typeof refreshSupportTicketsUI === 'function') refreshSupportTicketsUI(); if (typeof refreshBackgroundJobsUI === 'function') refreshBackgroundJobsUI(); }
-  if (tabId === 'tab-identity') setTimeout(() => initUserCardLeafletMap(false), 120);
+  if (tabId === 'tab-identity') { setTimeout(() => initUserCardLeafletMap(false), 120); if (typeof refreshPersonaCoreStudioUI === 'function') refreshPersonaCoreStudioUI(); }
 }
 
 async function saveIdentityConfig() {
@@ -8119,7 +8321,7 @@ async function pullQuickCloudUrl() {
 
 async function sendBlueskyTestPost() {
   const box = document.getElementById('bsky-status-box');
-  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from Fieldkit LLM v11.2.4 Granite!');
+  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from Fieldkit LLM v11.2.7 Granite!');
   if (!txt || !txt.trim()) return;
   if (box) { box.style.display = 'block'; box.innerHTML = '⏳ Posting to Bluesky...'; }
   try {
@@ -8696,6 +8898,14 @@ function appendBubble(role, text, imgUrl = null, audioUrl = null, msgId = null, 
     div.appendChild(aud);
   }
   row.appendChild(div);
+  if (role === 'user') {
+    const uAv = document.createElement('div');
+    uAv.className = 'avatar-circle user-avatar-circle';
+    const uAvUrl = String((window.workspaceConfig || {}).user_avatar_url || '').replace(/^\/custom_assets\//, '/custom_asset/');
+    const uName = String((window.workspaceConfig || {}).user_name || 'U').trim() || 'U';
+    uAv.innerHTML = uAvUrl ? `<img src="${escapeHtml(uAvUrl)}" alt="User">` : escapeHtml(uName.charAt(0).toUpperCase());
+    row.appendChild(uAv);
+  }
   box.appendChild(row);
   box.scrollTop = box.scrollHeight;
   return div;
@@ -10433,7 +10643,7 @@ function closeSpecPulseModal() {
     } catch (e) {}
   };
   const _EGG_STORE_KEY = 'avs_fang_eggs_v1';
-  const _EGG_PNG = '/avs_ui/fang_kilroy.png';
+  const _EGG_PNG = '/api/ui/lut_sprite';
   const _EGG_CATALOG = {
     emblem:   { label: 'Emblem',   title: 'Forged in the Trenches',  desc: 'Fang was here — Long live 4chan. Forged in the trenches, polished for the vault.' },
     terminal: { label: 'Terminal', title: 'Greentext Enjoyer',       desc: 'Found the secret terminal whisper. Feathers confirmed in the source code.' },
@@ -11078,7 +11288,7 @@ function closeSpecPulseModal() {
       bg: pick('col-bg', 'bg', '#0d0e12'),
       sidebar: pick('col-sidebar', 'sidebar', '#14151c'),
       panel: pick('col-panel', 'panel', '#1b1d27'),
-      accent: pick('col-accent', 'accent', '#7c3aed'),
+      accent: pick('col-accent', 'accent', '#ff6a00'),
       accent_soft: pick('col-accent-soft', 'accent_soft', '#a78bfa'),
       text: pick('col-text', 'text', '#e5e7eb'),
       border: pick('col-border', 'border', '#2b2e3d')
@@ -11503,7 +11713,7 @@ function closeSpecPulseModal() {
       body.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;gap:5px;">
           <span class="gear-pill" style="border-color:#38bdf8;color:#bae6fd;font-size:0.68rem;">${_escAt((m.icon || '🎛️') + ' Mode: ' + (m.name || 'Assistant'))}</span>
-          <span class="gear-pill" style="border-color:#a855f7;color:#e9d5ff;font-size:0.68rem;">⚙️ Gear: ${_escAt(x.gear || 'idle')}</span>
+          <span class="gear-pill" style="border-color:var(--accent);color:var(--accent-soft);font-size:0.68rem;">⚙️ Gear: ${_escAt(x.gear || 'idle')}</span>
           <span class="gear-pill" style="border-color:#10b981;color:#a7f3d0;font-size:0.68rem;">🧩 Plugins: ${pc.active || 0} · 🪝 Hooks: ${pc.hooks || 0}</span>
           <span class="gear-pill" style="border-color:#f59e0b;color:#fde68a;font-size:0.68rem;">🛡️ Policy: ${_escAt(d.policy_profile || 'balanced')} · 🎛️ ${_escAt(d.active_preset || 'everyday_companion')}</span>
         </div>
@@ -11622,7 +11832,7 @@ function closeSpecPulseModal() {
         return;
       }
       listEl.innerHTML = models.map(m => {
-        const pins = (m.pins || []).map(p => `<span class="gear-pill" style="font-size:0.65rem;border-color:#a855f7;color:#e9d5ff;">📌 ${_escAt(p)}</span>`).join(' ');
+        const pins = (m.pins || []).map(p => `<span class="gear-pill" style="font-size:0.65rem;border-color:var(--accent);color:var(--accent-soft);">📌 ${_escAt(p)}</span>`).join(' ');
         const actBadge = m.active ? '<span class="gear-pill" style="font-size:0.65rem;border-color:#10b981;color:#a7f3d0;">● Active</span>' : '';
         return `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid ${m.active ? '#10b981' : 'var(--border)'};">

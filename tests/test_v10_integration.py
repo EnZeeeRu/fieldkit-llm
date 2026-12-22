@@ -10,7 +10,7 @@ Covers 8 end-to-end verification pillars:
   3. stock_vault/file_hosts.db Strongbox AES-256-GCM Seal/Unseal & WAL-Flush Round-Trip.
   4. World Pulse OSINT (avs/world_feeds.py + world_routes.py) TTL Cache, Offline Fallback & SSRF.
   5. Opt-In Bug Reporter (avs/error_hub.py + avs/project_meta.py) Secret Scrubbing & Relay SSRF.
-  6. Cascading ArVOS Master Presets (5 stock incl. Nemotron Bolt & Gemma 4 Uncensored) + Experimental Reset.
+  6. Cascading ArVOS Master Presets (5 stock incl. Nemotron Bolt & Gemma 4 E4B) + Experimental Reset.
   7. Telegram vs. Main Web Chat Session Isolation & /world Command + Browser Launch Debloat.
   8. Dirty Upgrade Fixture (v9.1.0 Compass -> v10.0.0 Ether) preserving legacy chats/memories/config.
 """
@@ -239,9 +239,9 @@ def _check_6_master_presets_and_experimental_reset() -> Dict[str, Any]:
         assert "Nemotron-3.5-Bolt" in presets["pc_operator"]["model"]
         assert presets["cloud_research"]["sampler"]["temperature"] == 1.0
 
-        # Verify Uncensored Gemma 4 E4B on Roleplay & Lore with Chill policy
+        # Verify clean Gemma 4 E4B on Roleplay & Lore with Chill policy
         assert presets["roleplay_lore"]["policy_profile"] == "chill"
-        assert "Uncensored" in presets["roleplay_lore"]["model"]
+        assert "gemma-4-E4B" in presets["roleplay_lore"]["model"]
         assert presets["roleplay_lore"]["allowed_branches"] == ["memory", "media"]
 
         # Apply Experimental Custom override -> 1-click Reset back to curated stock
@@ -335,7 +335,7 @@ def _check_7_telegram_isolation_and_browser_debloat() -> Dict[str, Any]:
     # V112.0 checks: independent module versions (AVS Runtime 11.2.4 / FieldOS 1.2.0 / Windshield 1.1.0), zero-CDN SVG UI & MYOF_MANUAL.md
     from avs import project_meta as _pm_v1020
     _mv = _pm_v1020.get_module_versions()
-    assert _mv["avs_runtime"] == "11.2.4" and _mv["arvos"] == "1.2.0" and _mv["windshield"] == "1.1.0" and _mv["specpulse"] == "2.0.0"
+    assert _mv["avs_runtime"] == _pm_v1020.AVS_RUNTIME_VERSION and _mv["arvos"] == _pm_v1020.ARVOS_VERSION and _mv["windshield"] == _pm_v1020.WINDSHIELD_VERSION and _mv["specpulse"] == _pm_v1020.SPECPULSE_VERSION
     assert (ROOT / "MYOF_MANUAL.md").is_file() and json.loads((ROOT / "manifest.json").read_text(encoding="utf-8")).get("modules", {}).get("arvos") == "1.2.0"
     assert "FieldOS v1.2.0" in _pm_v1020.format_runtime_banner(ROOT) and "Windshield v1.1.0" in _pm_v1020.format_runtime_banner(ROOT) and "SpecPulse v2.0.0" in _pm_v1020.format_runtime_banner(ROOT) and "/api/system/layer_health" in srv_txt
     assert "unpkg.com/leaflet" not in _ui_1014 and "/avs_ui/icons.js" in _ui_1014

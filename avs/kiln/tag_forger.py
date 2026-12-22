@@ -26,9 +26,9 @@ LLM_DIR = ROOT_DIR / "models" / "llm"
 
 SUGGESTED_FORGER_LLMS: List[Dict[str, str]] = [
     {
-        "label": "Dolphin 3.0 Llama-3.2 3B (Q4_K_M, ~2.0 GB — Uncensored / Task-Focused)",
-        "repo_id": "bartowski/Dolphin3.0-Llama3.2-3B-GGUF",
-        "filename": "Dolphin3.0-Llama3.2-3B-Q4_K_M.gguf",
+        "label": "Gemma 4 E2B IT (Q4_K_M, ~3.1 GB — Fast Local Tagging & Captioning)",
+        "repo_id": "unsloth/gemma-4-E2B-it-GGUF",
+        "filename": "gemma-4-E2B-it-Q4_K_M.gguf",
     },
     {
         "label": "Qwen 2.5 3B Instruct (Q4_K_M, ~2.1 GB — Fast & Sharp Formatter)",

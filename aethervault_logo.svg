@@ -1,32 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Fieldkit LLM Logo">
   <defs>
-    <linearGradient id="fkChassis" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#1b2230"/>
-      <stop offset="100%" stop-color="#0e1116"/>
+    <radialGradient id="fkCarbon" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#1b1f29"/>
+      <stop offset="62%" stop-color="#0d0f14"/>
+      <stop offset="100%" stop-color="#07080b"/>
+    </radialGradient>
+    <linearGradient id="fkOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb05c"/>
+      <stop offset="48%" stop-color="#ff6a00"/>
+      <stop offset="100%" stop-color="#d9480f"/>
     </linearGradient>
-    <linearGradient id="fkAmber" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fbbf24"/>
-      <stop offset="100%" stop-color="#d97706"/>
-    </linearGradient>
+    <filter id="fkGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
-  <!-- Rugged Field Case Chassis -->
-  <rect x="14" y="14" width="228" height="228" rx="44" fill="url(#fkChassis)" stroke="#2e394a" stroke-width="6"/>
-  <rect x="28" y="28" width="200" height="200" rx="32" fill="none" stroke="#263041" stroke-width="2" stroke-dasharray="10 6"/>
-  <!-- Top Case Handle & Latches -->
-  <path d="M96 54 V42 C96 36 101 32 108 32 H148 C155 32 160 36 160 42 V54" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
-  <rect x="52" y="64" width="152" height="128" rx="18" fill="#11161f" stroke="#475569" stroke-width="5"/>
-  <!-- Case Ribbing & Status LEDs -->
-  <line x1="54" y1="98" x2="202" y2="98" stroke="#2a3342" stroke-width="4"/>
-  <rect x="74" y="88" width="20" height="20" rx="4" fill="#d97706"/>
-  <rect x="162" y="88" width="20" height="20" rx="4" fill="#d97706"/>
-  <circle cx="76" cy="78" r="4.5" fill="#10b981"/>
-  <circle cx="92" cy="78" r="4.5" fill="#fbbf24"/>
-  <!-- Monogram / Modular Core Signal -->
-  <path d="M84 124 H120 M84 124 V168 M84 146 H112" fill="none" stroke="url(#fkAmber)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M138 124 V168 M172 124 L142 146 L172 168" fill="none" stroke="#e2e8f0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Corner Hardware Rivets -->
-  <circle cx="42" cy="42" r="4" fill="#475569"/>
-  <circle cx="214" cy="42" r="4" fill="#475569"/>
-  <circle cx="42" cy="214" r="4" fill="#475569"/>
-  <circle cx="214" cy="214" r="4" fill="#475569"/>
+  <!-- Matte Carbon Chassis with Signal Orange Rim -->
+  <rect x="14" y="14" width="228" height="228" rx="44" fill="url(#fkCarbon)" stroke="url(#fkOrange)" stroke-width="5"/>
+  <rect x="28" y="28" width="200" height="200" rx="32" fill="none" stroke="#262b36" stroke-width="2" stroke-dasharray="10 6"/>
+  <!-- Top Case Handle & Inner Machined Housing -->
+  <path d="M96 54 V42 C96 36 101 32 108 32 H148 C155 32 160 36 160 42 V54" fill="none" stroke="#9ca3af" stroke-width="6.5" stroke-linecap="round"/>
+  <rect x="52" y="64" width="152" height="128" rx="18" fill="#0b0d12" stroke="#303644" stroke-width="4.5"/>
+  <!-- Case Seam, Racing Orange Latches & Status LEDs -->
+  <line x1="54" y1="98" x2="202" y2="98" stroke="#242934" stroke-width="3.5"/>
+  <rect x="74" y="88" width="20" height="20" rx="4" fill="#ff6a00" filter="url(#fkGlow)"/>
+  <rect x="162" y="88" width="20" height="20" rx="4" fill="#ff6a00" filter="url(#fkGlow)"/>
+  <circle cx="76" cy="78" r="4.5" fill="#ff6a00"/>
+  <circle cx="92" cy="78" r="4.5" fill="#ffb05c"/>
+  <!-- Luminous FK Monogram -->
+  <g filter="url(#fkGlow)">
+    <path d="M84 124 H120 M84 124 V168 M84 146 H112" fill="none" stroke="url(#fkOrange)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M138 124 V168 M172 124 L142 146 L172 168" fill="none" stroke="#f8fafc" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Anodized Corner Hardware Rivets -->
+  <circle cx="42" cy="42" r="4" fill="#ff6a00" opacity="0.75"/>
+  <circle cx="214" cy="42" r="4" fill="#ff6a00" opacity="0.75"/>
+  <circle cx="42" cy="214" r="4" fill="#ff6a00" opacity="0.75"/>
+  <circle cx="214" cy="214" r="4" fill="#ff6a00" opacity="0.75"/>
 </svg>

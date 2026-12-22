@@ -41,8 +41,91 @@ def get_initial_pc_roots(base_dir: Path) -> List[str]:
     return roots or [str(Path(base_dir).resolve())]
 
 
+def is_process_elevated() -> bool:
+    """Returns True if the current process already runs as Windows Administrator or Unix root (euid 0)."""
+    if IS_WINDOWS:
+        try:
+            return bool(ctypes.windll.shell32.IsUserAnAdmin())
+        except Exception:
+            return False
+    return bool(hasattr(os, "geteuid") and os.geteuid() == 0)
+
+
+def can_passwordless_sudo() -> bool:
+    """Non-blocking probe (<1.5s) checking whether `sudo -n true` works without prompting for a password."""
+    if IS_WINDOWS:
+        return False
+    if is_process_elevated():
+        return True
+    sudo_bin = shutil.which("sudo")
+    if not sudo_bin:
+        return False
+    try:
+        p = subprocess.run([sudo_bin, "-n", "true"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1.5)
+        return p.returncode == 0
+    except Exception:
+        return False
+
+
+def get_os_terminal_capabilities() -> Dict[str, object]:
+    """Reports host OS shells, package managers, privilege state, and safe elevation pathways."""
+    shells: List[str] = []
+    cand_shells = ("powershell", "pwsh", "cmd", "wsl", "bash") if IS_WINDOWS else ("bash", "zsh", "sh", "fish", "pwsh")
+    for s in cand_shells:
+        if s == "cmd" and IS_WINDOWS:
+            shells.append("cmd")
+        elif shutil.which(s):
+            shells.append(s)
+    elev_methods: List[str] = []
+    if is_process_elevated():
+        elev_methods.append("already_elevated")
+    if IS_WINDOWS:
+        elev_methods.append("uac_runas")
+    else:
+        if can_passwordless_sudo():
+            elev_methods.append("sudo_nopasswd")
+        if IS_MAC and shutil.which("osascript"):
+            elev_methods.append("osascript_admin")
+        if (not IS_MAC) and shutil.which("pkexec") and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+            elev_methods.append("pkexec_gui")
+        if shutil.which("sudo"):
+            elev_methods.append("sudo_interactive_hint")
+    poly_candidates = ("python", "python3", "node", "deno", "bash", "zsh", "fish", "pwsh", "powershell", "cmd", "ruby", "php", "lua", "perl")
+    poly_runtimes = [rt for rt in poly_candidates if shutil.which(rt) or (IS_WINDOWS and rt == "cmd" and shutil.which("cmd.exe")) or (IS_WINDOWS and rt == "powershell" and shutil.which("powershell.exe"))]
+    elev_now = is_process_elevated()
+    return {
+        "ok": True,
+        "os": platform.system(),
+        "platform": sys.platform,
+        "is_admin": elev_now,
+        "is_elevated": elev_now,
+        "can_passwordless_sudo": can_passwordless_sudo(),
+        "shells": shells,
+        "package_managers": detect_package_managers(),
+        "polyglot_runtimes": poly_runtimes,
+        "elevation_methods": elev_methods,
+    }
+
+
+PERMISSION_ERROR_RE = re.compile(
+    r"(?:permission\s+denied|access\s+is\s+denied|operation\s+not\s+permitted|"
+    r"requires\s+elevation|requested\s+operation\s+requires\s+elevation|"
+    r"administrator\s+privileges|run\s+as\s+administrator|must\s+be\s+root|"
+    r"are\s+you\s+root|permissionerror|unauthorizedaccessexception|"
+    r"eacces|eperm|0x80070005|not\s+in\s+the\s+sudoers\s+file|sudo:\s+a\s+password\s+is\s+required)",
+    re.IGNORECASE,
+)
+
+
+def looks_like_permission_error(output: str, exit_code: int = 1) -> bool:
+    """Detects OS/filesystem/admin permission failures across Windows, Linux, and macOS."""
+    if int(exit_code or 0) == 0:
+        return False
+    return bool(PERMISSION_ERROR_RE.search(str(output or "")))
+
+
 def _resolve_shell_argv(command: str, shell: str = "auto") -> Tuple[Optional[List[str]], str]:
-    """Resolves explicit cross-platform shell argv without shell=True (PowerShell, pwsh, cmd, bash, zsh, sh)."""
+    """Resolves explicit cross-platform shell argv without shell=True (PowerShell, pwsh, cmd, wsl, bash, zsh, fish, sh)."""
     req = str(shell or "auto").strip().lower()
     if req in ("powershell", "ps", "pwsh"):
         if req == "pwsh":
@@ -52,11 +135,16 @@ def _resolve_shell_argv(command: str, shell: str = "auto") -> Tuple[Optional[Lis
         if not ps_bin:
             return None, "PowerShell (pwsh/powershell) is not installed on this machine."
         return [ps_bin, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", command], "powershell"
-    if req == "cmd":
+    if req in ("cmd", "cmd.exe"):
         if not IS_WINDOWS:
             return None, "cmd.exe is only available on Windows."
         return ["cmd.exe", "/c", command], "cmd"
-    if req in ("bash", "zsh", "sh"):
+    if req == "wsl":
+        wsl_bin = shutil.which("wsl") or shutil.which("wsl.exe")
+        if not wsl_bin:
+            return None, "WSL (wsl.exe) is not installed on this machine."
+        return [wsl_bin, "bash", "-lc", command], "wsl"
+    if req in ("bash", "zsh", "sh", "fish"):
         s_bin = shutil.which(req) or (shutil.which("bash") or shutil.which("sh") or ("/bin/sh" if not IS_WINDOWS else None))
         if not s_bin:
             return None, f"Shell '{req}' not found on PATH."
@@ -67,15 +155,105 @@ def _resolve_shell_argv(command: str, shell: str = "auto") -> Tuple[Optional[Lis
     return [s_bin, "-c", command], Path(s_bin).name
 
 
-def run_hidden_shell(command: str, timeout: float = 30.0, shell: str = "auto") -> Dict[str, object]:
-    """Executes a background shell command cleanly (PowerShell/pwsh/CMD on Windows; bash/zsh/sh/pwsh on Unix)."""
+def _run_elevated_windows(command: str, shell: str, timeout: float, cwd: Optional[str]) -> Dict[str, object]:
+    """Runs an elevated Windows PowerShell/CMD command via native UAC Start-Process -Verb RunAs and captures output."""
+    import tempfile as _tf_win
+    if is_process_elevated():
+        return run_hidden_shell(command, timeout=timeout, shell=shell, cwd=cwd or "", elevate=False)
+    td = Path(_tf_win.mkdtemp(prefix="fk_uac_"))
+    out_f = td / "out.txt"
+    ec_f = td / "exit.txt"
+    script_f = td / ("run.bat" if shell in ("cmd", "cmd.exe") else "run.ps1")
+    try:
+        if shell in ("cmd", "cmd.exe"):
+            lines = ["@echo off"]
+            if cwd:
+                lines.append(f'cd /d "{cwd}"')
+            lines.append(f'{command} > "{out_f}" 2>&1')
+            lines.append(f'echo %ERRORLEVEL% > "{ec_f}"')
+            script_f.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+            launch_ps = f"$p = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','{script_f}' -Verb RunAs -Wait -PassThru; exit $p.ExitCode"
+        else:
+            ps_lines = []
+            if cwd:
+                ps_lines.append(f"Set-Location -LiteralPath '{cwd}'")
+            ps_lines.append(
+                f"try {{ $res = & {{ {command} }} 2>&1 | Out-String; Set-Content -Path '{out_f}' -Value $res -Encoding UTF8; "
+                f"Set-Content -Path '{ec_f}' -Value ($LASTEXITCODE -as [int]) }} "
+                f"catch {{ Set-Content -Path '{out_f}' -Value ($_ | Out-String) -Encoding UTF8; Set-Content -Path '{ec_f}' -Value 1 }}"
+            )
+            script_f.write_text("\n".join(ps_lines) + "\n", encoding="utf-8")
+            launch_ps = f"$p = Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','{script_f}' -Verb RunAs -Wait -PassThru; exit $p.ExitCode"
+        proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", launch_ps], capture_output=True, text=True, timeout=timeout)
+        out_txt = out_f.read_text(encoding="utf-8", errors="replace").strip() if out_f.is_file() else (proc.stderr or proc.stdout or "").strip()
+        ec_raw = ec_f.read_text(encoding="utf-8").strip() if ec_f.is_file() else ""
+        ec_val = int(ec_raw) if ec_raw.lstrip("-").isdigit() else int(proc.returncode)
+        return {"ok": ec_val == 0, "exit_code": ec_val, "shell": f"{shell}:uac", "elevated": True, "output": out_txt}
+    except Exception as e:
+        return {"ok": False, "exit_code": -1, "shell": f"{shell}:uac", "elevated": True, "needs_elevation": True, "output": f"Windows UAC elevation failed or was cancelled: {type(e).__name__}: {e}"}
+    finally:
+        shutil.rmtree(td, ignore_errors=True)
+
+
+def _run_elevated_unix(command: str, args: List[str], resolved_shell: str, timeout: float, cwd: Optional[str]) -> Dict[str, object]:
+    """Runs an elevated Unix command cleanly via root / sudo -n / pkexec / osascript without ever hanging on hidden stdin."""
+    if is_process_elevated():
+        return run_hidden_shell(command, timeout=timeout, shell=resolved_shell, cwd=cwd or "", elevate=False)
+    eff_cmd = re.sub(r"^\s*sudo\s+(?:-[a-zA-Z]+\s+)*", "", command).strip()
+    eff_args, eff_sh = _resolve_shell_argv(eff_cmd, shell=resolved_shell)
+    if not eff_args:
+        return {"ok": False, "exit_code": -1, "shell": resolved_shell, "elevated": True, "output": eff_sh}
+    run_kw: Dict[str, object] = {
+        "stdout": subprocess.PIPE, "stderr": subprocess.STDOUT,
+        "text": True, "encoding": "utf-8", "errors": "replace", "timeout": timeout,
+    }
+    if cwd and Path(cwd).is_dir():
+        run_kw["cwd"] = str(Path(cwd).resolve())
+    if can_passwordless_sudo():
+        proc = subprocess.run([shutil.which("sudo") or "sudo", "-n", "--"] + eff_args, **run_kw)
+        return {"ok": proc.returncode == 0, "exit_code": int(proc.returncode), "shell": f"{eff_sh}:sudo", "elevated": True, "output": (proc.stdout or "").strip()}
+    if IS_MAC and shutil.which("osascript"):
+        esc_cmd = eff_cmd.replace("\\", "\\\\").replace('"', '\\"')
+        proc = subprocess.run(["osascript", "-e", f'do shell script "{esc_cmd}" with administrator privileges'], **run_kw)
+        return {"ok": proc.returncode == 0, "exit_code": int(proc.returncode), "shell": f"{eff_sh}:osascript", "elevated": True, "output": (proc.stdout or "").strip()}
+    if (not IS_MAC) and shutil.which("pkexec") and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        proc = subprocess.run([shutil.which("pkexec") or "pkexec"] + eff_args, **run_kw)
+        return {"ok": proc.returncode == 0, "exit_code": int(proc.returncode), "shell": f"{eff_sh}:pkexec", "elevated": True, "output": (proc.stdout or "").strip()}
+    return {
+        "ok": False,
+        "exit_code": 126,
+        "shell": f"{eff_sh}:sudo",
+        "elevated": False,
+        "needs_elevation": True,
+        "command": f"sudo {eff_cmd}",
+        "output": (
+            "Elevation required (non-interactive sudo is not active and no GUI polkit/osascript prompt is available). "
+            f"Run directly in your host terminal:\n  sudo {eff_cmd}"
+        ),
+    }
+
+
+def run_hidden_shell(
+    command: str,
+    timeout: float = 30.0,
+    shell: str = "auto",
+    *,
+    cwd: str = "",
+    elevate: bool = False,
+) -> Dict[str, object]:
+    """Executes a background shell command cleanly (PowerShell/pwsh/CMD/WSL on Windows; bash/zsh/fish/sh/pwsh on Unix; optional UAC/sudo elevation)."""
     cmd = (command or "").strip()
     if not cmd:
         return {"ok": False, "exit_code": -1, "shell": shell, "output": "Empty command."}
+    eff_timeout = max(1.0, min(300.0, float(timeout or 30.0)))
+    wants_elev = bool(elevate) or bool((not IS_WINDOWS) and re.match(r"^\s*sudo(?:\s|$)", cmd))
+    if wants_elev and IS_WINDOWS:
+        return _run_elevated_windows(cmd, str(shell or "powershell"), eff_timeout, cwd or None)
     args, resolved_shell = _resolve_shell_argv(cmd, shell=shell)
     if not args:
         return {"ok": False, "exit_code": -1, "shell": shell, "output": resolved_shell}
-    eff_timeout = max(1.0, min(180.0, float(timeout or 30.0)))
+    if wants_elev and not IS_WINDOWS:
+        return _run_elevated_unix(cmd, args, resolved_shell, eff_timeout, cwd or None)
     try:
         kwargs: Dict[str, object] = {
             "stdout": subprocess.PIPE,
@@ -85,18 +263,33 @@ def run_hidden_shell(command: str, timeout: float = 30.0, shell: str = "auto") -
             "errors": "replace",
             "timeout": eff_timeout,
         }
+        if cwd and Path(cwd).is_dir():
+            kwargs["cwd"] = str(Path(cwd).resolve())
         if IS_WINDOWS:
             si = subprocess.STARTUPINFO()
             si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             kwargs["startupinfo"] = si
             kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
         proc = subprocess.run(args, **kwargs)
-        return {
+        out_txt = (proc.stdout or "").strip()
+        is_elev = is_process_elevated()
+        perm_denied = (proc.returncode != 0) and (not is_elev) and looks_like_permission_error(out_txt, int(proc.returncode))
+        res_dict: Dict[str, object] = {
             "ok": proc.returncode == 0,
             "exit_code": int(proc.returncode),
             "shell": resolved_shell,
-            "output": (proc.stdout or "").strip(),
+            "elevated": is_elev,
+            "permission_denied": perm_denied,
+            "needs_elevation": perm_denied,
+            "output": out_txt,
         }
+        if perm_denied:
+            res_dict["elevation_prompt"] = (
+                "Permission denied while running as a standard user. "
+                "Ask the user if they want to elevate to Administrator/Root and retry with elevate=True."
+            )
+            res_dict["suggested_elevated_call"] = f"vault.run_cmd({cmd!r}, shell={resolved_shell!r}, elevate=True)"
+        return res_dict
     except subprocess.TimeoutExpired:
         return {"ok": False, "exit_code": -1, "shell": resolved_shell, "output": f"Command timed out after {eff_timeout:.0f}s."}
     except Exception as e:
@@ -874,7 +1067,12 @@ def launch_unix_app(app_query: str) -> Tuple[bool, str]:
 
 def detect_package_managers() -> List[str]:
     """Detects installed OS package managers cleanly in priority order."""
-    order = ("winget", "choco", "scoop") if IS_WINDOWS else (("brew",) if IS_MAC else ("flatpak", "apt-get", "dnf", "pacman", "brew", "snap"))
+    if IS_WINDOWS:
+        order = ("winget", "choco", "scoop")
+    elif IS_MAC:
+        order = ("brew", "port")
+    else:
+        order = ("flatpak", "apt-get", "dnf", "pacman", "zypper", "apk", "yay", "paru", "brew", "snap")
     return [pm for pm in order if shutil.which(pm)]
 
 
@@ -904,6 +1102,11 @@ def search_system_app(query: str, manager: str = "auto") -> Dict[str, object]:
         "apt-get": ["apt-cache", "search", q],
         "dnf": ["dnf", "search", q],
         "pacman": ["pacman", "-Ss", q],
+        "zypper": ["zypper", "search", q],
+        "apk": ["apk", "search", q],
+        "yay": ["yay", "-Ss", q],
+        "paru": ["paru", "-Ss", q],
+        "port": ["port", "search", q],
         "snap": ["snap", "find", q],
     }
     argv = cmd_map.get(chosen)
@@ -922,16 +1125,27 @@ def search_system_app(query: str, manager: str = "auto") -> Dict[str, object]:
         return {"ok": False, "manager": chosen, "error": f"{type(exc).__name__}: {exc}"}
 
 
-def install_system_app(package: str, manager: str = "auto", *, dry_run: bool = False, timeout: float = 180.0) -> Dict[str, object]:
+def install_system_app(
+    package: str,
+    manager: str = "auto",
+    *,
+    dry_run: bool = False,
+    elevate: bool = False,
+    timeout: float = 180.0,
+) -> Dict[str, object]:
     """
-    Cross-platform OS app installer (winget/choco/scoop on Windows; brew on macOS; flatpak/apt/dnf/pacman on Linux).
-    Never hangs on hidden sudo prompts: on Linux, returns the exact sudo command cleanly if elevation is needed.
+    Cross-platform OS app installer (winget/choco/scoop on Windows; brew/port on macOS;
+    flatpak/apt-get/dnf/pacman/zypper/apk/yay/paru/snap on Linux).
+    Supports clean elevation (passwordless sudo -n, desktop pkexec/osascript, or Windows UAC RunAs)
+    without ever hanging on a hidden password prompt.
     """
     pkg = _validate_pkg_token(package)
     if not pkg:
         return {"ok": False, "error": "Invalid package identifier (only letters, digits, '.', '-', '_', '/', '+' allowed)."}
     avail = detect_package_managers()
     mgr = str(manager or "auto").strip().lower()
+    if mgr == "apt":
+        mgr = "apt-get"
     chosen = (mgr if mgr in avail else (avail[0] if avail else ""))
     if not chosen:
         return {"ok": False, "available_managers": avail, "error": f"No supported package manager found on {platform.system()}."}
@@ -940,29 +1154,51 @@ def install_system_app(package: str, manager: str = "auto", *, dry_run: bool = F
         "choco": ["choco", "install", pkg, "-y"],
         "scoop": ["scoop", "install", pkg],
         "brew": ["brew", "install", pkg],
+        "port": ["port", "install", pkg],
         "flatpak": ["flatpak", "install", "-y", "--user", pkg],
         "apt-get": ["apt-get", "install", "-y", pkg],
         "dnf": ["dnf", "install", "-y", pkg],
         "pacman": ["pacman", "-S", "--noconfirm", pkg],
+        "zypper": ["zypper", "--non-interactive", "install", pkg],
+        "apk": ["apk", "add", pkg],
+        "yay": ["yay", "-S", "--noconfirm", pkg],
+        "paru": ["paru", "-S", "--noconfirm", pkg],
         "snap": ["snap", "install", pkg],
     }
     argv = cmd_map.get(chosen)
     if not argv:
         return {"ok": False, "manager": chosen, "error": f"Unsupported package manager '{chosen}'."}
     cmd_str = " ".join(argv)
-    needs_root = (not IS_WINDOWS) and (chosen in ("apt-get", "dnf", "pacman", "snap")) and (hasattr(os, "geteuid") and os.geteuid() != 0)
+    needs_root_unix = (not IS_WINDOWS) and (chosen in ("apt-get", "dnf", "pacman", "zypper", "apk", "snap", "port")) and (not is_process_elevated())
+    needs_uac_win = IS_WINDOWS and (bool(elevate) or chosen == "choco") and (not is_process_elevated())
     if dry_run:
-        display_cmd = (f"sudo {cmd_str}" if needs_root else cmd_str)
-        return {"ok": True, "dry_run": True, "manager": chosen, "package": pkg, "command": display_cmd, "needs_elevation": needs_root, "output": f"[DRY RUN] Would run: {display_cmd}"}
-    if needs_root:
+        display_cmd = (f"sudo {cmd_str}" if needs_root_unix else cmd_str)
+        return {
+            "ok": True, "dry_run": True, "manager": chosen, "package": pkg,
+            "command": display_cmd, "needs_elevation": bool(needs_root_unix or needs_uac_win),
+            "output": f"[DRY RUN] Would run: {display_cmd}",
+        }
+    if needs_root_unix:
+        if can_passwordless_sudo() or bool(elevate):
+            res_el = _run_elevated_unix(cmd_str, argv, "sh", max(10.0, min(300.0, float(timeout or 180.0))), None)
+            res_el.update({"manager": chosen, "package": pkg, "command": f"sudo {cmd_str}"})
+            if not res_el.get("ok") and not res_el.get("error"):
+                res_el["error"] = str(res_el.get("output") or f"Elevated install via '{chosen}' failed.")
+            return res_el
         return {
             "ok": False,
             "needs_elevation": True,
             "manager": chosen,
             "package": pkg,
             "command": f"sudo {cmd_str}",
-            "error": f"'{chosen}' requires root privileges on Linux. Run in your terminal: sudo {cmd_str}",
+            "error": f"'{chosen}' requires root privileges. Pass elevate=True (uses sudo -n / pkexec / osascript) or run: sudo {cmd_str}",
         }
+    if needs_uac_win:
+        res_uac = _run_elevated_windows(cmd_str, "powershell", max(10.0, min(300.0, float(timeout or 180.0))), None)
+        res_uac.update({"manager": chosen, "package": pkg, "command": cmd_str})
+        if not res_uac.get("ok") and not res_uac.get("error"):
+            res_uac["error"] = str(res_uac.get("output") or f"Elevated Windows install via '{chosen}' failed.")
+        return res_uac
     try:
         kwargs: Dict[str, object] = {"stdout": subprocess.PIPE, "stderr": subprocess.STDOUT, "text": True, "encoding": "utf-8", "errors": "replace", "timeout": max(10.0, min(300.0, float(timeout or 180.0)))}
         if IS_WINDOWS:
@@ -976,3 +1212,22 @@ def install_system_app(package: str, manager: str = "auto", *, dry_run: bool = F
         return {"ok": False, "manager": chosen, "package": pkg, "command": cmd_str, "error": f"Install timed out after {timeout:.0f}s."}
     except Exception as exc:
         return {"ok": False, "manager": chosen, "package": pkg, "command": cmd_str, "error": f"{type(exc).__name__}: {exc}"}
+
+
+# Native 4-Mode OSWorld Control Architecture & Privacy Capture Exclusions (v12.0.0 Relay blueprint)
+OSWORLD_MODES: Tuple[str, ...] = ("dry_run", "guide", "background", "drive")
+DEFAULT_CAPTURE_EXCLUSIONS: Tuple[str, ...] = (
+    "1password", "bitwarden", "keepass", "keepassxc", "dashlane", "lastpass",
+    "proton pass", "strongbox", "keychain access", "credential manager",
+    "metamask", "phantom", "exodus", "ledger live", "trezor",
+    "online banking", "bank", "incognito", "inprivate",
+)
+
+
+def is_window_capture_excluded(window_title: str, custom_exclusions: Optional[List[str]] = None) -> bool:
+    """Returns True if a window title matches sensitive password-manager, Strongbox, or banking exclusions."""
+    low = str(window_title or "").strip().lower()
+    if not low:
+        return False
+    checks = list(DEFAULT_CAPTURE_EXCLUSIONS) + [str(x).strip().lower() for x in (custom_exclusions or []) if str(x).strip()]
+    return any(tok in low for tok in checks)

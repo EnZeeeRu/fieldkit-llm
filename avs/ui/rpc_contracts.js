@@ -653,6 +653,10 @@
           "type": "boolean",
           "nullable": false
         },
+        "elevate": {
+          "type": "boolean",
+          "nullable": false
+        },
         "manager": {
           "type": "string",
           "nullable": false
@@ -1062,6 +1066,14 @@
       "properties": {
         "command": {
           "type": "string",
+          "nullable": false
+        },
+        "cwd": {
+          "type": "string",
+          "nullable": false
+        },
+        "elevate": {
+          "type": "boolean",
           "nullable": false
         },
         "shell": {

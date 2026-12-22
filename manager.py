@@ -32,7 +32,7 @@ import zipfile
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-BOOTSTRAPPER_TAG = "Evergreen Bootstrapper"
+BOOTSTRAPPER_TAG = "Fieldkit Bootstrapper"
 DEFAULT_GITHUB_REPO = "EnZeeeRu/fieldkit-llm"
 FROZEN_BOOTSTRAP_FILES = {"Launch.bat", "Launch.sh", "manager.py"}
 
@@ -122,9 +122,9 @@ QUICK_MODELS = [
      "unsloth/gemma-4-E2B-it-GGUF", "gemma-4-E2B-it-Q4_K_M.gguf"),
     ("Gemma-4-12B-it Unsloth GGUF (~7.5 GB - Mid/High Rig Gemma 4)",
      "unsloth/gemma-4-12b-it-GGUF", "gemma-4-12b-it-Q4_K_M.gguf"),
-    ("DeepSeek-R1-Distill-Qwen-1.5B Uncensored (~1.1 GB - Best for 2015 Laptops)",
-     "mradermacher/DeepSeek-R1-Distill-Qwen-1.5B-uncensored-GGUF",
-     "DeepSeek-R1-Distill-Qwen-1.5B-uncensored.Q4_K_M.gguf"),
+    ("DeepSeek-R1-Distill-Qwen-1.5B (~1.1 GB - Best for Low-RAM Laptops)",
+     "bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF",
+     "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf"),
 ]
 
 _SERVER_PROC: Optional[subprocess.Popen] = None
@@ -1407,20 +1407,23 @@ def cache_offline_stock_wheels(log_fn=print) -> bool:
 # =============================================================================
 
 def _draw_avs_hex_badge(canvas, size: int = 58) -> None:
-    cx = cy = size / 2.0
-    r = size * 0.44
-    pts = [
-        cx, cy - r,
-        cx + r * 0.866, cy - r * 0.5,
-        cx + r * 0.866, cy + r * 0.5,
-        cx, cy + r,
-        cx - r * 0.866, cy + r * 0.5,
-        cx - r * 0.866, cy - r * 0.5,
-    ]
-    canvas.create_polygon(pts, fill="#1a1640", outline="#8b5cf6", width=2.4)
-    # Minimal luminous A apex inside hex
-    canvas.create_line(cx - r * 0.34, cy + r * 0.34, cx, cy - r * 0.38, cx + r * 0.34, cy + r * 0.34, fill="#e0f2fe", width=2.8, capstyle="round", joinstyle="round")
-    canvas.create_line(cx - r * 0.22, cy + r * 0.12, cx + r * 0.22, cy + r * 0.12, fill="#38bdf8", width=2.4, capstyle="round")
+    """Draws the Fieldkit LLM Matte Carbon & Signal Orange Rugged Field Case badge on a stdlib Tk canvas."""
+    s = float(size)
+    p = s * 0.08
+    # Outer carbon chassis with dual-ring signal orange glow edge
+    canvas.create_rectangle(p, p, s - p, s - p, fill="#0b0d12", outline="#ff6a00", width=2.4)
+    canvas.create_rectangle(p + 3, p + 3, s - p - 3, s - p - 3, fill="", outline="#ff9b42", width=1.0)
+    # Top handle & inner rugged case plate
+    canvas.create_line(s * 0.36, s * 0.20, s * 0.36, s * 0.13, s * 0.64, s * 0.13, s * 0.64, s * 0.20, fill="#9ca3af", width=2.2, capstyle="round", joinstyle="round")
+    canvas.create_rectangle(s * 0.20, s * 0.23, s * 0.80, s * 0.79, fill="#141720", outline="#2e3442", width=1.6)
+    # Signal orange hardware latches
+    canvas.create_rectangle(s * 0.28, s * 0.31, s * 0.37, s * 0.39, fill="#ff6a00", outline="")
+    canvas.create_rectangle(s * 0.63, s * 0.31, s * 0.72, s * 0.39, fill="#ff6a00", outline="")
+    # Crisp geometric FK monogram (Orange F + Off-white K)
+    canvas.create_line(s * 0.31, s * 0.68, s * 0.31, s * 0.46, s * 0.47, s * 0.46, fill="#ff6a00", width=2.8, capstyle="round", joinstyle="round")
+    canvas.create_line(s * 0.31, s * 0.57, s * 0.43, s * 0.57, fill="#ff9b42", width=2.4, capstyle="round")
+    canvas.create_line(s * 0.54, s * 0.46, s * 0.54, s * 0.68, fill="#f8fafc", width=2.8, capstyle="round")
+    canvas.create_line(s * 0.70, s * 0.46, s * 0.56, s * 0.57, s * 0.70, s * 0.68, fill="#f8fafc", width=2.6, capstyle="round", joinstyle="round")
 
 
 def _apply_dark_ttk_theme(style) -> None:
@@ -1431,15 +1434,15 @@ def _apply_dark_ttk_theme(style) -> None:
         pass
     style.configure(
         "Avs.Horizontal.TProgressbar",
-        troughcolor="#161926", background="#7c3aed", bordercolor="#252a3d",
-        lightcolor="#a78bfa", darkcolor="#6d28d9", thickness=12,
+        troughcolor="#12141b", background="#ff6a00", bordercolor="#252a35",
+        lightcolor="#ff9b42", darkcolor="#e05a00", thickness=12,
     )
     style.configure(
         "Avs.Vertical.TScrollbar",
         gripcount=0, background="#282d42", darkcolor="#282d42", lightcolor="#282d42",
         troughcolor="#0e1018", bordercolor="#0e1018", arrowcolor="#94a3b8", width=10,
     )
-    style.map("Avs.Vertical.TScrollbar", background=[("active", "#7c3aed"), ("pressed", "#6d28d9")])
+    style.map("Avs.Vertical.TScrollbar", background=[("active", "#ff6a00"), ("pressed", "#e05a00")])
 
 
 def _bind_hover(widget, normal_bg: str, hover_bg: str, normal_fg: Optional[str] = None, hover_fg: Optional[str] = None, accent_bar=None, bar_normal: Optional[str] = None, bar_hover: Optional[str] = None) -> None:
@@ -1480,10 +1483,10 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
     from tkinter import messagebox, ttk
 
     BG, PANEL, BTN_BG, BTN_HOV, ACCENT, CYAN, TEXT, MUTED = (
-        "#0b0c12", "#141724", "#1d2133", "#292f47", "#7c3aed", "#38bdf8", "#e5e7eb", "#94a3b8"
+        "#08090c", "#12151d", "#1a1e29", "#252b39", "#ff6a00", "#ff9b42", "#f1f5f9", "#94a3b8"
     )
     root = tk.Tk()
-    root.title("Fieldkit LLM - Evergreen Bootstrapper")
+    root.title("Fieldkit LLM - Bootstrapper & Updater")
     root.configure(bg=BG)
     root.resizable(False, False)
 
@@ -1494,7 +1497,7 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
     style = ttk.Style()
     _apply_dark_ttk_theme(style)
 
-    # Top 2px violet accent bar
+    # Top 2px Fieldkit signal orange accent bar
     tk.Frame(root, bg=ACCENT, height=2).pack(fill="x")
 
     result_action = {"next": "done", "skip_upd": skip_update}
@@ -1534,10 +1537,10 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
     rt_c = detect_runtime_codename()
     ver_badge = f"Runtime v{rt_v} {rt_c}".strip() if rt_v != "unhydrated" else "First-Time Setup"
     tk.Label(titles, text="FIELDKIT LLM", font=("Segoe UI", 15, "bold"), bg=BG, fg="#ffffff", anchor="w").pack(fill="x")
-    lbl_sub = tk.Label(titles, text=f"{BOOTSTRAPPER_TAG}  |  {ver_badge}", font=("Segoe UI", 9), bg=BG, fg="#a78bfa", anchor="w")
+    lbl_sub = tk.Label(titles, text=f"{BOOTSTRAPPER_TAG}  |  {ver_badge}", font=("Segoe UI", 9), bg=BG, fg="#ff9b42", anchor="w")
     lbl_sub.pack(fill="x", pady=(2, 0))
 
-    mid = tk.Frame(root, bg=PANEL, padx=18, pady=15, highlightbackground="#252a3d", highlightthickness=1)
+    mid = tk.Frame(root, bg=PANEL, padx=18, pady=15, highlightbackground="#252a35", highlightthickness=1)
     mid.pack(fill="x", padx=22, pady=(0, 12))
 
     stage_var = tk.StringVar(value="Preparing Fieldkit LLM...")
@@ -1554,7 +1557,7 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
     tk.Label(mid, textvariable=detail_var, font=("Consolas", 8), bg=PANEL, fg=MUTED, anchor="w").pack(fill="x")
 
     log_frame = tk.Frame(root, bg=BG, padx=22)
-    log_txt = tk.Text(log_frame, height=8, bg="#080a10", fg="#cbd5e1", font=("Consolas", 8), relief="flat", wrap="word", padx=8, pady=6, highlightbackground="#252a3d", highlightthickness=1)
+    log_txt = tk.Text(log_frame, height=8, bg="#080a10", fg="#cbd5e1", font=("Consolas", 8), relief="flat", wrap="word", padx=8, pady=6, highlightbackground="#252a35", highlightthickness=1)
     log_txt.pack(fill="both", expand=True)
     log_visible = {"on": False}
 
@@ -1578,9 +1581,9 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
     def open_cc():
         _close_splash("control_center")
 
-    btn_mgr = tk.Button(foot, text="◈ Open Command Deck", command=open_cc, bg="#251d3f", fg="#c4b5fd", activebackground="#372863", activeforeground="#ffffff", relief="flat", padx=13, pady=6, font=("Segoe UI", 8, "bold"), cursor="hand2")
+    btn_mgr = tk.Button(foot, text="◈ Open Command Deck", command=open_cc, bg="#24160d", fg="#ffb05c", activebackground="#3a2110", activeforeground="#ffffff", relief="flat", padx=13, pady=6, font=("Segoe UI", 8, "bold"), cursor="hand2")
     btn_mgr.pack(side="right")
-    _bind_hover(btn_mgr, "#251d3f", "#372863", "#c4b5fd", "#ffffff")
+    _bind_hover(btn_mgr, "#24160d", "#3a2110", "#ffb05c", "#ffffff")
 
     def skip_upd():
         result_action["skip_upd"] = True
@@ -1761,14 +1764,14 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
 
-    BG = "#0a0b11"
-    HEADER = "#11131e"
-    CARD = "#141724"
-    BORDER = "#24293d"
-    BTN_BG = "#1a1e2f"
-    BTN_HOV = "#252b42"
-    ACCENT = "#7c3aed"
-    ACCENT_HOV = "#6d28d9"
+    BG = "#08090c"
+    HEADER = "#0e1016"
+    CARD = "#141720"
+    BORDER = "#252a35"
+    BTN_BG = "#191d28"
+    BTN_HOV = "#242a38"
+    ACCENT = "#ff6a00"
+    ACCENT_HOV = "#e05a00"
     DANGER_BG = "#2e1520"
     DANGER_HOV = "#471b2d"
     CYAN = "#38bdf8"
@@ -1786,7 +1789,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
     style = ttk.Style()
     _apply_dark_ttk_theme(style)
 
-    # Top 2px violet accent bar
+    # Top 2px Fieldkit signal orange accent bar
     tk.Frame(root, bg=ACCENT, height=2).pack(fill="x")
 
     # Header bar
@@ -1805,7 +1808,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
     lbl_meta = tk.Label(
         hdr_mid,
         text=f"Runtime v{rt_v} {rt_c}  |  {platform.system()} ({platform.machine()})  |  Python {platform.python_version()}",
-        font=("Segoe UI", 8), bg=HEADER, fg="#a78bfa",
+        font=("Segoe UI", 8), bg=HEADER, fg="#ff9b42",
     )
     lbl_meta.pack(anchor="w", pady=(1, 4))
 
@@ -1918,7 +1921,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
     log_box.tag_config("ok", foreground="#34d399")
     log_box.tag_config("warn", foreground="#fbbf24")
     log_box.tag_config("err", foreground="#f87171")
-    log_box.tag_config("hdr", foreground="#c4b5fd", font=("Consolas", 10, "bold"))
+    log_box.tag_config("hdr", foreground="#ff9b42", font=("Consolas", 10, "bold"))
     log_box.tag_config("cmd", foreground="#38bdf8", font=("Consolas", 9, "bold"))
     log_box.tag_config("dim", foreground="#94a3b8")
 
@@ -2014,7 +2017,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
 
     def make_btn(parent: tk.Frame, glyph: str, text: str, cmd: Callable[[], None], variant: str = "default") -> tk.Button:
         if variant == "accent":
-            nbg, hbg, nfg, hfg, b_norm, b_hov = ACCENT, ACCENT_HOV, "#ffffff", "#ffffff", "#c4b5fd", "#ffffff"
+            nbg, hbg, nfg, hfg, b_norm, b_hov = ACCENT, ACCENT_HOV, "#ffffff", "#ffffff", "#ffb05c", "#ffffff"
         elif variant == "danger":
             nbg, hbg, nfg, hfg, b_norm, b_hov = DANGER_BG, DANGER_HOV, "#fca5a5", "#ffffff", "#ef4444", "#f87171"
         else:

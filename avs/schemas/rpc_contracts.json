@@ -2067,6 +2067,16 @@
             "type": "number",
             "default": 30,
             "description": "Execution timeout in seconds (1-180s)."
+          },
+          "elevate": {
+            "type": "boolean",
+            "default": false,
+            "description": "Request OS elevation (sudo -n / pkexec / osascript on Unix; UAC RunAs on Windows)."
+          },
+          "cwd": {
+            "type": "string",
+            "default": "",
+            "description": "Optional working directory path for command execution."
           }
         },
         "required": [],
@@ -3857,6 +3867,11 @@
             "type": "boolean",
             "default": false,
             "description": "Preview command without executing."
+          },
+          "elevate": {
+            "type": "boolean",
+            "default": false,
+            "description": "Request OS elevation (sudo -n / pkexec / osascript / Windows UAC) when needed."
           }
         }
       },

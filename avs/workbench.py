@@ -33,8 +33,11 @@ POLYGLOT_RUNNERS: Dict[str, tuple] = {
     "ts": (".ts", ["deno", "run", "--allow-net=127.0.0.1", "--allow-env=AVS_RPC_URL,AVS_WORKBENCH_TOKEN"]),
     "sh": (".sh", ["bash"]),
     "bash": (".sh", ["bash"]),
+    "zsh": (".sh", ["zsh"]),
     "ps1": (".ps1", ["pwsh", "-NoProfile", "-File"]),
     "powershell": (".ps1", ["pwsh", "-NoProfile", "-File"]),
+    "cmd": (".cmd", ["cmd.exe", "/c"]),
+    "bat": (".cmd", ["cmd.exe", "/c"]),
     "rb": (".rb", ["ruby"]),
     "ruby": (".rb", ["ruby"]),
     "php": (".php", ["php"]),
@@ -85,9 +88,9 @@ def write_dynamic_vault_shim(temp_dir: Path, port: int = 8000, token: str = "") 
         "def write_desktop(filename, content): return _rpc('write_file', {'path': f'Desktop/{filename}', 'content': content, 'append': False})",
         "def read_file(path): return _rpc('read_file', {'path': path})",
         "def browser(url='', private=False, search='', browser='auto'): return _rpc('browser', {'url': url, 'private': private, 'search': search, 'browser': browser})",
-        "def run_cmd(command, shell='auto', timeout=30): return _rpc_long('run_cmd', {'command': command, 'shell': shell, 'timeout': timeout}, timeout=max(35.0, float(timeout or 30) + 15.0))",
+        "def run_cmd(command, shell='auto', timeout=30, elevate=False, cwd=''): return _rpc_long('run_cmd', {'command': command, 'shell': shell, 'timeout': timeout, 'elevate': bool(elevate), 'cwd': str(cwd or '')}, timeout=max(35.0, float(timeout or 30) + 15.0))",
         "def search_app(query, manager='auto'): return _rpc('search_app', {'query': query, 'manager': manager})",
-        "def install_app(package, manager='auto', dry_run=False): return _rpc_long('install_app', {'package': package, 'manager': manager, 'dry_run': dry_run})",
+        "def install_app(package, manager='auto', dry_run=False, elevate=False): return _rpc_long('install_app', {'package': package, 'manager': manager, 'dry_run': dry_run, 'elevate': bool(elevate)})",
         "def toggle(setting, value): return _rpc('toggle', {'setting': setting, 'value': value})",
         "def settings(): return _rpc('settings', {})",
         "def pip_list(): return _rpc('pip_list', {})",
@@ -348,15 +351,20 @@ def run_polyglot_workbench(
     if spec is None:
         return {"ok": False, "exit_code": -1, "elapsed_sec": 0.0, "output": f"Unsupported polyglot language '{lang}'. Supported: python, {', '.join(sorted(POLYGLOT_RUNNERS))}."}
     if (trust_level or "safe_auto").strip().lower() != "full_pc":
-        if lang in ("sh", "bash", "ps1", "powershell"):
+        if lang in ("sh", "bash", "zsh", "ps1", "powershell", "cmd", "bat"):
             return {"ok": False, "exit_code": -1, "elapsed_sec": 0.0, "output": f"[Safe Auto Gate] Shell language '{lang}' requires Workbench Trust = 'full_pc'."}
         for pat, msg in POLYGLOT_SAFE_AUTO_BLOCKED:
             if re.search(pat, clean_code, flags=re.IGNORECASE):
                 return {"ok": False, "exit_code": -1, "elapsed_sec": 0.0, "output": f"[Safe Auto Gate] {msg}"}
 
     ext, argv_base = spec
-    if not shutil.which(argv_base[0]):
-        return {"ok": False, "exit_code": -1, "elapsed_sec": 0.0, "output": f"Runtime '{argv_base[0]}' not found on PATH for language '{lang}'."}
+    argv_use = list(argv_base)
+    if lang in ("ps1", "powershell") and not shutil.which(argv_use[0]) and shutil.which("powershell.exe"):
+        argv_use = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]
+    elif lang == "sh" and not shutil.which(argv_use[0]) and shutil.which("sh"):
+        argv_use = ["sh"]
+    if not shutil.which(argv_use[0]):
+        return {"ok": False, "exit_code": -1, "elapsed_sec": 0.0, "output": f"Runtime '{argv_use[0]}' not found on PATH for language '{lang}'."}
 
     tdir = Path(temp_dir)
     tdir.mkdir(parents=True, exist_ok=True)
@@ -370,7 +378,7 @@ def run_polyglot_workbench(
     t0 = time.perf_counter()
     try:
         proc = subprocess.run(
-            list(argv_base) + [str(script_path)],
+            argv_use + [str(script_path)],
             cwd=str(tdir),
             env=env,
             stdout=subprocess.PIPE,
@@ -382,7 +390,27 @@ def run_polyglot_workbench(
         )
         elapsed = round(time.perf_counter() - t0, 2)
         out = (proc.stdout or "").strip() or "(Executed cleanly with no stdout output)"
-        return {"ok": proc.returncode == 0, "exit_code": int(proc.returncode), "elapsed_sec": elapsed, "language": lang, "output": out[:8000]}
+        perm_denied = False
+        try:
+            from avs import platform_bridge as _pb_w
+            perm_denied = (proc.returncode != 0) and (not _pb_w.is_process_elevated()) and _pb_w.looks_like_permission_error(out, int(proc.returncode))
+        except Exception:
+            perm_denied = False
+        res_out: Dict[str, object] = {
+            "ok": proc.returncode == 0,
+            "exit_code": int(proc.returncode),
+            "elapsed_sec": elapsed,
+            "language": lang,
+            "permission_denied": perm_denied,
+            "needs_elevation": perm_denied,
+            "output": out[:8000],
+        }
+        if perm_denied:
+            res_out["elevation_prompt"] = (
+                "Permission denied while running as a standard user. "
+                "Ask the user if they want to elevate to Administrator/Root and retry with vault.run_cmd(..., elevate=True)."
+            )
+        return res_out
     except subprocess.TimeoutExpired:
         return {"ok": False, "exit_code": -1, "elapsed_sec": round(time.perf_counter() - t0, 2), "language": lang, "output": f"Polyglot '{lang}' timed out after {timeout_sec:.0f}s."}
     finally:

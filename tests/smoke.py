@@ -427,7 +427,7 @@ def main() -> int:
     from avs import project_meta as _pm_smk
     assert f'APP_VERSION = "{_pm_smk.AVS_RUNTIME_VERSION}"' in _srv_src_chk and f'APP_CODENAME = "{_pm_smk.AVS_RUNTIME_CODENAME}"' in _srv_src_chk
     assert "stock_vault/file_hosts.db" in _srv_src_chk and "low_t == \"/world\"" in _srv_src_chk
-    assert "HauhauCS/Gemma-4-E4B-Uncensored" in (ROOT / "avs" / "model_gallery.py").read_text(encoding="utf-8") and "MODEL_BAG = avs_model_gallery.CURATED_LLM_MODELS" in _srv_src_chk
+    assert "unsloth/gemma-4-E4B-it-GGUF" in (ROOT / "avs" / "model_gallery.py").read_text(encoding="utf-8") and "MODEL_BAG = avs_model_gallery.CURATED_LLM_MODELS" in _srv_src_chk
     for _wmw_f in ("custom_ui/README.md", "custom_ui/_template_wmw/index.html", "custom_ui/_template_wmw/wmw.json", "custom_ui/_template_wmw/arvos_client.js"):
         assert (ROOT / _wmw_f).is_file(), f"Missing Custom WMW SDK file: {_wmw_f}"
     assert "serve_stock_windshield_ui" in _srv_src_chk and "serve_custom_ui_asset" in _srv_src_chk

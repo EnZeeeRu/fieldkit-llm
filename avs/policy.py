@@ -133,7 +133,11 @@ _OUTBOUND_INTENT_KEYWORDS: Tuple[str, ...] = (
 
 _FULL_PC_INTENT_KEYWORDS: Tuple[str, ...] = (
     "run command", "run cmd", "shell", "terminal", "open app", "launch ", "full pc",
-    "full control", "powershell", "bash", "execute command",
+    "full control", "powershell", "pwsh", "bash", "zsh", "wsl", "cmd", "cmd.exe",
+    "execute command", "run ", "sudo", "pkexec", "uac", "admin", "elevate",
+    "install", "uninstall", "upgrade", "package", "winget", "choco", "scoop",
+    "brew", "apt", "apt-get", "dnf", "pacman", "zypper", "flatpak", "snap", "apk",
+    "systemctl", "ipconfig", "ifconfig", "netsh",
 )
 
 _MUTATION_INTENT_KEYWORDS: Tuple[str, ...] = (
@@ -340,9 +344,11 @@ class PolicyEngine:
                 return self._record(branch, method, False, "Full-PC action blocked: ask explicitly in your message to run commands or launch apps.")
 
         # 6. Compositional S1 -> S2 Exfiltration Taint Block
+        is_system_os_tool = (branch == "system" and method in ("run_cmd", "install_app", "search_app"))
         is_exfil_sink = is_outbound or (branch == "files" and method == "write_desktop")
         if is_exfil_sink and self.taint.tainted and self.config.get("enforce_taint_exfil_block", True):
-            if not has_explicit_user_intent(self.user_prompt, "outbound"):
+            has_ok_intent = has_explicit_user_intent(self.user_prompt, "full_pc") if is_system_os_tool else has_explicit_user_intent(self.user_prompt, "outbound")
+            if not has_ok_intent:
                 return self._record(
                     branch,
                     method,
@@ -350,8 +356,8 @@ class PolicyEngine:
                     f"Compositional exfiltration guard blocked outbound sink '{branch}.{method}' after untrusted external read ({', '.join(self.taint.sources[:3])}). Ask explicitly to approve.",
                 )
 
-        # 7. Outbound-Share / Remote-Delete Explicit Intent Gate
-        if is_outbound and self.config.get("require_intent_for_outbound", True):
+        # 7. Outbound-Share / Remote-Delete Explicit Intent Gate (system.run_cmd/install_app use Step 5 full_pc gate; search_app is read-only)
+        if is_outbound and not is_system_os_tool and self.config.get("require_intent_for_outbound", True):
             if not has_explicit_user_intent(self.user_prompt, "outbound"):
                 return self._record(
                     branch,
@@ -445,3 +451,52 @@ def run_self_test() -> str:
         assert pe_exp.profile_id == "balanced" and pe_exp.config["experimental_custom"] is False
 
     return "POLICY_SELFTEST_OK"
+
+
+class SessionApprovalLedger:
+    """
+    3-Option Chat Approval Scope Ledger (`allow_once`, `allow_for_chat`, `deny`)
+    preventing repeated permission prompts on multi-step tasks without flipping globally to `full_pc`.
+    """
+
+    def __init__(self) -> None:
+        self._once: Dict[str, int] = {}
+        self._for_chat: Dict[str, set] = {}
+
+    def record(self, session_id: str, action_key: str, decision: str) -> str:
+        sid = str(session_id or "default")
+        key = str(action_key or "").strip().lower()
+        dec = str(decision or "deny").strip().lower()
+        if not key or dec == "deny":
+            (self._for_chat.get(sid) or set()).discard(key)
+            self._once.pop(f"{sid}|{key}", None)
+            return "deny"
+        if dec == "allow_for_chat":
+            self._for_chat.setdefault(sid, set()).add(key)
+            return "allow_for_chat"
+        if dec == "allow_once":
+            tk = f"{sid}|{key}"
+            self._once[tk] = self._once.get(tk, 0) + 1
+            return "allow_once"
+        return "deny"
+
+    def consume_if_approved(self, session_id: str, action_key: str) -> Tuple[bool, str]:
+        sid = str(session_id or "default")
+        key = str(action_key or "").strip().lower()
+        if key in (self._for_chat.get(sid) or set()):
+            return True, "allow_for_chat"
+        tk = f"{sid}|{key}"
+        rem = self._once.get(tk, 0)
+        if rem > 0:
+            if rem <= 1:
+                self._once.pop(tk, None)
+            else:
+                self._once[tk] = rem - 1
+            return True, "allow_once"
+        return False, "needs_approval"
+
+    def clear_session(self, session_id: str) -> None:
+        sid = str(session_id or "default")
+        self._for_chat.pop(sid, None)
+        for k in [x for x in list(self._once.keys()) if x.startswith(f"{sid}|")]:
+            self._once.pop(k, None)

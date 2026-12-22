@@ -5,7 +5,7 @@
   "category": "master",
   "order": 2,
   "source": "stock",
-  "description": "Tuned for Uncensored Gemma 4 E4B creative writing & deep lore: Chill policy, expressive temp 1.0, 8K context, Lore & Vibe ON, PC/Cloud tools locked out.",
+  "description": "Tuned for Gemma 4 E4B creative writing & deep lore: Chill policy, expressive temp 1.0, 8K context, Lore & Vibe ON, PC/Cloud tools locked out.",
   "workspace_id": "default",
   "workspace_mode": "roleplay",
   "policy_profile": "chill",
@@ -17,7 +17,7 @@
     "media"
   ],
   "allowed_tools": [],
-  "model": "Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf",
+  "model": "gemma-4-E4B-it-Q4_K_M.gguf",
   "system_prompt": "",
   "sampler": {
     "temperature": 1.0,

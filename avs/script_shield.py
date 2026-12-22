@@ -82,6 +82,87 @@ OFFICIAL_WHITELIST_PATHS = frozenset({
     "custom_tools/_polyglot_demo.js",
 })
 
+# Any official shipped Fieldkit LLM file under these zones whose SHA-256 matches
+# manifest.json verbatim is cryptographically whitelisted by default (1-byte tamper revokes trust).
+OFFICIAL_WHITELIST_PREFIXES: Tuple[str, ...] = (
+    "custom_tools/",
+    "avs/themes/",
+    "avs/modes/",
+    "avs/presets/",
+    "custom_themes/",
+    "custom_modes/",
+    "custom_ui/",
+    "custom_wiki/",
+)
+
+# Seed definitions for the updatable local "Bad Scripts & Malicious Parameters DB"
+# (`stock_vault/threat_hashes.json` v2). Refreshable like an AV signature database.
+BUILTIN_BAD_SCRIPT_PATTERNS: List[Dict[str, str]] = [
+    {
+        "id": "BADDB-REVSHELL-01",
+        "severity": "CRITICAL",
+        "capability": "bad_script_db",
+        "pattern": r"(?:/dev/tcp/|\bnc(?:at)?\s+[^\n]*\s-e\s|\bbash\s+-i\s+>&|\bsocket\.connect\([^\n]*\)\s*;\s*os\.dup2)",
+        "message": "Bad Scripts DB: Reverse-shell / unauthorized remote terminal pattern detected.",
+    },
+    {
+        "id": "BADDB-PIPEEXEC-02",
+        "severity": "CRITICAL",
+        "capability": "bad_script_db",
+        "pattern": r"(?:curl|wget|iwr|Invoke-WebRequest)\s+[^\n|]*\|\s*(?:sh|bash|zsh|python3?|node|pwsh|powershell|iex)\b",
+        "message": "Bad Scripts DB: Remote download piped directly into shell/interpreter execution.",
+    },
+    {
+        "id": "BADDB-PSENC-03",
+        "severity": "CRITICAL",
+        "capability": "bad_script_db",
+        "pattern": r"(?:powershell(?:\.exe)?|pwsh)\s+[^\n]*(?:-(?:e|ec|enc|encodedcommand)\b|-w(?:indowstyle)?\s+hidden\b)",
+        "message": "Bad Scripts DB: Hidden or Base64-encoded PowerShell payload execution.",
+    },
+    {
+        "id": "BADDB-PRIVESC-04",
+        "severity": "CRITICAL",
+        "capability": "bad_script_db",
+        "pattern": r"(?:chmod\s+[+0-7]*[467][0-7]{3}\b|chmod\s+u\+s\b|/etc/sudoers|visudo|net\s+localgroup\s+administrators)",
+        "message": "Bad Scripts DB: Unauthorized privilege-escalation / SUID / sudoers modification parameter.",
+    },
+    {
+        "id": "BADDB-PERSIST-05",
+        "severity": "CRITICAL",
+        "capability": "bad_script_db",
+        "pattern": r"(?:schtasks\s+/create\b|crontab\s+-|\bHKEY_CURRENT_USER\\[^\n]*\\Run\b|HKCU\\[^\n]*\\Run\b|systemctl\s+enable\b)",
+        "message": "Bad Scripts DB: Stealth OS persistence mechanism (scheduled task, cron, or startup Run key).",
+    },
+    {
+        "id": "BADDB-DESTRUCT-06",
+        "severity": "CRITICAL",
+        "capability": "bad_script_db",
+        "pattern": r"(?:rm\s+-[a-zA-Z]*r[a-zA-Z]*f\s+(?:/|~|\$HOME|\*)|format\s+[a-zA-Z]:\s*/q|mkfs\.|dd\s+if=/dev/(?:zero|random)\s+of=/dev/)",
+        "message": "Bad Scripts DB: Catastrophic filesystem wipe / disk destruction parameters.",
+    },
+    {
+        "id": "BADDB-STEALER-07",
+        "severity": "CRITICAL",
+        "capability": "bad_script_db",
+        "pattern": r"(?:api_keys_vault\.json|strongbox_keys\.enc|Login Data|Local State|wallet\.dat|seed\.txt|id_rsa|\.aws/credentials)",
+        "message": "Bad Scripts DB: Credential, browser-password, SSH key, or Fieldkit vault harvesting target.",
+    },
+    {
+        "id": "BADDB-OBFUSC-08",
+        "severity": "CRITICAL",
+        "capability": "bad_script_db",
+        "pattern": r"(?:exec\s*\(\s*(?:base64\.b64decode|zlib\.decompress|codecs\.decode)|__import__\s*\(\s*['\"][^'\"]+['\"]\s*\+\s*['\"])",
+        "message": "Bad Scripts DB: Obfuscated dynamic decode-and-execute evasion payload.",
+    },
+    {
+        "id": "BADDB-SYSMOD-09",
+        "severity": "HIGH",
+        "capability": "system_modify",
+        "pattern": r"(?:\b(?:winget|choco|scoop|apt-get|apt|dnf|pacman|brew|pip)\s+(?:install|uninstall|remove)\b|\breg\s+(?:add|delete)\b|\bsetx\b)",
+        "message": "System-Modifying Parameter: Installs/removes packages or alters host OS environment/registry.",
+    },
+]
+
 RISK_ORDER = {"CLEAN": 0, "LOW": 1, "MEDIUM": 2, "HIGH": 3, "CRITICAL": 4}
 
 BIDI_CHARS = {
@@ -383,7 +464,8 @@ def is_verified_official_whitelist(file_path: Path, raw_bytes: bytes, base_dir: 
         rel = Path(file_path).resolve().relative_to(Path(base_dir).resolve()).as_posix()
     except Exception:
         return False
-    if rel not in OFFICIAL_WHITELIST_PATHS:
+    in_official_zone = (rel in OFFICIAL_WHITELIST_PATHS) or any(rel.startswith(pfx) for pfx in OFFICIAL_WHITELIST_PREFIXES)
+    if not in_official_zone:
         return False
     man_p = Path(base_dir) / "manifest.json"
     if not man_p.exists():
@@ -422,16 +504,120 @@ def _canonical_pin_payload(filename: str, sha256_hex: str, approved_at: str, not
     return f"pin-v1|{filename}|{sha256_hex}|{approved_at}|{note}".encode("utf-8")
 
 
-def load_threat_db(base_dir: Path) -> Dict[str, Any]:
-    p = Path(base_dir) / THREAT_DB_REL
-    if p.exists():
+def load_threat_db(base_dir: Optional[Path]) -> Dict[str, Any]:
+    """Loads local Bad Scripts & Threat Hash DB, always merging built-in offline malicious pattern signatures."""
+    base_patterns = [dict(x) for x in BUILTIN_BAD_SCRIPT_PATTERNS]
+    if base_dir is not None:
+        p = Path(base_dir) / THREAT_DB_REL
+        if p.exists():
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(d, dict):
+                    merged_pats = {x["id"]: dict(x) for x in base_patterns}
+                    for custom_p in (d.get("patterns") or []):
+                        if isinstance(custom_p, dict) and custom_p.get("id") and custom_p.get("pattern"):
+                            merged_pats[str(custom_p["id"])] = {
+                                "id": str(custom_p["id"])[:64],
+                                "severity": str(custom_p.get("severity") or "CRITICAL").upper(),
+                                "capability": str(custom_p.get("capability") or "bad_script_db"),
+                                "pattern": str(custom_p["pattern"])[:400],
+                                "message": str(custom_p.get("message") or "Matched Bad Scripts DB signature.")[:240],
+                            }
+                    d["patterns"] = list(merged_pats.values())
+                    d.setdefault("patterns_version", "2.0.0")
+                    d.setdefault("hashes", {})
+                    return d
+            except Exception:
+                pass
+    return {
+        "updated_at": "builtin-offline",
+        "source": "FieldkitLLM Built-In Bad Scripts DB",
+        "patterns_version": "2.0.0",
+        "hashes": {},
+        "patterns": base_patterns,
+    }
+
+
+def _scan_bad_script_db_patterns(src: str, base_dir: Optional[Path]) -> Tuple[List[Dict[str, Any]], Set[str]]:
+    """Evaluates the updatable Bad Scripts & Malicious Parameters signature DB against script text."""
+    findings: List[Dict[str, Any]] = []
+    caps: Set[str] = set()
+    tdb = load_threat_db(base_dir)
+    for item in (tdb.get("patterns") or [])[:256]:
+        if not isinstance(item, dict) or not item.get("pattern"):
+            continue
         try:
-            d = json.loads(p.read_text(encoding="utf-8"))
-            if isinstance(d, dict):
-                return d
-        except Exception:
-            pass
-    return {"updated_at": "never", "source": "local", "hashes": {}}
+            rx = re.compile(str(item["pattern"]), re.IGNORECASE)
+        except re.error:
+            continue
+        m = rx.search(src)
+        if m:
+            ln = src[:m.start()].count("\n") + 1
+            sev = str(item.get("severity") or "CRITICAL").upper()
+            if sev not in RISK_ORDER:
+                sev = "CRITICAL"
+            cap = str(item.get("capability") or "bad_script_db")
+            findings.append({
+                "rule_id": str(item.get("id") or "BADDB-RULE"),
+                "severity": sev,
+                "capability": cap,
+                "line": ln,
+                "message": str(item.get("message") or "Matched Bad Scripts DB signature."),
+            })
+            caps.add(cap)
+    return findings, caps
+
+
+def classify_warning_tier(
+    risk: str,
+    *,
+    whitelisted: bool,
+    approved: bool,
+    pin_tampered: bool,
+    caps: Set[str],
+) -> Dict[str, Any]:
+    """
+    Computes Fieldkit LLM's 3-Tier Traffic-Light Verdict:
+      - 'green'  : Official Fieldkit LLM shipped whitelist or clean/read-only script (no prompt needed).
+      - 'yellow' : Third-party script that modifies system/files/network/subprocesses -> ask user to continue.
+      - 'red'    : Malicious code / Bad Scripts DB match / credential theft / tampered pin -> hard quarantine.
+    """
+    hard_malicious = bool(
+        pin_tampered
+        or "malware_hash" in caps
+        or "virustotal_flag" in caps
+        or "bad_script_db" in caps
+        or "secret_access" in caps
+        or "prompt_hijack" in caps
+        or risk == "CRITICAL"
+    )
+    if whitelisted and not pin_tampered and "malware_hash" not in caps and "virustotal_flag" not in caps:
+        return {
+            "warning_tier": "green",
+            "requires_confirmation": False,
+            "warning_title": "Verified Official Fieldkit LLM Asset",
+            "warning_prompt": "Cryptographically matched against manifest.json SHA-256 whitelist.",
+        }
+    if hard_malicious:
+        return {
+            "warning_tier": "red",
+            "requires_confirmation": not approved,
+            "warning_title": "RED ALERT - Malicious or High-Danger Code Blocked",
+            "warning_prompt": "Script Shield flagged straight-up malicious code, credential theft, or a Bad Scripts DB signature. Quarantined by default; inspect findings before any manual override.",
+        }
+    if risk in ("MEDIUM", "HIGH") or bool(caps & {"filesystem", "subprocess", "network", "os_input", "persistence", "system_modify"}):
+        return {
+            "warning_tier": "yellow",
+            "requires_confirmation": not approved,
+            "warning_title": "YELLOW WARNING - Modifies System or Accesses Host/Network",
+            "warning_prompt": "This tool modifies local files, runs OS/package commands, or makes external network requests. Review its capabilities - do you want to continue and trust this script?",
+        }
+    return {
+        "warning_tier": "green",
+        "requires_confirmation": False,
+        "warning_title": "Clean / Read-Only Script",
+        "warning_prompt": "No system-modifying or malicious patterns detected.",
+    }
 
 
 def save_threat_db(base_dir: Path, data: Dict[str, Any]) -> None:
@@ -448,7 +634,7 @@ def update_local_threat_db(base_dir: Path, offline_mode: bool = False) -> Dict[s
     added = 0
     url = "https://bazaar.abuse.ch/export/txt/sha256/recent/"
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "AetherVaultStudio-ScriptShield/8.4.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "FieldkitLLM-ScriptShield/12.0"})
         with urllib.request.urlopen(req, timeout=15.0) as resp:
             txt = resp.read().decode("utf-8", errors="replace")
         for ln in txt.splitlines():
@@ -463,13 +649,17 @@ def update_local_threat_db(base_dir: Path, offline_mode: bool = False) -> Dict[s
         db["updated_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
         db["source"] = "MalwareBazaar SHA-256 Feed + Local VT Cache"
         db["hashes"] = hashes
+        db["patterns_version"] = str(db.get("patterns_version") or "2.0.0")
+        db["patterns"] = db.get("patterns") or [dict(x) for x in BUILTIN_BAD_SCRIPT_PATTERNS]
         save_threat_db(base_dir, db)
         return {
             "ok": True,
             "added": added,
             "total_hashes": len(hashes),
+            "total_patterns": len(db["patterns"]),
+            "patterns_version": db["patterns_version"],
             "updated_at": db["updated_at"],
-            "summary": f"Threat Hash DB updated: +{added} new hash(es) ({len(hashes)} total cached locally in stock_vault/threat_hashes.json).",
+            "summary": f"Bad Scripts & Threat DB updated: +{added} new hash(es) ({len(hashes)} hashes + {len(db['patterns'])} malicious pattern rules cached in stock_vault/threat_hashes.json).",
         }
     except Exception as exc:
         return {"ok": False, "error": f"Could not refresh public Threat Hash DB ({exc}). Local offline AST/Entropy Shield remains 100% active."}
@@ -492,11 +682,24 @@ def approve_script_hash(
     sha = compute_file_sha256(p)
     approved_at = time.strftime("%Y-%m-%d %H:%M:%S")
     clean_note = str(note or "Approved by user")[:160]
+    approved_caps: List[str] = []
+    try:
+        _pre_src = p.read_bytes().decode("utf-8", errors="replace")
+        if p.suffix.lower() == ".py":
+            _, _c1 = _scan_python_ast(_pre_src, p.name)
+        else:
+            _, _c1 = _scan_rules(_pre_src, POLYGLOT_RULES, strip_css_comments=False)
+        _, _c2 = _scan_tool_instruction_fields(_pre_src)
+        _, _c3 = _scan_bad_script_db_patterns(_pre_src, base_dir)
+        approved_caps = sorted(_c1 | _c2 | _c3)
+    except Exception:
+        approved_caps = []
     entry: Dict[str, Any] = {
         "sha256": sha,
         "approved_at": approved_at,
         "note": clean_note,
         "status": "approved",
+        "approved_capabilities": approved_caps,
         "strongbox_verified": False,
         "strongbox_mac": "",
     }
@@ -554,11 +757,15 @@ def scan_asset_file(
         inst_f, inst_c = _scan_tool_instruction_fields(src)
         findings.extend(inst_f)
         caps.update(inst_c)
+        bd_f, bd_c = _scan_bad_script_db_patterns(src, base_dir)
+        findings.extend(bd_f)
+        caps.update(bd_c)
 
     vt_cached = None
     approved = False
     pin_tampered = False
     strongbox_verified = False
+    added_capabilities: List[str] = []
     sb = _resolve_strongbox(strongbox)
     sb_enabled = bool(sb is not None and sb.is_enabled())
     sb_unlocked = bool(sb_enabled and sb.is_unlocked())
@@ -582,9 +789,11 @@ def scan_asset_file(
         if isinstance(ap, dict) and ap.get("sha256"):
             pinned_sha = str(ap.get("sha256") or "")
             if pinned_sha != sha:
-                # Single-byte modification on disk: invalidate approval & quarantine immediately!
+                # Single-byte modification on disk: invalidate approval & check capability escalation!
                 pin_tampered = True
                 approved = False
+                prev_caps = set(str(x) for x in (ap.get("approved_capabilities") or []))
+                added_capabilities = sorted(c for c in caps if c not in prev_caps and c != "pin_tamper")
                 findings.append({
                     "rule_id": "SHIELD-PIN-TAMPER",
                     "severity": "CRITICAL",
@@ -596,6 +805,18 @@ def scan_asset_file(
                         "approval invalidated and script quarantined for fresh scan!"
                     ),
                 })
+                if added_capabilities:
+                    findings.append({
+                        "rule_id": "SHIELD-CAPABILITY-ESCALATION",
+                        "severity": "CRITICAL",
+                        "capability": "capability_escalation",
+                        "line": 1,
+                        "message": (
+                            f"Capability-diff alert: updated '{p.name}' requests NEW capabilities "
+                            f"({', '.join(added_capabilities)}) not present when originally approved!"
+                        ),
+                    })
+                    caps.add("capability_escalation")
                 caps.add("pin_tamper")
                 store.setdefault("approved", {}).pop(p.name, None)
                 store.setdefault("tampered", {})[p.name] = {
@@ -702,6 +923,13 @@ def scan_asset_file(
         risk = _max_risk(risk, f["severity"])
 
     whitelisted = is_verified_official_whitelist(p, raw_bytes, base_dir)
+    tier_info = classify_warning_tier(
+        risk,
+        whitelisted=whitelisted,
+        approved=approved,
+        pin_tampered=pin_tampered,
+        caps=caps,
+    )
     if whitelisted and not pin_tampered and "malware_hash" not in caps and "virustotal_flag" not in caps:
         quarantined = False
     else:
@@ -713,7 +941,12 @@ def scan_asset_file(
         "file": p.name,
         "sha256": sha,
         "risk_level": risk,
+        "warning_tier": tier_info["warning_tier"],
+        "warning_title": tier_info["warning_title"],
+        "warning_prompt": tier_info["warning_prompt"],
+        "requires_confirmation": tier_info["requires_confirmation"],
         "capabilities": sorted(caps),
+        "added_capabilities": added_capabilities,
         "findings": uniq_findings[:30],
         "finding_count": len(uniq_findings),
         "approved": approved,
@@ -954,8 +1187,14 @@ def _cli_main(argv: List[str]) -> int:
                 all_clean = False
                 print(f"[FAIL] {a}: {res.get('error')}")
                 continue
-            q_tag = " [QUARANTINED]" if res.get("quarantined") else ""
-            print(f"[{res['risk_level']}{q_tag}] {res['file']} ({kind}, sha256={res['sha256'][:12]}...) · caps={res['capabilities'] or ['none']}")
+            tier = str(res.get("warning_tier") or "green").upper()
+            wl_tag = " · WHITELISTED" if res.get("whitelisted") else ""
+            q_tag = " · QUARANTINED" if res.get("quarantined") else (" · CONFIRM" if res.get("requires_confirmation") else "")
+            print(f"[{tier}{wl_tag}{q_tag} | {res['risk_level']}] {res['file']} ({kind}, sha256={res['sha256'][:12]}...) · caps={res['capabilities'] or ['none']}")
+            if res.get("warning_prompt"):
+                print(f"  Verdict: {res.get('warning_title')} — {res.get('warning_prompt')}")
+            if res.get("added_capabilities"):
+                print(f"  Capability Diff (+NEW): {res['added_capabilities']}")
             for f in res.get("findings") or []:
                 print(f"  L{f['line']:4d} [{f['severity']}] ({f['capability']}) {f['message']}")
             if res.get("quarantined"):

@@ -354,6 +354,7 @@ export interface RpcHandoffResponse {
 
 export interface RpcInstallAppArgs {
   dry_run?: boolean;
+  elevate?: boolean;
   manager?: string;
   package: string;
 }
@@ -683,6 +684,8 @@ export interface RpcRetrieveCcrResponse {
 
 export interface RpcRunCmdArgs {
   command?: string;
+  cwd?: string;
+  elevate?: boolean;
   shell?: string;
   timeout?: number;
 }

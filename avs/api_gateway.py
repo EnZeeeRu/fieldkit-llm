@@ -540,6 +540,136 @@ def iter_openai_sse_events(chunk_iter: Iterable[Dict[str, Any]], model_name: str
     yield "data: [DONE]\n\n"
 
 
+KOBOLD_LOCAL_SAMPLER_SPECS = {
+    "top_k": (int, 0, 500),
+    "min_p": (float, 0.0, 1.0),
+    "typical_p": (float, 0.0, 1.0),
+    "tfs_z": (float, 0.0, 2.0),
+    "repeat_penalty": (float, 0.5, 2.5),
+    "presence_penalty": (float, -2.0, 2.0),
+    "frequency_penalty": (float, -2.0, 2.0),
+    "repeat_last_n": (int, -1, 8192),
+    "mirostat_mode": (int, 0, 2),
+    "mirostat_tau": (float, 0.0, 20.0),
+    "mirostat_eta": (float, 0.0, 2.0),
+    "dry_multiplier": (float, 0.0, 5.0),
+    "dry_base": (float, 1.0, 4.0),
+    "dry_allowed_length": (int, 0, 128),
+    "dry_penalty_last_n": (int, -1, 8192),
+    "xtc_probability": (float, 0.0, 1.0),
+    "xtc_threshold": (float, 0.0, 1.0),
+    "seed": (int, -1, 2147483647),
+}
+
+
+def extract_local_sampler_kwargs(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Extracts and clamps KoboldCPP / SillyTavern / llama.cpp local sampler kwargs cleanly."""
+    p = payload if isinstance(payload, dict) else {}
+    out: Dict[str, Any] = {}
+    for key, (caster, lo, hi) in KOBOLD_LOCAL_SAMPLER_SPECS.items():
+        if p.get(key) is not None:
+            try:
+                val = caster(p[key])
+                out[key] = max(lo, min(hi, val))
+            except Exception:
+                continue
+    if "repeat_penalty" not in out and p.get("rep_pen") is not None:
+        try:
+            out["repeat_penalty"] = max(0.5, min(2.5, float(p["rep_pen"])))
+        except Exception:
+            pass
+    if isinstance(p.get("logit_bias"), dict) and p["logit_bias"]:
+        out["logit_bias"] = dict(p["logit_bias"])
+    if isinstance(p.get("response_format"), dict) and p["response_format"]:
+        out["response_format"] = dict(p["response_format"])
+    if isinstance(p.get("grammar"), str) and p["grammar"].strip():
+        out["grammar"] = p["grammar"]
+    return out
+
+
+def build_openai_text_completion_response(
+    text: str,
+    model_name: str,
+    *,
+    prompt_tokens: int = 1,
+    completion_tokens: int = 1,
+    finish_reason: str = "stop",
+    cmpl_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Formats a raw Text Completion result for OpenAI / SillyTavern `/v1/completions`."""
+    pt = max(1, int(prompt_tokens or 1))
+    ct = max(1, int(completion_tokens or 1))
+    return {
+        "id": cmpl_id or _gen_id("cmpl"),
+        "object": "text_completion",
+        "created": int(time.time()),
+        "model": model_name,
+        "choices": [{
+            "text": str(text or ""),
+            "index": 0,
+            "logprobs": None,
+            "finish_reason": finish_reason or "stop",
+        }],
+        "usage": {"prompt_tokens": pt, "completion_tokens": ct, "total_tokens": pt + ct},
+    }
+
+
+def iter_openai_text_completion_sse(
+    chunk_iter: Iterable[Dict[str, Any]],
+    model_name: str,
+    cmpl_id: Optional[str] = None,
+) -> Iterator[str]:
+    """Streams OpenAI / SillyTavern `/v1/completions` SSE (`text_completion` chunks + `[DONE]`)."""
+    cid = cmpl_id or _gen_id("cmpl")
+    created = int(time.time())
+    try:
+        for ch in chunk_iter:
+            if not isinstance(ch, dict):
+                continue
+            choices = ch.get("choices") or []
+            if not choices:
+                continue
+            c0 = choices[0]
+            txt = c0.get("text")
+            if txt is None and isinstance(c0.get("delta"), dict):
+                txt = c0["delta"].get("content")
+            frame = {
+                "id": cid,
+                "object": "text_completion",
+                "created": created,
+                "model": model_name,
+                "choices": [{
+                    "text": str(txt or ""),
+                    "index": 0,
+                    "logprobs": None,
+                    "finish_reason": c0.get("finish_reason"),
+                }],
+            }
+            yield f"data: {json.dumps(frame, ensure_ascii=False)}\n\n"
+    except Exception as e:
+        err_frame = {"error": {"message": f"{type(e).__name__}: {e}", "type": "server_error"}}
+        yield f"data: {json.dumps(err_frame, ensure_ascii=False)}\n\n"
+    yield "data: [DONE]\n\n"
+
+
+def build_openai_embeddings_response(
+    vectors: List[List[float]],
+    model_name: str,
+    prompt_tokens: int = 1,
+) -> Dict[str, Any]:
+    """Formats vectors as a standard OpenAI `/v1/embeddings` response."""
+    pt = max(1, int(prompt_tokens or 1))
+    return {
+        "object": "list",
+        "data": [
+            {"object": "embedding", "embedding": vec, "index": idx}
+            for idx, vec in enumerate(vectors)
+        ],
+        "model": model_name,
+        "usage": {"prompt_tokens": pt, "total_tokens": pt},
+    }
+
+
 def run_protocol_self_test() -> Dict[str, Any]:
     """Fast in-process conformance verification of Anthropic & OpenAI protocol translation, tool calls, and SSE framing."""
     checks: List[Dict[str, str]] = []

@@ -10,13 +10,13 @@
     </a>
     <img src="https://img.shields.io/badge/Python-3.10%2B-38bdf8?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=for-the-badge" alt="Windows | macOS | Linux" />
-    <img src="https://img.shields.io/badge/Code%20License-MIT-10b981?style=for-the-badge" alt="MIT License" />
-    <img src="https://img.shields.io/badge/Assets%20%26%20Docs-CC%20BY--NC%204.0-f59e0b?style=for-the-badge" alt="CC BY-NC 4.0" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/Code%20License-MIT-10b981?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="MIT License" /></a>
+    <a href="https://creativecommons.org/licenses/by/4.0/"><img src="https://img.shields.io/badge/Assets%20%26%20Docs-CC%20BY%204.0-ff6a00?style=for-the-badge&logo=creativecommons&logoColor=white" alt="CC BY 4.0" /></a>
   </p>
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper">
-      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v11.2.4%20(3--File%20Launcher)-7c3aed?style=for-the-badge" alt="Download Bootstrapper v11.2.2" />
+      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v11.2.4%20(3--File%20Launcher)-ff6a00?style=for-the-badge" alt="Download Bootstrapper v11.2.2" />
     </a>
     &nbsp;
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF">
@@ -296,7 +296,7 @@ Want a brand-new AI tool, a custom theme, a polyglot Workbench script, or a life
 * **🛡️ Offline Resilience, Real-FastAPI Test Parity & Security (`avs/strongbox.py`, `assistant_server.py`, `avs/routers/*.py`, `tests/`):** Added a 100% stdlib ISO/IEC 18004 pure-Python QR SVG fallback when `reportlab` is absent, guarded optional `fitz`/`spotipy`/`fastapi` router imports cleanly, fixed real-FastAPI `APIRoute` list handling in upgrade/integration tests, added path-traversal validation + startup `models/loras` mkdir on `/download_specialist_model`, fixed stereo WAV channel ordering in `generate_music_tool()`, and patched single-quote escaping in JS fallbacks.
 
 ### ✨ `v10.1.3 — Ether` (Hugging Face Everything Box: Multi-Ecosystem LLMs, Universal Image/LoRA Engine & Suno-Class Local Music)
-* **🤗 Hugging Face Everything Box & Ecosystem Catalog (`avs/model_gallery.py`, `avs/ui/v10_hf_gallery.js`):** Expanded curated LLMs to **27 models across 6 ecosystems** (NVIDIA Nemotron 3.5 Bolt E2B/E4B & Lightning 30B-A3B, Google Gemma 4 E2B/E4B/12B/26B-A4B/31B QAT + Uncensored, Alibaba Qwen 3.5 & Coder, DeepSeek R1/Coder, Mistral/Devstral/Small-4, Meta Llama & Community RP) plus live Hugging Face Hub search (`/api/hf/search`, `/api/hf/gallery`, `/api/hf/inspect`) across GGUFs, Diffusers, single-file `.safetensors` checkpoints, LoRAs, and Music/Audio.
+* **🤗 Hugging Face Everything Box & Ecosystem Catalog (`avs/model_gallery.py`, `avs/ui/v10_hf_gallery.js`):** Expanded curated LLMs to **27 models across 6 ecosystems** (NVIDIA Nemotron 3.5 Bolt E2B/E4B & Lightning 30B-A3B, Google Gemma 4 E2B/E4B/12B/26B-A4B/31B QAT + High-Precision, Alibaba Qwen 3.5 & Coder, DeepSeek R1/Coder, Mistral/Devstral/Small-4, Meta Llama & Community RP) plus live Hugging Face Hub search (`/api/hf/search`, `/api/hf/gallery`, `/api/hf/inspect`) across GGUFs, Diffusers, single-file `.safetensors` checkpoints, LoRAs, and Music/Audio.
 * **🎨 Universal Image & LoRA Engine (`assistant_server.py`):** Upgraded `generate_image_tool()` to run BOTH Diffusers repos (Tiny-SD, SD-Turbo, SDXL-Turbo, SDXL 1.0, SD 3.5 Medium, Z-Image Turbo, FLUX.1-schnell) **and** ANY drop-in single-file `.safetensors`/`.ckpt` community checkpoint (SD 1.5, SDXL, Pony, Illustrious, NoobAI, Animagine, etc.) via `from_single_file()`, plus drop-in `/models/loras/*.safetensors` LoRAs, negative prompts, seed, custom resolution, and automatic CUDA/MPS fp16 GPU acceleration.
 * **🎵 Suno-Class Local Music Studio (`avs/model_gallery.py`, `assistant_server.py`):** Expanded local Music/Audio library to 7 open-source engines (**ACE-Step 1.5**, ACE-Step v1 3.5B, MusicGen Small & Stereo-Large, Stable Audio Open, YuE-7B vocal songwriter, Suno Bark) with optional lyrics/section tags, up to 120s duration, and GPU auto-detection.
 * **🧠 Universal FieldOS Model Adapter & Media Awareness (`avs/model_polish.py`, `avs/kernel.py`):** Auto-tunes sampling, `<|channel>thought` / `<think>` stripping, and prompt hints for every open-source model family, injects installed Image/LoRA/Music models directly into the live FieldOS Dashboard (`- Media Studio: ...`), and exposes `toolbox.media.models()`, upgraded `toolbox.media.image(...)`, and `toolbox.media.music(...)` (**82/82 RPCs, 0 parity issues**).
@@ -565,7 +565,7 @@ Fieldkit LLM (`AVS / FieldOS / Windshield`) is built in **goodwill** for educati
 
 | Category | Source Owners &amp; Projects | License / Terms |
 | :--- | :--- | :--- |
-| **Local AI Models &amp; Inference** | **Google DeepMind** ([Gemma 4](https://ai.google.dev/gemma)), **NVIDIA** ([Nemotron-3.5-Bolt-E4B](https://huggingface.co/nvidia)), **Georgi Gerganov &amp; contributors** ([`llama.cpp`](https://github.com/ggml-org/llama.cpp)), **Unsloth** &amp; **HauhauCS** (community GGUF quantizations) | Apache-2.0 / OpenMDW-1.1 / MIT |
+| **Local AI Models &amp; Inference** | **Google DeepMind** ([Gemma 4](https://ai.google.dev/gemma)), **NVIDIA** ([Nemotron-3.5-Bolt-E4B](https://huggingface.co/nvidia)), **Georgi Gerganov &amp; contributors** ([`llama.cpp`](https://github.com/ggml-org/llama.cpp)), **Unsloth** &amp; **Bartowski** (community GGUF quantizations) | Apache-2.0 / OpenMDW-1.1 / MIT |
 | **World Pulse Public OSINT Feeds** | **USGS** ([Earthquake Hazards Program](https://earthquake.usgs.gov/)), **CelesTrak** ([Dr. T.S. Kelso](https://celestrak.org/)), **adsb.fi** ([Open ADS-B](https://adsb.fi/)), **The GDELT Project 2.0** ([gdeltproject.org](https://www.gdeltproject.org/)), **Open-Meteo** ([open-meteo.com](https://open-meteo.com/)), **OpenStreetMap &amp; Leaflet** ([openstreetmap.org](https://www.openstreetmap.org/copyright)) | Public Domain / ODbL / CC BY 4.0 / BSD-2-Clause |
 | **Open-Source OSINT Inspiration** | Community situational-awareness dashboards including *WorldView*, *World Monitor*, *ShadowBroker*, and *Crucix* (public global telemetry only — zero personal tracking or doxxing) | Respective Open-Source Licenses |
 | **Explorer 2.0 File Hosting** | Gofile, Litterbox, Catbox, Pixeldrain, Filebin, BuzzHeavier, storage.to, tmpfiles.org, 1Fichier, AWS SigV4 S3 (Cloudflare R2 / Backblaze B2 / MinIO), and RFC 4918 WebDAV | Respective Provider APIs &amp; RFC Standards |
@@ -578,11 +578,12 @@ Fieldkit LLM (`AVS / FieldOS / Windshield`) is built in **goodwill** for educati
 ## 📜 License &amp; Attribution
 
 * **Source Code &amp; [`AOCC.md`](AOCC.md) (*Any Owl Can Code* Modding Blueprint):** Licensed under the **[MIT License](LICENSE)** — free to fork, hack, remix, or feed into AI models to build custom tools and themes.
-* **Branding, Artwork (`aethervault_logo.svg`, `release_emblem.svg`), Stock Themes (`avs/themes/`), Manual PDF &amp; Documentation:** Licensed under **[Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)** — free to share, remix, and showcase in videos/Reels (including monetized creator channels) as long as you give clear credit.
-  > **🎬 Making a Video, Reel, or Showcase?** You are welcome to feature AVS, its UI, logos, and themes! Copy-paste credit:  
-  > `Fieldkit LLM by Enzeru (EnZeeeRu) — https://github.com/EnZeeeRu/fieldkit-llm (CC BY 4.0 / MIT)`
+* **Branding, Artwork (`aethervault_logo.svg`, `release_emblem.svg`), Stock Themes (`avs/themes/`), Manual PDF &amp; Documentation:**  
+  <a href="https://github.com/EnZeeeRu/fieldkit-llm">FieldkitLLM</a> © 2026 by <a href="https://github.com/EnZeeeRu/fieldkit-llm">The FieldkitLLM Project</a> is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="BY" style="max-width: 1em;max-height:1em;margin-left: .2em;">
+  > **Making a Video, Reel, or Showcase?** You are welcome to feature Fieldkit LLM, its UI, logos, and themes! Copy-paste plain-text credit:  
+  > `FieldkitLLM © 2026 by The FieldkitLLM Project is licensed under Creative Commons Attribution 4.0 International. To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/`
 * **Third-Party Packages &amp; Models:** All Python libraries, APIs, and downloaded `.gguf` weights remain the property of their respective authors and license holders.
 
 <div align="center">
-  <sub>Made with ❤️ in Argentina by <strong>Enzeru</strong>, in collaboration with Google Gemini.</sub>
+  <sub><strong>The FieldkitLLM Project</strong> · Creator &amp; Current Maintainer: <strong>Enzeru (AKA EnZeeeRu)</strong> · Independently built in Argentina. Fieldkit LLM is an independent open-source project and is not affiliated with or endorsed by Google LLC.</sub>
 </div>
