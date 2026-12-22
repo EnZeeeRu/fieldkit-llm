@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "AetherVault ArVOS Tool Call Payload",
+  "title": "Fieldkit LLM FieldOS Tool Call Payload",
   "type": "object",
   "required": [
     "action",

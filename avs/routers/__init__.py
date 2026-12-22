@@ -52,8 +52,8 @@ def make_router(tags: Optional[List[str]] = None) -> Any:
         api_router_cls = getattr(_fa, "APIRouter", None)
         if api_router_cls is not None:
             return api_router_cls(tags=list(tags or []))
-    except Exception:
-        pass
+    except ImportError:
+        return _CompatRouter(tags=tags)
     return _CompatRouter(tags=tags)
 
 
