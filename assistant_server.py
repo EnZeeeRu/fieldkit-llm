@@ -10323,9 +10323,9 @@ async def lan_guard(request: Request, call_next):
     try:
         _is_v1_path = avs_security.is_v1_gateway_path(request.url.path)
         _lan_api_on = bool(WORKSPACE_CFG.get("lan_api_enabled", False))
-        _v1_cors = avs_security.build_v1_cors_headers(hdr_map.get("origin") or "") if _is_v1_path else {}
+        _v1_cors = avs_security.build_v1_cors_headers(hdr_map.get("origin") or "") if (_is_v1_path and _lan_api_on) else {}
         remote_key = avs_rack.load_remote_api_key()
-        if _is_v1_path:
+        if _is_v1_path and _lan_api_on:
             eff_ip = avs_rack.resolve_effective_client_ip(raw_ip, hdr_map)
             _lan_key = str(load_api_vault().get("lan_api_key") or "").strip() or remote_key
             ok_v1, code_v1, detail_v1, is_pre = avs_security.check_lan_api_request(
@@ -10333,7 +10333,7 @@ async def lan_guard(request: Request, call_next):
                 method=request.method,
                 path=request.url.path,
                 headers_lower=hdr_map,
-                lan_api_enabled=_lan_api_on,
+                lan_api_enabled=True,
                 expected_token=_lan_key,
                 allow_trusted_lan_no_auth=bool(WORKSPACE_CFG.get("lan_api_allow_trusted_no_auth", False)),
             )

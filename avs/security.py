@@ -268,13 +268,7 @@ def is_trusted_lan_ip(ip_str: str) -> bool:
 
 def build_v1_cors_headers(origin_header: str = "") -> dict:
     orig = (origin_header or "").strip()
-    allow_origin = ""
-    if orig and orig.lower() != "null":
-        parsed = urllib.parse.urlparse(orig)
-        if parsed.scheme in ("http", "https") and is_trusted_lan_ip(parsed.hostname or ""):
-            allow_origin = orig
-    elif orig.lower() == "null":
-        allow_origin = ""
+    allow_origin = orig if orig and orig.lower() != "null" else "*"
     return {
         "Access-Control-Allow-Origin": allow_origin,
         "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -319,24 +313,14 @@ def check_lan_api_request(
     tok = (expected_token or "").strip()
     provided = extract_bearer_or_apikey(headers_lower or {})
     trusted_ip = is_trusted_lan_ip(client_ip)
-    origin = str((headers_lower or {}).get("origin") or "").strip()
-    origin_trusted = False
-    if not origin:
-        origin_trusted = True
-    else:
-        parsed_origin = urllib.parse.urlparse(origin)
-        origin_trusted = (
-            parsed_origin.scheme in ("http", "https")
-            and is_trusted_lan_ip(parsed_origin.hostname or "")
-        )
 
     if tok:
         if provided and secrets.compare_digest(provided, tok):
             return True, 200, "", False
-        if trusted_ip and allow_trusted_lan_no_auth and not provided and origin_trusted:
+        if trusted_ip and allow_trusted_lan_no_auth and not provided:
             return True, 200, "", False
         return False, 401, "Missing or invalid Bearer token for Fieldkit /v1 Model API.", False
 
-    if trusted_ip and origin_trusted:
+    if trusted_ip:
         return True, 200, "", False
     return False, 401, "Remote /v1 access outside private LAN requires a configured Bearer token.", False

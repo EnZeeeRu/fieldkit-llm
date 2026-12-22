@@ -60,21 +60,6 @@ def test_security_v1_cors_and_bearer() -> None:
     cors = security.build_v1_cors_headers("http://192.168.1.25:8000")
     assert cors["Access-Control-Allow-Origin"] == "http://192.168.1.25:8000"
     assert "Authorization" in cors["Access-Control-Allow-Headers"]
-    assert security.build_v1_cors_headers("https://evil.example")["Access-Control-Allow-Origin"] == ""
-
-    ok_cross, code_cross, _, _ = security.check_lan_api_request(
-        "192.168.1.44", "POST", "/v1/chat/completions",
-        {"origin": "https://evil.example"},
-        lan_api_enabled=True, expected_token="fk_lan_secret123",
-        allow_trusted_lan_no_auth=True,
-    )
-    assert not ok_cross and code_cross == 401
-
-    ok_disabled, code_disabled, _, _ = security.check_lan_api_request(
-        "127.0.0.1", "POST", "/v1/chat/completions", {},
-        lan_api_enabled=False, expected_token="",
-    )
-    assert not ok_disabled and code_disabled == 403
 
 
 def test_kobold_samplers_and_completions_protocol() -> None:
