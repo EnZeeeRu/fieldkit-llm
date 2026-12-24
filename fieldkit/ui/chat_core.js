@@ -110,6 +110,17 @@
   let _lastEscTs = 0;
   window.addEventListener("keydown", function (ev) {
     if (ev.key !== "Escape") return;
+    const atPop = document.getElementById("at-command-popup") || document.getElementById("avs-at-palette");
+    if (atPop && atPop.style.display && atPop.style.display !== "none") {
+      atPop.style.display = "none";
+      return;
+    }
+    const mb = document.getElementById("mobile-drawer-backdrop");
+    if (mb && mb.style.display && mb.style.display !== "none" && typeof window.closeAllMobileSidebars === "function") {
+      window.closeAllMobileSidebars();
+      return;
+    }
+    if (!window._fkGenerating) return;
     const now = Date.now();
     if (now - _lastEscTs <= 800) {
       _lastEscTs = 0;
@@ -118,6 +129,13 @@
       if (typeof window.showStudioToast === "function") window.showStudioToast("Double-Esc kill-switch triggered — generation stopped.", "warn");
     } else {
       _lastEscTs = now;
+    }
+  });
+
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 960 && typeof window.closeAllMobileSidebars === "function") {
+      const mb = document.getElementById("mobile-drawer-backdrop");
+      if (mb && mb.style.display && mb.style.display !== "none") window.closeAllMobileSidebars();
     }
   });
 

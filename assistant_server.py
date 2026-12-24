@@ -153,7 +153,7 @@ except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnecti
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "12.0.0"
+APP_VERSION = "12.1.0"
 APP_CODENAME = "Relay"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from fieldkit import platform_bridge as avs_platform
@@ -19024,25 +19024,8 @@ _MOUNTED_ROUTERS = avs_routers.mount_all_routers(app, {
     "create_and_verify_custom_tool": create_and_verify_custom_tool,
     "read_service_secrets": _read_service_secrets_from_vault,
     "get_mounted_routers": lambda: globals().get("_MOUNTED_ROUTERS", []),
-    "model_dir": MODEL_DIR,
-    "locales_dir": LOCALES_DIR,
-    "custom_locales_dir": CUSTOM_LOCALES_DIR,
-    "collect_lore_whitelist_words": _collect_lore_whitelist_words,
-    "load_custom_skills": load_custom_skills,
-    "save_custom_skills": save_custom_skills,
-    "local_inference_guard": LOCAL_INFERENCE_GUARD,
-    "llama_sidecar": LLAMA_SIDECAR,
-    "llm_lock": LLM_LOCK,
-    "load_api_vault": load_api_vault,
-    "save_api_vault": save_api_vault,
-    "get_local_lan_ip": get_local_lan_ip,
     "get_server_port": lambda: SERVER_PORT,
-    "list_local_models": list_local_models,
-    "load_local_model": load_local_model,
-    "unload_local_model": unload_local_model,
-    "load_failsafe_if_needed": lambda: load_local_model(pick_lightweight_failsafe_model()) if (STATE.get("llm") is None and pick_lightweight_failsafe_model()) else None,
-    "get_system_ram_info": get_system_ram_info,
-    "dispatch_brain_stream": dispatch_brain_stream,
+    "code_dir": CODE_DIR,
 })
 
 # [AVS-1110-06/07/08] Mount Router #15 (lang_skills_routes) & Router #16 (inference_routes)
@@ -19065,6 +19048,17 @@ _EXTRA_ROUTER_CTX = {
     "save_custom_skills": save_custom_skills,
     "local_inference_guard": LOCAL_INFERENCE_GUARD,
     "llama_sidecar": LLAMA_SIDECAR,
+    "llm_lock": LLM_LOCK,
+    "load_api_vault": load_api_vault,
+    "save_api_vault": save_api_vault,
+    "get_local_lan_ip": get_local_lan_ip,
+    "get_server_port": lambda: SERVER_PORT,
+    "list_local_models": list_local_models,
+    "load_local_model": load_local_model,
+    "unload_local_model": unload_local_model,
+    "load_failsafe_if_needed": lambda: load_local_model(pick_lightweight_failsafe_model()) if (STATE.get("llm") is None and pick_lightweight_failsafe_model()) else None,
+    "get_system_ram_info": get_system_ram_info,
+    "dispatch_brain_stream": dispatch_brain_stream,
 }
 for _ext_name, _ext_mod_name in (("lang_skills_health", "lang_skills_routes"), ("inference_boost", "inference_routes")):
     _ext_mod = __import__(f"fieldkit.routers.{_ext_mod_name}", fromlist=["build_router"])

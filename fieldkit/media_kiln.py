@@ -233,7 +233,7 @@ def _stream_download_archive(
     cancel_ev: Optional[threading.Event],
 ) -> None:
     t0 = time.monotonic()
-    dl_req = urllib.request.Request(dl_url, headers={"User-Agent": "AetherVault-MediaKiln/1.0"})
+    dl_req = urllib.request.Request(dl_url, headers={"User-Agent": "Fieldkit-MediaKiln/1.0"})
     done = 0
     with urllib.request.urlopen(dl_req, timeout=30.0) as dresp, open(part_path, "wb") as out_f:
         tot = int(dresp.headers.get("Content-Length") or size_b or 0)
@@ -266,7 +266,7 @@ def install_sd_vulkan_engine(
     """Downloads & extracts the latest Vulkan `stable-diffusion.cpp` release into `bin/sd/`."""
     dest_dir = Path(base_dir).resolve() / "bin" / "sd"
     dest_dir.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(SD_CPP_RELEASE_API, headers={"User-Agent": "AetherVault-MediaKiln/1.0"})
+    req = urllib.request.Request(SD_CPP_RELEASE_API, headers={"User-Agent": "Fieldkit-MediaKiln/1.0"})
     with urllib.request.urlopen(req, timeout=20.0) as resp:
         rel = json.loads(resp.read().decode("utf-8"))
     asset = _pick_sd_release_asset(list(rel.get("assets") or []))
@@ -385,7 +385,7 @@ def probe_kiln_sidecar(kiln_url: str = DEFAULT_KILN_URL, timeout: float = 1.5) -
     """Checks if a local KilnStudio sidecar (`127.0.0.1:7865`) is online."""
     base = _validate_local_kiln_url(kiln_url)
     try:
-        req = urllib.request.Request(f"{base}/api/status", headers={"User-Agent": "AetherVault-MediaKiln/1.0"})
+        req = urllib.request.Request(f"{base}/api/status", headers={"User-Agent": "Fieldkit-MediaKiln/1.0"})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         return {"online": True, "url": base, "status": data}
@@ -395,7 +395,7 @@ def probe_kiln_sidecar(kiln_url: str = DEFAULT_KILN_URL, timeout: float = 1.5) -
 
 def _fetch_kiln_sidecar_token(base_url: str) -> str:
     try:
-        req = urllib.request.Request(f"{base_url}/api/auth/token", headers={"User-Agent": "AetherVault-MediaKiln/1.0"})
+        req = urllib.request.Request(f"{base_url}/api/auth/token", headers={"User-Agent": "Fieldkit-MediaKiln/1.0"})
         with urllib.request.urlopen(req, timeout=2.0) as resp:
             return str((json.loads(resp.read().decode("utf-8")) or {}).get("token") or "")
     except Exception:
@@ -432,7 +432,7 @@ def render_via_kiln_sidecar(
         "steps": int(steps or 24), "cfg_scale": float(cfg_scale or 7.0),
         "seed": int(seed if seed is not None else -1), "hires_fix": bool(hires_fix),
     }
-    hdrs = {"Content-Type": "application/json", "User-Agent": "AetherVault-MediaKiln/1.0"}
+    hdrs = {"Content-Type": "application/json", "User-Agent": "Fieldkit-MediaKiln/1.0"}
     if tok:
         hdrs["X-Kiln-Token"] = tok
     req = urllib.request.Request(f"{base}/api/generate", data=json.dumps(body).encode("utf-8"), headers=hdrs, method="POST")

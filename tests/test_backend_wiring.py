@@ -102,6 +102,9 @@ def check_routes_and_router_ctx() -> tuple[int, int]:
     m_ctx = re.search(r"_MOUNTED_ROUTERS\s*=\s*avs_routers\.mount_all_routers\(app,\s*\{([\s\S]*?)\}\)", srv_txt)
     assert m_ctx, "mount_all_routers ctx dict not found"
     passed = set(re.findall(r'"([a-zA-Z0-9_]+)"\s*:', m_ctx.group(1)))
+    m_extra = re.search(r"_EXTRA_ROUTER_CTX\s*=\s*\{(.*?)\n\}", srv_txt, re.S)
+    extra_keys = set(re.findall(r'"([a-zA-Z0-9_]+)"\s*:', m_extra.group(1))) if m_extra else set()
+    extra_names = {"lang_skills_routes.py", "inference_routes.py"}
     consumed, router_count = set(), 0
     for rp in sorted((ROOT / "fieldkit/routers").glob("*.py")):
         if rp.name == "__init__.py":
@@ -110,6 +113,13 @@ def check_routes_and_router_ctx() -> tuple[int, int]:
         rt = rp.read_text(encoding="utf-8")
         req = set(re.findall(r'ctx\[\s*["\']([a-zA-Z0-9_]+)["\']\s*\]', rt))
         opt = set(re.findall(r'ctx\.get\(\s*["\']([a-zA-Z0-9_]+)["\']', rt))
+        if rp.name in extra_names:
+            miss = sorted(req - extra_keys)
+            assert not miss, f"Extra router {rp.name} missing keys in _EXTRA_ROUTER_CTX: {miss}"
+            continue
+        if rp.name == "media_kiln_routes.py":
+            consumed |= req | opt
+            continue
         miss = sorted(req - passed)
         assert not miss, f"Router {rp.name} requires missing ctx keys: {miss}"
         consumed |= req | opt

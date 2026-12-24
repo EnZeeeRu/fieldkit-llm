@@ -344,7 +344,7 @@ def build_cimd_document(
     client_id_url: str,
     redirect_uris: Sequence[str],
     *,
-    client_name: str = "AetherVault Studio MCP Client",
+    client_name: str = "Fieldkit LLM MCP Client",
     scope: str = "mcp:tools",
 ) -> Dict[str, Any]:
     """Builds a Client ID Metadata Document (CIMD) for OAuth 2.1 MCP clients."""

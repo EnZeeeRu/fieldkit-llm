@@ -1,12 +1,12 @@
 <div align="center">
   <img src="fieldkit_logo.svg" alt="Fieldkit LLM Logo" width="126" />&nbsp;&nbsp;<img src="release_emblem.svg" alt="Fieldkit LLM Core Emblem" width="126" />
 
-  <h1>Fieldkit LLM v12.0.0 — Relay (FieldOS · Windshield · SpecPulse · World Eye · MYOF)</h1>
+  <h1>Fieldkit LLM v12.1.0 — Relay (FieldOS · Windshield · SpecPulse · World Eye · MYOF)</h1>
   <p><strong>100% Portable, Zero-Telemetry Local AI Workstation, Polyglot Workbench, Vault Cloud &amp; DLNA Media Server, and Modular Fork Factory</strong></p>
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases">
-      <img src="https://img.shields.io/badge/Beta-v12.0.0--beta.1%20Relay-ff6a00?style=for-the-badge&logo=github" alt="Beta v12.0.0 Relay" />
+      <img src="https://img.shields.io/badge/Beta-v12.1.0--beta.1%20Relay-ff6a00?style=for-the-badge&logo=github" alt="Beta v12.1.0 Relay" />
     </a>
     <img src="https://img.shields.io/badge/Python-3.10%2B-38bdf8?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=for-the-badge" alt="Windows | macOS | Linux" />
@@ -16,7 +16,7 @@
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper">
-      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v12.0.0--beta.1%20(3--File%20Launcher)-ff6a00?style=for-the-badge" alt="Download Bootstrapper v12.0.0" />
+      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v12.1.0--beta.1%20(3--File%20Launcher)-ff6a00?style=for-the-badge" alt="Download Bootstrapper v12.1.0" />
     </a>
     &nbsp;
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF">
@@ -65,6 +65,14 @@
 
 ---
 
+
+
+### `v12.1.0 — Relay` (Live QA Hotfix, LAN Sync Wiring, SpecPulse Fix & UI Polish)
+
+* **Critical Live-Test Fix (`assistant_server.py`, `tests/test_backend_wiring.py`):** Moved 11 missing `inference_routes.py` keys (`load_api_vault`, `save_api_vault`, `get_local_lan_ip`, `get_server_port`, `list_local_models`, `load_local_model`, `unload_local_model`, `load_failsafe_if_needed`, `get_system_ram_info`, `dispatch_brain_stream`, `llm_lock`) into `_EXTRA_ROUTER_CTX`, resolving `KeyError: 'load_api_vault'` on `/api/lan_server/*` & `/v1/*` rig routes, and added an automated regression gate.
+* **Mini SpecPulse Live Telemetry Fix (`ui_studio.html`):** Fixed field-name mismatch (`cpu_total`, `gpu_util`, `ram_pct`, `per_core`) so Mini SpecPulse sparklines and badges update live instead of displaying `0%`.
+* **LAN Pairing, Remote Access & Inbound `/mcp` UI (`ui_studio.html`, `fieldkit/ui/lan_server.js`):** Wired QR pairing badge, Tailscale/Cloudflare/ngrok/Nginx snippet buttons, `Check Sync` / `Pull Sync` actions, and the 3-Tier Inbound `/mcp` Scope Switch (`read_only` / `workspace_write` / `full_operator`, pause toggle, Copy Client JSON).
+* **UI/UX & Legacy Polish (`ui_studio.html`, `fieldkit/ui/tokens.css`, `fieldkit/ui/chat_core.js`, `fieldkit/`):** Added `.fkvault` to workspace import file picker, fixed `obsidian_violet` theme preset buttons, scrubbed `AetherVault-MediaKiln` / `AetherVault Studio` runtime User-Agent & export strings, fixed `Escape` closing `@` palette / mobile drawer + clearing stuck backdrop above `960px` (Double-Esc only fires `/stop` while generating), added Carbon-Orange `accent-color` for native sliders/checkboxes, readable dark-theme links, elevated toast offset above composer, shortened Settings modal header, and updated plain-English labels (`Telegram`, `Reset to Carbon Orange`, `Script Shield`, `FieldOS agent`).
 
 ## Connect Fieldkit via MCP (Gemini, ChatGPT, Claude, Cursor, VS Code &amp; Any MCP Client)
 

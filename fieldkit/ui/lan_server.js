@@ -54,13 +54,25 @@
       revVal.value = st.revealed_token;
       revBox.style.display = 'block';
     }
+    if (typeof window.renderLanPairingBadgeSvg === 'function') {
+      window.renderLanPairingBadgeSvg('lan-srv-qr-box');
+    }
   }
 
   window.refreshLanServerStatusUI = async function () {
     try {
       var res = await fetch('/api/lan_server/status');
+      if (!res.ok) {
+        var pe = _byId('lan-srv-probe-out');
+        if (pe) pe.textContent = 'LAN Server status unavailable (HTTP ' + res.status + ').';
+        return;
+      }
       var data = await res.json();
       if (data && data.ok) renderLanServerCard(data);
+      else if (data && data.error) {
+        var pe2 = _byId('lan-srv-probe-out');
+        if (pe2) pe2.textContent = 'LAN Server error: ' + data.error;
+      }
     } catch (_e) {}
   };
 

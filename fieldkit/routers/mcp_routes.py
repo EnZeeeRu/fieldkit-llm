@@ -128,7 +128,7 @@ def build_router(ctx: Dict[str, Any]) -> Any:
             doc = avs_mcp_bridge.build_cimd_document(
                 str(p.get("client_id_url") or ""),
                 list(p.get("redirect_uris") or [f"http://127.0.0.1:{ctx['get_server_port']()}/api/mcp/oauth/callback"]),
-                client_name=str(p.get("client_name") or "AetherVault Studio MCP Client"),
+                client_name=str(p.get("client_name") or "Fieldkit LLM MCP Client"),
                 scope=str(p.get("scope") or "mcp:tools"),
             )
             return {"ok": True, "cimd": doc}

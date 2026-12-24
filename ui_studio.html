@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>Fieldkit LLM v12.0.0 Relay — Portable Local AI & OSWorld Workspace</title>
+<title>Fieldkit LLM v12.1.0 Relay — Portable Local AI & OSWorld Workspace</title>
 <link rel="stylesheet" href="/fk_ui/tokens.css">
 <link rel="stylesheet" href="/fk_ui/studio.css">
   <link rel="stylesheet" href="/fk_ui/responsive.css">
@@ -1527,7 +1527,7 @@
 <div id="strongbox-lock-overlay" role="dialog" aria-modal="true" aria-label="Fieldkit Strongbox Login">
   <div class="sb-lock-card">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-      <img src="/logo.svg" style="width:46px;height:46px;flex-shrink:0;" alt="AVS">
+      <img src="/logo.svg" style="width:46px;height:46px;flex-shrink:0;" alt="Fieldkit LLM">
       <div>
         <div style="font-size:1.05rem;font-weight:800;color:#fff;">🔐 Fieldkit Strongbox</div>
         <div id="sb-lock-subtitle" style="font-size:0.74rem;color:#a78bfa;">Local AES-256-GCM Vault Locked · 100% Offline Auth</div>
@@ -1595,10 +1595,10 @@
 <div id="history-sidebar" class="avs-tidy-sidebar">
   <div class="brand-header avs-tidy-brand-bar">
     <div class="brand-id">
-      <div class="avatar-circle avs-tidy-avatar" id="sidebar-avatar" onclick="openStudioModal('tab-theme')" title="Click to change or crop Companion Portrait"><img src="/logo.svg" alt="AVS"></div>
+      <div class="avatar-circle avs-tidy-avatar" id="sidebar-avatar" onclick="openStudioModal('tab-theme')" title="Click to change or crop Companion Portrait"><img src="/logo.svg" alt="Fieldkit LLM"></div>
       <div style="overflow:hidden; min-width:0;">
         <div id="sidebar-ai-name" style="font-weight:700; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">Aether</div>
-        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">Fieldkit LLM v12.0.0 · Relay</div>
+        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">Fieldkit LLM v12.1.0 · Relay</div>
       </div>
     </div>
     <div style="display:flex; gap:4px; align-items:center;">
@@ -1727,7 +1727,7 @@
         <select class="topbar-select hud-select" id="quick-theme-select" onchange="applyThemePreset(this.value)" title="Quick Theme Preset">
           <option value="">Theme</option>
           <option value="fieldkit_slate">Fieldkit Slate</option>
-          <option value="aether_violet">Obsidian Violet</option>
+          <option value="obsidian_violet">Obsidian Violet</option>
           <option value="visor_cyan">Visor Cyan</option>
           <option value="emerald_matrix">Emerald Matrix</option>
           <option value="noir_crimson">Crimson Noir</option>
@@ -2157,7 +2157,7 @@
   <div id="steam-client-footer">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
       <span id="footer-daemon-status" style="display:inline-flex;align-items:center;gap:6px;"><span class="avs-status-dot"></span><span>Background Daemon Ready</span></span>
-      <span id="footer-client-info" class="hide-on-mobile">FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · Fieldkit LLM v12.0.0 Relay</span>
+      <span id="footer-client-info" class="hide-on-mobile">FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · Fieldkit LLM v12.1.0 Relay</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button onclick="openStudioModal('tab-advanced')" title="Speed, Guardrails &amp; Standalone Client Settings"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-zap"/></svg><span>Client &amp; Speed</span></button>
@@ -2168,7 +2168,7 @@
   </div>
 </div>
 
-<!-- LIVE ARTIFACT PREVIEW DRAWER (v12.0.0 Sandboxed Preview + Raw + Vault Save) -->
+<!-- LIVE ARTIFACT PREVIEW DRAWER (v12.1.0 Sandboxed Preview + Raw + Vault Save) -->
 <div id="artifact-drawer">
   <div class="brand-header" style="background:var(--panel);flex-wrap:wrap;gap:6px;">
     <strong id="artifact-title" style="font-size:0.84rem; color:var(--accent-soft); display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sparkles"/></svg> Live Artifact Preview</strong>
@@ -2186,7 +2186,7 @@
   <pre id="artifact-raw-pre"></pre>
 </div>
 
-<!-- ACTION TIMELINE & FILE ROLLBACK DRAWER (v12.0.0) -->
+<!-- ACTION TIMELINE & FILE ROLLBACK DRAWER (v12.1.0) -->
 <div id="avs-undo-drawer" class="modal-backdrop" style="display:none;z-index:565;" onclick="if(event.target===this) closeUndoTimelineDrawerUI();">
   <div class="modal-content" style="max-width:740px;max-height:82vh;display:flex;flex-direction:column;">
     <div class="card-header" style="margin-bottom:8px;">
@@ -2249,7 +2249,7 @@
     <div class="card-header">
       <h3>⚡ AI Speed &amp; Behavior</h3>
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-        <label id="stream-toggle-pill" style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; cursor:pointer; font-size:0.73rem; font-weight:700; background:rgba(124,58,237,0.2); border:1.5px solid var(--accent-soft); color:#e9d5ff;" title="Unchecked (Default) = Clean Status Updates then crisp final drop. Checked = Live 60-FPS token-by-token streaming (Spit)."><input type="checkbox" id="stream-tokens-toggle" onchange="toggleStreamTokens()"> <span id="stream-toggle-label">📋 Status Mode (Default)</span></label>
+        <label id="stream-toggle-pill" style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; cursor:pointer; font-size:0.73rem; font-weight:700; background:rgba(124,58,237,0.2); border:1.5px solid var(--accent-soft); color:#e9d5ff;" title="Unchecked (Default) = Clean Status Updates then crisp final drop. Checked = Live 60-FPS token-by-token streaming ."><input type="checkbox" id="stream-tokens-toggle" onchange="toggleStreamTokens()"> <span id="stream-toggle-label">📋 Status Mode (Default)</span></label>
         <label style="font-size:0.72rem; cursor:pointer; color:#a7f3d0;" title="Uncapped Deep-Run Mode: expands context headroom, allows up to 8 chained Workbench steps, and auto-continues seamlessly if a reply hits the per-pass token limit"><input type="checkbox" id="uncapped-toggle" checked onchange="toggleUnrestrictedTokens()"> ♾️ Uncapped</label>
         <label style="font-size:0.72rem; cursor:pointer; color:#bae6fd;" title="Auto-search the web whenever a small local model hits its training cutoff or a Workbench script needs online docs"><input type="checkbox" id="autoweb-toggle" checked onchange="toggleAutoWeb()"> 🌐 Web</label>
         <label style="font-size:0.72rem; cursor:pointer;"><input type="checkbox" id="offline-toggle" onchange="toggleOffline()"> Offline</label>
@@ -2447,7 +2447,7 @@
 <div class="modal-backdrop" id="studio-modal">
   <div class="modal-window">
     <div class="modal-top">
-      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="AVS"> Fieldkit LLM v12.0.0 Relay — Configuration, Cropper &amp; Diagnostics</strong>
+      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="Fieldkit LLM"> Fieldkit LLM v12.1.0 Relay — Settings &amp; Studio</strong>
       <div style="display:flex; align-items:center; gap:8px;"><span class="gear-pill" id="modal-hb-pill" style="font-size:0.7rem;" title="Live Server &amp; Download Status"><span class="hb-dot" id="modal-hb-dot"></span><span id="modal-hb-text">Alive</span></span><button class="secondary small-btn" onclick="closeStudioModal()">✕ Close</button></div>
     </div>
 
@@ -2535,7 +2535,7 @@
             </div>
           </div>
           <p style="font-size:0.73rem; color:#9ca3af; margin:4px 0 8px 0;">
-            Search &amp; pull <b>any</b> open-source model from Hugging Face (GGUF LLMs, Diffusers or single-file <code>.safetensors</code> SD1.5/SDXL/Flux checkpoints into <code>/models/image</code>, LoRAs into <code>/models/loras</code>, and ACE-Step/MusicGen/Stable Audio/YuE into <code>/models/music</code>). The active ArVOS agent automatically sees everything installed here!
+            Search &amp; pull <b>any</b> open-source model from Hugging Face (GGUF LLMs, Diffusers or single-file <code>.safetensors</code> SD1.5/SDXL/Flux checkpoints into <code>/models/image</code>, LoRAs into <code>/models/loras</code>, and ACE-Step/MusicGen/Stable Audio/YuE into <code>/models/music</code>). The active FieldOS agent automatically sees everything installed here!
           </p>
           <div id="kiln-engine-panel" style="margin-bottom:9px; padding:9px 11px; background:rgba(15,23,42,0.58); border:1px solid rgba(245,158,11,0.42); border-radius:9px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
@@ -2640,7 +2640,7 @@
             <button class="secondary small-btn" onclick="refreshModelPresetsUI()">🔄 Refresh</button>
           </div>
           <p style="font-size:0.73rem; color:#9ca3af; margin:4px 0 8px 0;">
-            Bundle system prompt, samplers, tool allowlist, mode, and target workspace into a 1-click preset. Exports automatically strip all API keys &amp; secrets; imports are scanned by Aries Script Shield.
+            Bundle system prompt, samplers, tool allowlist, mode, and target workspace into a 1-click preset. Exports automatically strip all API keys &amp; secrets; imports are scanned by Script Shield.
           </p>
           <div id="avs-presets-list" style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;"></div>
           <details style="font-size:0.74rem;">
@@ -2770,7 +2770,7 @@
           <div class="form-grid">
             <div class="form-group" style="margin-bottom:0;">
               <label>Companion / AI Name (Persists Across Workspace)</label>
-              <input id="cfg-ai-name" placeholder="e.g. Aether, Nova, Atlas">
+              <input id="cfg-ai-name" placeholder="e.g. Fieldkit, Nova, Atlas">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Default Greeting Message (New Chat Sessions)</label>
@@ -3038,7 +3038,7 @@
           <div class="card-header" style="flex-wrap:wrap; gap:6px;">
             <h3>✨ Modular Theme Engine &amp; Translucent Desktop Window</h3>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="secondary small-btn" id="theme-reset-aether-btn" style="border-color:#fbbf24;color:#fef3c7;" onclick="resetThemeToFieldkitSlateUI()" title="Emergency 1-click reset back to readable Fieldkit Slate defaults">🔄 Reset to Fieldkit Slate</button>
+              <button type="button" class="secondary small-btn" id="theme-reset-aether-btn" style="border-color:#fbbf24;color:#fef3c7;" onclick="resetThemeToFieldkitSlateUI()" title="Emergency 1-click reset back to readable Fieldkit Slate defaults">🔄 Reset to Carbon Orange</button>
               <button class="small-btn" onclick="toggleThemeStudioPanel()" title="Create, clone, live-preview &amp; save custom_themes/ packs visually">🎨 Theme Studio</button>
               <button class="secondary small-btn" onclick="copyAoccPrompt('theme')" title="Copy AOCC (MIT) prompt to paste into any AI model">🦉 Copy AOCC AI Prompt</button>
               <button class="secondary small-btn" onclick="loadDynamicThemes(true)" title="Rescan fieldkit/themes/ and custom_themes/">🔄 Rescan</button>
@@ -3062,7 +3062,7 @@
               <span style="font-size:0.7rem;color:#222;">Win95 bevels, silver chrome &amp; royal navy</span>
             </button>
             <button class="special-theme-btn" style="background:linear-gradient(180deg,#4b83c7 0%,#2b5c9e 54%,#f3f7fc 55%,#e6eef7 100%);color:#1b2a41;border:1.5px solid #2b5c9e;" onclick="applyThemePreset('retro_2000s')">
-              <strong style="color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.45);">🌐 2000s Web 2.0 Portal</strong>
+              <strong style="color:#0f172a;text-shadow:0 1px 0 rgba(255,255,255,0.65);">2000s Web 2.0 Portal</strong>
               <span style="font-size:0.7rem;color:#1b2a41;font-weight:600;">Mid-2000s portal chrome &amp; RSS orange</span>
             </button>
             <button class="special-theme-btn" style="background:linear-gradient(135deg,#1e2124 0%,#2c2f33 65%,#00bcd4 100%);color:#eceff4;border:1px solid #00bcd4;" onclick="applyThemePreset('retro_2010s')">
@@ -3070,10 +3070,10 @@
               <span style="font-size:0.7rem;opacity:0.92;">OG Material cards, Holo cyan &amp; blurple</span>
             </button>
             <button class="special-theme-btn" style="background:linear-gradient(135deg,#08090c,#141720 62%,#ff6a00);color:#fff;" onclick="applyThemePreset('fieldkit_slate')">
-              <strong>🧰 Fieldkit Slate (Default)</strong>
+              <strong>🧰 Fieldkit Carbon Orange (Default)</strong>
               <span style="font-size:0.7rem;opacity:0.92;">Utilitarian matte slate &amp; signal amber</span>
             </button>
-            <button class="special-theme-btn" style="background:linear-gradient(135deg,#0d0e12,#7c3aed);color:#fff;" onclick="applyThemePreset('aether_violet')">
+            <button class="special-theme-btn" style="background:linear-gradient(135deg,#0d0e12,#7c3aed);color:#fff;" onclick="applyThemePreset('obsidian_violet')">
               <strong>⚡ Obsidian Violet</strong>
               <span style="font-size:0.7rem;opacity:0.9;">Classic dark violet glass cockpit</span>
             </button>
@@ -3255,7 +3255,7 @@
         <div class="card" style="margin-bottom:12px;">
           <h3>📦 2. Modular <code>.avspack.zip</code> Mod Pack Exporter &amp; Permission-Diff Importer</h3>
           <p style="font-size:0.74rem; color:#9ca3af; margin:4px 0 8px 0;">
-            Share a single <code>.avspack.zip</code> combining Tools (+ matching sub-app folders), Custom Themes, and Custom Modes. Importing runs a <b>0-write Permission Diff</b> through Aries Script Shield, Zip-Bomb &amp; Symlink Guards before touching disk!
+            Share a single <code>.avspack.zip</code> combining Tools (+ matching sub-app folders), Custom Themes, and Custom Modes. Importing runs a <b>0-write Permission Diff</b> through Script Shield, Zip-Bomb &amp; Symlink Guards before touching disk!
           </p>
           <div class="form-grid" style="margin-bottom:8px;">
             <div class="form-group" style="margin-bottom:0;">
@@ -3268,7 +3268,7 @@
             </div>
           </div>
           <div style="font-size:0.71rem; color:#bae6fd; margin-bottom:6px;">
-            💡 <b>Mod Packs vs. Assistant Presets:</b> Mod Packs bundle <i>functionality &amp; skins</i> (Tools, Themes, Modes, Custom WMW UIs, Locales). Shipped stock defaults are skipped automatically unless you tick the failsafe box below.
+            💡 <b>Mod Packs vs. Assistant Presets:</b> Mod Packs bundle <i>functionality &amp; skins</i> (Tools, Themes, Modes, Custom UI Extensions, Locales). Shipped stock defaults are skipped automatically unless you tick the failsafe box below.
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:7px; align-items:center;">
             <span style="font-size:0.71rem;color:#94a3b8;font-weight:700;">Export Presets:</span>
@@ -3302,12 +3302,12 @@
         </div>
 
         <div class="card" style="margin-bottom:12px;">
-          <h3>📥 3. Import a Portable Workspace (<code>.zip</code> or Encrypted <code>.avsvault</code>)</h3>
+          <h3>📥 3. Import a Portable Workspace (<code>.zip</code> or Encrypted <code>.fkvault</code> / <code>.avsvault</code>)</h3>
           <p style="font-size:0.76rem; color:#9ca3af; margin:6px 0;">
             Select any exported <code>.zip</code> bundle to restore or switch characters, themes, and lore libraries immediately.
           </p>
-          <input type="file" id="zip-import-input" accept=".zip,.avsvault" style="display:none" onchange="uploadWorkspaceZip(this)">
-          <button id="zip-import-btn" onclick="document.getElementById('zip-import-input').click()" style="padding:9px 14px;">⬆️ Select &amp; Import .ZIP / .avsvault File</button>
+          <input type="file" id="zip-import-input" accept=".zip,.fkvault,.avsvault" style="display:none" onchange="uploadWorkspaceZip(this)">
+          <button id="zip-import-btn" onclick="document.getElementById('zip-import-input').click()" style="padding:9px 14px;">⬆️ Select &amp; Import .ZIP / .fkvault / .avsvault</button>
           <span id="zip-import-status" style="margin-left:10px; font-size:0.78rem; color:var(--accent-soft);"></span>
           <div id="zip-import-progress-box" style="display:none; margin-top:10px; padding:9px 11px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.75rem; margin-bottom:5px;">
@@ -3321,7 +3321,7 @@
         <div class="card">
           <h3>📁 4. Import Core Files from Another Local Folder</h3>
           <p style="font-size:0.76rem; color:#9ca3af; margin:6px 0;">
-            Click <b>📂 Choose Folder...</b> to open a native Windows folder dialog (or paste any path). Fieldkit LLM inspects what is inside, backs up your current workspace automatically, and pulls the prototype's core files!
+            Click <b>📂 Choose Folder...</b> to open a native OS folder dialog (or paste any path). Fieldkit LLM inspects what is inside, backs up your current workspace automatically, and pulls the prototype's core files!
           </p>
           <div style="display:flex; gap:6px; margin-top:8px;">
             <input id="legacy-folder-input" placeholder="e.g. C:\Users\YourName\Desktop\Old_Workspace" style="flex:1;" oninput="inspectTypedFolder(this.value)">
@@ -3409,7 +3409,7 @@
             <div style="font-size:0.71rem; color:#e5e7eb; margin:3px 0 6px 0;">Print them or store them offline. Each code works once to unwrap your Strongbox or encrypted <code>.avsvault</code> backup if you forget your password or lose your 2FA phone.</div>
             <div class="sb-recovery-grid" id="sb-recovery-codes-grid"></div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-              <button class="small-btn" onclick="copyStrongboxRecoveryCodes()">📋 Copy All 8 Codes</button>
+              <button class="small-btn" onclick="copyStrongboxRecoveryCodes()">Copy All 8 Codes</button>
               <button class="secondary small-btn" onclick="downloadStrongboxRecoveryTxt()">⬇️ Download Recovery_Codes.txt</button>
               <button class="secondary small-btn" onclick="document.getElementById('sb-recovery-sheet').style.display='none'">✓ I Saved Them</button>
             </div>
@@ -3563,13 +3563,42 @@
               <button class="small-btn" onclick="copyLanServerFieldUI('token')">Copy Token</button>
             </div>
           </div>
+          <div id="lan-srv-qr-box" style="margin:8px 0;"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:6px; font-size:0.72rem;">
+            <span style="color:#94a3b8;">Remote Access:</span>
+            <button type="button" class="secondary small-btn" onclick="copyRemoteAccessSnippetUI('tailscale')">Tailscale</button>
+            <button type="button" class="secondary small-btn" onclick="copyRemoteAccessSnippetUI('cloudflare')">Cloudflare</button>
+            <button type="button" class="secondary small-btn" onclick="copyRemoteAccessSnippetUI('ngrok')">ngrok</button>
+            <button type="button" class="secondary small-btn" onclick="copyRemoteAccessSnippetUI('proxy')">Nginx Proxy</button>
+            <button type="button" class="secondary small-btn" onclick="syncWorkspaceWithRigUI('manifest')">Check Sync</button>
+            <button type="button" class="secondary small-btn" onclick="syncWorkspaceWithRigUI('pull')">Pull Sync</button>
+          </div>
           <div id="lan-srv-meta-line" style="font-size:0.71rem; color:#9ca3af;"></div>
           <div id="lan-srv-probe-out" style="font-size:0.71rem; color:#7dd3fc; margin-top:3px;"></div>
           <code id="lan-srv-fw-cmd" style="display:none;"></code>
         </div>
+        <div class="card" id="mcp-inbound-scope-card" style="margin-bottom:12px; border-color:#ff6a00;">
+          <div class="card-header" style="flex-wrap:wrap; gap:6px;">
+            <h3><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-network"/></svg> Inbound MCP Server (<code>/mcp</code>)</h3>
+            <span class="gear-pill" id="mcp-inb-status-pill" style="font-size:0.68rem;">Read-Only</span>
+          </div>
+          <p style="font-size:0.73rem; color:#9ca3af; margin:4px 0 8px 0;">
+            Connect Claude Desktop, Gemini CLI, Cursor, VS Code, or ChatGPT/Gemini remote apps via OAuth 2.1 + PKCE S256 or Bearer token.
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:0.74rem;">
+            <select id="mcp-inb-scope-select" onchange="saveMcpInboundScopeUI()">
+              <option value="read_only">Tier 1: Read-Only Vault (Safe Default)</option>
+              <option value="workspace_write">Tier 2: Workspace Write &amp; Media</option>
+              <option value="full_operator">Tier 3: Full Desktop Operator</option>
+            </select>
+            <label style="cursor:pointer;"><input type="checkbox" id="mcp-inb-paused" onchange="saveMcpInboundScopeUI()"> Pause /mcp</label>
+            <button type="button" class="secondary small-btn" onclick="copyMcpClientSnippetUI()">Copy Client JSON</button>
+          </div>
+          <div id="mcp-inb-tools-line" style="font-size:0.7rem; color:#94a3b8; margin-top:6px;"></div>
+        </div>
         <div class="card" style="margin-bottom:12px;">
           <div class="card-header">
-            <h3>⚡ Active Brain Mode & Emergency Local Spare Tire</h3>
+            <h3>Active Brain Mode &amp; Local Failover</h3>
             <span id="smartapi-quota-badge" class="gear-pill">🪙 Quota: 100%</span>
           </div>
           <div class="form-grid" style="margin-top:6px; margin-bottom:0;">
@@ -4199,7 +4228,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
           <div class="form-group" style="margin-bottom:6px;">
             <label style="display:flex; justify-content:space-between; align-items:center;">
               <span>Copy-Paste Client Config (Gemini CLI <code>settings.json</code>)</span>
-              <button class="secondary small-btn" onclick="copyMcpSnippet()">📋 Copy JSON</button>
+              <button class="secondary small-btn" onclick="copyMcpSnippet()">Copy JSON</button>
             </label>
             <pre id="mcp-config-snippet" class="debug-pre" style="max-height:110px; color:#bae6fd; margin:0;"></pre>
           </div>
@@ -4264,7 +4293,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#f59e0b;">
           <div class="card-header">
             <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-cloud"/></svg> Cloud Lore Vault Sync (Nextcloud / WebDAV, Google Drive &amp; Mirror)</h3>
-            <span class="gear-pill" style="border-color:var(--accent); color:var(--accent-soft);">v12.0.0 Relay</span>
+            <span class="gear-pill" style="border-color:var(--accent); color:var(--accent-soft);">v12.1.0 Relay</span>
           </div>
           <p style="font-size:0.74rem; color:#9ca3af; margin:4px 0 8px 0;">
             Swap &amp; sync <code>.pdf</code>, <code>.md</code>, and <code>.txt</code> lore files into <code>/priority_pdfs</code> from anywhere—complements Telegram direct file drops (send any file to your bot, or use <code>/files</code>, <code>/getfile</code>, <code>/sync</code>, <code>/pullurl</code>).
@@ -4461,7 +4490,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#10b981;">
           <div class="card-header">
             <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> GitHub Version Checker &amp; Full Update Center (EnZeeeRu/fieldkit-llm)</h3>
-            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v12.0.0 Relay</span>
+            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v12.1.0 Relay</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
             Compare your installed version &amp; files against GitHub Releases and <code>main</code> (zero API token required, ETag 304 cached), then run either a fast <b>Smart Delta Update</b> or a <b>Full Update Download</b> (verified via SHA-256 + Python AST syntax gate before touching live files — your memories, DB, models, API keys, stickers &amp; custom tools stay 100% untouched!).
@@ -4512,7 +4541,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
               <button class="secondary small-btn" onclick="document.getElementById('web-term-out').textContent=''">Clear</button>
             </div>
           </div>
-          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">Fieldkit LLM v12.0.0 Relay Web Terminal Ready. Type /help for commands.</pre>
+          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">Fieldkit LLM v12.1.0 Relay Web Terminal Ready. Type /help for commands.</pre>
           <div style="display:flex; gap:6px; margin-top:8px;">
             <input id="web-term-input" placeholder="Enter command (e.g. /help, /status, /specs, /py print(2+2), /update)..." style="flex:1; font-family:Consolas,monospace; font-size:0.8rem;" onkeydown="if(event.key==='Enter') runWebTerminalCmd()">
             <button class="small-btn" onclick="runWebTerminalCmd()">Run</button>
@@ -4533,11 +4562,11 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
       <div class="tab-pane" id="tab-commands">
         <div class="card" style="margin-bottom:12px; border-color:var(--accent);">
           <div class="card-header">
-            <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-keyboard"/></svg> Fieldkit LLM v12.0.0 Relay — Commands &amp; Shortcuts Cheat Sheet</h3>
+            <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-keyboard"/></svg> Fieldkit LLM v12.1.0 Relay — Commands &amp; Shortcuts Cheat Sheet</h3>
             <span class="gear-pill" id="cmd-count-pill">Ready</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
-            Quick reference for every Web Terminal <code>/help</code> command, Telegram Bot slash command, Python Workbench <code>vault.*</code> call, and Studio keyboard shortcut. Click <b>📋 Copy</b> or <b>▶️ Run</b> on any terminal command!
+            Quick reference for every Web Terminal <code>/help</code> command, Telegram Bot slash command, Python Workbench <code>vault.*</code> call, and Studio keyboard shortcut. Click <b>Copy</b> or <b>▶️ Run</b> on any terminal command!
           </p>
           <input id="commands-search-input" placeholder="🔍 Filter commands (e.g. /thought, /update, /unload, spotify, weather, hotkey)..." style="width:100%;" oninput="filterCommandsSheet(this.value)">
         </div>
@@ -4620,7 +4649,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
             <button class="small-btn" onclick="sendBugReportNowUI('auto')">📨 Send Report Now</button>
             <button class="secondary small-btn" style="border-color:#38bdf8; color:#bae6fd;" onclick="emailSupportTicketBundleUI()">✉️ Email Maintainer</button>
             <button class="secondary small-btn" onclick="openGithubIssueReportUI()">🐙 Open GitHub Issue</button>
-            <button class="secondary small-btn" onclick="copySupportTicketBundleUI()">📋 Copy Scrubbed Ticket</button>
+            <button class="secondary small-btn" onclick="copySupportTicketBundleUI()">Copy Scrubbed Ticket</button>
             <button class="secondary small-btn" onclick="downloadSupportTicketBundleUI()">⬇️ Download .txt</button>
           </div>
           <pre id="avs-ticket-bundle-preview" class="debug-pre" style="display:none; margin-top:8px; max-height:190px; color:#cbd5e1;"></pre>
@@ -4706,9 +4735,9 @@ print("Sandbox working dir:", os.getcwd())</textarea>
       <div class="tab-pane" id="tab-manual">
         <div class="encarta-banner">
           <div style="display:flex; align-items:center; gap:10px;">
-            <img src="/logo.svg" style="width:40px; height:40px; flex-shrink:0;" alt="AVS">
+            <img src="/logo.svg" style="width:40px; height:40px; flex-shrink:0;" alt="Fieldkit LLM">
             <div>
-              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em; display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-book"/></svg><span class="avs-i18n-lbl">Fieldkit LLM v12.0.0 Relay — Interactive Visual Encyclopedia</span></h3>
+              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em; display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-book"/></svg><span class="avs-i18n-lbl">Fieldkit LLM v12.1.0 Relay — Interactive Visual Encyclopedia</span></h3>
               <div data-i18n="manual_subtitle" style="font-size:0.74rem; color:#cbd5e1; margin-top:2px;">
                 5-Color Signal Map, clickable schematic, live Industrial WMW Plug inspector, AI Co-Pilot recipes &amp; illustrated PDF.
               </div>
@@ -4753,7 +4782,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             </button>
           </div>
           <div class="encarta-plug-strip" id="encarta-plug-strip">
-            <span>🔌 Probing live FieldOS Industrial WMW Socket (<code>/api/wmw/plug</code>)...</span>
+            <span>🔌 Probing live FieldOS FieldOS UI Socket (<code>/api/wmw/plug</code>)...</span>
           </div>
         </div>
 
@@ -4825,8 +4854,8 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <img src="/logo.svg" id="about-studio-logo" onclick="tapAriesEmblemEgg()" style="width:78px; height:78px; cursor:pointer; transition:transform 0.18s ease; filter:drop-shadow(0 0 14px rgba(255,106,0,0.62));" alt="Fieldkit LLM Logo">
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
               <span style="font-size:0.66rem; letter-spacing:1.6px; text-transform:uppercase; color:#fde68a; font-weight:700;">The FieldkitLLM Project · Creator &amp; Maintainer: Enzeru (AKA EnZeeeRu)</span>
-              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">Fieldkit LLM v12.0.0</h2>
-              <span class="gear-pill" style="border-color:#ff6a00; color:#fff7ed; background:rgba(255,106,0,0.22); font-size:0.72rem; letter-spacing:0.9px;">CODENAME: RELAY (BETA) · FieldOS v1.2.0 + WINDSHIELD v1.1.0</span>
+              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">Fieldkit LLM v12.1.0</h2>
+              <span class="gear-pill" style="border-color:#ff6a00; color:#fff7ed; background:rgba(255,106,0,0.22); font-size:0.72rem; letter-spacing:0.9px;">CODENAME: RELAY · FieldOS v1.2.0 + WINDSHIELD v1.1.0</span>
             </div>
             <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(255,106,0,0.58));" alt="Fieldkit LLM Release Emblem - Relay">
           </div>
@@ -4883,7 +4912,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <text x="574" y="81" text-anchor="middle" fill="#9ca3af" font-size="7" font-family="Segoe UI,sans-serif">FieldOS &amp; SVG</text>
             <!-- Node 7: Relay Beta (Current) -->
             <circle cx="680" cy="40" r="16" fill="#2b1204" stroke="#ff6a00" stroke-width="2.6"/>
-            <text x="680" y="43.5" text-anchor="middle" fill="#fff7ed" font-size="8.2" font-weight="800" font-family="Segoe UI,sans-serif">12.0b</text>
+            <text x="680" y="43.5" text-anchor="middle" fill="#fff7ed" font-size="8.2" font-weight="800" font-family="Segoe UI,sans-serif">12.1</text>
             <text x="680" y="70" text-anchor="middle" fill="#ff9b42" font-size="9.0" font-weight="800" font-family="Segoe UI,sans-serif">Relay Beta ★</text>
             <text x="680" y="82" text-anchor="middle" fill="#fed7aa" font-size="7.0" font-family="Segoe UI,sans-serif">LAN · PC2 · Shield v2</text>
           </svg>
@@ -5260,7 +5289,7 @@ const cropState = {
 
 const THEME_PRESETS = {
   fieldkit_slate: { bg: "#08090c", sidebar: "#0d0f14", panel: "#141720", accent: "#ff6a00", accent_soft: "#ff9b42", text: "#f1f5f9", border: "#252a35" },
-  aether_violet:  { bg: "#0d0e12", sidebar: "#14151c", panel: "#1b1d27", accent: "#7c3aed", accent_soft: "#a78bfa", text: "#e5e7eb", border: "#2b2e3d" },
+  obsidian_violet: { bg: "#0d0e12", sidebar: "#14151c", panel: "#1b1d27", accent: "#7c3aed", accent_soft: "#a78bfa", text: "#e5e7eb", border: "#2b2e3d" },
   visor_cyan:     { bg: "#071018", sidebar: "#0c1926", panel: "#112436", accent: "#0284c7", accent_soft: "#38bdf8", text: "#e0f2fe", border: "#1e3a5f" },
   emerald_matrix: { bg: "#06100b", sidebar: "#0a1912", panel: "#11261b", accent: "#059669", accent_soft: "#34d399", text: "#ecfdf5", border: "#1b4332" },
   noir_crimson:   { bg: "#12090b", sidebar: "#1a0e12", panel: "#26151b", accent: "#e11d48", accent_soft: "#fb7185", text: "#ffe4e6", border: "#3f1d28" },
@@ -6215,7 +6244,7 @@ function applyThemeObject(colors, wallUrl, wallOpacity, avatarUrl, aiName, prese
       });
     } else {
       avEl.removeAttribute('data-av-url');
-      avEl.innerHTML = `<img src="/logo.svg" alt="AVS">`;
+      avEl.innerHTML = `<img src="/logo.svg" alt="Fieldkit LLM">`;
     }
   }
   // Keep Settings Cropper synced if avatar or wallpaper changed via Explorer, Search, or Lightbox
@@ -6419,7 +6448,7 @@ function renderMarkdownAndArtifacts(rawText) {
       ? `<button class="msg-act-btn" onclick="runPythonSandbox('${blockId}')">▶️ Run</button>`
       : "";
     const packBtn = `<button class="msg-act-btn" onclick="saveAndPackCodeBlock('${blockId}', '${escapeHtml(l)}')" title="Save, test &amp; download as a .ZIP project">📦 Save &amp; .ZIP</button>`;
-    return `<div class="md-code-wrap"><div class="md-code-head"><span>💻 ${l.toUpperCase()}</span><div style="display:flex;gap:4px;flex-wrap:wrap;">${runPyBtn}${prevBtn}${packBtn}<button class="msg-act-btn" onclick="copyCodeBlock('${blockId}', this)">📋 Copy</button></div></div><pre class="md-code-pre" id="${blockId}">${code}</pre><div id="${blockId}_out" style="display:none; background:#050608; border-top:1px dashed var(--border); padding:8px 10px; font-family:monospace; font-size:0.75rem; color:#a7f3d0; white-space:pre-wrap;"></div></div>`;
+    return `<div class="md-code-wrap"><div class="md-code-head"><span>💻 ${l.toUpperCase()}</span><div style="display:flex;gap:4px;flex-wrap:wrap;">${runPyBtn}${prevBtn}${packBtn}<button class="msg-act-btn" onclick="copyCodeBlock('${blockId}', this)">Copy</button></div></div><pre class="md-code-pre" id="${blockId}">${code}</pre><div id="${blockId}_out" style="display:none; background:#050608; border-top:1px dashed var(--border); padding:8px 10px; font-family:monospace; font-size:0.75rem; color:#a7f3d0; white-space:pre-wrap;"></div></div>`;
   });
   return withCode
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
@@ -6668,7 +6697,7 @@ async function _refreshEncartaPlugStrip() {
     const m = plug.modules || {};
     const routers = (plug.extra && Array.isArray(plug.extra.mounted_routers)) ? plug.extra.mounted_routers.length : 16;
     const capsOn = Object.values(plug.capabilities || {}).filter(Boolean).length;
-    el.innerHTML = `<span><b>Industrial WMW Plug v${escapeHtml(plug.socket_version || '1.0.0')}</b> · Fieldkit v${escapeHtml(m.avs_runtime || '12.0.0')} · FieldOS v${escapeHtml(m.arvos || '1.2.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
+    el.innerHTML = `<span><b>Industrial WMW Plug v${escapeHtml(plug.socket_version || '1.0.0')}</b> · Fieldkit v${escapeHtml(m.avs_runtime || '12.1.0')} · FieldOS v${escapeHtml(m.arvos || '1.2.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
   } catch (_) {}
 }
 
@@ -6798,7 +6827,7 @@ function _renderEncartaView() {
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <span style="font-size:0.73rem; font-weight:700; color:#7dd3fc;">🤖 AI Co-Pilot Build Recipe (works with Local 4B–14B Coders &amp; Cloud AI)</span>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="secondary small-btn" style="padding:3px 9px; font-size:0.71rem;" data-prompt="${safePromptAttr}" onclick="copyEncartaPrompt(this)">📋 Copy Prompt</button>
+            <button type="button" class="secondary small-btn" style="padding:3px 9px; font-size:0.71rem;" data-prompt="${safePromptAttr}" onclick="copyEncartaPrompt(this)">Copy Prompt</button>
             <button type="button" class="small-btn" style="padding:3px 9px; font-size:0.71rem;" data-prompt="${safePromptAttr}" onclick="runEncartaPromptInChat(this)">⚡ Send to Chat</button>
           </div>
         </div>
@@ -6969,7 +6998,7 @@ async function copyUnifiedBugReport() {
     const errD = await errR.json();
     const capD = await capR.json();
     const report = [
-      `Fieldkit LLM v${capD.version || '12.0.0'} ${capD.codename || 'Relay'} — Diagnostic Snapshot`,
+      `Fieldkit LLM v${capD.version || '12.1.0'} ${capD.codename || 'Relay'} — Diagnostic Snapshot`,
       `Help Topics: ${capD.workbench_help_topic_count || 0} | Enabled Plugin Tools: ${(capD.enabled_plugin_tools || []).length} (${capD.guided_plugin_tools || 0} guided) | Error Codes: ${errD.codes_registered || 22}`,
       `Last Issue: ${errD.last_issue ? ('[' + errD.last_issue.code + (errD.last_issue.correlation_id ? ' | cid=' + errD.last_issue.correlation_id : '') + '] ' + errD.last_issue.title + ' — ' + (errD.last_issue.detail || errD.last_issue.message)) : 'None'}`,
       '--- error_audit.log (last 30 lines) ---',
@@ -7149,12 +7178,12 @@ async function refreshStatus() {
     // 4. Global Floating Download HUD Bar & Completion Popup (Visible Over Modals & On Mobile!)
     const gdlHud = document.getElementById('global-dl-hud');
     // Warn clearly if user updated files on disk without restarting the running Python server!
-    if (data.version && data.version !== '12.0.0' && !window._avsVersionMismatchNotified) {
+    if (data.version && data.version !== '12.1.0' && !window._avsVersionMismatchNotified) {
       window._avsVersionMismatchNotified = true;
       upsertPersistentToast(
         'server_restart_needed',
         'toast-error',
-        `Server Restart Needed (Running v${escapeHtml(data.version)} vs UI v12.0.0)`,
+        `Server Restart Needed (Running v${escapeHtml(data.version)} vs UI v12.1.0)`,
         `You updated Fieldkit LLM files while the older Python server was still running! Click <b>Safe Save &amp; Shut Down</b> and re-open <code>Launch.bat</code> so the new backend loads.`,
         false
       );
@@ -7898,7 +7927,7 @@ async function triggerSafeShutdown() {
     const data = await res.json();
     document.body.innerHTML = `
       <div style="margin:auto; text-align:center; padding:40px; max-width:520px; font-family:sans-serif;">
-        <img src="/logo.svg" style="width:96px; height:96px; margin-bottom:14px;" alt="AVS">
+        <img src="/logo.svg" style="width:96px; height:96px; margin-bottom:14px;" alt="Fieldkit LLM">
         <h2 style="color:#a7f3d0; margin:0 0 10px 0;">✅ Fieldkit LLM Safely Shut Down</h2>
         <p style="color:#d1d5db; line-height:1.5; font-size:0.92rem;">${escapeHtml(data.message || 'All files saved and .temp_cache deleted.')}</p>
         <p style="color:#9ca3af; font-size:0.8rem; margin-top:16px;">You can now close this browser tab and the console window.</p>
@@ -8329,7 +8358,7 @@ async function pullQuickCloudUrl() {
 
 async function sendBlueskyTestPost() {
   const box = document.getElementById('bsky-status-box');
-  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from Fieldkit LLM v12.0.0 Relay!');
+  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from Fieldkit LLM v12.1.0 Relay!');
   if (!txt || !txt.trim()) return;
   if (box) { box.style.display = 'block'; box.innerHTML = '⏳ Posting to Bluesky...'; }
   try {
@@ -9370,11 +9399,11 @@ function buildBubbleActionsBar(role, rawText, msgId = null, msgMeta = null) {
 
   const cBtn = document.createElement('button');
   cBtn.className = 'msg-act-btn';
-  cBtn.innerText = '📋 Copy';
+  cBtn.innerText = 'Copy';
   cBtn.onclick = () => {
     if (navigator.clipboard) navigator.clipboard.writeText(rawText || '');
     cBtn.innerText = '✅ Copied';
-    setTimeout(() => { cBtn.innerText = '📋 Copy'; }, 1200);
+    setTimeout(() => { cBtn.innerText = 'Copy'; }, 1200);
   };
   actBar.appendChild(cBtn);
 
@@ -9387,11 +9416,11 @@ function buildBubbleActionsBar(role, rawText, msgId = null, msgMeta = null) {
   if (role === 'assistant') {
     const rBtn = document.createElement('button');
     rBtn.className = 'msg-act-btn';
-    rBtn.innerText = '🔄 Regenerate';
+    rBtn.innerText = 'Regenerate';
     rBtn.onclick = () => regenerateLastReply();
     const sBtn = document.createElement('button');
     sBtn.className = 'msg-act-btn';
-    sBtn.innerText = '🔊 Speak';
+    sBtn.innerText = 'Speak';
     sBtn.onclick = () => { const prev = ttsEnabled; ttsEnabled = true; speakCompanionReply(rawText); ttsEnabled = prev; };
     actBar.appendChild(rBtn);
     actBar.appendChild(sBtn);
@@ -9413,7 +9442,7 @@ function buildBubbleActionsBar(role, rawText, msgId = null, msgMeta = null) {
   if (msgId && typeof window.inlineEditMessageUI === 'function') {
     const qeBtn = document.createElement('button');
     qeBtn.className = 'msg-act-btn';
-    qeBtn.innerText = '📝 Edit In-Place';
+    qeBtn.innerText = 'Edit';
     qeBtn.title = 'Edit this single turn in SQLite without deleting later turns';
     qeBtn.onclick = () => window.inlineEditMessageUI(msgId, rawText, actBar.parentElement);
     actBar.appendChild(qeBtn);
@@ -11490,7 +11519,7 @@ function closeSpecPulseModal() {
         _tsEditingCustomId = '';
         await window.loadDynamicThemes(true);
         _populateThemeStudioSelect();
-        if (typeof applyThemePreset === 'function') applyThemePreset('aether_violet');
+        if (typeof applyThemePreset === 'function') applyThemePreset('obsidian_violet');
         if (typeof showToast === 'function') showToast(`🗑️ Deleted custom theme '${d.deleted}'.`);
       } else if (typeof showToast === 'function') {
         showToast('⚠️ ' + ((d && d.error) || 'Could not delete theme.'));
@@ -11803,10 +11832,10 @@ function closeSpecPulseModal() {
       const r = await fetch('/api/specpulse/telemetry');
       if (!r.ok) return;
       const d = await r.json();
-      const cpu = Math.round(Number(d.cpu_percent || 0));
-      const gpu = Math.round(Number(d.gpu_util_percent || 0));
-      const ram = Math.round(Number(d.ram_percent || 0));
-      const vramMb = Math.round(Number(d.gpu_vram_used_mb || 0));
+      const cpu = Math.round(Number(d.cpu_total ?? d.cpu_percent ?? 0));
+      const gpu = Math.round(Number(d.gpu_util ?? d.gpu_util_percent ?? 0));
+      const ram = Math.round(Number(d.ram_pct ?? d.ram_percent ?? 0));
+      const vramMb = Math.round(Number(d.gpu_vram_used_mb ?? d.vram_used_mb ?? 0));
       const gpuTemp = (d.gpu && d.gpu.temp_c != null) ? `${Math.round(d.gpu.temp_c)}°C` : '';
       const pushCap = (arr, v) => { arr.push(v); if (arr.length > 48) arr.shift(); };
       pushCap(_mspHist.cpu, cpu);
@@ -11814,7 +11843,7 @@ function closeSpecPulseModal() {
       pushCap(_mspHist.ram, ram);
       const setT = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
       setT('msp-cpu-val', cpu + '%');
-      const cores = Array.isArray(d.per_core_cpu) ? d.per_core_cpu.length : 0;
+      const cores = Array.isArray(d.per_core || d.per_core_cpu) ? (d.per_core || d.per_core_cpu).length : 0;
       setT('msp-cpu-sub', cores ? `${cores} threads live` : 'CPU live');
       setT('msp-gpu-val', gpu + '%' + (gpuTemp ? ` · ${gpuTemp}` : ''));
       if (typeof window.syncUefiHudTelemetry === 'function') window.syncUefiHudTelemetry(cpu, gpu, ram);
@@ -11936,7 +11965,7 @@ function closeSpecPulseModal() {
   window.runFullShieldAudit = async function(useVt = false) {
     const out = document.getElementById('shield-audit-output');
     const pill = document.getElementById('shield-summary-pill');
-    if (out) { out.style.display = 'block'; out.innerHTML = useVt ? '⏳ Scanning tools, themes &amp; modes + BYOK VirusTotal hash lookup (0 code uploaded)...' : '⏳ Running offline Aries Script Shield scan across tools, themes &amp; modes...'; }
+    if (out) { out.style.display = 'block'; out.innerHTML = useVt ? '⏳ Scanning tools, themes &amp; modes + BYOK VirusTotal hash lookup (0 code uploaded)...' : '⏳ Running offline Script Shield scan across tools, themes &amp; modes...'; }
     try {
       const r = await fetch('/api/shield/scan_all', {
         method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ virustotal: !!useVt })

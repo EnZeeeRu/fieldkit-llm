@@ -52,3 +52,34 @@ dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
 }
+
+input[type="range"],
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent, #ff6a00);
+}
+
+.avs-subview-hdr a,
+#view-kiln a,
+#view-world a,
+.card a {
+  color: var(--accent-soft, #ff9b42);
+}
+
+#view-world label {
+  font-size: 0.78rem;
+}
+
+.modal-header h2,
+.modal-header h3 {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#toast,
+.toast,
+.studio-toast {
+  inset-block-end: 96px !important;
+}
