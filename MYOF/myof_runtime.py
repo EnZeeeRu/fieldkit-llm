@@ -6,8 +6,8 @@ so any custom WMW shell built here runs unchanged on both MYOF Mini-Runtime and 
 
 Included out of the box (100% Python stdlib baseline; optional `llama-cpp-python` for local GGUF):
   1. Local GGUF Engine (`models/*.gguf` scanner, background loader via `llama_cpp.Llama`, GPU auto-offload,
-     adaptive `avs/model_polish.py` sampling & `<think>`/`<|channel>thought` stripping)
-  2. Hugging Face GGUF Downloader (`avs/model_gallery.py` curated 27-model catalog + stdlib streaming download)
+     adaptive `fieldkit/model_polish.py` sampling & `<think>`/`<|channel>thought` stripping)
+  2. Hugging Face GGUF Downloader (`fieldkit/model_gallery.py` curated 27-model catalog + stdlib streaming download)
   3. BYOK / Local API Streaming Engine (Ollama, llama-server, Gemini OpenAI-compat, Groq, OpenRouter, Custom)
      persisted in `myof_vault.json` (0600) — zero env vars required!
   4. Real ArVOS v1.1.0 Kernel + Policy Engine + Basic Tools:
@@ -49,16 +49,16 @@ ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from avs import hardware_monitor as avs_hw
-from avs import kernel as avs_kernel
-from avs import model_gallery as avs_gallery
-from avs import model_polish as avs_polish
-from avs import platform_bridge as avs_platform
-from avs import policy as avs_policy
-from avs import project_meta as avs_meta
-from avs import specpulse_ui as avs_specpulse_ui
-from avs import wmw_socket as avs_wmw_socket
-from avs import vram_guard as avs_vram_guard
+from fieldkit import hardware_monitor as avs_hw
+from fieldkit import kernel as avs_kernel
+from fieldkit import model_gallery as avs_gallery
+from fieldkit import model_polish as avs_polish
+from fieldkit import platform_bridge as avs_platform
+from fieldkit import policy as avs_policy
+from fieldkit import project_meta as avs_meta
+from fieldkit import specpulse_ui as avs_specpulse_ui
+from fieldkit import wmw_socket as avs_wmw_socket
+from fieldkit import vram_guard as avs_vram_guard
 
 # --- Optional Plug-In Cartridges (Graceful Load: toggle False in project_meta.CARTRIDGES or delete files safely!) ---
 _CFG_CARTRIDGES = dict(getattr(avs_meta, "CARTRIDGES", {}))
@@ -69,14 +69,14 @@ def _cartridge_wanted(cid: str) -> bool:
 avs_persona_core = None
 if _cartridge_wanted("persona_core"):
     try:
-        from avs import persona_core as avs_persona_core  # type: ignore[no-redef]
+        from fieldkit import persona_core as avs_persona_core  # type: ignore[no-redef]
     except Exception:
         avs_persona_core = None
 
 avs_cloud_files = None
 if _cartridge_wanted("crate_shelf"):
     try:
-        from avs import cloud_files as avs_cloud_files  # type: ignore[no-redef]
+        from fieldkit import cloud_files as avs_cloud_files  # type: ignore[no-redef]
     except Exception:
         avs_cloud_files = None
 
@@ -84,8 +84,8 @@ avs_world_feeds = None
 avs_world_eye_ui = None
 if _cartridge_wanted("world_eye"):
     try:
-        from avs import world_eye_ui as avs_world_eye_ui  # type: ignore[no-redef]
-        from avs import world_feeds as avs_world_feeds  # type: ignore[no-redef]
+        from fieldkit import world_eye_ui as avs_world_eye_ui  # type: ignore[no-redef]
+        from fieldkit import world_feeds as avs_world_feeds  # type: ignore[no-redef]
     except Exception:
         avs_world_feeds = None
         avs_world_eye_ui = None
@@ -97,7 +97,7 @@ ACTIVE_CARTRIDGES: Dict[str, bool] = {
     "media_kiln": False,
     "bridge_rack": False,
 }
-from avs.routers.specpulse_routes import default_gpu_diag, normalize_telemetry_payload
+from fieldkit.routers.specpulse_routes import default_gpu_diag, normalize_telemetry_payload
 
 MYOF_RUNTIME_VERSION = "2.9.0"
 BOOT_TOKEN = secrets.token_urlsafe(24)
@@ -671,7 +671,7 @@ def tool_pc_info() -> str:
 
 class _MiniBackendBridge:
     """
-    Backs ArVOSKernel (`toolbox.<branch>.<method>`) with exact `ARVOS_BRANCH_SPECS` backend_attr names
+    Backs FieldOSKernel (`toolbox.<branch>.<method>`) with exact `FIELDOS_BRANCH_SPECS` backend_attr names
     so every core ArVOS method works cleanly inside MYOF Mini-Runtime without AttributeError!
     """
     # --- files branch ---
@@ -1220,7 +1220,7 @@ def check_fork_github_ota() -> Dict[str, Any]:
             "configured": False,
             "repo": slug,
             "upstream_repo": up_slug,
-            "summary": "Placeholder GITHUB_REPO ('YourHandle/My-Fieldkit-Fork'). Edit avs/project_meta.py to connect your own GitHub repo!",
+            "summary": "Placeholder GITHUB_REPO ('YourHandle/My-Fieldkit-Fork'). Edit fieldkit/project_meta.py to connect your own GitHub repo!",
         }
     url = f"https://raw.githubusercontent.com/{slug}/main/manifest.json?t={int(time.time())}"
     try:
@@ -1308,7 +1308,7 @@ def serve_stdlib(host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServ
                 else:
                     self._json({"ok": False, "error": "Asset not found"}, 404)
             elif path == "/api/auth/token":
-                self._json({"ok": True, "token": BOOT_TOKEN, "version": avs_meta.AVS_RUNTIME_VERSION})
+                self._json({"ok": True, "token": BOOT_TOKEN, "version": avs_meta.FIELDKIT_RUNTIME_VERSION})
             elif path == "/status":
                 self._json(build_status_payload())
             elif path == "/api/system/layer_health":
@@ -1357,7 +1357,7 @@ def serve_stdlib(host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServ
                 self._json(avs_gallery.search_huggingface_hub(query=q, category=cat, limit=15))
             elif path == "/worldeye":
                 if not ACTIVE_CARTRIDGES["world_eye"] or avs_world_eye_ui is None:
-                    self._json({"ok": False, "error": "World Eye cartridge is disabled in avs/project_meta.py (CARTRIDGES)."}, 404)
+                    self._json({"ok": False, "error": "World Eye cartridge is disabled in fieldkit/project_meta.py (CARTRIDGES)."}, 404)
                 else:
                     self._send(avs_world_eye_ui.WORLD_EYE_V2_HTML.encode("utf-8"), "text/html; charset=utf-8", 200)
             elif path == "/api/world/layers":
@@ -1400,11 +1400,11 @@ def serve_stdlib(host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServ
 
         def do_POST(self) -> None:
             path = urlparse(self.path).path
-            # CSRF / Cross-Origin guard: browser POSTs with Origin/Sec-Fetch-Site must carry valid X-AVS-Token
+            # CSRF / Cross-Origin guard: browser POSTs with Origin/Sec-Fetch-Site must carry valid X-Fieldkit-Token
             if self.headers.get("Origin") or self.headers.get("Sec-Fetch-Site"):
-                tok = (self.headers.get("X-AVS-Token") or "").strip()
+                tok = (self.headers.get("X-Fieldkit-Token") or "").strip()
                 if not secrets.compare_digest(tok, BOOT_TOKEN):
-                    self._json({"ok": False, "error": "Missing or invalid X-AVS-Token (reload tab)."}, 403)
+                    self._json({"ok": False, "error": "Missing or invalid X-Fieldkit-Token (reload tab)."}, 403)
                     return
             clen = int(self.headers.get("Content-Length") or "0")
             raw_body = self.rfile.read(min(clen, 1024 * 1024)) if clen > 0 else b"{}"

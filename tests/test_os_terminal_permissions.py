@@ -12,11 +12,11 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from avs import kernel, platform_bridge, policy
+from fieldkit import kernel, platform_bridge, policy
 
 
 def test_policy_full_pc_and_elevation_gates() -> None:
-    specs = {m.name: m for m in kernel.ARVOS_BRANCH_SPECS["system"][1]}
+    specs = {m.name: m for m in kernel.FIELDOS_BRANCH_SPECS["system"][1]}
 
     for prompt, method, kwargs in [
         ("install vlc with winget", "install_app", {"package": "VideoLAN.VLC"}),
@@ -70,7 +70,7 @@ def test_platform_bridge_shells_caps_and_pkg_managers() -> None:
 
 
 def test_permission_denied_detection_and_polyglot_workbench() -> None:
-    from avs import workbench
+    from fieldkit import workbench
     assert platform_bridge.looks_like_permission_error("Access is denied. (0x80070005)", 5) is True
     assert platform_bridge.looks_like_permission_error("bash: /etc/hosts: Permission denied", 1) is True
     assert platform_bridge.looks_like_permission_error("PermissionError: [Errno 13] Permission denied", 1) is True

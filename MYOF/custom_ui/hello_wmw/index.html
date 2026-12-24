@@ -155,7 +155,7 @@
   <div id="explorer-panel" class="drawer">
     <div class="box">
       <div class="row" style="justify-content:space-between;">
-        <h4>📂 Modular Vault Explorer (<code>avs/cloud_files.py</code>)</h4>
+        <h4>📂 Modular Vault Explorer (<code>fieldkit/cloud_files.py</code>)</h4>
         <div class="row">
           <select id="exp-root-sel" onchange="refreshMiniExplorer()" style="width:auto;"></select>
           <button type="button" class="sm-btn primary" onclick="refreshMiniExplorer()">🔄 Refresh</button>
@@ -175,7 +175,7 @@
           <select id="theme-sel" onchange="applyMiniTheme(this.value)" style="flex:1;"></select>
         </div>
         <div style="font-size:0.71rem; opacity:0.8;">
-          Same <code>/api/wmw/plug</code> &amp; <code>arvos_client.js</code> contract works identically on Mini-Runtime and Full AVS!
+          Same <code>/api/wmw/plug</code> &amp; <code>fieldos_client.js</code> contract works identically on Mini-Runtime and Full AVS!
         </div>
       </div>
 
@@ -211,7 +211,7 @@
     <button type="submit">Send</button>
   </form>
 
-  <script src="/custom_ui/hello_wmw/arvos_client.js"></script>
+  <script src="/custom_ui/hello_wmw/fieldos_client.js"></script>
   <script>
     const arvos = new window.ArVOSClient();
     const log = document.getElementById("log");

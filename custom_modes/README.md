@@ -6,8 +6,8 @@ Drop any `<mode_id>.json` file here (filenames starting with `_` are ignored; sy
 1. Copy `_template_mode.json` to `custom_modes/my_mode.json` (or build one visually inside **Mode Studio**).
 2. Validate schema & Script Shield prompt-hijack safety offline:
    ```bash
-   python -m avs.mode_kit test custom_modes/my_mode.json
-   python -m avs.script_shield scan custom_modes/my_mode.json
+   python -m fieldkit.mode_kit test custom_modes/my_mode.json
+   python -m fieldkit.script_shield scan custom_modes/my_mode.json
    ```
 3. Switch straight to your new mode from the topbar dropdown, right sidebar, or `@handoff <mode_id>`!
 

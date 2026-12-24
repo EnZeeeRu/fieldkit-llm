@@ -4,7 +4,7 @@ title Fieldkit LLM - Bootstrapper & Updater
 cd /d "%~dp0"
 set "PYTHONUTF8=1"
 set "PYTHONIOENCODING=utf-8"
-set "AVS_ROOT=%~dp0."
+set "FIELDKIT_ROOT=%~dp0."
 
 set "PY_CMD="
 set "PYW_CMD="
@@ -258,7 +258,7 @@ for %%A in (%*) do if /I "%%~A"=="--help" set "USE_CONSOLE=1"
 for %%A in (%*) do if /I "%%~A"=="-h" set "USE_CONSOLE=1"
 for %%A in (%*) do if /I "%%~A"=="--version" set "USE_CONSOLE=1"
 for %%A in (%*) do if /I "%%~A"=="--verify" set "USE_CONSOLE=1"
-for %%A in (%*) do if /I "%%~A"=="--safe" set "AVS_SAFE_MODE=1"
+for %%A in (%*) do if /I "%%~A"=="--safe" set "FIELDKIT_SAFE_MODE=1"
 for %%A in (%*) do if /I "%%~A"=="--safe" set "USE_CONSOLE=1"
 if "%USE_CONSOLE%"=="1" goto :run_console
 if defined PYW_CMD goto :run_windowless

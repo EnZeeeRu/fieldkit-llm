@@ -1,7 +1,7 @@
 """
 custom_tools/council.py — Fieldkit LLM v8.0.0 FieldOS Flagship POC Plugin: The 5-Agent Council.
 Demonstrates:
-  - `@avs_tool(...)` auto-registration + automatic JSON parameter schema
+  - `@fieldkit_tool(...)` auto-registration + automatic JSON parameter schema
   - Tier 1 declarative `CONFIG_SCHEMA` auto-popup (`Settings -> Plugins -> Configure`)
   - Bounded-context rolling brief compression (safe on local 4B GGUFs like Gemma 4 E4B & Nemotron Bolt E4B)
   - Optional parallel Smart API execution, 0ms dual-resident casting, live step streaming & Stop awareness
@@ -11,7 +11,7 @@ from __future__ import annotations
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Dict, List, Optional
 
-from avs.tool_sdk import avs_tool, get_toolbox
+from fieldkit.tool_sdk import fieldkit_tool, get_toolbox
 
 PLUGIN_META = {
     "title": "The Council (5-Agent Debate)",
@@ -80,7 +80,7 @@ def _ask_seat(
     return str(out or "").strip() or "(No statement returned)"
 
 
-@avs_tool(
+@fieldkit_tool(
     name="consult_council",
     description="Convene the 5-agent Council (Pros, Cons, Expansionist, Outsider, Executor) for a structured multi-round debate on any topic or idea.",
     trust_tier="safe_auto",
@@ -187,7 +187,7 @@ def consult_council(topic: str, rounds: Optional[int] = None, toolbox: Any = Non
 
 
 def self_test() -> str:
-    """Offline mock verification run by `python -m avs.tool_sdk test custom_tools/council.py`."""
+    """Offline mock verification run by `python -m fieldkit.tool_sdk test custom_tools/council.py`."""
     class _MockVault:
         def plugin_config(self, _name):
             return {"default_rounds": 1, "parallel_api": False, "max_tokens_per_voice": 100}

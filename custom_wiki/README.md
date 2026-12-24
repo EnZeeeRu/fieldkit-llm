@@ -14,7 +14,7 @@ ai_prompt: Use @myaddon to analyze my latest workspace files.
 ---
 Write your normal Markdown guide right here:
 - Bullet points render cleanly with your chosen 5-color signal accent.
-- Signals available: violet (Runtime/Fork), cyan (ArVOS/Tools), amber (UI/Themes), emerald (SpecPulse/World Eye), rose (Security).
+- Signals available: violet (Runtime/Fork), cyan (FieldOS/Tools), amber (UI/Themes), emerald (SpecPulse/World Eye), rose (Security).
 ```
 
 ## Option 2 — Auto-Document Any Plugin Inside `custom_tools/<name>.py`

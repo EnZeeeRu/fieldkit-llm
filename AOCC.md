@@ -20,8 +20,8 @@
 ### 🎨 5-Color Quick-Route for Beginners & Local AI Coders
 - 🟣 **Forking & Repo Setup:** Read [`MYOF_MANUAL.md`](MYOF_MANUAL.md) or run `python MYOF/scripts/myof_wizard.py`.
 - 🔵 **Plugins & FieldOS Tools:** Drop a `.py` file in `custom_tools/` (start from [`_hello_world.py`](custom_tools/_hello_world.py)) — test via Toolset Forge or `python tests/smoke.py`.
-- 🟠 **Themes & Custom WMW Shells:** Drop skins in `custom_themes/` or plug a custom UI into `GET /api/wmw/plug` (`avs/wmw_socket.py`).
-- 🟢 **Standalone Telemetry / Radar:** Run `python -m avs.specpulse_ui` or `python -m avs.world_eye_ui`.
+- 🟠 **Themes & Custom WMW Shells:** Drop skins in `custom_themes/` or plug a custom UI into `GET /api/wmw/plug` (`fieldkit/wmw_socket.py`).
+- 🟢 **Standalone Telemetry / Radar:** Run `python -m fieldkit.specpulse_ui` or `python -m fieldkit.world_eye_ui`.
 - 🔴 **Safety & Power-of-10 Gate:** Keep modular code free of `eval()`/`exec()`/`shell=True`/recursion and run `python tests/test_backend_wiring.py`.
 
 ---
@@ -48,14 +48,14 @@ flowchart LR
 
 *Feed this checklist to any LLM generating AVS mods so output works on the first try:*
 
-1. **Never touch core engine files** (`assistant_server.py`, `ui_studio.html`, `avs/*`). Mod strictly inside **`custom_tools/`**, **`custom_themes/`**, and **`custom_modes/`** — OTA updates never overwrite user files there.
+1. **Never touch core engine files** (`assistant_server.py`, `ui_studio.html`, `fieldkit/*`). Mod strictly inside **`custom_tools/`**, **`custom_themes/`**, and **`custom_modes/`** — OTA updates never overwrite user files there.
 2. **Files/folders starting with `_` are ignored** by auto-loaders (e.g. `_hello_world.py`, `_template_tool.py`, `_template_theme/`, `_template_mode.json`). Copy & remove the leading `_` and AVS **auto-detects it on the very next turn** (zero clicks, zero restart!).
 3. **Zero Telemetry:** Custom CSS MUST NOT contain `@import` or remote `http://`/`https://` `url(...)` calls (AVS's Zero-Telemetry Guard automatically strips them). Plugins should set explicit timeouts (`timeout=10`) on any user-requested network calls.
-4. **Return clean dicts with `"summary"`:** Every `@avs_tool` should return `{"ok": True, "summary": "<concise text under 1500 chars>", ...}` or `{"ok": False, "error": "..."}`.
+4. **Return clean dicts with `"summary"`:** Every `@fieldkit_tool` should return `{"ok": True, "summary": "<concise text under 1500 chars>", ...}` or `{"ok": False, "error": "..."}`.
 5. **Always pass the offline gate before shipping:**
-   * Tools: `python -m avs.tool_sdk test custom_tools/<file>.py`
-   * Themes: `python -m avs.theme_kit test custom_themes/<folder_or_json>`
-   * Modes: `python -m avs.mode_kit test custom_modes/<file>.json`
+   * Tools: `python -m fieldkit.tool_sdk test custom_tools/<file>.py`
+   * Themes: `python -m fieldkit.theme_kit test custom_themes/<folder_or_json>`
+   * Modes: `python -m fieldkit.mode_kit test custom_modes/<file>.json`
 
 ---
 
@@ -65,11 +65,11 @@ flowchart LR
 Want to see AVS's **zero-click auto-detection** live right now? Copy `custom_tools/_hello_world.py` → `custom_tools/hello_world.py` (removing the leading `_`). On your very next message—without clicking Rescan or restarting—type **`@hello`** or **`/hello Enzeru`** in Chat (or `/hello` in Web Terminal):
 
 ```python
-from avs.tool_sdk import avs_tool
+from fieldkit.tool_sdk import fieldkit_tool
 
 PLUGIN_META = {"title": "Hello World (AOCC Starter)", "codename": "Hello", "tag": "hello", "icon": "🦉"}
 
-@avs_tool(name="hello_world", description="Say hello and confirm custom_tools/ auto-detection works.", tag="hello")
+@fieldkit_tool(name="hello_world", description="Say hello and confirm custom_tools/ auto-detection works.", tag="hello")
 def hello_world(name: str = "World") -> dict:
     msg = f"🦉 Hello, {name}! Fieldkit LLM's Fieldkit Toolbox auto-loaded this custom tool."
     return {"ok": True, "summary": msg}
@@ -83,7 +83,7 @@ def self_test() -> str:
 ```python
 from __future__ import annotations
 from typing import Any, Dict
-from avs.tool_sdk import avs_tool, get_toolbox
+from fieldkit.tool_sdk import fieldkit_tool, get_toolbox
 
 PLUGIN_META = {
     "title": "My Custom Tool",
@@ -105,7 +105,7 @@ CONFIG_SCHEMA = [
     {"key": "api_key", "type": "secret", "label": "Optional Secret (saved in api_keys_vault.json)", "default": ""},
 ]
 
-@avs_tool(
+@fieldkit_tool(
     name="run_my_tool",               # Canonical name in UNIFIED_TOOL_REGISTRY
     description="What it does + when AVS should call it.",
     trust_tier="safe_auto",           # "safe_auto" (read-only/safe) or "full_pc" (OS/network/files)
@@ -164,7 +164,7 @@ AVS's Fieldkit Toolbox is **not limited to Python**!
   ```
   * AVS passes JSON arguments via `stdin` (and `AVS_TOOL_ARGS`) with a **secret-stripped environment** (no API keys or tokens ever leak to child scripts) and reads JSON `{"ok": true, "summary": "..."}` or plain text from `stdout`.
 * **Python `PIP_REQUIRES`:** Declare `PIP_REQUIRES = ["rich", "httpx"]` at the top of a `.py` plugin and Toolbox automatically shows a 1-click **`📦 Install Deps`** button if any package is missing.
-* **🛡️ Script Shield & `.avspack.zip` Mod Packs:** Every tool, theme, and mode passes offline AST/Polyglot/BiDi/Entropy scanning before loading (critical flags quarantine until the user approves that exact SHA-256 hash; official shipped tools are SHA-256 whitelisted against `manifest.json`). Validate offline anytime via `python -m avs.script_shield scan custom_tools/<file>`.
+* **🛡️ Script Shield & `.avspack.zip` Mod Packs:** Every tool, theme, and mode passes offline AST/Polyglot/BiDi/Entropy scanning before loading (critical flags quarantine until the user approves that exact SHA-256 hash; official shipped tools are SHA-256 whitelisted against `manifest.json`). Validate offline anytime via `python -m fieldkit.script_shield scan custom_tools/<file>`.
 
 ---
 
@@ -246,7 +246,7 @@ AVS automatically scopes every selector in `theme.css` under `body[data-theme-fx
 * Aim for **WCAG AA contrast ≥ 4.5:1** between `colors.text` and both `colors.bg` and `colors.panel`.
 * Validate offline anytime:
   ```bash
-  python -m avs.theme_kit test custom_themes/my_theme
+  python -m fieldkit.theme_kit test custom_themes/my_theme
   ```
 
 ---
@@ -286,7 +286,7 @@ Paste this + `AOCC.md` into AVS or any AI assistant:
 You are helping me build a mod for Fieldkit LLM v11.2.4 Granite (FieldOS v1.2.0 · Windshield v1.1.0) using the AOCC specification above.
 Follow all 5 Golden Rules strictly:
 - If I ask for a Theme: output a valid `theme.json` (all 7 hex color keys with >=4.5:1 text contrast) and an optional Zero-Telemetry `theme.css` (no @import, no http/https URLs).
-- If I ask for a Tool/Plugin: output a single complete Python file for `custom_tools/` with PLUGIN_META (including codename & tag), optional CONFIG_SCHEMA, @avs_tool(...), optional HOOKS, and an offline self_test() function.
+- If I ask for a Tool/Plugin: output a single complete Python file for `custom_tools/` with PLUGIN_META (including codename & tag), optional CONFIG_SCHEMA, @fieldkit_tool(...), optional HOOKS, and an offline self_test() function.
 
 Here is what I want to build: [DESCRIBE YOUR THEME OR TOOL IDEA HERE]
 ```
@@ -297,16 +297,16 @@ Here is what I want to build: [DESCRIBE YOUR THEME OR TOOL IDEA HERE]
 ## 5.5. Security, Unified BYOK Secrets & Local Strongbox Compatibility
 
 * **Never hardcode API keys or read `api_keys_vault.json` directly!** Declare `{"key": "my_key", "type": "secret", ...}` in `CONFIG_SCHEMA` and read it via `vault.plugin_config("<stem>")`. AVS automatically stores secrets in `api_keys_vault.json`, masks them in the UI, strips them from polyglot subprocess environments, and encrypts them at rest whenever the user enables **Local Strongbox** (`AES-256-GCM` + `scrypt` + optional 2FA + `.avsvault` encrypted exports).
-* **Test with Script Shield before sharing:** `python -m avs.script_shield scan custom_tools/<file>` ensures your tool, theme, or mode won't trigger false CRITICAL quarantines (avoid `eval()`, `exec()`, `os.system()`, `shell=True`, BiDi Unicode, or external CSS `@import`/`http://` URLs).
+* **Test with Script Shield before sharing:** `python -m fieldkit.script_shield scan custom_tools/<file>` ensures your tool, theme, or mode won't trigger false CRITICAL quarantines (avoid `eval()`, `exec()`, `os.system()`, `shell=True`, BiDi Unicode, or external CSS `@import`/`http://` URLs).
 
 ---
 
 ## 6. Safe-Hacking & Recovery Toolkit
-* **Test one plugin:** `python -m avs.tool_sdk test custom_tools/<file>.py`
-* **Test one theme:** `python -m avs.theme_kit test custom_themes/<folder_or_json>`
-* **Test one mode:** `python -m avs.mode_kit test custom_modes/<mode>.json`
-* **Security scan any mod:** `python -m avs.script_shield scan custom_tools/<file>`
-* **Strongbox crypto selftest:** `python -m avs.strongbox selftest`
+* **Test one plugin:** `python -m fieldkit.tool_sdk test custom_tools/<file>.py`
+* **Test one theme:** `python -m fieldkit.theme_kit test custom_themes/<folder_or_json>`
+* **Test one mode:** `python -m fieldkit.mode_kit test custom_modes/<mode>.json`
+* **Security scan any mod:** `python -m fieldkit.script_shield scan custom_tools/<file>`
+* **Strongbox crypto selftest:** `python -m fieldkit.strongbox selftest`
 * **Full-stack self-check:** Type `/wings` in Web Terminal (or run `python scripts/release_check.py`).
 * **Golden Rollback:** Core scripts automatically back up to `stock_vault/*.good` before OTA or self-heal updates.
 
@@ -317,12 +317,12 @@ Here is what I want to build: [DESCRIBE YOUR THEME OR TOOL IDEA HERE]
 
 
 ### On-Demand Plugin AI Instructions (`v8.5.6+`)
-- Optional `ai_instructions` (`<= 600` chars) and `examples` (`<= 3` calls) in `@avs_tool(...)`, `PLUGIN_META`, or Polyglot `AVS_TOOL_START` headers are returned by `vault.toolbox.schema('name')` and injected on `@tag`/`/codename` turns without bloating the base prompt. Scanned automatically by Script Shield.
+- Optional `ai_instructions` (`<= 600` chars) and `examples` (`<= 3` calls) in `@fieldkit_tool(...)`, `PLUGIN_META`, or Polyglot `AVS_TOOL_START` headers are returned by `vault.toolbox.schema('name')` and injected on `@tag`/`/codename` turns without bloating the base prompt. Scanned automatically by Script Shield.
 
 
 ### Ecosystem Primitives, Polyglot Workbench & Drop-In Locales (`v11.2.4 Granite`)
 - **122 Built-In `vault.*` Tools (`84` RPC Contracts):** Plugins and Workbench scripts (Python via `vault.py` with REPL auto-print, or Node/JS/TS via auto-generated `vault.mjs`, plus Bash/PowerShell/Ruby/PHP/Lua/Perl) can call `vault.mcp_status()`, `vault.mcp_call("server::tool", args)`, `vault.workspace_query(q, workspace_id)`, `vault.workspace_ingest(doc, text, workspace_id)`, `vault.vram_preflight(model_name, n_ctx, kv_quant)`, `vault.job_queue_status(job_id)`, `vault.chat_tree(session_id)`, and `vault.web(query, engine='auto', max_results=6)`.
-- **Ticketed `on_error` Hook Payload:** `on_error` hooks receive scrubbed `ticket_id` (`AVS-TKT-*`) and `correlation_id` fields; users can email scrubbed ticket bundles manually to `enzeeeru@proton.me`.
+- **Ticketed `on_error` Hook Payload:** `on_error` hooks receive scrubbed `ticket_id` (`FK-TKT-*`) and `correlation_id` fields; users can email scrubbed ticket bundles manually to `enzeeeru@proton.me`.
 - **Drop-In Language Packs (`custom_locales/<code>.json`):** Community translation JSON packs hot-load alongside `custom_tools/`, `custom_themes/`, and `custom_modes/` with automatic English fallback.
 
 
@@ -330,7 +330,7 @@ Here is what I want to build: [DESCRIBE YOUR THEME OR TOOL IDEA HERE]
 
 ## 7. FieldOS `v1.2.0 — Granite` Native SDK: Custom Branches & Custom WMW Shells
 
-### 7.1. Shallow FieldOS Toolbox Branches (`avs/kernel.py`)
+### 7.1. Shallow FieldOS Toolbox Branches (`fieldkit/kernel.py`)
 Every AI agent in FieldOS drives 7 shallow, self-documenting branches instead of flat legacy calls (callable from Python, Lazy-GBNF JSON tool calls, or polyglot `vault.mjs` scripts):
 - `toolbox.files` (`list`, `read`, `write`, `write_desktop`, `tree`)
 - `toolbox.cloud` (`roots`, `hosts`, `share`, `drops`, `browse`, `pull`, `delete_drop`)
@@ -340,12 +340,12 @@ Every AI agent in FieldOS drives 7 shallow, self-documenting branches instead of
 - `toolbox.media` (`spotify`, `image`, `music`)
 - `toolbox.system` (`pc_info`, `open_app`, `browser`, `osworld`, `run_cmd`, `coder`, `mcp_status`, `mcp_call`, `retrieve`)
 
-Call `toolbox.help('<branch>')` to load exact signatures on demand. Every branch call automatically passes through **`avs/policy.py`** (secret denylist, path jail, SSRF guard, and $S_1 \circ S_2$ compositional exfiltration taint tracking).
+Call `toolbox.help('<branch>')` to load exact signatures on demand. Every branch call automatically passes through **`fieldkit/policy.py`** (secret denylist, path jail, SSRF guard, and $S_1 \circ S_2$ compositional exfiltration taint tracking).
 
 ### 7.2. Registering Your Own FieldOS Branch (`kernel.register_branch`)
-Extend FieldOS cleanly without editing `avs/kernel.py`:
+Extend FieldOS cleanly without editing `fieldkit/kernel.py`:
 ```python
-from avs import kernel
+from fieldkit import kernel
 
 kernel.register_branch(
     "gamedev",
@@ -364,8 +364,8 @@ kernel.register_branch(
 ### 7.3. Building Your Own Windshield (WMW) Shell (`custom_ui/`)
 Build a completely custom frontend (plain HTML/JS, React, Svelte, or mobile web app) without touching `ui_studio.html`:
 1. Copy `custom_ui/_template_wmw/` to `custom_ui/my_wmw/`.
-2. Edit `custom_ui/my_wmw/wmw.json` and `custom_ui/my_wmw/index.html` using the bundled zero-dependency **`arvos_client.js`** SDK (`new window.FieldOSClient("")`).
-3. Set `UI_SHELL = "my_wmw"` in `avs/project_meta.py` (or set `AVS_UI_SHELL=my_wmw`).
+2. Edit `custom_ui/my_wmw/wmw.json` and `custom_ui/my_wmw/index.html` using the bundled zero-dependency **`fieldos_client.js`** SDK (`new window.FieldOSClient("")`).
+3. Set `UI_SHELL = "my_wmw"` in `fieldkit/project_meta.py` (or set `AVS_UI_SHELL=my_wmw`).
 4. Restart AVS and visit `http://127.0.0.1:8000/`. Stock Windshield always stays reachable at `/windshield`.
 
 ---
@@ -374,7 +374,7 @@ Build a completely custom frontend (plain HTML/JS, React, Svelte, or mobile web 
 
 ### 8.1. Fork & Rebrand in 60 Seconds (1-File Fork Identity)
 1. Fork `EnZeeeRu/fieldkit-llm` on GitHub under the **MIT License**.
-2. Edit **`avs/project_meta.py`** once:
+2. Edit **`fieldkit/project_meta.py`** once:
    - `GITHUB_REPO = "YourHandle/Your-Fork"`
    - `SUPPORT_EMAIL = "you@yourdomain.com"`
    - `UI_SHELL = "windshield"` (or your `custom_ui/<name>` folder)
@@ -393,15 +393,15 @@ python tests/smoke.py
 ```
 
 ### 8.3. Zero-Secret Bug Reports & GitHub CI
-- **Bug Reporter Relay (`deploy/bug_report_worker.js`):** Deploy the included ~40-line Cloudflare Email-Routing Worker on Cloudflare's free tier, paste its URL into `BUG_REPORT_RELAY_URL` inside `avs/project_meta.py`, and users can click **📨 Send Report Now** to send secret-scrubbed `AVS-TKT-*` bundles straight to your inbox with zero SMTP passwords in your repo.
+- **Bug Reporter Relay (`deploy/bug_report_worker.js`):** Deploy the included ~40-line Cloudflare Email-Routing Worker on Cloudflare's free tier, paste its URL into `BUG_REPORT_RELAY_URL` inside `fieldkit/project_meta.py`, and users can click **📨 Send Report Now** to send secret-scrubbed `FK-TKT-*` bundles straight to your inbox with zero SMTP passwords in your repo.
 - **Automated CI (`.github/workflows/smoke.yml`):** Already included—runs `tests/smoke.py`, `test_v10_integration.py`, `test_v9_integration.py`, `test_dirty_upgrade.py`, and `Launch.sh --boot-check-only` on every push and PR.
 - **GitHub API Plugins:** Store fine-grained GitHub PATs strictly via `CONFIG_SCHEMA` (`type: "secret"`) so they stay encrypted inside `api_keys_vault.json` and sealed by Strongbox.
 
 ---
 
-> ### ⚠️ Appendix: Deprecated Compatibility Door (`avs/legacy_compat.py`)
+> ### ⚠️ Appendix: Deprecated Compatibility Door (`fieldkit/legacy_compat.py`)
 >
-> Legacy flat `vault.<method>()` calls (e.g., `vault.read_file()`, `vault.web()`, `vault.cloud_share()`) and `get_vault()` remain supported strictly through **`avs/legacy_compat.py` (`DeprecatedVaultDoor`)** during the `v10.0.0 — Ether` transition.
-> - **Zero Security Bypass:** Every legacy call is translated directly onto native `FieldOSKernel` (`toolbox.<branch>.<method>`) and still passes through `avs/policy.py` (secret denylist, path jail, SSRF, and $S_1 \circ S_2$ taint guard).
+> Legacy flat `vault.<method>()` calls (e.g., `vault.read_file()`, `vault.web()`, `vault.cloud_share()`) and `get_vault()` remain supported strictly through **`fieldkit/legacy_compat.py` (`DeprecatedVaultDoor`)** during the `v10.0.0 — Ether` transition.
+> - **Zero Security Bypass:** Every legacy call is translated directly onto native `FieldOSKernel` (`toolbox.<branch>.<method>`) and still passes through `fieldkit/policy.py` (secret denylist, path jail, SSRF, and $S_1 \circ S_2$ taint guard).
 > - **Invisible to the LLM:** Legacy flat names are hidden from the FieldOS Dashboard and `toolbox.help()` so compact models always emit modern `toolbox.<branch>` calls.
-> - **Sunset Plan:** Migrate custom scripts to `get_toolbox()` and `toolbox.<branch>.<method>()`; `avs/legacy_compat.py` is designed as a single removable module for a future major release.
+> - **Sunset Plan:** Migrate custom scripts to `get_toolbox()` and `toolbox.<branch>.<method>()`; `fieldkit/legacy_compat.py` is designed as a single removable module for a future major release.

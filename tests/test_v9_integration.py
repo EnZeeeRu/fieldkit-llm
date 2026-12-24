@@ -3,8 +3,8 @@ tests/test_v9_integration.py — Full-Stack Integration, Middleware & Cross-Plat
 
 Dual-mode runner:
   - When `fastapi` + `httpx` are installed (e.g. inside your Windows/macOS/Linux `.venv`), exercises
-    the REAL FastAPI `TestClient` HTTP stack end-to-end (`lan_guard` -> `X-AVS-Token` -> Strongbox `423`
-    -> `X-AVS-Correlation-ID` -> multipart `/api/modpack/install` -> `/api/lang/proofread`).
+    the REAL FastAPI `TestClient` HTTP stack end-to-end (`lan_guard` -> `X-Fieldkit-Token` -> Strongbox `423`
+    -> `X-Fieldkit-Correlation-ID` -> multipart `/api/modpack/install` -> `/api/lang/proofread`).
   - Under bare stdlib Python (CI/bootstrapper pre-venv check), runs an isolated ASGI/middleware +
     live router integration harness covering the exact same security & functional invariants with 0 skips.
 
@@ -214,7 +214,7 @@ def _child_runner(repo_str: str, use_real_http: bool) -> None:
         _install_compat_stubs()
 
     import assistant_server as srv
-    from avs import error_hub, platform_bridge, security
+    from fieldkit import error_hub, platform_bridge, security
 
     srv.init_db()
     assert srv.APP_CODENAME in ("Compass", "Ether", "Granite", "Relay", "Relay Beta")
@@ -241,13 +241,13 @@ def _child_runner(repo_str: str, use_real_http: bool) -> None:
         )
         assert r_csrf.status_code == 403
 
-        # 3. Browser-originated privileged mutation missing X-AVS-Token -> 403, valid token -> 200
+        # 3. Browser-originated privileged mutation missing X-Fieldkit-Token -> 403, valid token -> 200
         r_notok = client.post("/api/errors/ticket_bundle", json={}, headers={"Origin": "http://127.0.0.1:8000"})
         assert r_notok.status_code == 403
         r_oktok = client.post(
             "/api/errors/ticket_bundle",
             json={},
-            headers={"Origin": "http://127.0.0.1:8000", "X-AVS-Token": security.BOOT_SESSION_TOKEN},
+            headers={"Origin": "http://127.0.0.1:8000", "X-Fieldkit-Token": security.BOOT_SESSION_TOKEN},
         )
         assert r_oktok.status_code == 200 and r_oktok.json()["support_email"] == "enzeeeru@proton.me"
 
@@ -255,10 +255,10 @@ def _child_runner(repo_str: str, use_real_http: bool) -> None:
         r_sb_setup = client.post(
             "/api/strongbox/setup",
             json={"username": "Enzeru", "password": "IntTestPass#2026"},
-            headers={"X-AVS-Token": security.BOOT_SESSION_TOKEN},
+            headers={"X-Fieldkit-Token": security.BOOT_SESSION_TOKEN},
         )
         assert r_sb_setup.status_code == 200 and r_sb_setup.json()["ok"]
-        assert client.post("/api/strongbox/lock", headers={"X-AVS-Token": security.BOOT_SESSION_TOKEN}).status_code == 200
+        assert client.post("/api/strongbox/lock", headers={"X-Fieldkit-Token": security.BOOT_SESSION_TOKEN}).status_code == 200
         assert client.get("/api/workspaces").status_code == 423
         assert client.get("/heartbeat").status_code == 200
         assert client.get("/api/strongbox/status").status_code == 200
@@ -270,7 +270,7 @@ def _child_runner(repo_str: str, use_real_http: bool) -> None:
         r_evil = client.post(
             "/api/modpack/install",
             files={"file": ("evil.avspack.zip", _build_malicious_modpack_bytes(), "application/zip")},
-            headers={"X-AVS-Token": security.BOOT_SESSION_TOKEN},
+            headers={"X-Fieldkit-Token": security.BOOT_SESSION_TOKEN},
         )
         assert r_evil.status_code in (200, 400) and not r_evil.json().get("ok")
         assert not (repo.parent / "escaped_evil.py").exists()
@@ -300,7 +300,7 @@ def _child_runner(repo_str: str, use_real_http: bool) -> None:
                 return JSONResponse(status_code=200, content={"ok": True, "path": _r.url.path})
             return await srv.lan_guard(req, _next)
 
-        # 1. Clean local request -> 200 + security headers + X-AVS-Correlation-ID
+        # 1. Clean local request -> 200 + security headers + X-Fieldkit-Correlation-ID
         r1 = asyncio.run(_call_middleware(_MockReq("GET", "/heartbeat")))
         assert r1.status_code == 200 and r1.headers.get("X-Content-Type-Options") == "nosniff"
         assert r1.headers.get(error_hub.CORRELATION_ID_HEADER)
@@ -311,10 +311,10 @@ def _child_runner(repo_str: str, use_real_http: bool) -> None:
         r_csrf = asyncio.run(_call_middleware(_MockReq("POST", "/api/mcp/servers/http", headers={"host": "127.0.0.1:8000", "sec-fetch-site": "cross-site"})))
         assert r_csrf.status_code == 403
 
-        # 3. Privileged browser mutation without X-AVS-Token -> 403; with valid token -> 200
+        # 3. Privileged browser mutation without X-Fieldkit-Token -> 403; with valid token -> 200
         r_notok = asyncio.run(_call_middleware(_MockReq("POST", "/api/errors/ticket_bundle", headers={"host": "127.0.0.1:8000", "origin": "http://127.0.0.1:8000"})))
         assert r_notok.status_code == 403
-        r_oktok = asyncio.run(_call_middleware(_MockReq("POST", "/api/errors/ticket_bundle", headers={"host": "127.0.0.1:8000", "origin": "http://127.0.0.1:8000", "x-avs-token": security.BOOT_SESSION_TOKEN})))
+        r_oktok = asyncio.run(_call_middleware(_MockReq("POST", "/api/errors/ticket_bundle", headers={"host": "127.0.0.1:8000", "origin": "http://127.0.0.1:8000", "x-fieldkit-token": security.BOOT_SESSION_TOKEN})))
         assert r_oktok.status_code == 200
 
         # 4. Strongbox 423 enforcement via lan_guard
@@ -327,8 +327,8 @@ def _child_runner(repo_str: str, use_real_http: bool) -> None:
         assert unl["ok"]
         assert asyncio.run(_call_middleware(_MockReq("GET", "/api/workspaces", cookies={"avs_strongbox_session": unl["session_token"]}))).status_code == 200
 
-        # 5. Modpack traversal rejection via avs.modpack.install_modpack_bytes
-        from avs import modpack as mp_mod
+        # 5. Modpack traversal rejection via fieldkit.modpack.install_modpack_bytes
+        from fieldkit import modpack as mp_mod
         res_evil = mp_mod.install_modpack_bytes(repo, _build_malicious_modpack_bytes())
         assert not res_evil.get("ok") and not (repo.parent / "escaped_evil.py").exists()
 

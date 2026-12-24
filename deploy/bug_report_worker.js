@@ -3,13 +3,13 @@
  *
  * Deploy once on Cloudflare Workers (free tier) with Email Routing enabled so users
  * of your AVS / ArVOS fork can click "Send Report Now" and deliver secret-scrubbed
- * AVS-TKT-* bug reports straight to your inbox with ZERO SMTP passwords in your repo.
+ * FK-TKT-* bug reports straight to your inbox with ZERO SMTP passwords in your repo.
  *
  * Setup (3 minutes):
  *   1. Cloudflare Dashboard -> Email Routing -> Verify your inbox (e.g. enzeeeru@proton.me).
  *   2. Create a Worker, bind an Email Sending binding named `REPORT_EMAIL` targeting
  *      your verified address, and paste this script.
- *   3. Paste the Worker URL into `BUG_REPORT_RELAY_URL` inside `avs/project_meta.py`.
+ *   3. Paste the Worker URL into `BUG_REPORT_RELAY_URL` inside `fieldkit/project_meta.py`.
  */
 
 const MAX_BODY_BYTES = 32768;
@@ -35,7 +35,7 @@ export default {
       return Response.json({ ok: false, error: "Invalid JSON payload." }, { status: 400 });
     }
 
-    const ticketId = String(data.ticket_id || "AVS-TKT-UNKNOWN").slice(0, 48);
+    const ticketId = String(data.ticket_id || "FK-TKT-UNKNOWN").slice(0, 48);
     const category = String(data.category || "general_bug").slice(0, 48);
     const target = String(data.target_component || "unspecified").slice(0, 96);
     const bundleText = String(data.bundle_text || "").slice(0, 24000);

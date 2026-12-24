@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR" || exit 1
 export PYTHONUTF8=1
 export PYTHONIOENCODING=utf-8
-export AVS_ROOT="$ROOT_DIR"
+export FIELDKIT_ROOT="$ROOT_DIR"
 
 find_python() {
     if [ -x "$ROOT_DIR/.venv/bin/python" ] && "$ROOT_DIR/.venv/bin/python" -c "import sys; assert sys.version_info >= (3, 10)" >/dev/null 2>&1; then
@@ -196,7 +196,7 @@ fi
 
 for _avs_arg in "$@"; do
     if [ "$_avs_arg" = "--safe" ]; then
-        export AVS_SAFE_MODE=1
+        export FIELDKIT_SAFE_MODE=1
     fi
 done
 exec "$PY_CMD" "$ROOT_DIR/manager.py" "$@"

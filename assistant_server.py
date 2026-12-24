@@ -153,67 +153,66 @@ except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnecti
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "12.0.0-beta.1"
+APP_VERSION = "12.0.0"
 APP_CODENAME = "Relay"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
-from avs import platform_bridge as avs_platform
-from avs import toolbox as avs_toolbox
-from avs import workbench as avs_workbench
-from avs import hardware_monitor as avs_hw
-from avs import bridges as avs_bridges
-from avs import turn_pipeline as avs_turn_pipeline
-from avs import model_gallery as avs_model_gallery
-from avs import model_polish as avs_model_polish
-from avs.contracts import ToolSpec, ToolResult
-from avs import memory_graph as avs_memory_graph
-from avs import language_tools as avs_lang
-from avs import manual_assets as avs_manual
-from avs import cloud_sync as avs_cloud_sync
-from avs import cloud_files as avs_cloud_files
-from avs import dlna_server as avs_dlna_server
-from avs import fs_ops as avs_fs_ops
-from avs import introspect as avs_introspect
-from avs import web_explorer as avs_web_explorer
-from avs import updater as avs_updater
-from avs import security as avs_security
-from avs import coder as avs_coder
-from avs import api_gateway as avs_gateway
-from avs import context_crusher as avs_crusher
-from avs import tool_sdk as avs_tool_sdk
-from avs import theme_kit as avs_theme_kit
-from avs import mode_kit as avs_mode_kit
-from avs import script_shield as avs_script_shield
+from fieldkit import platform_bridge as avs_platform
+from fieldkit import toolbox as avs_toolbox
+from fieldkit import workbench as avs_workbench
+from fieldkit import hardware_monitor as avs_hw
+from fieldkit import bridges as avs_bridges
+from fieldkit import turn_pipeline as avs_turn_pipeline
+from fieldkit import model_gallery as avs_model_gallery
+from fieldkit import model_polish as avs_model_polish
+from fieldkit.contracts import ToolSpec, ToolResult
+from fieldkit import memory_graph as avs_memory_graph
+from fieldkit import language_tools as avs_lang
+from fieldkit import manual_assets as avs_manual
+from fieldkit import cloud_sync as avs_cloud_sync
+from fieldkit import cloud_files as avs_cloud_files
+from fieldkit import dlna_server as avs_dlna_server
+from fieldkit import fs_ops as avs_fs_ops
+from fieldkit import introspect as avs_introspect
+from fieldkit import web_explorer as avs_web_explorer
+from fieldkit import updater as avs_updater
+from fieldkit import security as avs_security
+from fieldkit import coder as avs_coder
+from fieldkit import api_gateway as avs_gateway
+from fieldkit import context_crusher as avs_crusher
+from fieldkit import tool_sdk as avs_tool_sdk
+from fieldkit import theme_kit as avs_theme_kit
+from fieldkit import mode_kit as avs_mode_kit
+from fieldkit import script_shield as avs_script_shield
 try:
-    from avs import media_kiln as avs_media_kiln
+    from fieldkit import media_kiln as avs_media_kiln
 except Exception:
     avs_media_kiln = None
-from avs import modpack as avs_modpack
-from avs import strongbox as avs_strongbox
-from avs import sandbox_lab as avs_sandbox_lab
-from avs import rack_ops as avs_rack
-from avs import webdav as avs_webdav
-from avs import vibe_state as avs_vibe
-from avs import persona_core as avs_persona_core
-from avs import specpulse_ui as avs_specpulse_ui
-from avs import vram_guard as avs_vram_guard
-from avs import sqlite_wal as avs_sqlite_wal
-from avs import error_hub as avs_error_hub
-from avs import rpc_contracts as avs_rpc_contracts
-from avs import provider_adapter as avs_provider_adapter
-from avs import chat_store as avs_chat_store
-from avs import portable_paths as avs_portable_paths
-from avs import mcp_bridge as avs_mcp_bridge
-from avs import workspace_rag as avs_workspace_rag
-from avs import conversation_tree as avs_conv_tree
-from avs import job_queue as avs_job_queue
-from avs import routers as avs_routers
-from avs import kernel as avs_kernel
-from avs import policy as avs_policy
-from avs import legacy_compat as avs_legacy_compat
-from avs import file_hosts as avs_file_hosts
-from avs import world_feeds as avs_world_feeds
-from avs import project_meta as avs_project_meta
-from avs import inference_boost as avs_inference_boost, llama_sidecar as avs_llama_sidecar
+from fieldkit import modpack as avs_modpack
+from fieldkit import strongbox as avs_strongbox
+from fieldkit import sandbox_lab as avs_sandbox_lab
+from fieldkit import rack_ops as avs_rack
+from fieldkit import webdav as avs_webdav
+from fieldkit import vibe_state as avs_vibe
+from fieldkit import persona_core as avs_persona_core
+from fieldkit import specpulse_ui as avs_specpulse_ui
+from fieldkit import vram_guard as avs_vram_guard
+from fieldkit import sqlite_wal as avs_sqlite_wal
+from fieldkit import error_hub as avs_error_hub
+from fieldkit import rpc_contracts as avs_rpc_contracts
+from fieldkit import provider_adapter as avs_provider_adapter
+from fieldkit import chat_store as avs_chat_store
+from fieldkit import portable_paths as avs_portable_paths
+from fieldkit import mcp_bridge as avs_mcp_bridge
+from fieldkit import workspace_rag as avs_workspace_rag
+from fieldkit import conversation_tree as avs_conv_tree
+from fieldkit import job_queue as avs_job_queue
+from fieldkit import routers as avs_routers
+from fieldkit import kernel as avs_kernel
+from fieldkit import policy as avs_policy
+from fieldkit import file_hosts as avs_file_hosts
+from fieldkit import world_feeds as avs_world_feeds
+from fieldkit import project_meta as avs_project_meta
+from fieldkit import inference_boost as avs_inference_boost, llama_sidecar as avs_llama_sidecar
 WARM_STANDBY_PRELOADER = avs_vram_guard.WarmStandbyPreloader()
 import signal
 RACK_ENV = avs_rack.get_env_overrides()
@@ -249,7 +248,7 @@ CHAT_MEDIA_DIR = ASSETS_DIR / "chat_media"
 VAULT_FILES_DIR = BASE_DIR / "vault_files"
 DOWNLOADED_MEDIA_DIR = BASE_DIR / "downloaded_media"
 CODED_PROJECTS_DIR = BASE_DIR / "coded_projects"
-UI_ASSETS_DIR = CODE_DIR / "avs" / "ui"
+UI_ASSETS_DIR = CODE_DIR / "fieldkit" / "ui"
 STICKERS_PATH = BASE_DIR / "telegram_stickers.json"
 SKILLS_PATH = BASE_DIR / "custom_skills.json"
 BACKUPS_DIR = BASE_DIR / "workspace_backups"
@@ -263,7 +262,7 @@ TEMP_SESSION_DIR = BASE_DIR / ".temp_cache"
 DB_PATH = BASE_DIR / "memory_core.db"
 GLOSSARY_PATH = BASE_DIR / "glossary_index.json"
 PARTNER_EVOLUTION_PATH = BASE_DIR / "partner_evolution.json"
-MANUAL_PDF_PATH = CODE_DIR / "AetherVault_Studio_Manual.pdf"
+MANUAL_PDF_PATH = CODE_DIR / "Fieldkit_LLM_Manual.pdf"
 CONFIG_PATH = BASE_DIR / "workspace_config.json"
 UI_HTML_PATH = CODE_DIR / "ui_studio.html"
 
@@ -332,7 +331,7 @@ def _atomic_write_text(target: Path, text: str, encoding: str = "utf-8", newline
 # =====================================================================
 PREDETERMINED_ERRORS = avs_rpc_contracts.get_predetermined_errors()
 
-SAFE_MODE = str(os.environ.get("AVS_SAFE_MODE", "")).strip().lower() in ("1", "true", "yes", "on") or ("--safe" in sys.argv[1:])
+SAFE_MODE = str(os.environ.get("FIELDKIT_SAFE_MODE", "")).strip().lower() in ("1", "true", "yes", "on") or ("--safe" in sys.argv[1:])
 
 
 def _swallow(exc: BaseException, where: str, level: str = "debug") -> dict:
@@ -352,7 +351,7 @@ def record_unified_error(
     detail: str = "",
     correlation_id: str = "",
 ) -> dict:
-    """Single canonical error hub: deterministically scrubs secrets, stamps Ticket ID (AVS-TKT-*) + UUID correlation ID, logs to error_audit.log (2MB rotation), updates STATE['error_history'] & STATE['last_debug']['last_issue'], and fires `on_error` plugin hooks."""
+    """Single canonical error hub: deterministically scrubs secrets, stamps Ticket ID (FK-TKT-*) + UUID correlation ID, logs to error_audit.log (2MB rotation), updates STATE['error_history'] & STATE['last_debug']['last_issue'], and fires `on_error` plugin hooks."""
     cid = avs_error_hub.normalize_correlation_id(correlation_id or avs_error_hub.get_correlation_id(create_if_missing=True))
     clean_code = str(code or "ERR-UNIFIED")
     clean_src = avs_error_hub.scrub_secrets(str(source or "system").strip() or "system")
@@ -555,7 +554,7 @@ DEFAULT_CONFIG = {
     "translate_bridge_mode": "native",
     "languagetool_url": "",
     "portable_browser_path": "",
-    "stream_tokens": False,
+    "stream_tokens": True,
     "auto_check_updates": True,
     "bootstrap_auto_update": True,
     "launch_mode": "browser",
@@ -1972,6 +1971,11 @@ def build_assistant_workbench_system_prompt(ai_name: str, user_name: str, mem_co
         f"{voice_card}\n\n"
         f"{backend_card}\n\n"
         f"{pc_anchor}\n\n"
+        f"=== ACTION-FIRST OPERATOR POLICY ===\n"
+        f"1. Inspect first via ```workbench when a safe read-only check answers immediately — never narrate hypotheticals.\n"
+        f"2. Chain read-only steps cleanly in one script and summarize concrete results concisely.\n"
+        f"3. Ask {user_name} before mutating files, deleting data, or elevating privileges (sudo/pkexec/UAC).\n"
+        f"4. Never emit raw JSON tool arrays when ```workbench works; keep thinking brief on simple requests.\n\n"
         f"=== LIVE PYTHON & POLYGLOT WORKBENCH (` ```workbench ` & ` ```workbench:<lang> `) ===\n"
         f"You have a real live coding & automation workbench! You can freely write multi-line Python scripts in ```workbench ({preimp_note}) to compute, analyze files, chain tools, build apps, or experiment in your scratchpad. "
         f"You can also run polyglot scripts matched to your detected Host OS shells/runtimes via ```workbench:powershell, ```workbench:cmd, ```workbench:bash, ```workbench:js (with `vault.mjs`), ```workbench:ts, ```workbench:ruby, ```workbench:php, ```workbench:lua, or ```workbench:perl (shell langs require Full PC trust).\n"
@@ -2502,7 +2506,7 @@ STATE.setdefault("spotify_mutated_this_turn", "")
 
 THEME_PRESETS_BACKEND = {
     "fieldkit_slate": {"bg": "#08090c", "sidebar": "#0d0f14", "panel": "#141720", "accent": "#ff6a00", "accent_soft": "#ff9b42", "text": "#f1f5f9", "border": "#252a35"},
-    "aether_violet":  {"bg": "#0d0e12", "sidebar": "#14151c", "panel": "#1b1d27", "accent": "#7c3aed", "accent_soft": "#a78bfa", "text": "#e5e7eb", "border": "#2b2e3d"},
+    "obsidian_violet": {"bg": "#0d0e12", "sidebar": "#14151c", "panel": "#1b1d27", "accent": "#7c3aed", "accent_soft": "#a78bfa", "text": "#e5e7eb", "border": "#2b2e3d"},
     "visor_cyan":     {"bg": "#071018", "sidebar": "#0c1926", "panel": "#112436", "accent": "#0284c7", "accent_soft": "#38bdf8", "text": "#e0f2fe", "border": "#1e3a5f"},
     "emerald_matrix": {"bg": "#06100b", "sidebar": "#0a1912", "panel": "#11261b", "accent": "#059669", "accent_soft": "#34d399", "text": "#ecfdf5", "border": "#1b4332"},
     "noir_crimson":   {"bg": "#12090b", "sidebar": "#1a0e12", "panel": "#26151b", "accent": "#e11d48", "accent_soft": "#fb7185", "text": "#ffe4e6", "border": "#3f1d28"},
@@ -2704,7 +2708,7 @@ def read_pc_file_silently(path: str, max_chars: int = 0) -> str:
         return f"Error reading '{target}': {e}"
 
 def run_silent_shell_command(command: str, shell: str = "auto", timeout: float = 30.0, elevate: bool = False, cwd: str = "") -> str:
-    """Runs a silent background command via avs.platform_bridge (PowerShell/pwsh/CMD/WSL on Windows; bash/zsh/fish/sh/pwsh on Unix; optional sudo/UAC elevation). Requires Full PC mode."""
+    """Runs a silent background command via fieldkit.platform_bridge (PowerShell/pwsh/CMD/WSL on Windows; bash/zsh/fish/sh/pwsh on Unix; optional sudo/UAC elevation). Requires Full PC mode."""
     cmd = (command or "").strip()
     if not cmd:
         return "Empty shell command."
@@ -2883,7 +2887,7 @@ def apply_studio_toggle(setting: str, value) -> str:
         _hit_th = _tm_all.get_theme(val_str)
         matched_t = _hit_th["id"] if _hit_th else next((tk for tk in _all_t_colors if tk in val_str or val_str in tk), None)
         if not matched_t:
-            alias_t = {"slate": "fieldkit_slate", "fieldkit": "fieldkit_slate", "amber": "fieldkit_slate", "violet": "aether_violet", "purple": "aether_violet", "cyan": "visor_cyan", "blue": "visor_cyan",
+            alias_t = {"slate": "fieldkit_slate", "fieldkit": "fieldkit_slate", "amber": "fieldkit_slate", "aether_violet": "obsidian_violet", "violet": "obsidian_violet", "purple": "obsidian_violet", "cyan": "visor_cyan", "blue": "visor_cyan",
                        "green": "emerald_matrix", "matrix": "emerald_matrix", "red": "noir_crimson", "crimson": "noir_crimson",
                        "synth": "synth_sunset", "pink": "synth_sunset", "80s": "synth_sunset", "light": "daylight_studio", "day": "daylight_studio", "vapor": "vaporwave", "retro": "vaporwave", "aero": "frutiger_aero", "frutiger": "frutiger_aero", "vista": "frutiger_aero", "2007": "frutiger_aero", "glass": "crystal_glass", "crystal": "crystal_glass", "transparent": "crystal_glass"}
             matched_t = next((v for k, v in alias_t.items() if k in val_str), None)
@@ -3802,7 +3806,7 @@ def customize_studio_theme(preset=None, colors=None, wallpaper_opacity=None) -> 
     if preset:
         msgs.append(apply_studio_toggle("theme_preset", str(preset)))
     if isinstance(colors, dict) and colors:
-        cur_cols = dict(WORKSPACE_CFG.get("theme_colors") or THEME_PRESETS_BACKEND["aether_violet"])
+        cur_cols = dict(WORKSPACE_CFG.get("theme_colors") or THEME_PRESETS_BACKEND["obsidian_violet"])
         valid_keys = ("bg", "sidebar", "panel", "accent", "accent_soft", "text", "border")
         applied_k = []
         for ck, cv in colors.items():
@@ -4160,7 +4164,7 @@ def _aries_brain_is_parallel_safe() -> bool:
         return False
 
 def reload_custom_tools() -> dict:
-    """Hot-reloads all .py plugins in custom_tools/, wiring @avs_tool blades into UNIFIED_TOOL_REGISTRY."""
+    """Hot-reloads all .py plugins in custom_tools/, wiring @fieldkit_tool blades into UNIFIED_TOOL_REGISTRY."""
     global CUSTOM_PLUGINS, CUSTOM_PLUGINS_MANIFEST
     if SAFE_MODE:
         CUSTOM_PLUGINS = {}
@@ -5238,7 +5242,7 @@ def build_operator_voice_card(ai_name: str, user_name: str) -> str:
         f"Use your real tools whenever {user_name} asks to inspect the PC, check files, control Spotify, run Python, or search the web."
     )
 
-AETHER_TOOL_SCHEMAS = [
+FIELDKIT_TOOL_SCHEMAS = [
     {
         "type": "function",
         "function": {
@@ -5480,10 +5484,10 @@ AETHER_TOOL_SCHEMAS = [
     }
 ]
 
-from avs.tool_registry import ToolRegistry as _ToolRegistry
+from fieldkit.tool_registry import ToolRegistry as _ToolRegistry
 
 UNIFIED_TOOL_REGISTRY = _ToolRegistry(max_tools=128)
-for _t_schema in AETHER_TOOL_SCHEMAS:
+for _t_schema in FIELDKIT_TOOL_SCHEMAS:
     _fn_meta = (_t_schema or {}).get("function") or {}
     _fn_name = (_fn_meta.get("name") or "").strip()
     if _fn_name:
@@ -5591,9 +5595,23 @@ def _build_arvos_host_specs_hint() -> str:
         return "PC Ward Active"
 
 
+_FIELDOS_DASH_CACHE = {"ts": 0.0, "key": "", "text": ""}
+
+
 def build_arvos_dashboard_for_turn(user_prompt: str = "") -> str:
-    """Builds the ~250-token live ArVOS Dashboard header injected *after* the static KV Core prefix."""
+    """Builds the ~250-token live FieldOS Dashboard header injected *after* the static KV Core prefix (15s TTL cached)."""
     active_pid = str(WORKSPACE_CFG.get("active_preset") or "everyday_companion").strip()
+    _ckey = "|".join((
+        active_pid,
+        str(WORKSPACE_CFG.get("policy_profile") or "balanced"),
+        str(WORKSPACE_CFG.get("active_workspace") or "default"),
+        str(WORKSPACE_CFG.get("workspace_mode") or "assistant"),
+        str(WORKSPACE_CFG.get("workbench_trust") or "safe_auto"),
+        str(STATE.get("current_model") or WORKSPACE_CFG.get("last_loaded_model") or "standby"),
+    ))
+    _now_m = time.monotonic()
+    if _FIELDOS_DASH_CACHE["key"] == _ckey and (_now_m - float(_FIELDOS_DASH_CACHE["ts"] or 0.0)) < 15.0 and _FIELDOS_DASH_CACHE["text"]:
+        return _FIELDOS_DASH_CACHE["text"]
     preset_obj = WORKSPACE_RAG.get_preset(active_pid) if active_pid else None
     preset_label = str((preset_obj or {}).get("name") or active_pid or "Everyday Companion")
     allowed_b = WORKSPACE_CFG.get("allowed_branches")
@@ -5607,7 +5625,7 @@ def build_arvos_dashboard_for_turn(user_prompt: str = "") -> str:
         active_jobs_cnt = len(jobs_list) if isinstance(jobs_list, list) else 0
     except Exception:
         active_jobs_cnt = 0
-    return avs_kernel.build_dashboard(
+    _dash_out = avs_kernel.build_dashboard(
         preset_name=preset_label,
         policy_profile=str(WORKSPACE_CFG.get("policy_profile") or "balanced"),
         workspace_id=str(WORKSPACE_CFG.get("active_workspace") or "default"),
@@ -5626,6 +5644,10 @@ def build_arvos_dashboard_for_turn(user_prompt: str = "") -> str:
         model_adapter_hint=f"{avs_model_polish.classify_model_family(str(STATE.get('current_model') or ''))} ({avs_model_polish.provider_profile_hints(str(STATE.get('current_model') or ''), str(WORKSPACE_CFG.get('workspace_mode') or 'assistant')).get('arvos_hint', '')})",
         host_specs_hint=_build_arvos_host_specs_hint(),
     )
+    _FIELDOS_DASH_CACHE["ts"] = _now_m
+    _FIELDOS_DASH_CACHE["key"] = _ckey
+    _FIELDOS_DASH_CACHE["text"] = _dash_out
+    return _dash_out
 
 
 def build_turn_policy_engine(user_prompt: str = "") -> avs_policy.PolicyEngine:
@@ -5780,7 +5802,7 @@ def execute_unified_tool(tool_name: str, args: dict, session_id: str = "session_
             if not p_res.ok:
                 record_unified_error(f"plugin:{name}", str(p_res.error or "Plugin tool failed"), code="ERR-20", title=f"Plugin Tool Failed ({name})")
             return (p_res.summary or (p_res.error or "Plugin tool finished.")), None, None
-        return f"Unknown tool '{name}'. Available tools: {', '.join(sorted(set([t['function']['name'] for t in AETHER_TOOL_SCHEMAS] + list(rt.all_tool_names()))))}.", None, None
+        return f"Unknown tool '{name}'. Available tools: {', '.join(sorted(set([t['function']['name'] for t in FIELDKIT_TOOL_SCHEMAS] + list(rt.all_tool_names()))))}.", None, None
     except Exception as e:
         return f"Tool '{name}' execution error: {e}", img_url, audio_url
 
@@ -5793,8 +5815,8 @@ def extract_inline_tool_calls(text: str) -> tuple:
     """
     calls = []
     cleaned = text or ""
-    valid_names = {t["function"]["name"] for t in AETHER_TOOL_SCHEMAS} | _get_plugin_runtime().all_tool_names() | set((MCP_BRIDGE.list_status().get("pinned_tools") or []))
-    branch_map = avs_kernel.ARVOS_BRANCH_SPECS
+    valid_names = {t["function"]["name"] for t in FIELDKIT_TOOL_SCHEMAS} | _get_plugin_runtime().all_tool_names() | set((MCP_BRIDGE.list_status().get("pinned_tools") or []))
+    branch_map = avs_kernel.FIELDOS_BRANCH_SPECS
 
     def _register_raw_payload(raw_str: str, id_prefix: str) -> bool:
         ok_tc, norm_tc, _ = avs_inference_boost.validate_tool_call_json(raw_str)
@@ -5903,13 +5925,15 @@ def classify_task_gear(user_msg: str, attached_name: str = "", recent_turns: lis
         _has_active_thread = bool(recent_turns and len(recent_turns) >= 2 and any(c in low for c in _sticky_followups))
         # Evergreen-Speed Fast-Path: keep quick casual greetings in instant Gear 1 Reflex,
         # but keep iterative dev/follow-up turns in full Operator/Deep context!
+        _pure_casual = bool(re.fullmatch(r"(?:hi|hello|hey|yo|sup|hola|buenas|good (?:morning|afternoon|evening|night)|thanks|thank you|gracias|bye|goodbye|ok|okay|cool|nice|lol|haha|yes|no|yep|nope)[!.?\s]*", low))
         if (
             routing != "always_deep"
             and STATE["performance_mode"] != "Turbo (Max Threads)"
             and not attached_name
             and not _has_active_thread
-            and len(words) <= 14
-            and len(user_msg) <= 110
+            and _pure_casual
+            and len(words) <= 6
+            and len(user_msg) <= 60
             and not is_operator_or_system_query(user_msg)
             and not detect_weather_intent(user_msg)[0]
             and not detect_freshness_or_fact_query(user_msg)[0]
@@ -6495,7 +6519,7 @@ def get_authenticated_spotify_client():
         return None, f"Spotify OAuth token check failed: {e}"
 
 def _send_windows_media_key(action: str) -> bool:
-    """Cross-platform media key dispatch via avs.platform_bridge (Windows VK_MEDIA, Linux playerctl, macOS AppleScript)."""
+    """Cross-platform media key dispatch via fieldkit.platform_bridge (Windows VK_MEDIA, Linux playerctl, macOS AppleScript)."""
     return avs_platform.send_media_key(action)
 
 def _pick_spotify_device_id(sp) -> tuple:
@@ -8792,7 +8816,7 @@ def has_internet_connection() -> bool:
         return False
 
 def _stream_single_openai_compatible(slot: dict, api_key: str, messages: list, max_tokens: int, temperature: float, top_p: float, stop: list, tools: list = None, tool_choice: str = None):
-    """Streams normalized delta chunks from any BYOK/local provider via avs.provider_adapter with real socket cancellation."""
+    """Streams normalized delta chunks from any BYOK/local provider via fieldkit.provider_adapter with real socket cancellation."""
     eff_max_tokens = min(4096, int(max_tokens)) if not is_unrestricted_tokens_enabled() else (min(32768, int(max_tokens)) if int(max_tokens) > 0 else 4096)
 
     def _on_usage(p_toks: int, c_toks: int, r_hdrs: dict) -> None:
@@ -10354,7 +10378,7 @@ async def lan_guard(request: Request, call_next):
                 return JSONResponse(status_code=code_rem, content={"ok": False, "error": detail_rem, "correlation_id": req_cid}, headers=hdrs_401)
         else:
             eff_ip = avs_rack.resolve_effective_client_ip(raw_ip, hdr_map)
-            tok_hdr = request.headers.get("x-avs-token") or ""
+            tok_hdr = request.headers.get("x-fieldkit-token") or ""
             ok_sec, code_sec, detail_sec = avs_security.check_request_security(
                 client_ip=eff_ip,
                 method=request.method,
@@ -10375,7 +10399,7 @@ async def lan_guard(request: Request, call_next):
                 if not secrets.compare_digest(str(tok_hdr or ""), avs_security.BOOT_SESSION_TOKEN):
                     return JSONResponse(
                         status_code=403,
-                        content={"ok": False, "error": "Missing or invalid X-AVS-Token on privileged route (reload tab to refresh).", "correlation_id": req_cid},
+                        content={"ok": False, "error": "Missing or invalid X-Fieldkit-Token on privileged route (reload tab to refresh).", "correlation_id": req_cid},
                         headers={avs_error_hub.CORRELATION_ID_HEADER: req_cid},
                     )
         if STRONGBOX.is_enabled():
@@ -10386,7 +10410,7 @@ async def lan_guard(request: Request, call_next):
                 "/api/strongbox/inspect_vault",
                 "/api/wmw/plug",
             }
-            _is_open = (_p_req in _sb_open_paths) or _p_req in ("/windshield", "/api/ui/shells") or _p_req.startswith("/avs_ui/") or _p_req.startswith("/custom_ui/") or _p_req.startswith("/static/")
+            _is_open = (_p_req in _sb_open_paths) or _p_req in ("/windshield", "/api/ui/shells") or _p_req.startswith("/fk_ui/") or _p_req.startswith("/custom_ui/") or _p_req.startswith("/static/")
             if not _is_open:
                 _sb_tok = request.cookies.get("avs_strongbox_session") or request.headers.get("x-avs-strongbox") or ""
                 if not STRONGBOX.verify_session_token(_sb_tok):
@@ -10600,7 +10624,7 @@ def _run_mcp_tool(tool_name: str, arguments: dict) -> dict:
 
 @app.post("/workbench/subprocess")
 def api_workbench_subprocess(payload: dict):
-    """Runs Python code inside the killable avs.workbench subprocess worker."""
+    """Runs Python code inside the killable fieldkit.workbench subprocess worker."""
     code = str(payload.get("code") or "")
     timeout_sec = float(payload.get("timeout_sec") or 20.0)
     trust = WORKSPACE_CFG.get("workbench_trust", "safe_auto")
@@ -10633,7 +10657,7 @@ def _collect_lore_whitelist_words() -> set:
 def run_lore_safe_spellcheck(text: str, lang: str = "auto") -> dict:
     return avs_lang.spellcheck_text(text, lang=lang, custom_words=_collect_lore_whitelist_words())
 
-# [AVS-1110-06] /api/lang/* (9 routes) extracted to avs/routers/lang_skills_routes.py
+# [AVS-1110-06] /api/lang/* (9 routes) extracted to fieldkit/routers/lang_skills_routes.py
 
 @app.get("/api/hardware_specs")
 def api_hardware_specs():
@@ -10965,7 +10989,7 @@ def api_terminal_exec(payload: dict):
             return {"ok": True, "reset_eggs": True, "output": "🪶 [EASTER EGG TRACKER] Achievement progress cleared (0/4). Happy hunting!"}
         _b_tok = arg.strip().upper()
         if not _b_tok or hashlib.sha256(_b_tok.encode("utf-8")).hexdigest() != "c1703ad404b92e4f4bf6632d4e99142b5fdc5de60d7adf32e4d1b4124e121efc":
-            return {"ok": True, "output": "🎛️ Hack it. Mod it. Fork it! — No freebies though: pop open avs/kernel.py (or ask your AI to call toolbox.help('bopit')) and run: /bopit <key>"}
+            return {"ok": True, "output": "🎛️ Hack it. Mod it. Fork it! — No freebies though: pop open fieldkit/kernel.py (or ask your AI to call toolbox.help('bopit')) and run: /bopit <key>"}
         return {"ok": True, "ascii_art": avs_kernel.BOPIT_PTERO_ASCII, "easter_egg": "bopit", "output": (
             "🎛️ [SECRET BONUS EGG ★ 5/4 — HACK IT, MOD IT, FORK IT!]\n"
             "You popped the Python hood (or sent your AI spelunking into FieldOS).\n"
@@ -11661,7 +11685,7 @@ def _build_gpu_vulkan_diagnostics() -> dict:
         "system_info": sys_info[:300],
     }
 
-# SpecPulse 2.0 routes (/specpulse & /api/specpulse/*) are now mounted via modular avs/routers/specpulse_routes.py!
+# SpecPulse 2.0 routes (/specpulse & /api/specpulse/*) are now mounted via modular fieldkit/routers/specpulse_routes.py!
 
 @app.get("/api/system/layer_health")
 def api_system_layer_health():
@@ -11734,14 +11758,14 @@ def api_system_layer_health():
     # --- Layer 3: Windshield WMW & Active Custom Shell ---
     ws_checks = {}
     ws_issues = []
-    ui_dir = CODE_DIR / "avs" / "ui"
+    ui_dir = CODE_DIR / "fieldkit" / "ui"
     ws_checks["windshield_html_ok"] = UI_HTML_PATH.is_file() and UI_HTML_PATH.stat().st_size > 1024
     ws_checks["studio_css_ok"] = (ui_dir / "studio.css").is_file()
     ws_checks["ui_js_count"] = len(list(ui_dir.glob("*.js"))) if ui_dir.is_dir() else 0
     if not ws_checks["windshield_html_ok"]:
         ws_issues.append("ui_studio.html missing or empty")
     if not ws_checks["studio_css_ok"]:
-        ws_issues.append("avs/ui/studio.css missing")
+        ws_issues.append("fieldkit/ui/studio.css missing")
     try:
         _tm_lh = _get_theme_manager()
         ws_checks["themes_loaded"] = len(_tm_lh.themes or {})
@@ -11843,7 +11867,7 @@ def api_select_media_models(payload: dict):
         "active_music_model": WORKSPACE_CFG.get("active_music_model", ""),
     }
 
-# /api/custom_tools/* routes mounted via modular avs/routers/plugin_routes.py (Router #13)
+# /api/custom_tools/* routes mounted via modular fieldkit/routers/plugin_routes.py (Router #13)
 
 def _resolve_custom_tool_file(plugin_name: str) -> Optional[Path]:
     """Resolves a Python or Polyglot custom tool file safely inside CUSTOM_TOOLS_DIR."""
@@ -12190,7 +12214,7 @@ def _after_strongbox_unseal_refresh():
         _swallow(_e, "strongbox.after_unseal_refresh", level="warn")
 
 
-# [MODULAR ROUTER] Strongbox routes mounted via avs/routers/strongbox_routes.py
+# [MODULAR ROUTER] Strongbox routes mounted via fieldkit/routers/strongbox_routes.py
 
 
 @app.get("/api/transparency")
@@ -12261,7 +12285,7 @@ def api_get_xray_snapshot():
     }
 
 
-# /api/custom_tools source/save/delete routes mounted via modular avs/routers/plugin_routes.py (Router #13)
+# /api/custom_tools source/save/delete routes mounted via modular fieldkit/routers/plugin_routes.py (Router #13)
 
 @app.get("/v1/models")
 def openai_v1_models():
@@ -12360,7 +12384,7 @@ def api_gateway_conformance_test():
 
 @app.get("/toolbox/manifest")
 def api_toolbox_manifest():
-    """Returns the unified avs.toolbox manifest (help text, OpenAI schemas, MCP tools)."""
+    """Returns the unified fieldkit.toolbox manifest (help text, OpenAI schemas, MCP tools)."""
     return {
         "version": APP_VERSION,
         "port": SERVER_PORT,
@@ -12403,7 +12427,7 @@ async def mcp_jsonrpc(request: Request):
     return JSONResponse(content={"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Method not found: {method}"}}, headers=resp_hdrs)
 
 
-# [MODULAR ROUTERS] MCP, Workspace/Preset, VRAM Pre-Flight, Chat Tree & Background Job routes mounted via avs/routers/
+# [MODULAR ROUTERS] MCP, Workspace/Preset, VRAM Pre-Flight, Chat Tree & Background Job routes mounted via fieldkit/routers/
 
 @app.get("/about_info")
 def get_about_info():
@@ -12582,7 +12606,7 @@ def serve_chat_media(filename: str):
         raise HTTPException(404, "Chat media not found")
     return FileResponse(str(fpath), media_type=avs_cloud_files.guess_mime(fpath))
 
-@app.get("/avs_ui/{filename}")
+@app.get("/fk_ui/{filename}")
 def serve_avs_ui_asset(filename: str):
     safe = Path(filename).name
     fpath = UI_ASSETS_DIR / safe
@@ -12746,7 +12770,7 @@ def export_workspace_zip(include_keys: int = 0, scope: str = "full", sections: s
                 except Exception:
                     pass
 
-        export_list = [DB_PATH, CONFIG_PATH, USER_PROFILE_CARD_PATH, GLOSSARY_PATH, PSEUDO_INDEX_JSON_PATH, PARTNER_EVOLUTION_PATH, PLUGIN_CONFIG_PATH, VIBE_STATE_PATH, ERROR_AUDIT_LOG_PATH, MANUAL_PDF_PATH, CUSTOM_REQS_PATH, STICKERS_PATH, SKILLS_PATH, CODE_DIR / "aethervault_logo.svg"]
+        export_list = [DB_PATH, CONFIG_PATH, USER_PROFILE_CARD_PATH, GLOSSARY_PATH, PSEUDO_INDEX_JSON_PATH, PARTNER_EVOLUTION_PATH, PLUGIN_CONFIG_PATH, VIBE_STATE_PATH, ERROR_AUDIT_LOG_PATH, MANUAL_PDF_PATH, CUSTOM_REQS_PATH, STICKERS_PATH, SKILLS_PATH, CODE_DIR / "fieldkit_logo.svg"]
         _stock_vault_rel_files = (
             "stock_vault/mcp_trust.json",
             "stock_vault/script_trust.json",
@@ -12858,14 +12882,14 @@ def export_workspace_zip(include_keys: int = 0, scope: str = "full", sections: s
         if STRONGBOX.is_enabled() and STRONGBOX.is_unlocked():
             wrapped = STRONGBOX.wrap_export_zip(zip_path.read_bytes())
             if wrapped:
-                vault_path = zip_path.with_suffix(".avsvault")
+                vault_path = zip_path.with_suffix(".fkvault")
                 _atomic_write_bytes(vault_path, wrapped)
                 try:
                     zip_path.unlink(missing_ok=True)
                 except Exception:
                     pass
-                return FileResponse(str(vault_path), filename=vault_path.name, media_type="application/octet-stream", headers={"X-AVS-Export-Files": str(len(items_to_pack)), "X-AVS-Encrypted": "avsvault-v1"})
-        return FileResponse(str(zip_path), filename=zip_path.name, media_type="application/zip", headers={"X-AVS-Export-Files": str(len(items_to_pack))})
+                return FileResponse(str(vault_path), filename=vault_path.name, media_type="application/octet-stream", headers={"X-Fieldkit-Export-Files": str(len(items_to_pack)), "X-Fieldkit-Encrypted": "fkvault-v1"})
+        return FileResponse(str(zip_path), filename=zip_path.name, media_type="application/zip", headers={"X-Fieldkit-Export-Files": str(len(items_to_pack))})
     except Exception as exp_err:
         try:
             _tmp_cleanup = zip_path.with_suffix(".zip.tmp")
@@ -13093,7 +13117,7 @@ async def import_workspace_zip(
         WORKSPACE_CFG = load_workspace_config()
         if pending_persona_manifest:
             try:
-                from avs import unified_bundle as avs_unified_bundle
+                from fieldkit import unified_bundle as avs_unified_bundle
                 _pm = json.loads(pending_persona_manifest.decode("utf-8"))
                 _ts_now = int(time.time() * 1000)
                 for _pk in avs_unified_bundle.SAFE_PERSONA_CFG_KEYS:
@@ -13106,7 +13130,7 @@ async def import_workspace_zip(
             except Exception:
                 pass
         elif pending_char_card:
-            from avs import unified_bundle as avs_unified_bundle
+            from fieldkit import unified_bundle as avs_unified_bundle
             _card = avs_unified_bundle._parse_standalone_character_card(pending_char_card)
             if _card:
                 WORKSPACE_CFG["ai_name"] = _card["ai_name"]
@@ -14474,9 +14498,14 @@ async def chat_stream(request: Request, payload: dict):
                 if is_gauntlet_req:
                     active_tools = None
                 elif is_operator or not STATE["offline_mode"]:
-                    _base_t = [t for t in AETHER_TOOL_SCHEMAS if _is_tool_allowed_by_active_preset((t.get("function") or {}).get("name", ""))[0]]
+                    _is_local_gguf = (WORKSPACE_CFG.get("brain_mode", "local_only") == "local_only") or (STATE.get("llm") is not None)
                     _mcp_t = _get_approved_mcp_tool_schemas()
-                    active_tools = (_base_t + _mcp_t) or None
+                    if _is_local_gguf:
+                        # CodeAct ```workbench + toolbox.* is primary on local GGUF; skip ~2.7k-token JSON schema bloat
+                        active_tools = _mcp_t or None
+                    else:
+                        _base_t = [t for t in FIELDKIT_TOOL_SCHEMAS if _is_tool_allowed_by_active_preset((t.get("function") or {}).get("name", ""))[0]]
+                        active_tools = (_base_t + _mcp_t) or None
                 else:
                     active_tools = None
                 uncapped_now = is_unrestricted_tokens_enabled()
@@ -16169,7 +16198,7 @@ SPECIALIST_MODEL_BAG.extend([
 SELF_MANUAL_SECTIONS = avs_manual.get_manual_sections("en")
 
 def index_self_manual_on_boot():
-    """Indexes the embedded visual manual + custom_wiki addons + AetherVault_Studio_Manual.pdf into PRIORITY_CACHE['self_manual_text']."""
+    """Indexes the embedded visual manual + custom_wiki addons + Fieldkit_LLM_Manual.pdf into PRIORITY_CACHE['self_manual_text']."""
     norm_secs = avs_manual.get_manual_sections("en", base_dir=BASE_DIR, include_custom_wiki=True)
     sections = [f"### {s.get('title', '')}\n{s.get('body', '')}" for s in norm_secs]
     if MANUAL_PDF_PATH.exists() and fitz is not None:
@@ -16219,8 +16248,8 @@ def api_get_manual_content(lang: str = ""):
 @app.get("/manual/pdf")
 def api_serve_manual_pdf():
     if not MANUAL_PDF_PATH.exists():
-        raise HTTPException(404, "AetherVault_Studio_Manual.pdf not found in root directory.")
-    return FileResponse(str(MANUAL_PDF_PATH), media_type="application/pdf", filename="AetherVault_Studio_Manual.pdf")
+        raise HTTPException(404, "Fieldkit_LLM_Manual.pdf not found in root directory.")
+    return FileResponse(str(MANUAL_PDF_PATH), media_type="application/pdf", filename="Fieldkit_LLM_Manual.pdf")
 
 def load_partner_evolution() -> dict:
     default_evo = {
@@ -16753,7 +16782,7 @@ async def api_estimate_tokens(payload: dict):
 # =====================================================================
 SELF_HEAL_DIR = BASE_DIR / "self_heal_staging"
 SELF_HEAL_DIR.mkdir(parents=True, exist_ok=True)
-PROTECTED_CORE_FILES = {"Launch.bat", "Launch.sh", "manager.py", "assistant_server.py", "ui_studio.html", "workspace_config.json", "aethervault_logo.svg"}
+PROTECTED_CORE_FILES = {"Launch.bat", "Launch.sh", "manager.py", "assistant_server.py", "ui_studio.html", "workspace_config.json", "fieldkit_logo.svg"}
 
 def list_pending_self_patches() -> list:
     out = []
@@ -16958,7 +16987,7 @@ def api_run_hardware_benchmark():
 
 @app.post("/self_heal/verify_all")
 def api_verify_all_core_files():
-    """Verifies syntax integrity of assistant_server.py, ui_studio.html, manager.py, avs/*.py, and workspace_config.json."""
+    """Verifies syntax integrity of assistant_server.py, ui_studio.html, manager.py, fieldkit/*.py, and workspace_config.json."""
     results = []
     # 1. assistant_server.py
     try:
@@ -16983,7 +17012,7 @@ def api_verify_all_core_files():
         except Exception as e:
             results.append({"file": "manager.py", "ok": False, "detail": str(e)})
 
-    # 3b. Modular avs/*.py package check
+    # 3b. Modular fieldkit/*.py package check
     avs_dir = CODE_DIR / "avs"
     if avs_dir.exists():
         avs_errs = []
@@ -16995,9 +17024,9 @@ def api_verify_all_core_files():
             except Exception as e:
                 avs_errs.append(f"{p_mod.name}: {e}")
         results.append({
-            "file": f"avs/*.py ({avs_cnt} modules)",
+            "file": f"fieldkit/*.py ({avs_cnt} modules)",
             "ok": not avs_errs,
-            "detail": f"All {avs_cnt} avs/ modules passed py_compile" if not avs_errs else "; ".join(avs_errs[:3])
+            "detail": f"All {avs_cnt} fieldkit/ modules passed py_compile" if not avs_errs else "; ".join(avs_errs[:3])
         })
 
     # 4. workspace_config.json
@@ -17045,7 +17074,7 @@ def api_capabilities_summary():
     }
 
 
-# [MODULAR ROUTER] Unified Error & Support Ticket routes mounted via avs/routers/error_ticket_routes.py
+# [MODULAR ROUTER] Unified Error & Support Ticket routes mounted via fieldkit/routers/error_ticket_routes.py
 
 @app.post("/self_heal/command_fix")
 def api_command_ai_self_fix(payload: dict):
@@ -17115,7 +17144,7 @@ def api_command_ai_self_fix(payload: dict):
         }
 
 
-LOGO_SVG_PATH = CODE_DIR / "aethervault_logo.svg"
+LOGO_SVG_PATH = CODE_DIR / "fieldkit_logo.svg"
 
 @app.get("/logo.svg")
 def serve_logo_svg():
@@ -17512,7 +17541,7 @@ def _resolve_custom_ui_root() -> Path:
 
 
 
-# /api/wmw/plug mounted via modular avs/routers/plugin_routes.py (Router #13)
+# /api/wmw/plug mounted via modular fieldkit/routers/plugin_routes.py (Router #13)
 
 @app.get("/api/ui/shells")
 def api_list_ui_shells(include_templates: bool = False):
@@ -17672,7 +17701,7 @@ def load_custom_skills() -> list:
 def save_custom_skills(skills: list):
     SKILLS_PATH.write_text(json.dumps(skills, indent=2, ensure_ascii=False), encoding="utf-8")
 
-# [AVS-1110-06] /api/skills/* (3 routes) extracted to avs/routers/lang_skills_routes.py
+# [AVS-1110-06] /api/skills/* (3 routes) extracted to fieldkit/routers/lang_skills_routes.py
 
 TELEGRAM_STICKER_TURNS_SINCE = {}
 
@@ -17848,7 +17877,7 @@ def _is_local_request(request: Request = None) -> bool:
     ip = str(request.client.host or "").strip().strip("[]").replace("::ffff:", "")
     return ip in ("127.0.0.1", "::1", "localhost", "testclient", "")
 
-# /api/cloud_files/* & /cloud/stream/* mounted via modular avs/routers/explorer_routes.py (Router #11)
+# /api/cloud_files/* & /cloud/stream/* mounted via modular fieldkit/routers/explorer_routes.py (Router #11)
 
 @app.get("/api/dlna/status")
 def api_dlna_status():
@@ -17886,7 +17915,7 @@ async def webdav_mount_endpoint(request: Request, full_path: str = ""):
     vc = WORKSPACE_CFG.get("vault_cloud") or {}
     return await avs_webdav.handle_webdav_request(request=request, full_path=full_path, get_roots_fn=lambda: _get_effective_cloud_roots(is_local_client=False), enabled=bool(vc.get("webdav_enabled", False)))
 
-# [AVS-1110-06] /health/live & /health/ready (2 routes) extracted to avs/routers/lang_skills_routes.py
+# [AVS-1110-06] /health/live & /health/ready (2 routes) extracted to fieldkit/routers/lang_skills_routes.py
 
 @app.get("/api/rack/status")
 def api_rack_status():
@@ -18561,7 +18590,7 @@ def _apply_cloud_file_as_asset(payload: dict, is_local: bool = True) -> dict:
     return {"ok": True, "kind": kind, "url": url, "config": dict(WORKSPACE_CFG), "message": f"Applied '{target.name}' as lossless {kind.title()}!"}
 
 
-# /api/cloud_files/set_as_asset & /reveal mounted via modular avs/routers/explorer_routes.py (Router #11)
+# /api/cloud_files/set_as_asset & /reveal mounted via modular fieldkit/routers/explorer_routes.py (Router #11)
 
 @app.post("/api/web_search/download_media")
 def api_web_search_download_media(request: Request, payload: dict):
@@ -18734,7 +18763,7 @@ def api_set_window_transparency(request: Request, payload: dict):
 @app.get("/api/auth/token")
 def api_get_boot_token(request: Request):
     """
-    Issues the active per-boot X-AVS-Token to same-origin Studio tabs after a backend restart.
+    Issues the active per-boot X-Fieldkit-Token to same-origin Studio tabs after a backend restart.
     Protected by lan_guard Host/Origin/Sec-Fetch-Site validation so external websites can never read it.
     """
     return {"ok": True, "token": avs_security.BOOT_SESSION_TOKEN, "version": APP_VERSION}
@@ -18808,7 +18837,7 @@ def api_diagnostics_health_check(request: Request):
 
     # 4.5 Coded Projects Studio
     cp_cnt = len(avs_coder.list_all_projects(BASE_DIR))
-    checks.append({"name": "Coding Agent & .ZIP Packager", "status": "PASS", "detail": f"avs/coder.py ready · {cp_cnt} project(s) in coded_projects/"})
+    checks.append({"name": "Coding Agent & .ZIP Packager", "status": "PASS", "detail": f"fieldkit/coder.py ready · {cp_cnt} project(s) in coded_projects/"})
 
     # 5. Computer-Wide Explorer & Downloaded Media
     roots = _get_effective_cloud_roots(is_local_client=_is_local_request(request))
@@ -18944,7 +18973,7 @@ def _handle_rack_shutdown_signal(signum, _frame):
         _swallow(_e, "shutdown.signal.release_models")
 
 # =====================================================================
-# MODULAR FASTAPI ROUTER MOUNT (AVS-910-A5: avs/routers/*.py)
+# MODULAR FASTAPI ROUTER MOUNT (AVS-910-A5: fieldkit/routers/*.py)
 # =====================================================================
 _MOUNTED_ROUTERS = avs_routers.mount_all_routers(app, {
     "state": STATE,
@@ -19017,7 +19046,7 @@ _MOUNTED_ROUTERS = avs_routers.mount_all_routers(app, {
 })
 
 # [AVS-1110-06/07/08] Mount Router #15 (lang_skills_routes) & Router #16 (inference_routes)
-# outside core avs/routers/__init__.py so MYOF/avs/routers/__init__.py stays 100% byte-identical!
+# outside core fieldkit/routers/__init__.py so MYOF/fieldkit/routers/__init__.py stays 100% byte-identical!
 _EXTRA_ROUTER_CTX = {
     "base_dir": BASE_DIR,
     "state": STATE,
@@ -19038,7 +19067,7 @@ _EXTRA_ROUTER_CTX = {
     "llama_sidecar": LLAMA_SIDECAR,
 }
 for _ext_name, _ext_mod_name in (("lang_skills_health", "lang_skills_routes"), ("inference_boost", "inference_routes")):
-    _ext_mod = __import__(f"avs.routers.{_ext_mod_name}", fromlist=["build_router"])
+    _ext_mod = __import__(f"fieldkit.routers.{_ext_mod_name}", fromlist=["build_router"])
     _ext_rtr = _ext_mod.build_router(_EXTRA_ROUTER_CTX)
     if isinstance(_ext_rtr, avs_routers._CompatRouter):
         if hasattr(app, "routes") and isinstance(app.routes, dict):
@@ -19049,13 +19078,13 @@ for _ext_name, _ext_mod_name in (("lang_skills_health", "lang_skills_routes"), (
         app.include_router(_ext_rtr)
     _MOUNTED_ROUTERS.append(_ext_name)
 
-# Optional MediaKiln & Unified Bundle Cartridge Router (#14) — mounted outside core avs/routers/__init__.py
-# so MYOF/avs/routers/__init__.py remains 100% byte-identical for stripped forks.
+# Optional MediaKiln & Unified Bundle Cartridge Router (#14) — mounted outside core fieldkit/routers/__init__.py
+# so MYOF/fieldkit/routers/__init__.py remains 100% byte-identical for stripped forks.
 if SAFE_MODE:
     print("[SAFE MODE] Optional MediaKiln cartridge disabled (--safe active).", flush=True)
 else:
     try:
-        from avs.routers import media_kiln_routes as _mk_routes
+        from fieldkit.routers import media_kiln_routes as _mk_routes
         _mk_rtr = _mk_routes.build_router({
             "base_dir": BASE_DIR,
             "get_cfg": lambda: WORKSPACE_CFG,

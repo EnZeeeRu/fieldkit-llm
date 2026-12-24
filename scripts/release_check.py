@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 
 def _measure_routes() -> Tuple[int, int, List[Tuple[str, str]]]:
     routes = set()
-    router_files = sorted((ROOT / "avs" / "routers").glob("*.py"))
+    router_files = sorted((ROOT / "fieldkit" / "routers").glob("*.py"))
     for pf in [ROOT / "assistant_server.py"] + router_files:
         for line in pf.read_text(encoding="utf-8").splitlines():
             m = re.match(r'\s*@(?:app|router)\.(get|post|put|delete|patch)\(\s*["\']([^"\']+)["\']', line)
@@ -37,11 +37,11 @@ def _measure_routes() -> Tuple[int, int, List[Tuple[str, str]]]:
 
 
 def sync_manifest_and_contract() -> Dict[str, int]:
-    from avs import project_meta as pm, updater as upd, wmw_socket as ws
+    from fieldkit import project_meta as pm, updater as upd, wmw_socket as ws
     man_p = ROOT / "manifest.json"
     man = json.loads(man_p.read_text(encoding="utf-8"))
-    man["version"] = pm.AVS_RUNTIME_VERSION
-    man["codename"] = pm.AVS_RUNTIME_CODENAME
+    man["version"] = pm.FIELDKIT_RUNTIME_VERSION
+    man["codename"] = pm.FIELDKIT_RUNTIME_CODENAME
 
     n_routers, n_routes, sorted_routes = _measure_routes()
     paths_obj: Dict[str, Dict[str, object]] = {}
@@ -50,10 +50,10 @@ def sync_manifest_and_contract() -> Dict[str, int]:
             "summary": f"{meth} {path}",
             "responses": {"200": {"description": "OK"}},
         }
-    oa_p = ROOT / "avs" / "schemas" / "openapi_contract.json"
+    oa_p = ROOT / "fieldkit" / "schemas" / "openapi_contract.json"
     oa_p.write_text(json.dumps({
         "openapi": "3.1.0",
-        "info": {"title": "Fieldkit LLM Frozen Public Contract", "version": pm.AVS_RUNTIME_VERSION, "codename": pm.AVS_RUNTIME_CODENAME},
+        "info": {"title": "Fieldkit LLM Frozen Public Contract", "version": pm.FIELDKIT_RUNTIME_VERSION, "codename": pm.FIELDKIT_RUNTIME_CODENAME},
         "x-avs-contract": {
             "append_only": True,
             "socket_version": pm.WMW_SOCKET_VERSION,
@@ -68,14 +68,20 @@ def sync_manifest_and_contract() -> Dict[str, int]:
         fp = ROOT / rel
         if fp.is_file() and upd.is_managed_ota_path(rel) and not rel.startswith(".") and "/." not in rel:
             new_files[rel] = hashlib.sha256(fp.read_bytes()).hexdigest()
-    for extra_rel in ("avs/schemas/openapi_contract.json", "avs/schemas/tools.json", "avs/file_undo.py", "avs/inference_boost.py", "avs/llama_sidecar.py", "avs/routers/lang_skills_routes.py", "avs/routers/inference_routes.py", "avs/ui/artifacts.js", "avs/ui/icons.js", "avs/ui/settings_core.js", "avs/ui/responsive.css", "scripts/release_check.py", "scripts/myof_init.py", "DEVCHAT.md", "FIELDKIT_LLM_MANIFESTO.md", "WHY_WE_REBRANDED.md", "avs/themes/fieldkit_slate.json"):
+    for extra_rel in ("fieldkit/schemas/openapi_contract.json", "fieldkit/schemas/tools.json", "fieldkit/file_undo.py", "fieldkit/inference_boost.py", "fieldkit/llama_sidecar.py", "fieldkit/routers/lang_skills_routes.py", "fieldkit/routers/inference_routes.py", "fieldkit/ui/artifacts.js", "fieldkit/ui/icons.js", "fieldkit/ui/settings_core.js", "fieldkit/ui/responsive.css", "scripts/release_check.py", "scripts/myof_init.py", "DEVCHAT.md", "FIELDKIT_LLM_MANIFESTO.md", "WHY_WE_REBRANDED.md", "fieldkit/themes/obsidian_violet.json", "fieldkit/themes/fieldkit_slate.json"):
         ep = ROOT / extra_rel
         if ep.is_file() and upd.is_managed_ota_path(extra_rel):
             new_files[extra_rel] = hashlib.sha256(ep.read_bytes()).hexdigest()
+    for p in sorted((ROOT / "fieldkit").rglob("*")):
+        if not p.is_file() or "__pycache__" in p.parts or p.suffix in (".pyc", ".pyo"):
+            continue
+        rel = p.relative_to(ROOT).as_posix()
+        if upd.is_managed_ota_path(rel) and not rel.startswith(".") and "/." not in rel:
+            new_files[rel] = hashlib.sha256(p.read_bytes()).hexdigest()
     man["files"] = dict(sorted(new_files.items()))
     mods = dict(man.get("modules") or {})
     mods.update({
-        "avs_runtime": pm.AVS_RUNTIME_VERSION,
+        "avs_runtime": pm.FIELDKIT_RUNTIME_VERSION,
         "arvos": pm.ARVOS_VERSION,
         "windshield": pm.WINDSHIELD_VERSION,
         "specpulse": pm.SPECPULSE_VERSION,
@@ -89,31 +95,31 @@ def sync_manifest_and_contract() -> Dict[str, int]:
 
 
 def run_gate(ci_mode: bool = False) -> int:
-    from avs import power10_guard as p10, project_meta as pm
+    from fieldkit import power10_guard as p10, project_meta as pm
     n_routers, n_routes, _ = _measure_routes()
-    print(f"=== Fieldkit LLM Release Gate (v{pm.AVS_RUNTIME_VERSION} {pm.AVS_RUNTIME_CODENAME} | {n_routers} routers | {n_routes} routes) ===")
+    print(f"=== Fieldkit LLM Release Gate (v{pm.FIELDKIT_RUNTIME_VERSION} {pm.FIELDKIT_RUNTIME_CODENAME} | {n_routers} routers | {n_routes} routes) ===")
 
     p10_res = p10.audit_granite_modules(ROOT)
     if not p10_res["ok"]:
         print(f"[FAIL] Power-of-10 Granite audit: {p10_res['issues']}")
         return 1
-    kiln_dir = ROOT / "avs" / "kiln"
+    kiln_dir = ROOT / "fieldkit" / "kiln"
     if kiln_dir.is_dir():
         for kp in sorted(kiln_dir.glob("*.py")):
             k_iss = p10.audit_python_file(kp, kp.relative_to(ROOT).as_posix())
             if k_iss:
                 print(f"[FAIL] Power-of-10 Kiln audit: {k_iss}")
                 return 1
-    print(f"[PASS] Power-of-10 audit ({p10_res['checked']} core/cartridge modules + avs/kiln/*.py)")
+    print(f"[PASS] Power-of-10 audit ({p10_res['checked']} core/cartridge modules + fieldkit/kiln/*.py)")
 
     node_bin = shutil.which("node")
     if node_bin:
-        for jf in sorted((ROOT / "avs" / "ui").glob("*.js")):
+        for jf in sorted((ROOT / "fieldkit" / "ui").glob("*.js")):
             r_n = subprocess.run([node_bin, "--check", str(jf)], cwd=str(ROOT), capture_output=True, text=True)
             if r_n.returncode != 0:
                 print(f"[FAIL] node --check {jf.name}:\n{r_n.stderr}")
                 return 1
-        print("[PASS] node --check passed for all avs/ui/*.js")
+        print("[PASS] node --check passed for all fieldkit/ui/*.js")
     else:
         print("[INFO] node not found on PATH — relying on smoke.py strict JS tokenizer gate.")
 
@@ -123,6 +129,7 @@ def run_gate(ci_mode: bool = False) -> int:
         ("tests/test_personacore_v2.py", [sys.executable, "tests/test_personacore_v2.py"]),
         ("tests/test_os_terminal_permissions.py", [sys.executable, "tests/test_os_terminal_permissions.py"]),
         ("tests/test_script_shield_v2.py", [sys.executable, "tests/test_script_shield_v2.py"]),
+        ("tests/test_export_import_roundtrip.py", [sys.executable, "tests/test_export_import_roundtrip.py"]),
         ("tests/test_backend_wiring.py", [sys.executable, "tests/test_backend_wiring.py"]),
         ("tests/test_v10_integration.py", [sys.executable, "tests/test_v10_integration.py"]),
         ("tests/test_v9_integration.py", [sys.executable, "tests/test_v9_integration.py"]),

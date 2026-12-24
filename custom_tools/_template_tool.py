@@ -6,7 +6,7 @@ to make AVS auto-detect and hot-load it immediately!
 from __future__ import annotations
 
 from typing import Any, Dict
-from avs.tool_sdk import avs_tool, get_toolbox
+from fieldkit.tool_sdk import fieldkit_tool, get_toolbox
 
 PLUGIN_META = {
     "title": "Starter Greeter Plugin",
@@ -16,7 +16,7 @@ PLUGIN_META = {
     "author": "Your Name",
     "icon": "🛠️",
     "category": "utility",
-    "description": "Minimal copy-paste plugin showing @avs_tool, Tier 1 CONFIG_SCHEMA, on-demand ai_instructions, and self_test().",
+    "description": "Minimal copy-paste plugin showing @fieldkit_tool, Tier 1 CONFIG_SCHEMA, on-demand ai_instructions, and self_test().",
     "ai_instructions": "Pass the user's name to greet_user; keep the reply warm and concise. (Loaded on-demand via toolbox.help() or @feather — never bloats the base prompt.)",
     "examples": ["toolbox.call_tool('greet_user', {'name': 'Creator'})"],
 }
@@ -27,7 +27,7 @@ CONFIG_SCHEMA = [
 ]
 
 
-@avs_tool(
+@fieldkit_tool(
     name="greet_user",
     description="Return a friendly customized greeting using this plugin's saved configuration.",
     trust_tier="safe_auto",

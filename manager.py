@@ -38,7 +38,7 @@ FROZEN_BOOTSTRAP_FILES = {"Launch.bat", "Launch.sh", "manager.py"}
 
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 ROOT_DIR = Path(__file__).parent.resolve()
-os.environ["AVS_ROOT"] = str(ROOT_DIR)
+os.environ["FIELDKIT_ROOT"] = str(ROOT_DIR)
 os.environ.setdefault("PYTHONUTF8", "1")
 os.environ.setdefault("PYTHONIOENCODING", "utf-8")
 VENV_DIR = ROOT_DIR / ".venv"
@@ -92,8 +92,8 @@ OTA_TEXT_EXTS = {
     ".txt", ".gitattributes", ".service", ".example", ".conf", ".yaml", ".yml", "dockerfile",
 }
 OTA_ROOT_FILES = {
-    "assistant_server.py", "ui_studio.html", "aethervault_logo.svg", "release_emblem.svg",
-    "AetherVault_Studio_Manual.pdf", "README.md", "MYOF_MANUAL.md", "DEVELOPER_GUIDE.md", "AOCC.md",
+    "assistant_server.py", "ui_studio.html", "fieldkit_logo.svg", "release_emblem.svg",
+    "Fieldkit_LLM_Manual.pdf", "README.md", "MYOF_MANUAL.md", "DEVELOPER_GUIDE.md", "AOCC.md",
     "manifest.json", "manifest.sig", "requirements.lock.txt", "LICENSE", "llms.txt", ".gitattributes", ".gitignore",
     "AGENTS.md", "ARCHITECTURE.md", "SECURITY.md", "DEVCHAT.md", "FIELDKIT_LLM_MANIFESTO.md", "WHY_WE_REBRANDED.md", "Launch.bat", "Launch.sh", "manager.py",
 }
@@ -109,9 +109,9 @@ OTA_SHIPPED_CUSTOM = {
     "custom_ui/README.md",
     "custom_ui/_template_wmw/index.html",
     "custom_ui/_template_wmw/wmw.json",
-    "custom_ui/_template_wmw/arvos_client.js",
+    "custom_ui/_template_wmw/fieldos_client.js",
 }
-OTA_MANAGED_PREFIXES = ("avs/", "locales/", "tests/", "deploy/", "scripts/")
+OTA_MANAGED_PREFIXES = ("fieldkit/", "locales/", "tests/", "deploy/", "scripts/")
 
 QUICK_MODELS = [
     ("Gemma-4-E4B-it Unsloth GGUF (~5.0 GB - Default Roleplay & Lore Brain)",
@@ -211,7 +211,7 @@ def detect_module_versions(base_dir: Optional[Path] = None) -> Dict[str, str]:
         "active_shell_name": "Windshield",
         "active_shell_version": "1.0.0",
     }
-    pm_p = root / "avs" / "project_meta.py"
+    pm_p = root / "fieldkit" / "project_meta.py"
     if pm_p.is_file():
         try:
             txt = pm_p.read_text(encoding="utf-8")
@@ -251,9 +251,9 @@ def format_boot_module_line(base_dir: Optional[Path] = None) -> str:
 
 
 def _detect_myof_fork_meta(base_dir: Optional[Path] = None) -> Dict[str, str]:
-    """Detects if this folder is a custom MYOF fork by reading avs/project_meta.py (stdlib regex, 0 imports)."""
+    """Detects if this folder is a custom MYOF fork by reading fieldkit/project_meta.py (stdlib regex, 0 imports)."""
     root = Path(base_dir).resolve() if base_dir is not None else ROOT_DIR
-    pm_p = root / "avs" / "project_meta.py"
+    pm_p = root / "fieldkit" / "project_meta.py"
     if not pm_p.is_file():
         return {}
     try:
@@ -274,7 +274,7 @@ def _detect_myof_fork_meta(base_dir: Optional[Path] = None) -> Dict[str, str]:
 def hydrate_myof_from_runtime_zip(runtime_zip_path: Path, base_dir: Optional[Path] = None, log_fn: Callable[[str], None] = print) -> Dict[str, Any]:
     """
     Hydrates a minimal MYOF fork folder from an AVS Runtime ZIP while strictly preserving
-    fork-owned files (avs/project_meta.py, custom_ui/*, custom_tools/*, custom_themes/*, custom_modes/*, presets/*).
+    fork-owned files (fieldkit/project_meta.py, custom_ui/*, custom_tools/*, custom_themes/*, custom_modes/*, presets/*).
     """
     root = Path(base_dir).resolve() if base_dir is not None else ROOT_DIR
     staged: Dict[str, bytes] = {}
@@ -291,7 +291,7 @@ def hydrate_myof_from_runtime_zip(runtime_zip_path: Path, base_dir: Optional[Pat
                 continue
             if rel in FROZEN_BOOTSTRAP_FILES and (root / rel).exists():
                 continue
-            if (rel == "avs/project_meta.py" or rel.startswith(("custom_ui/", "custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "custom_wiki/", "presets/"))) and (root / rel).exists():
+            if (rel == "fieldkit/project_meta.py" or rel.startswith(("custom_ui/", "custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "custom_wiki/", "presets/"))) and (root / rel).exists():
                 continue
             staged[rel] = zf.read(member)
     for rel, raw in staged.items():
@@ -312,11 +312,11 @@ def hydrate_myof_from_runtime_zip(runtime_zip_path: Path, base_dir: Optional[Pat
 
 
 def get_configured_github_repo() -> str:
-    # Source-code-locked OTA repo resolution: env override -> avs/project_meta.py -> manifest.json -> default
+    # Source-code-locked OTA repo resolution: env override -> fieldkit/project_meta.py -> manifest.json -> default
     env_slug = str(os.environ.get("AVS_GITHUB_REPO") or "").strip().strip("/")
     if env_slug:
         return env_slug
-    pm_p = ROOT_DIR / "avs" / "project_meta.py"
+    pm_p = ROOT_DIR / "fieldkit" / "project_meta.py"
     if pm_p.is_file():
         try:
             fmeta = _detect_myof_fork_meta(ROOT_DIR)
@@ -468,10 +468,10 @@ def boot_stock_check(log_fn=print) -> str:
 def find_missing_runtime_files(base_dir: Optional[Path] = None) -> List[str]:
     """
     Verifies every required runtime file listed in manifest.json (plus core entrypoints).
-    Catches partial OTA drops or deleted avs/ modules BEFORE launching assistant_server.py.
+    Catches partial OTA drops or deleted fieldkit/ modules BEFORE launching assistant_server.py.
     """
     root = Path(base_dir).resolve() if base_dir is not None else ROOT_DIR
-    core_required = ("assistant_server.py", "ui_studio.html", "avs/__init__.py")
+    core_required = ("assistant_server.py", "ui_studio.html", "fieldkit/__init__.py")
     missing: List[str] = [rel for rel in core_required if not (root / rel).is_file()]
     m_path = root / "manifest.json"
     if m_path.is_file():
@@ -548,7 +548,7 @@ def _try_import_avs_updater():
     try:
         if str(ROOT_DIR) not in sys.path:
             sys.path.insert(0, str(ROOT_DIR))
-        import avs.updater as _u
+        import fieldkit.updater as _u
         return _u
     except Exception:
         return None
@@ -617,7 +617,7 @@ def check_for_updates(
         except Exception:
             pass
 
-    # Pure stdlib manifest.json fallback (works before hydration or if avs.updater unavailable)
+    # Pure stdlib manifest.json fallback (works before hydration or if fieldkit.updater unavailable)
     raw_base = os.environ.get("AVS_GITHUB_RAW_BASE", "https://raw.githubusercontent.com").rstrip("/")
     st_m, m_raw = _http_get_bytes(f"{raw_base}/{slug}/main/manifest.json?t={int(time.time())}", token=token, timeout=12.0)
     if st_m != 200 or not m_raw:
@@ -682,9 +682,9 @@ def sync_from_github_ota(
 ) -> Dict[str, Any]:
     """
     Universal Steam-style GitHub Sync & First-Time Hydrator:
-    - Uses avs/updater.py when available (full Ghost-Update Shield v2 + staged zipball)
+    - Uses fieldkit/updater.py when available (full Ghost-Update Shield v2 + staged zipball)
     - Falls back cleanly to built-in stdlib manifest.json + raw commit-pinned sync on
-      a brand-new 3-file bootstrapper install (before avs/ exists!).
+      a brand-new 3-file bootstrapper install (before fieldkit/ exists!).
     Returns dict: {"ok", "updated", "bootstrap_updated", "manager_updated", "version", "summary"}
     """
     slug = (repo_slug or get_configured_github_repo()).strip().strip("/")
@@ -694,7 +694,7 @@ def sync_from_github_ota(
     if progress_fn:
         progress_fn(0.10, f"Connecting to GitHub ({slug})...")
 
-    # Fast-path: delegate to avs/updater.py if already hydrated
+    # Fast-path: delegate to fieldkit/updater.py if already hydrated
     upd_mod = _try_import_avs_updater()
     if upd_mod is not None and is_runtime_hydrated():
         try:
@@ -753,7 +753,7 @@ def sync_from_github_ota(
                     if rel in FROZEN_BOOTSTRAP_FILES and (ROOT_DIR / rel).exists() and not include_bootstrap:
                         continue
                     if _detect_myof_fork_meta(ROOT_DIR).get("is_fork"):
-                        if (rel == "avs/project_meta.py" or rel.startswith(("custom_ui/", "custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "custom_wiki/", "presets/"))) and (ROOT_DIR / rel).exists():
+                        if (rel == "fieldkit/project_meta.py" or rel.startswith(("custom_ui/", "custom_tools/", "custom_themes/", "custom_modes/", "custom_locales/", "custom_wiki/", "presets/"))) and (ROOT_DIR / rel).exists():
                             continue
                     staged[rel] = zf.read(member)
         else:
@@ -1065,7 +1065,7 @@ OTA_SNAPSHOT_DIRS = (
     "custom_tools", "custom_themes", "custom_modes", "custom_ui",
     "custom_locales", "custom_wiki", "presets", "tag_lists",
 )
-OTA_SNAPSHOT_FILES = ("workspace_config.json", "avs/project_meta.py")
+OTA_SNAPSHOT_FILES = ("workspace_config.json", "fieldkit/project_meta.py")
 
 
 def snapshot_pre_ota_user_folders(log_fn: Callable[[str], None] = print) -> Optional[Path]:
@@ -1166,7 +1166,7 @@ def start_studio_server(log_fn: Callable[[str], None] = print) -> bool:
         kwargs["creationflags"] = 0x08000000 | 0x00000200  # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
     else:
         kwargs["start_new_session"] = True
-    if str(env.get("AVS_SAFE_MODE", "")).strip().lower() in ("1", "true", "yes", "on"):
+    if str(env.get("FIELDKIT_SAFE_MODE", "")).strip().lower() in ("1", "true", "yes", "on"):
         log_fn("[SAFE MODE] Booting assistant_server.py with cartridges & custom_tools/ disabled!")
     log_fn(f"[SERVER] Booting assistant_server.py on port {SERVER_PORT} ({Path(py_exec).name})...")
     try:
@@ -1220,12 +1220,12 @@ def _load_manager_locale_strings() -> Dict[str, str]:
 
 
 def _find_chromium_binary() -> Optional[str]:
-    # 1. Respect configured portable_browser_path or user-dropped AVS_ROOT/portable_browser/ (Helium / Ungoogled Chromium / Brave)
+    # 1. Respect configured portable_browser_path or user-dropped FIELDKIT_ROOT/portable_browser/ (Helium / Ungoogled Chromium / Brave)
     try:
         cfg = load_workspace_cfg()
         raw_pb = str(cfg.get("portable_browser_path") or "").strip()
-        if raw_pb.startswith("${AVS_ROOT}"):
-            raw_pb = str((ROOT_DIR / raw_pb[len("${AVS_ROOT}"):].replace("\\", "/").lstrip("/")).resolve())
+        if raw_pb.startswith("${FIELDKIT_ROOT}"):
+            raw_pb = str((ROOT_DIR / raw_pb[len("${FIELDKIT_ROOT}"):].replace("\\", "/").lstrip("/")).resolve())
         if raw_pb and Path(raw_pb).is_file():
             return str(Path(raw_pb).resolve())
         p_drop = ROOT_DIR / "portable_browser"
@@ -1443,16 +1443,16 @@ def _apply_dark_ttk_theme(style) -> None:
     except Exception:
         pass
     style.configure(
-        "Avs.Horizontal.TProgressbar",
+        "Fieldkit.Horizontal.TProgressbar",
         troughcolor="#12141b", background="#ff6a00", bordercolor="#252a35",
         lightcolor="#ff9b42", darkcolor="#e05a00", thickness=12,
     )
     style.configure(
-        "Avs.Vertical.TScrollbar",
+        "Fieldkit.Vertical.TScrollbar",
         gripcount=0, background="#282d42", darkcolor="#282d42", lightcolor="#282d42",
         troughcolor="#0e1018", bordercolor="#0e1018", arrowcolor="#94a3b8", width=10,
     )
-    style.map("Avs.Vertical.TScrollbar", background=[("active", "#ff6a00"), ("pressed", "#e05a00")])
+    style.map("Fieldkit.Vertical.TScrollbar", background=[("active", "#ff6a00"), ("pressed", "#e05a00")])
 
 
 def _bind_hover(widget, normal_bg: str, hover_bg: str, normal_fg: Optional[str] = None, hover_fg: Optional[str] = None, accent_bar=None, bar_normal: Optional[str] = None, bar_hover: Optional[str] = None) -> None:
@@ -1562,7 +1562,7 @@ def run_steam_splash(skip_update: bool = False, post_self_update: bool = False) 
     tk.Label(row_s, textvariable=stage_var, font=("Segoe UI", 10, "bold"), bg=PANEL, fg=TEXT, anchor="w").pack(side="left", fill="x", expand=True)
     tk.Label(row_s, textvariable=pct_var, font=("Consolas", 10, "bold"), bg=PANEL, fg=CYAN).pack(side="right")
 
-    pbar = ttk.Progressbar(mid, style="Avs.Horizontal.TProgressbar", orient="horizontal", mode="determinate", maximum=100)
+    pbar = ttk.Progressbar(mid, style="Fieldkit.Horizontal.TProgressbar", orient="horizontal", mode="determinate", maximum=100)
     pbar.pack(fill="x", pady=(10, 7))
     tk.Label(mid, textvariable=detail_var, font=("Consolas", 8), bg=PANEL, fg=MUTED, anchor="w").pack(fill="x")
 
@@ -1868,7 +1868,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
     left_wrap.pack_propagate(False)
 
     left_cnv = tk.Canvas(left_wrap, bg=BG, highlightthickness=0, bd=0)
-    left_sb = ttk.Scrollbar(left_wrap, orient="vertical", command=left_cnv.yview, style="Avs.Vertical.TScrollbar")
+    left_sb = ttk.Scrollbar(left_wrap, orient="vertical", command=left_cnv.yview, style="Fieldkit.Vertical.TScrollbar")
     left = tk.Frame(left_cnv, bg=BG)
     left.bind("<Configure>", lambda _e: left_cnv.configure(scrollregion=left_cnv.bbox("all")))
     left_win = left_cnv.create_window((0, 0), window=left, anchor="nw")
@@ -1917,7 +1917,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
     log_body = tk.Frame(right, bg="#07090f")
     log_body.pack(fill="both", expand=True)
 
-    log_sb = ttk.Scrollbar(log_body, orient="vertical", style="Avs.Vertical.TScrollbar")
+    log_sb = ttk.Scrollbar(log_body, orient="vertical", style="Fieldkit.Vertical.TScrollbar")
     log_box = tk.Text(
         log_body, bg="#07090f", fg="#d1d5db", insertbackground="#38bdf8",
         font=("Consolas", 9), relief="flat", wrap="word", padx=12, pady=10,
@@ -2083,7 +2083,7 @@ def run_control_center_gui(auto_open_studio: bool = False) -> None:
                 with urllib.request.urlopen(f"http://127.0.0.1:{SERVER_PORT}/api/auth/token", timeout=3) as tr:
                     td = json.loads(tr.read().decode("utf-8", errors="replace"))
                     if td.get("token"):
-                        hdrs["X-AVS-Token"] = str(td["token"])
+                        hdrs["X-Fieldkit-Token"] = str(td["token"])
             except Exception:
                 pass
             try:
@@ -2527,10 +2527,10 @@ def _ensure_safe_stdio() -> None:
 
 
 def _scrub_bootstrap_text(raw_text: str) -> str:
-    """Scrubs API keys/tokens from bootstrap crash traces using avs.error_hub when hydrated, or stdlib regex fallback."""
+    """Scrubs API keys/tokens from bootstrap crash traces using fieldkit.error_hub when hydrated, or stdlib regex fallback."""
     txt = str(raw_text or "")
     try:
-        from avs import error_hub as _eh_boot
+        from fieldkit import error_hub as _eh_boot
         return _eh_boot.scrub_secrets(txt)
     except Exception:
         pass
@@ -2547,7 +2547,7 @@ def _scrub_bootstrap_text(raw_text: str) -> str:
 
 
 def _report_bootstrap_crash(exc: BaseException) -> None:
-    """Logs scrubbed fatal bootstrapper errors with Ticket ID (AVS-TKT-*) to error_audit.log and alerts the user."""
+    """Logs scrubbed fatal bootstrapper errors with Ticket ID (FK-TKT-*) to error_audit.log and alerts the user."""
     import traceback
     import uuid
     raw_tb = traceback.format_exc()
@@ -2555,10 +2555,10 @@ def _report_bootstrap_crash(exc: BaseException) -> None:
     safe_msg = _scrub_bootstrap_text(f"{type(exc).__name__}: {exc}")
     cid = str(uuid.uuid4())
     ymd = time.strftime("%Y%m%d")
-    tkt_id = f"AVS-TKT-{ymd}-{hashlib.sha256(f'{cid}|ERR-10|bootstrapper'.encode('utf-8')).hexdigest()[:6].upper()}"
+    tkt_id = f"FK-TKT-{ymd}-{hashlib.sha256(f'{cid}|ERR-10|bootstrapper'.encode('utf-8')).hexdigest()[:6].upper()}"
     support_email = "enzeeeru@proton.me"
     try:
-        _pm_c = ROOT_DIR / "avs" / "project_meta.py"
+        _pm_c = ROOT_DIR / "fieldkit" / "project_meta.py"
         if _pm_c.is_file():
             _mm = re.search(r'^SUPPORT_EMAIL\s*=\s*["\']([^"\']+)["\']', _pm_c.read_text(encoding="utf-8"), flags=re.M)
             if _mm and "@" in _mm.group(1):
@@ -2596,7 +2596,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     _ensure_safe_stdio()
     args = list(sys.argv[1:] if argv is None else argv)
     if "--safe" in args:
-        os.environ["AVS_SAFE_MODE"] = "1"
+        os.environ["FIELDKIT_SAFE_MODE"] = "1"
     if "--boot-check-only" in args:
         rt_v, rt_c = detect_runtime_version(), detect_runtime_codename()
         boot_stock_check()

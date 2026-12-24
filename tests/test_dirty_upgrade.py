@@ -190,11 +190,11 @@ def _child_dirty_upgrade_check(repo_str: str) -> None:
 
     # 2. Boot live v9.1.0 Compass runtime against the dirty legacy workspace!
     import assistant_server as srv
-    from avs import conversation_tree, script_shield, strongbox
+    from fieldkit import conversation_tree, script_shield, strongbox
 
     srv.init_db()
 
-    # 3. Verify legacy workspace_config.json auto-heal, secret migration & ${AVS_ROOT} portability!
+    # 3. Verify legacy workspace_config.json auto-heal, secret migration & ${FIELDKIT_ROOT} portability!
     assert srv.WORKSPACE_CFG["kv_cache_q8"] is False, "Legacy kv_cache_q8=True was not auto-healed!"
     assert srv.WORKSPACE_CFG["avatar_url"] == "/custom_asset/fang_kilroy.png"
     assert srv.WORKSPACE_CFG["wallpaper_url"] == "/custom_asset/bg.png"
@@ -206,8 +206,8 @@ def _child_dirty_upgrade_check(repo_str: str) -> None:
     for leaked in (legacy_tg_token, legacy_sp_secret, legacy_mcp_token):
         assert leaked not in disk_cfg_txt, f"Legacy inline secret stayed in workspace_config.json: {leaked}"
     disk_cfg = json.loads(disk_cfg_txt)
-    assert disk_cfg["custom_av_scanner_path"] == "${AVS_ROOT}/vault_files/scanner.exe", disk_cfg
-    assert disk_cfg["cloud_sync"]["local_mirror_path"] == "${AVS_ROOT}/vault_files/mirror", disk_cfg
+    assert disk_cfg["custom_av_scanner_path"] == "${FIELDKIT_ROOT}/vault_files/scanner.exe", disk_cfg
+    assert disk_cfg["cloud_sync"]["local_mirror_path"] == "${FIELDKIT_ROOT}/vault_files/mirror", disk_cfg
 
     # Confirm extracted secrets live safely in api_keys_vault.json & hydrated back into memory!
     assert srv.WORKSPACE_CFG["telegram"]["bot_token"] == legacy_tg_token
@@ -308,14 +308,14 @@ def run_dirty_upgrade_suite() -> Dict[str, Any]:
 def run_v1105_to_v1109_fork_safe_upgrade_test() -> Dict[str, Any]:
     """
     AVS-1109-16: Simulates an existing v11.0.5 install + user-modified custom_tools/,
-    custom_themes/, tag_lists/, and fork-owned avs/project_meta.py upgrading to v11.0.9
+    custom_themes/, tag_lists/, and fork-owned fieldkit/project_meta.py upgrading to v11.0.9
     via staged OTA zipball — asserting 0 user/fork files are clobbered while new core
-    assets (incl. avs/kiln/tag_lists/*) install cleanly.
+    assets (incl. fieldkit/kiln/tag_lists/*) install cleanly.
     """
     import hashlib
     import io
     import zipfile
-    from avs import updater as avs_upd
+    from fieldkit import updater as avs_upd
 
     with tempfile.TemporaryDirectory(prefix="avs_dirty_v1105_to_v1109_") as td:
         inst_root = Path(td) / "install_v1105"
@@ -333,16 +333,16 @@ def run_v1105_to_v1109_fork_safe_upgrade_test() -> Dict[str, Any]:
         user_tags.write_text("custom_tag_one, custom_tag_two\n", encoding="utf-8")
 
         fork_meta_src = 'GITHUB_REPO = "CustomOwner/My-AVS-Fork"\nPROJECT_NAME = "MyFork"\n'
-        fork_meta = inst_root / "avs" / "project_meta.py"
+        fork_meta = inst_root / "fieldkit" / "project_meta.py"
         fork_meta.parent.mkdir(parents=True, exist_ok=True)
         fork_meta.write_text(fork_meta_src, encoding="utf-8")
 
         sample_core = [
-            "avs/kiln/tag_lists/booru_general_tags.txt",
-            "avs/kiln/tag_lists/cinematic_photo_tags.txt",
-            "avs/ui/composer.js",
-            "avs/project_meta.py",
-            "avs/power10_guard.py",
+            "fieldkit/kiln/tag_lists/booru_general_tags.txt",
+            "fieldkit/kiln/tag_lists/cinematic_photo_tags.txt",
+            "fieldkit/ui/composer.js",
+            "fieldkit/project_meta.py",
+            "fieldkit/power10_guard.py",
         ]
         zbuf = io.BytesIO()
         man_files = {}
@@ -367,10 +367,10 @@ def run_v1105_to_v1109_fork_safe_upgrade_test() -> Dict[str, Any]:
         assert user_tool.read_text(encoding="utf-8") == "# user-owned custom tool v1\nVALUE = 42\n"
         assert user_theme.read_text(encoding="utf-8") == '{"name":"MyForkSkin","accent":"#ff00aa"}\n'
         assert user_tags.read_text(encoding="utf-8") == "custom_tag_one, custom_tag_two\n"
-        assert fork_meta.read_text(encoding="utf-8") == fork_meta_src, "Fork avs/project_meta.py was overwritten by OTA!"
-        assert (inst_root / "avs/kiln/tag_lists/booru_general_tags.txt").is_file()
-        assert (inst_root / "avs/kiln/tag_lists/cinematic_photo_tags.txt").is_file()
-        assert (inst_root / "avs/ui/composer.js").is_file()
+        assert fork_meta.read_text(encoding="utf-8") == fork_meta_src, "Fork fieldkit/project_meta.py was overwritten by OTA!"
+        assert (inst_root / "fieldkit/kiln/tag_lists/booru_general_tags.txt").is_file()
+        assert (inst_root / "fieldkit/kiln/tag_lists/cinematic_photo_tags.txt").is_file()
+        assert (inst_root / "fieldkit/ui/composer.js").is_file()
         return {
             "ok": True,
             "user_and_fork_files_preserved": 4,

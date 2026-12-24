@@ -3,7 +3,7 @@
 scripts/myof_wizard.py — 60-Second Interactive (or CLI) Fork Setup Wizard (MIT License).
 100% Python Standard Library.
 
-Stamps your studio identity into `avs/project_meta.py`, `custom_ui/<shell>/wmw.json`,
+Stamps your studio identity into `fieldkit/project_meta.py`, `custom_ui/<shell>/wmw.json`,
 `bootstrapper_sample/fork_origin.json`, and regenerates a dotfile-free `manifest.json`.
 """
 from __future__ import annotations
@@ -54,8 +54,8 @@ def apply_fork_identity(
     shell_id = _slug_shell(shell)
     acc_hex, acc_soft = ACCENT_PRESETS.get(accent.lower(), (accent if accent.startswith("#") else "#6366f1", "#38bdf8"))
 
-    # 1. Stamp avs/project_meta.py
-    pm_p = root / "avs/project_meta.py"
+    # 1. Stamp fieldkit/project_meta.py
+    pm_p = root / "fieldkit/project_meta.py"
     src = pm_p.read_text(encoding="utf-8")
     for k, v in (
         ("PROJECT_NAME", name),
@@ -82,7 +82,7 @@ def apply_fork_identity(
         idx_p = dst_shell / "index.html"
         if idx_p.is_file():
             html = idx_p.read_text(encoding="utf-8")
-            html = html.replace("/custom_ui/hello_wmw/arvos_client.js", f"/custom_ui/{shell_id}/arvos_client.js")
+            html = html.replace("/custom_ui/hello_wmw/fieldos_client.js", f"/custom_ui/{shell_id}/fieldos_client.js")
             html = re.sub(r"--accent:\s*#[0-9a-fA-F]{3,8};", f"--accent: {acc_hex};", html, count=1)
             html = re.sub(r"--accent-soft:\s*#[0-9a-fA-F]{3,8};", f"--accent-soft: {acc_soft};", html, count=1)
             idx_p.write_text(html, encoding="utf-8", newline="\n")

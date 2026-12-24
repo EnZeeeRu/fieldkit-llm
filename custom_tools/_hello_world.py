@@ -5,12 +5,12 @@ HOW TO ACTIVATE (ZERO RESTART NEEDED!):
   1. Copy this file and remove the leading underscore:  `custom_tools/hello_world.py`
   2. AVS auto-detects it on the very next message (zero-click hot-reload!).
   3. Type `@hello` or `/hello` in Chat (or `/hello` in Web Terminal) — or ask your AI to say hello!
-  v^v^  Hack it. Mod it. Fork it! — Curious? Try `toolbox.help("bopit")` or inspect `avs/kernel.py`.
+  v^v^  Hack it. Mod it. Fork it! — Curious? Try `toolbox.help("bopit")` or inspect `fieldkit/kernel.py`.
 """
 from __future__ import annotations
 
 from typing import Any, Dict
-from avs.tool_sdk import avs_tool
+from fieldkit.tool_sdk import fieldkit_tool
 
 PLUGIN_META = {
     "title": "Hello World (AOCC Starter)",
@@ -26,7 +26,7 @@ PLUGIN_META = {
 }
 
 
-@avs_tool(
+@fieldkit_tool(
     name="hello_world",
     description="Say hello to someone and confirm custom_tools/ auto-detection is working.",
     trust_tier="safe_auto",

@@ -1,0 +1,3869 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fieldkit LLM Frozen Public Contract",
+    "version": "12.0.0",
+    "codename": "Relay"
+  },
+  "x-avs-contract": {
+    "append_only": true,
+    "socket_version": "1.0.0",
+    "canonical_endpoints": {
+      "auth_token": "GET /api/auth/token",
+      "brain_mode": "POST /brain/mode",
+      "chat_stream": "POST /chat_stream",
+      "custom_tools": "GET /api/custom_tools",
+      "download_model": "POST /download_model",
+      "hf_gallery": "GET /api/hf/gallery",
+      "hf_search": "GET /api/hf/search",
+      "layer_health": "GET /api/system/layer_health",
+      "modes": "GET /api/modes",
+      "openai_v1": "POST /v1/chat/completions",
+      "ota_check": "GET /api/ota/check",
+      "ota_update": "POST /api/ota/update",
+      "persona_status": "GET /api/persona/status",
+      "plug": "GET /api/wmw/plug",
+      "policy_profiles": "GET /api/policy/profiles",
+      "presets": "GET /api/presets",
+      "save_api_slot": "POST /api_vault/slot/save",
+      "select_model": "POST /select_model",
+      "specpulse_specs": "GET /api/specpulse/specs",
+      "specpulse_telemetry": "GET /api/specpulse/telemetry",
+      "specpulse_ui": "GET /specpulse",
+      "specpulse_ward": "GET /api/specpulse/ward",
+      "status": "GET /status",
+      "themes": "GET /api/themes",
+      "ui_shells": "GET /api/ui/shells",
+      "unload_model": "POST /unload_model"
+    },
+    "route_count": 384
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "GET /",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-authorization-server": {
+      "get": {
+        "summary": "GET /.well-known/oauth-authorization-server",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-protected-resource": {
+      "get": {
+        "summary": "GET /.well-known/oauth-protected-resource",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/about_info": {
+      "get": {
+        "summary": "GET /about_info",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/aocc": {
+      "get": {
+        "summary": "GET /api/aocc",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/artifacts/save": {
+      "post": {
+        "summary": "POST /api/artifacts/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/auth/token": {
+      "get": {
+        "summary": "GET /api/auth/token",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/bluesky/post": {
+      "post": {
+        "summary": "POST /api/bluesky/post",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/bundle/character_card": {
+      "get": {
+        "summary": "GET /api/bundle/character_card",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/bundle/export": {
+      "post": {
+        "summary": "POST /api/bundle/export",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/bundle/inspect": {
+      "post": {
+        "summary": "POST /api/bundle/inspect",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/bundle/install": {
+      "post": {
+        "summary": "POST /api/bundle/install",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/byok/credentials": {
+      "get": {
+        "summary": "GET /api/byok/credentials",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /api/byok/credentials",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/capabilities/summary": {
+      "get": {
+        "summary": "GET /api/capabilities/summary",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/chat/split_eval": {
+      "post": {
+        "summary": "POST /api/chat/split_eval",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/chat/tree/{session_id}": {
+      "get": {
+        "summary": "GET /api/chat/tree/{session_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/chat/tree/{session_id}/append": {
+      "post": {
+        "summary": "POST /api/chat/tree/{session_id}/append",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/chat/tree/{session_id}/branch/{branch_id}": {
+      "get": {
+        "summary": "GET /api/chat/tree/{session_id}/branch/{branch_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/chat/tree/{session_id}/fork": {
+      "post": {
+        "summary": "POST /api/chat/tree/{session_id}/fork",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/audit": {
+      "get": {
+        "summary": "GET /api/cloud_files/audit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/delete": {
+      "post": {
+        "summary": "POST /api/cloud_files/delete",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/list": {
+      "get": {
+        "summary": "GET /api/cloud_files/list",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/mkdir": {
+      "post": {
+        "summary": "POST /api/cloud_files/mkdir",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/rename": {
+      "post": {
+        "summary": "POST /api/cloud_files/rename",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/reveal": {
+      "post": {
+        "summary": "POST /api/cloud_files/reveal",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/roots": {
+      "get": {
+        "summary": "GET /api/cloud_files/roots",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/roots/add": {
+      "post": {
+        "summary": "POST /api/cloud_files/roots/add",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/roots/remove": {
+      "post": {
+        "summary": "POST /api/cloud_files/roots/remove",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/roots/toggle": {
+      "post": {
+        "summary": "POST /api/cloud_files/roots/toggle",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/save_text": {
+      "post": {
+        "summary": "POST /api/cloud_files/save_text",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/set_as_asset": {
+      "post": {
+        "summary": "POST /api/cloud_files/set_as_asset",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/to_lore": {
+      "post": {
+        "summary": "POST /api/cloud_files/to_lore",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_files/upload": {
+      "post": {
+        "summary": "POST /api/cloud_files/upload",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_sync/pull_url": {
+      "post": {
+        "summary": "POST /api/cloud_sync/pull_url",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_sync/run": {
+      "post": {
+        "summary": "POST /api/cloud_sync/run",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/cloud_sync/status": {
+      "get": {
+        "summary": "GET /api/cloud_sync/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/commands": {
+      "get": {
+        "summary": "GET /api/commands",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/crusher/stats": {
+      "get": {
+        "summary": "GET /api/crusher/stats",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/custom_tools": {
+      "get": {
+        "summary": "GET /api/custom_tools",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/custom_tools/create": {
+      "post": {
+        "summary": "POST /api/custom_tools/create",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/custom_tools/save": {
+      "post": {
+        "summary": "POST /api/custom_tools/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/custom_tools/{plugin_name}": {
+      "delete": {
+        "summary": "DELETE /api/custom_tools/{plugin_name}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/custom_tools/{plugin_name}/config": {
+      "get": {
+        "summary": "GET /api/custom_tools/{plugin_name}/config",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /api/custom_tools/{plugin_name}/config",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/custom_tools/{plugin_name}/install_deps": {
+      "post": {
+        "summary": "POST /api/custom_tools/{plugin_name}/install_deps",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/custom_tools/{plugin_name}/shield": {
+      "post": {
+        "summary": "POST /api/custom_tools/{plugin_name}/shield",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/custom_tools/{plugin_name}/source": {
+      "get": {
+        "summary": "GET /api/custom_tools/{plugin_name}/source",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/custom_tools/{plugin_name}/test": {
+      "post": {
+        "summary": "POST /api/custom_tools/{plugin_name}/test",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/custom_tools/{plugin_name}/toggle": {
+      "post": {
+        "summary": "POST /api/custom_tools/{plugin_name}/toggle",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/custom_tools/{plugin_name}/trust": {
+      "post": {
+        "summary": "POST /api/custom_tools/{plugin_name}/trust",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/diagnostics/health_check": {
+      "get": {
+        "summary": "GET /api/diagnostics/health_check",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/dlna/status": {
+      "get": {
+        "summary": "GET /api/dlna/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/dlna/toggle": {
+      "post": {
+        "summary": "POST /api/dlna/toggle",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/errors/recent": {
+      "get": {
+        "summary": "GET /api/errors/recent",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/errors/send_report": {
+      "post": {
+        "summary": "POST /api/errors/send_report",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/errors/ticket/{ticket_id}": {
+      "get": {
+        "summary": "GET /api/errors/ticket/{ticket_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/errors/ticket_bundle": {
+      "post": {
+        "summary": "POST /api/errors/ticket_bundle",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/extra/tokencount": {
+      "post": {
+        "summary": "POST /api/extra/tokencount",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/file_hosts/drops": {
+      "get": {
+        "summary": "GET /api/file_hosts/drops",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/file_hosts/drops/{drop_id}": {
+      "delete": {
+        "summary": "DELETE /api/file_hosts/drops/{drop_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/file_hosts/hosts": {
+      "get": {
+        "summary": "GET /api/file_hosts/hosts",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/file_hosts/mounts": {
+      "get": {
+        "summary": "GET /api/file_hosts/mounts",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/file_hosts/mounts/{host_id}/browse": {
+      "post": {
+        "summary": "POST /api/file_hosts/mounts/{host_id}/browse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/file_hosts/preview": {
+      "get": {
+        "summary": "GET /api/file_hosts/preview",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/file_hosts/pull": {
+      "post": {
+        "summary": "POST /api/file_hosts/pull",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/file_hosts/share": {
+      "post": {
+        "summary": "POST /api/file_hosts/share",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/file_hosts/{host_id}/credentials": {
+      "delete": {
+        "summary": "DELETE /api/file_hosts/{host_id}/credentials",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /api/file_hosts/{host_id}/credentials",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/file_hosts/{host_id}/probe": {
+      "post": {
+        "summary": "POST /api/file_hosts/{host_id}/probe",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/gateway/conformance_test": {
+      "post": {
+        "summary": "POST /api/gateway/conformance_test",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/hardware_specs": {
+      "get": {
+        "summary": "GET /api/hardware_specs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/hf/gallery": {
+      "get": {
+        "summary": "GET /api/hf/gallery",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/hf/inspect": {
+      "get": {
+        "summary": "GET /api/hf/inspect",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/hf/search": {
+      "get": {
+        "summary": "GET /api/hf/search",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inference/engine": {
+      "post": {
+        "summary": "POST /api/inference/engine",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inference/kv_slots": {
+      "post": {
+        "summary": "POST /api/inference/kv_slots",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inference/moe_inspect": {
+      "post": {
+        "summary": "POST /api/inference/moe_inspect",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/inference/status": {
+      "get": {
+        "summary": "GET /api/inference/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/jobs": {
+      "get": {
+        "summary": "GET /api/jobs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/jobs/enqueue": {
+      "post": {
+        "summary": "POST /api/jobs/enqueue",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/jobs/recover": {
+      "post": {
+        "summary": "POST /api/jobs/recover",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "get": {
+        "summary": "GET /api/jobs/{job_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/jobs/{job_id}/cancel": {
+      "post": {
+        "summary": "POST /api/jobs/{job_id}/cancel",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/jobs/{job_id}/run": {
+      "post": {
+        "summary": "POST /api/jobs/{job_id}/run",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/cancel": {
+      "post": {
+        "summary": "POST /api/kiln/cancel",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/catalog": {
+      "get": {
+        "summary": "GET /api/kiln/catalog",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/catalog/export": {
+      "get": {
+        "summary": "GET /api/kiln/catalog/export",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/catalog/import": {
+      "post": {
+        "summary": "POST /api/kiln/catalog/import",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/catalog/remove": {
+      "post": {
+        "summary": "POST /api/kiln/catalog/remove",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/catalog/save": {
+      "post": {
+        "summary": "POST /api/kiln/catalog/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/export/prompt": {
+      "get": {
+        "summary": "GET /api/kiln/export/prompt",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/export/zip": {
+      "get": {
+        "summary": "GET /api/kiln/export/zip",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/forger/forge": {
+      "post": {
+        "summary": "POST /api/kiln/forger/forge",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/forger/pull-llm": {
+      "post": {
+        "summary": "POST /api/kiln/forger/pull-llm",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/gallery": {
+      "get": {
+        "summary": "GET /api/kiln/gallery",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/gallery/delete": {
+      "post": {
+        "summary": "POST /api/kiln/gallery/delete",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/generate": {
+      "post": {
+        "summary": "POST /api/kiln/generate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/hf/pull": {
+      "post": {
+        "summary": "POST /api/kiln/hf/pull",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/hf/pull-tags": {
+      "post": {
+        "summary": "POST /api/kiln/hf/pull-tags",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/hf/scan": {
+      "post": {
+        "summary": "POST /api/kiln/hf/scan",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/install-llama": {
+      "post": {
+        "summary": "POST /api/kiln/install-llama",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/install-sd": {
+      "post": {
+        "summary": "POST /api/kiln/install-sd",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/install_sd": {
+      "post": {
+        "summary": "POST /api/kiln/install_sd",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/models/local": {
+      "post": {
+        "summary": "POST /api/kiln/models/local",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/models/preset": {
+      "post": {
+        "summary": "POST /api/kiln/models/preset",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/models/quantize": {
+      "post": {
+        "summary": "POST /api/kiln/models/quantize",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/models/select": {
+      "post": {
+        "summary": "POST /api/kiln/models/select",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/models/spoiler": {
+      "post": {
+        "summary": "POST /api/kiln/models/spoiler",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/models/uninstall": {
+      "post": {
+        "summary": "POST /api/kiln/models/uninstall",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/outputs/{filename}": {
+      "get": {
+        "summary": "GET /api/kiln/outputs/{filename}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/settings": {
+      "post": {
+        "summary": "POST /api/kiln/settings",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/settings/save": {
+      "post": {
+        "summary": "POST /api/kiln/settings/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/status": {
+      "get": {
+        "summary": "GET /api/kiln/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/kiln/transfer/cancel": {
+      "post": {
+        "summary": "POST /api/kiln/transfer/cancel",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lan_server/config": {
+      "post": {
+        "summary": "POST /api/lan_server/config",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lan_server/status": {
+      "get": {
+        "summary": "GET /api/lan_server/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lang/dictionary/add": {
+      "post": {
+        "summary": "POST /api/lang/dictionary/add",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lang/install_pack": {
+      "post": {
+        "summary": "POST /api/lang/install_pack",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lang/locale/{lang_code}": {
+      "get": {
+        "summary": "GET /api/lang/locale/{lang_code}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lang/locales": {
+      "get": {
+        "summary": "GET /api/lang/locales",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lang/proofread": {
+      "post": {
+        "summary": "POST /api/lang/proofread",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lang/spellcheck": {
+      "post": {
+        "summary": "POST /api/lang/spellcheck",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lang/status": {
+      "get": {
+        "summary": "GET /api/lang/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lang/template": {
+      "get": {
+        "summary": "GET /api/lang/template",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/lang/translate": {
+      "post": {
+        "summary": "POST /api/lang/translate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/manual/wiki/save": {
+      "post": {
+        "summary": "POST /api/manual/wiki/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/map_tile/{z}/{x}/{y}.png": {
+      "get": {
+        "summary": "GET /api/map_tile/{z}/{x}/{y}.png",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/audit": {
+      "get": {
+        "summary": "GET /api/mcp/audit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/catalog": {
+      "get": {
+        "summary": "GET /api/mcp/catalog",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/circuit_breaker": {
+      "get": {
+        "summary": "GET /api/mcp/circuit_breaker",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/inbound/scope": {
+      "post": {
+        "summary": "POST /api/mcp/inbound/scope",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/inbound/status": {
+      "get": {
+        "summary": "GET /api/mcp/inbound/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/oauth/callback": {
+      "get": {
+        "summary": "GET /api/mcp/oauth/callback",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/oauth/cimd": {
+      "post": {
+        "summary": "POST /api/mcp/oauth/cimd",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/oauth/pkce": {
+      "post": {
+        "summary": "POST /api/mcp/oauth/pkce",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/servers/http": {
+      "post": {
+        "summary": "POST /api/mcp/servers/http",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/servers/stdio": {
+      "post": {
+        "summary": "POST /api/mcp/servers/stdio",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/servers/stdio/inspect": {
+      "post": {
+        "summary": "POST /api/mcp/servers/stdio/inspect",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/servers/{server_id}/discover": {
+      "post": {
+        "summary": "POST /api/mcp/servers/{server_id}/discover",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/status": {
+      "get": {
+        "summary": "GET /api/mcp/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/tools/approve": {
+      "post": {
+        "summary": "POST /api/mcp/tools/approve",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/mcp/tools/call": {
+      "post": {
+        "summary": "POST /api/mcp/tools/call",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/media/models/select": {
+      "post": {
+        "summary": "POST /api/media/models/select",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/memories/compact": {
+      "post": {
+        "summary": "POST /api/memories/compact",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/models/mode_pins": {
+      "post": {
+        "summary": "POST /api/models/mode_pins",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/models/overview": {
+      "get": {
+        "summary": "GET /api/models/overview",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/models/preload_dual": {
+      "post": {
+        "summary": "POST /api/models/preload_dual",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/modes": {
+      "get": {
+        "summary": "GET /api/modes",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/modes/save": {
+      "post": {
+        "summary": "POST /api/modes/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/modes/{mode_id}": {
+      "delete": {
+        "summary": "DELETE /api/modes/{mode_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/modpack/export": {
+      "post": {
+        "summary": "POST /api/modpack/export",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/modpack/inspect": {
+      "post": {
+        "summary": "POST /api/modpack/inspect",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/modpack/install": {
+      "post": {
+        "summary": "POST /api/modpack/install",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ota/check": {
+      "get": {
+        "summary": "GET /api/ota/check",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ota/full_download": {
+      "post": {
+        "summary": "POST /api/ota/full_download",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ota/update": {
+      "post": {
+        "summary": "POST /api/ota/update",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/author_note": {
+      "post": {
+        "summary": "POST /api/persona/author_note",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards": {
+      "get": {
+        "summary": "GET /api/persona/cards",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards/activate": {
+      "post": {
+        "summary": "POST /api/persona/cards/activate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards/import_st": {
+      "post": {
+        "summary": "POST /api/persona/cards/import_st",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards/save": {
+      "post": {
+        "summary": "POST /api/persona/cards/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards/{persona_id}": {
+      "delete": {
+        "summary": "DELETE /api/persona/cards/{persona_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/cards/{persona_id}/export_st": {
+      "get": {
+        "summary": "GET /api/persona/cards/{persona_id}/export_st",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/lorebook/evaluate": {
+      "post": {
+        "summary": "POST /api/persona/lorebook/evaluate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/persona/status": {
+      "get": {
+        "summary": "GET /api/persona/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/policy/profile": {
+      "post": {
+        "summary": "POST /api/policy/profile",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/policy/profiles": {
+      "get": {
+        "summary": "GET /api/policy/profiles",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/presets": {
+      "get": {
+        "summary": "GET /api/presets",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/presets/import": {
+      "post": {
+        "summary": "POST /api/presets/import",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/presets/save": {
+      "post": {
+        "summary": "POST /api/presets/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/presets/{preset_id}": {
+      "delete": {
+        "summary": "DELETE /api/presets/{preset_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/presets/{preset_id}/apply": {
+      "post": {
+        "summary": "POST /api/presets/{preset_id}/apply",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/presets/{preset_id}/export": {
+      "get": {
+        "summary": "GET /api/presets/{preset_id}/export",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/presets/{preset_id}/reset": {
+      "post": {
+        "summary": "POST /api/presets/{preset_id}/reset",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "summary": "GET /api/projects",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/projects/save_files": {
+      "post": {
+        "summary": "POST /api/projects/save_files",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/projects/{project}/download_zip": {
+      "get": {
+        "summary": "GET /api/projects/{project}/download_zip",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/projects/{project}/pack": {
+      "post": {
+        "summary": "POST /api/projects/{project}/pack",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/projects/{project}/preview/{rel_path:path}": {
+      "get": {
+        "summary": "GET /api/projects/{project}/preview/{rel_path:path}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/projects/{project}/test": {
+      "post": {
+        "summary": "POST /api/projects/{project}/test",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/rack/status": {
+      "get": {
+        "summary": "GET /api/rack/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/rpc/contracts": {
+      "get": {
+        "summary": "GET /api/rpc/contracts",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/shield/av_handoff": {
+      "post": {
+        "summary": "POST /api/shield/av_handoff",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/shield/detonate": {
+      "post": {
+        "summary": "POST /api/shield/detonate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/shield/scan_all": {
+      "post": {
+        "summary": "POST /api/shield/scan_all",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/shield/update_db": {
+      "post": {
+        "summary": "POST /api/shield/update_db",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/shield/vt_drain": {
+      "post": {
+        "summary": "POST /api/shield/vt_drain",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/shield/vt_status": {
+      "get": {
+        "summary": "GET /api/shield/vt_status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/skills": {
+      "get": {
+        "summary": "GET /api/skills",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/skills/delete": {
+      "post": {
+        "summary": "POST /api/skills/delete",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/skills/save": {
+      "post": {
+        "summary": "POST /api/skills/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/source_preview": {
+      "get": {
+        "summary": "GET /api/source_preview",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/specpulse/benchmark/start": {
+      "post": {
+        "summary": "POST /api/specpulse/benchmark/start",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/specpulse/benchmark/status": {
+      "get": {
+        "summary": "GET /api/specpulse/benchmark/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/specpulse/gpu_diag": {
+      "get": {
+        "summary": "GET /api/specpulse/gpu_diag",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/specpulse/specs": {
+      "get": {
+        "summary": "GET /api/specpulse/specs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/specpulse/telemetry": {
+      "get": {
+        "summary": "GET /api/specpulse/telemetry",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/specpulse/ward": {
+      "get": {
+        "summary": "GET /api/specpulse/ward",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /api/specpulse/ward",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/speed_preset": {
+      "post": {
+        "summary": "POST /api/speed_preset",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/disable": {
+      "post": {
+        "summary": "POST /api/strongbox/disable",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/inspect_vault": {
+      "post": {
+        "summary": "POST /api/strongbox/inspect_vault",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/lock": {
+      "post": {
+        "summary": "POST /api/strongbox/lock",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/login": {
+      "post": {
+        "summary": "POST /api/strongbox/login",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/options": {
+      "post": {
+        "summary": "POST /api/strongbox/options",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/panic": {
+      "post": {
+        "summary": "POST /api/strongbox/panic",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/password": {
+      "post": {
+        "summary": "POST /api/strongbox/password",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/recover": {
+      "post": {
+        "summary": "POST /api/strongbox/recover",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/recovery/regenerate": {
+      "post": {
+        "summary": "POST /api/strongbox/recovery/regenerate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/setup": {
+      "post": {
+        "summary": "POST /api/strongbox/setup",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/status": {
+      "get": {
+        "summary": "GET /api/strongbox/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/totp/begin": {
+      "post": {
+        "summary": "POST /api/strongbox/totp/begin",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/totp/confirm": {
+      "post": {
+        "summary": "POST /api/strongbox/totp/confirm",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/strongbox/totp/disable": {
+      "post": {
+        "summary": "POST /api/strongbox/totp/disable",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/system/download_portable_chromium": {
+      "post": {
+        "summary": "POST /api/system/download_portable_chromium",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/system/install_pywebview": {
+      "post": {
+        "summary": "POST /api/system/install_pywebview",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/system/launch_app_window": {
+      "post": {
+        "summary": "POST /api/system/launch_app_window",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/system/launch_manager": {
+      "post": {
+        "summary": "POST /api/system/launch_manager",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/system/layer_health": {
+      "get": {
+        "summary": "GET /api/system/layer_health",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/system/restart": {
+      "post": {
+        "summary": "POST /api/system/restart",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/system/window_transparency": {
+      "post": {
+        "summary": "POST /api/system/window_transparency",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/telegram/detect_id": {
+      "post": {
+        "summary": "POST /api/telegram/detect_id",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/telegram/fork_session": {
+      "post": {
+        "summary": "POST /api/telegram/fork_session",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/telegram/stickers": {
+      "get": {
+        "summary": "GET /api/telegram/stickers",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/telegram/stickers/capture_mode": {
+      "post": {
+        "summary": "POST /api/telegram/stickers/capture_mode",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/telegram/stickers/import_pack": {
+      "post": {
+        "summary": "POST /api/telegram/stickers/import_pack",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/telegram/stickers/save": {
+      "post": {
+        "summary": "POST /api/telegram/stickers/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/telegram/test": {
+      "post": {
+        "summary": "POST /api/telegram/test",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/terminal/exec": {
+      "post": {
+        "summary": "POST /api/terminal/exec",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/themes": {
+      "get": {
+        "summary": "GET /api/themes",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/themes/export": {
+      "post": {
+        "summary": "POST /api/themes/export",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/themes/{theme_id}": {
+      "delete": {
+        "summary": "DELETE /api/themes/{theme_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/tokens/estimate": {
+      "post": {
+        "summary": "POST /api/tokens/estimate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/transparency": {
+      "get": {
+        "summary": "GET /api/transparency",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ui/lut_sprite": {
+      "get": {
+        "summary": "GET /api/ui/lut_sprite",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/ui/shells": {
+      "get": {
+        "summary": "GET /api/ui/shells",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/undo/rollback": {
+      "post": {
+        "summary": "POST /api/undo/rollback",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/undo/timeline": {
+      "get": {
+        "summary": "GET /api/undo/timeline",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/vibe/reset": {
+      "post": {
+        "summary": "POST /api/vibe/reset",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/vibe/state": {
+      "get": {
+        "summary": "GET /api/vibe/state",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /api/vibe/state",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/vram/preflight": {
+      "get": {
+        "summary": "GET /api/vram/preflight",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /api/vram/preflight",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/web_search/download_media": {
+      "post": {
+        "summary": "POST /api/web_search/download_media",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/web_search/open_external": {
+      "post": {
+        "summary": "POST /api/web_search/open_external",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/web_search/page": {
+      "post": {
+        "summary": "POST /api/web_search/page",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/web_search/proxy": {
+      "get": {
+        "summary": "GET /api/web_search/proxy",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/web_search/query": {
+      "post": {
+        "summary": "POST /api/web_search/query",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/web_search/status": {
+      "get": {
+        "summary": "GET /api/web_search/status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/web_search/upgrade_ddgs": {
+      "post": {
+        "summary": "POST /api/web_search/upgrade_ddgs",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/webdav/toggle": {
+      "post": {
+        "summary": "POST /api/webdav/toggle",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/wmw/plug": {
+      "get": {
+        "summary": "GET /api/wmw/plug",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/workspaces": {
+      "get": {
+        "summary": "GET /api/workspaces",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/workspaces/create": {
+      "post": {
+        "summary": "POST /api/workspaces/create",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/workspaces/{workspace_id}": {
+      "delete": {
+        "summary": "DELETE /api/workspaces/{workspace_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/workspaces/{workspace_id}/ingest": {
+      "post": {
+        "summary": "POST /api/workspaces/{workspace_id}/ingest",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/workspaces/{workspace_id}/query": {
+      "post": {
+        "summary": "POST /api/workspaces/{workspace_id}/query",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/world/briefing": {
+      "post": {
+        "summary": "POST /api/world/briefing",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/world/credits": {
+      "get": {
+        "summary": "GET /api/world/credits",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/world/feed/{layer}": {
+      "get": {
+        "summary": "GET /api/world/feed/{layer}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/world/flight/{ident}": {
+      "get": {
+        "summary": "GET /api/world/flight/{ident}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/world/layers": {
+      "get": {
+        "summary": "GET /api/world/layers",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/world/search": {
+      "get": {
+        "summary": "GET /api/world/search",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/xray": {
+      "get": {
+        "summary": "GET /api/xray",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api_vault/probe": {
+      "post": {
+        "summary": "POST /api_vault/probe",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api_vault/slot/append_key": {
+      "post": {
+        "summary": "POST /api_vault/slot/append_key",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api_vault/slot/delete": {
+      "post": {
+        "summary": "POST /api_vault/slot/delete",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api_vault/slot/move": {
+      "post": {
+        "summary": "POST /api_vault/slot/move",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api_vault/slot/save": {
+      "post": {
+        "summary": "POST /api_vault/slot/save",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api_vault/test_models": {
+      "post": {
+        "summary": "POST /api_vault/test_models",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/brain/mode": {
+      "post": {
+        "summary": "POST /brain/mode",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/chat/edit": {
+      "post": {
+        "summary": "POST /chat/edit",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/chat/message/update": {
+      "post": {
+        "summary": "POST /chat/message/update",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/chat/regenerate": {
+      "post": {
+        "summary": "POST /chat/regenerate",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/chat_media/{filename}": {
+      "get": {
+        "summary": "GET /chat_media/{filename}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/chat_stream": {
+      "post": {
+        "summary": "POST /chat_stream",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/cloud/playlist.m3u": {
+      "get": {
+        "summary": "GET /cloud/playlist.m3u",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/cloud/stream/{root_id}/{rel_path:path}": {
+      "get": {
+        "summary": "GET /cloud/stream/{root_id}/{rel_path:path}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/code/run_sandbox": {
+      "post": {
+        "summary": "POST /code/run_sandbox",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/config/update": {
+      "post": {
+        "summary": "POST /config/update",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/custom_asset/{filename}": {
+      "get": {
+        "summary": "GET /custom_asset/{filename}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/custom_assets/{filename}": {
+      "get": {
+        "summary": "GET /custom_assets/{filename}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/custom_ui/{shell_name}/{asset_path:path}": {
+      "get": {
+        "summary": "GET /custom_ui/{shell_name}/{asset_path:path}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/delete_priority_file": {
+      "post": {
+        "summary": "POST /delete_priority_file",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/diagnostics/benchmark": {
+      "get": {
+        "summary": "GET /diagnostics/benchmark",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/diagnostics/selftest": {
+      "get": {
+        "summary": "GET /diagnostics/selftest",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/diagnostics/tool_gauntlet": {
+      "post": {
+        "summary": "POST /diagnostics/tool_gauntlet",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/dlna/cds.xml": {
+      "get": {
+        "summary": "GET /dlna/cds.xml",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/dlna/control": {
+      "post": {
+        "summary": "POST /dlna/control",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/dlna/device.xml": {
+      "get": {
+        "summary": "GET /dlna/device.xml",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/download_cancel": {
+      "post": {
+        "summary": "POST /download_cancel",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/download_model": {
+      "post": {
+        "summary": "POST /download_model",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/download_specialist_model": {
+      "post": {
+        "summary": "POST /download_specialist_model",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/emblem.svg": {
+      "get": {
+        "summary": "GET /emblem.svg",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/favicon.ico": {
+      "get": {
+        "summary": "GET /favicon.ico",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/fk_ui/{filename}": {
+      "get": {
+        "summary": "GET /fk_ui/{filename}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/generate_image": {
+      "post": {
+        "summary": "POST /generate_image",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/generate_music": {
+      "post": {
+        "summary": "POST /generate_music",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/generated_audio/{filename}": {
+      "get": {
+        "summary": "GET /generated_audio/{filename}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/generated_image/{filename}": {
+      "get": {
+        "summary": "GET /generated_image/{filename}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/geo/reverse": {
+      "post": {
+        "summary": "POST /geo/reverse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/geo/search": {
+      "post": {
+        "summary": "POST /geo/search",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "summary": "GET /health/live",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "summary": "GET /health/ready",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/heartbeat": {
+      "get": {
+        "summary": "GET /heartbeat",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/kiln": {
+      "get": {
+        "summary": "GET /kiln",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/logo.svg": {
+      "get": {
+        "summary": "GET /logo.svg",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/manage_package": {
+      "post": {
+        "summary": "POST /manage_package",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/manifest.webmanifest": {
+      "get": {
+        "summary": "GET /manifest.webmanifest",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/manual/content": {
+      "get": {
+        "summary": "GET /manual/content",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/manual/pdf": {
+      "get": {
+        "summary": "GET /manual/pdf",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "get": {
+        "summary": "GET /mcp",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /mcp",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/mcp/authorize": {
+      "post": {
+        "summary": "POST /mcp/authorize",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/mcp/token": {
+      "post": {
+        "summary": "POST /mcp/token",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/memory/add": {
+      "post": {
+        "summary": "POST /memory/add",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/memory/delete": {
+      "post": {
+        "summary": "POST /memory/delete",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/open_folder": {
+      "post": {
+        "summary": "POST /open_folder",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/osworld/execute": {
+      "post": {
+        "summary": "POST /osworld/execute",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/parse_attachment": {
+      "post": {
+        "summary": "POST /parse_attachment",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/pc_roots/add": {
+      "post": {
+        "summary": "POST /pc_roots/add",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/pc_roots/remove": {
+      "post": {
+        "summary": "POST /pc_roots/remove",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/profile/test_weather": {
+      "post": {
+        "summary": "POST /profile/test_weather",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/profile/update": {
+      "post": {
+        "summary": "POST /profile/update",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/rebuild_glossary": {
+      "post": {
+        "summary": "POST /rebuild_glossary",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/select_model": {
+      "post": {
+        "summary": "POST /select_model",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/self_heal/apply": {
+      "post": {
+        "summary": "POST /self_heal/apply",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/self_heal/clear_errors": {
+      "post": {
+        "summary": "POST /self_heal/clear_errors",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/self_heal/command_fix": {
+      "post": {
+        "summary": "POST /self_heal/command_fix",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/self_heal/propose": {
+      "post": {
+        "summary": "POST /self_heal/propose",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/self_heal/reject": {
+      "post": {
+        "summary": "POST /self_heal/reject",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/self_heal/rollback": {
+      "post": {
+        "summary": "POST /self_heal/rollback",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/self_heal/verify_all": {
+      "post": {
+        "summary": "POST /self_heal/verify_all",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/session/delete": {
+      "post": {
+        "summary": "POST /session/delete",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/session/new": {
+      "post": {
+        "summary": "POST /session/new",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/session/rename": {
+      "post": {
+        "summary": "POST /session/rename",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/session/{session_id}": {
+      "get": {
+        "summary": "GET /session/{session_id}",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/session/{session_id}/export_md": {
+      "get": {
+        "summary": "GET /session/{session_id}/export_md",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/set_file_mode": {
+      "post": {
+        "summary": "POST /set_file_mode",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/set_idle_sleep": {
+      "post": {
+        "summary": "POST /set_idle_sleep",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/set_performance": {
+      "post": {
+        "summary": "POST /set_performance",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/specpulse": {
+      "get": {
+        "summary": "GET /specpulse",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/spotify/login": {
+      "get": {
+        "summary": "GET /spotify/login",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/spotify/test": {
+      "get": {
+        "summary": "GET /spotify/test",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/spotify_callback": {
+      "get": {
+        "summary": "GET /spotify_callback",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "summary": "GET /status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/stop_generation": {
+      "post": {
+        "summary": "POST /stop_generation",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/stt/transcribe": {
+      "post": {
+        "summary": "POST /stt/transcribe",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/system/shutdown": {
+      "post": {
+        "summary": "POST /system/shutdown",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/system/skip_boot_index": {
+      "post": {
+        "summary": "POST /system/skip_boot_index",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/toggle_auto_web": {
+      "post": {
+        "summary": "POST /toggle_auto_web",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/toggle_offline": {
+      "post": {
+        "summary": "POST /toggle_offline",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/toggle_unrestricted": {
+      "post": {
+        "summary": "POST /toggle_unrestricted",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/toolbox/manifest": {
+      "get": {
+        "summary": "GET /toolbox/manifest",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/tts/speak": {
+      "post": {
+        "summary": "POST /tts/speak",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/unload_model": {
+      "post": {
+        "summary": "POST /unload_model",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/upload_asset": {
+      "post": {
+        "summary": "POST /upload_asset",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/upload_priority_file": {
+      "post": {
+        "summary": "POST /upload_priority_file",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/chat/completions": {
+      "post": {
+        "summary": "POST /v1/chat/completions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/completions": {
+      "post": {
+        "summary": "POST /v1/completions",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/embeddings": {
+      "post": {
+        "summary": "POST /v1/embeddings",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/fieldkit/load": {
+      "post": {
+        "summary": "POST /v1/fieldkit/load",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/fieldkit/rig_status": {
+      "get": {
+        "summary": "GET /v1/fieldkit/rig_status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/fieldkit/sync/manifest": {
+      "get": {
+        "summary": "GET /v1/fieldkit/sync/manifest",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/fieldkit/sync/pull": {
+      "post": {
+        "summary": "POST /v1/fieldkit/sync/pull",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/fieldkit/sync/push": {
+      "post": {
+        "summary": "POST /v1/fieldkit/sync/push",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/fieldkit/unload": {
+      "post": {
+        "summary": "POST /v1/fieldkit/unload",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/messages": {
+      "post": {
+        "summary": "POST /v1/messages",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/v1/models": {
+      "get": {
+        "summary": "GET /v1/models",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/windshield": {
+      "get": {
+        "summary": "GET /windshield",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workbench/rpc": {
+      "post": {
+        "summary": "POST /workbench/rpc",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workbench/subprocess": {
+      "post": {
+        "summary": "POST /workbench/subprocess",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/auto_reconcile": {
+      "post": {
+        "summary": "POST /workspace/auto_reconcile",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/browse_folder": {
+      "get": {
+        "summary": "GET /workspace/browse_folder",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/export_manifest": {
+      "get": {
+        "summary": "GET /workspace/export_manifest",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/export_zip": {
+      "get": {
+        "summary": "GET /workspace/export_zip",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/import_folder": {
+      "post": {
+        "summary": "POST /workspace/import_folder",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/import_folder_v4": {
+      "post": {
+        "summary": "POST /workspace/import_folder_v4",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/import_zip": {
+      "post": {
+        "summary": "POST /workspace/import_zip",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/inspect_folder": {
+      "post": {
+        "summary": "POST /workspace/inspect_folder",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/mode": {
+      "post": {
+        "summary": "POST /workspace/mode",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/workspace/transfer_status": {
+      "get": {
+        "summary": "GET /workspace/transfer_status",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/worldeye": {
+      "get": {
+        "summary": "GET /worldeye",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+/* fieldkit/ui/tokens.css — Windshield v2.0 Design Tokens & 8-Tier Z-Index Scale (UI-02) */
+:root {
+  /* Carbon-Orange Matte Black Foundation */
+  --fk-bg: #08090c;
+  --fk-sidebar: #0d0f14;
+  --fk-panel: #141720;
+  --fk-surface-elevated: #191d28;
+  --fk-accent: #ff6a00;
+  --fk-accent-soft: #ff9b42;
+  --fk-accent-glow: color-mix(in srgb, var(--accent, var(--fk-accent)) 36%, transparent);
+  --fk-hairline: color-mix(in srgb, var(--border, #252a35) 75%, transparent);
+
+  /* Spacing & Typography */
+  --fk-space-1: 4px;
+  --fk-space-2: 8px;
+  --fk-space-3: 12px;
+  --fk-space-4: 16px;
+  --fk-space-5: 24px;
+  --fk-reading-max: 780px;
+  --fk-topbar-h: 48px;
+
+  /* Radii & Motion */
+  --fk-radius-sm: 6px;
+  --fk-radius-md: 10px;
+  --fk-radius-lg: 16px;
+  --fk-radius-pill: 999px;
+  --fk-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fk-dur-fast: 140ms;
+  --fk-dur-med: 220ms;
+
+  /* Semantic Status */
+  --fk-ok: #10b981;
+  --fk-warn: #f59e0b;
+  --fk-err: #ef4444;
+  --fk-info: #38bdf8;
+
+  /* 8-Tier Stacking Context Scale */
+  --z-base: 0;
+  --z-wallpaper: 1;
+  --z-sticky: 20;
+  --z-drawer: 40;
+  --z-popover: 60;
+  --z-modal: 80;
+  --z-lightbox: 100;
+  --z-toast: 120;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

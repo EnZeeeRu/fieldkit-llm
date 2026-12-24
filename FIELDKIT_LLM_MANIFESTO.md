@@ -64,3 +64,10 @@ If you are writing code, submitting pull requests, or joining the project as a m
 ---
 
 *Fieldkit LLM — Pack it, boot it, own it.*
+
+
+---
+
+## v12.0.0 — Relay Clean Break Record
+
+In **Fieldkit LLM v12.0.0 — Relay**, internal packages (`avs/` -> `fieldkit/`, `MYOF/avs/` -> `MYOF/fieldkit/`), headers (`X-Fieldkit-Token`), env vars (`FIELDKIT_*`), static UI mounts (`/fk_ui/`), tickets (`FK-TKT-*`), assets (`fieldkit_logo.svg`, `Fieldkit_LLM_Manual.pdf`, `deploy/fieldkit.service`), and native encrypted backups (`.fkvault`) completed the clean transition out of legacy AetherVault/AVS internals (`avs/legacy_compat.py` retired). 100% backward-compatible import support for legacy `.avsvault`, `.avspack.zip`, `strongbox.avs`, and `aether_violet` -> `obsidian_violet` configs remains permanently preserved inside the Importer & Theme Loader.

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from avs import project_meta, script_shield
+from fieldkit import project_meta, script_shield
 
 
 def test_default_shipped_whitelist_and_tamper_revocation() -> None:
@@ -23,7 +23,7 @@ def test_default_shipped_whitelist_and_tamper_revocation() -> None:
     rep = script_shield.scan_asset_file(council_p, asset_kind="tool", base_dir=ROOT)
     assert rep["ok"] and rep["whitelisted"] is True and rep["warning_tier"] == "green" and rep["quarantined"] is False
 
-    theme_p = ROOT / "avs" / "themes" / "fieldkit_slate.json"
+    theme_p = ROOT / "fieldkit" / "themes" / "fieldkit_slate.json"
     rep_t = script_shield.scan_asset_file(theme_p, asset_kind="theme", base_dir=ROOT)
     assert rep_t["ok"] and rep_t["whitelisted"] is True and rep_t["warning_tier"] == "green"
 

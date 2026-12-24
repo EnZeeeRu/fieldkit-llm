@@ -1,6 +1,6 @@
 # 🔌 MYOF Manual — Make Your Own Fork (`AVS Runtime v11.2.4 Granite` · `FieldOS v1.2.0` · `Windshield v1.1.0` · `SpecPulse v2.0.0` · `World Eye v2.0.0` · `MYOF v2.9.0`)
 
-**MYOF ("Make Your Own Fork")** turns Fieldkit LLM into a clean **Fork Factory** backed by a standardized **FieldOS Industrial WMW Plug (`GET /api/wmw/plug` + `arvos_client.js`)**. Whether you have never touched GitHub before, or you are pairing with a compact 4B–14B local coder model to ship your own MIT-licensed AI studio, this manual routes every step in plain English.
+**MYOF ("Make Your Own Fork")** turns Fieldkit LLM into a clean **Fork Factory** backed by a standardized **FieldOS Industrial WMW Plug (`GET /api/wmw/plug` + `fieldos_client.js`)**. Whether you have never touched GitHub before, or you are pairing with a compact 4B–14B local coder model to ship your own MIT-licensed AI studio, this manual routes every step in plain English.
 
 ---
 
@@ -10,11 +10,11 @@ Every layer in Fieldkit LLM shares one permanent signal color across the in-app 
 
 | Signal | Want to Build / Change... | Exact Folder / File | Verify Command |
 | :--- | :--- | :--- | :--- |
-| 🟣 **Violet** | Rename your studio, set your GitHub repo, pack your permanent launcher | `avs/project_meta.py`, `MYOF/bootstrapper_sample/` | `python MYOF/scripts/myof_wizard.py` |
-| 🔵 **Cyan** | Add an AI tool, `@command`, polyglot script, or new FieldOS kernel branch | `custom_tools/<name>.py`, `avs/kernel.py`, `avs/workbench.py` | `python MYOF/scripts/verify_my_fork.py` |
+| 🟣 **Violet** | Rename your studio, set your GitHub repo, pack your permanent launcher | `fieldkit/project_meta.py`, `MYOF/bootstrapper_sample/` | `python MYOF/scripts/myof_wizard.py` |
+| 🔵 **Cyan** | Add an AI tool, `@command`, polyglot script, or new FieldOS kernel branch | `custom_tools/<name>.py`, `fieldkit/kernel.py`, `fieldkit/workbench.py` | `python MYOF/scripts/verify_my_fork.py` |
 | 🟠 **Amber** | Restyle the cockpit, build a custom theme or your own WMW UI | `custom_themes/<id>/`, `custom_ui/<shell>/` | Open `/` & `GET /api/wmw/plug` |
-| 🟢 **Emerald** | Launch hardware telemetry or live OSINT/aviation radar standalone | `avs/specpulse_ui.py`, `avs/world_eye_ui.py` | `python -m avs.world_eye_ui --self-test` |
-| 🔴 **Rose** | Audit security boundaries, Power-of-10 safety, or 4-layer health | `avs/policy.py`, `avs/power10_guard.py`, `tests/` | `python tests/test_backend_wiring.py` |
+| 🟢 **Emerald** | Launch hardware telemetry or live OSINT/aviation radar standalone | `fieldkit/specpulse_ui.py`, `fieldkit/world_eye_ui.py` | `python -m fieldkit.world_eye_ui --self-test` |
+| 🔴 **Rose** | Audit security boundaries, Power-of-10 safety, or 4-layer health | `fieldkit/policy.py`, `fieldkit/power10_guard.py`, `tests/` | `python tests/test_backend_wiring.py` |
 
 ---
 
@@ -25,11 +25,11 @@ Every module carries its own Semantic Version surfaced on boot, in `manifest.jso
 | Module | Version | Role |
 | :--- | :---: | :--- |
 | **`AVS Runtime`** | **`11.2.4`** (`Granite`) | Portable engine board, permanent 3-file bootstrapper (`Launch.bat`, `Launch.sh`, `manager.py`), `16` modular routers (`354` routes), Power-of-10 static gate, and dotfile-free `manifest.json`. |
-| **`FieldOS`** | **`1.2.0`** | Agent OS kernel (`avs/kernel.py`, `avs/policy.py`, `avs/workbench.py` Polyglot Workbench + `vault.mjs`, `avs/inference_boost.py` Lazy-GBNF, `avs/model_gallery.py`, `avs/strongbox.py`, `84` RPCs, `45/45` 3-way branch parity). |
-| **`Windshield`** | **`1.1.0`** | Official flagship WMW (*Where's My Windshield?*) zero-CDN inline-SVG browser cockpit (`ui_studio.html`, `avs/ui/icons.js`, 2000s Encarta Encyclopedia, Theme Engine 2.0 with `13` skins). |
-| **`SpecPulse`** | **`2.0.0`** | Modular & standalone Living SVG hardware monitor & PC Ward safeguard (`python -m avs.specpulse_ui --port 8090 --open`). |
-| **`World Eye`** | **`2.0.0`** | Modular & standalone keyless OSINT & aviation radar (`python -m avs.world_eye_ui --port 8091 --open` — offline 3D Vector Earth, lazy opt-in 2D Leaflet map, `adsb.fi v3` + flight route/airline/photo enrichment, military radar, NASA EONET hazards). |
-| **`WMW Socket`** | **`1.0.0`** | Standardized Industrial Plug contract (`avs/wmw_socket.py`, `GET /api/wmw/plug`, `arvos_client.js` v1.2.0) + **MYOF Mini-Mainframe `v2.9.0`**. |
+| **`FieldOS`** | **`1.2.0`** | Agent OS kernel (`fieldkit/kernel.py`, `fieldkit/policy.py`, `fieldkit/workbench.py` Polyglot Workbench + `vault.mjs`, `fieldkit/inference_boost.py` Lazy-GBNF, `fieldkit/model_gallery.py`, `fieldkit/strongbox.py`, `84` RPCs, `45/45` 3-way branch parity). |
+| **`Windshield`** | **`1.1.0`** | Official flagship WMW (*Where's My Windshield?*) zero-CDN inline-SVG browser cockpit (`ui_studio.html`, `fieldkit/ui/icons.js`, 2000s Encarta Encyclopedia, Theme Engine 2.0 with `13` skins). |
+| **`SpecPulse`** | **`2.0.0`** | Modular & standalone Living SVG hardware monitor & PC Ward safeguard (`python -m fieldkit.specpulse_ui --port 8090 --open`). |
+| **`World Eye`** | **`2.0.0`** | Modular & standalone keyless OSINT & aviation radar (`python -m fieldkit.world_eye_ui --port 8091 --open` — offline 3D Vector Earth, lazy opt-in 2D Leaflet map, `adsb.fi v3` + flight route/airline/photo enrichment, military radar, NASA EONET hazards). |
+| **`WMW Socket`** | **`1.0.0`** | Standardized Industrial Plug contract (`fieldkit/wmw_socket.py`, `GET /api/wmw/plug`, `fieldos_client.js` v1.2.0) + **MYOF Mini-Mainframe `v2.9.0`**. |
 
 ---
 
@@ -38,11 +38,11 @@ Every module carries its own Semantic Version surfaced on boot, in `manifest.jso
 Any frontend (Vanilla JS, React, Vue, Svelte, Electron, Tauri, or mobile WebView) makes **one call** on boot to discover every capability pin, endpoint, stream event, CSS Theme Token, and GitHub fork route:
 
 ```javascript
-const arvos = new window.FieldOSClient();
-const plug = await arvos.plug(); // GET /api/wmw/plug (even works pre-login if Strongbox is locked!)
+const fieldos = new window.FieldOSClient();
+const plug = await fieldos.plug(); // GET /api/wmw/plug (even works pre-login if Strongbox is locked!)
 ```
 
-- **`capabilities`:** Live booleans (`local_gguf`, `hf_gallery`, `byok_api`, `arvos_workbench`, `custom_tools`, `specpulse`, `world_pulse`, `themes`, `github_ota`, `stock_windshield`, `explorer_2_0`, `strongbox`, `mcp_bridge`) so one frontend adapts seamlessly between **MYOF Mini-Runtime** and **Full AVS**.
+- **`capabilities`:** Live booleans (`local_gguf`, `hf_gallery`, `byok_api`, `arvos_workbench`, `custom_tools`, `specpulse`, `world_pulse`, `themes`, `github_ota`, `stock_windshield`, `explorer_2_0`, `strongbox`, `mcp_bridge`) so one frontend adapts seamlessly between **MYOF Mini-Runtime** and **Full Fieldkit LLM**.
 - **`endpoints` & `stream_events`:** Canonical routes + normalized NDJSON stream (`step`, `token`, `thought`, `workbench_io`, `issue`, `done`, `error`).
 - **`theme_tokens`:** `--bg`, `--sidebar`, `--panel`, `--accent`, `--accent-soft`, `--text`, `--border`.
 
@@ -64,8 +64,8 @@ MYOF/
 │   ├── verify_my_fork.py                     # 6-Gate "Fork Dyno" self-checker (AST, shell, tools, plug, manifest, live HTTP)
 │   ├── pack_bootstrapper.py                  # Builds dist/<SHORT>_Bootstrapper.zip for your GitHub Releases page
 │   └── build_manifest.py                     # 1-command dotfile-free manifest.json SHA-256 generator
-├── avs/                                      # Decoupled FieldOS + SpecPulse 2.0 + World Eye 2.0 + WMW Socket
-├── custom_ui/hello_wmw/                      # "Where's My Windshield?" barebones full-plug UI (arvos_client.js + index.html)
+├── fieldkit/                                      # Decoupled FieldOS + SpecPulse 2.0 + World Eye 2.0 + WMW Socket
+├── custom_ui/hello_wmw/                      # "Where's My Windshield?" barebones full-plug UI (fieldos_client.js + index.html)
 └── custom_tools/hello_fork_tool.py           # Drop-in @hello tool example
 ```
 
@@ -76,7 +76,7 @@ MYOF/
 
 ## 4B. Anatomy of Mini-Mainframe (`MYOF/`): How Everything Connects
 
-Think of **`MYOF/` (`Hello-WMW`)** as the working X-ray diagram of Fieldkit LLM. Every single wire in Full AVS follows this exact 6-step circuit — just with fewer files so you can read it in 5 minutes:
+Think of **`MYOF/` (`Hello-WMW`)** as the working X-ray diagram of Fieldkit LLM. Every single wire in Full Fieldkit LLM follows this exact 6-step circuit — just with fewer files so you can read it in 5 minutes:
 
 ```text
   [1] User clicks Launch.bat / Launch.sh
@@ -84,28 +84,28 @@ Think of **`MYOF/` (`Hello-WMW`)** as the working X-ray diagram of Fieldkit LLM.
          ▼
   [2] MYOF/myof_manager.py
          │  • `--modules` opens the Checkbox Picker (PersonaCore, CrateShelf, World Eye, Full Windshield...)
-         │  • `--wizard` stamps avs/project_meta.py  |  `--verify` runs 6-Gate Fork Dyno
+         │  • `--wizard` stamps fieldkit/project_meta.py  |  `--verify` runs 6-Gate Fork Dyno
          │  • `--pack-bootstrapper` builds dist/<SHORT>_Bootstrapper.zip
          ▼
-  [3] MYOF/avs/project_meta.py  (1-File Identity + CARTRIDGES = {...})
+  [3] MYOF/fieldkit/project_meta.py  (1-File Identity + CARTRIDGES = {...})
          │  • Sets PROJECT_NAME, GITHUB_REPO, UI_SHELL="hello_wmw" & optional CARTRIDGES
          ▼
   [4] MYOF/myof_runtime.py  (Core Pillars Always Active + Optional Cartridges Graceful-Loaded)
-         ├── 🔵 FieldOS (avs/kernel.py, policy.py)     ──► POST /chat_stream, /v1/chat/completions, toolbox.*
+         ├── 🔵 FieldOS (fieldkit/kernel.py, policy.py)     ──► POST /chat_stream, /v1/chat/completions, toolbox.*
          ├── 🟢 SpecPulse (hardware_monitor + vram_guard + specpulse_ui) ──► /specpulse, /api/specpulse/ward
-         ├── 🟠 WMW Socket (avs/wmw_socket.py)       ──► GET /api/wmw/plug  (advertises live pillars & cartridges!)
+         ├── 🟠 WMW Socket (fieldkit/wmw_socket.py)       ──► GET /api/wmw/plug  (advertises live pillars & cartridges!)
          └── 🧩 Optional Cartridges (auto-skipped cleanly if False or deleted!)
-               ├── 🎭 PersonaCore (avs/persona_core.py) ──► /api/persona/status, /api/modes
-               ├── 📂 CrateShelf  (avs/cloud_files.py)  ──► /api/cloud_files/roots, /list, /save_text
-               └── 🌍 World Eye   (avs/world_eye_ui.py) ──► /worldeye, /api/world/*
+               ├── 🎭 PersonaCore (fieldkit/persona_core.py) ──► /api/persona/status, /api/modes
+               ├── 📂 CrateShelf  (fieldkit/cloud_files.py)  ──► /api/cloud_files/roots, /list, /save_text
+               └── 🌍 World Eye   (fieldkit/world_eye_ui.py) ──► /worldeye, /api/world/*
          │
          ▼
-  [5] MYOF/custom_ui/hello_wmw/arvos_client.js  (Zero-Dependency Browser SDK)
-         │  • Calls arvos.plug() on boot, injects X-AVS-Token CSRF header automatically, streams NDJSON
+  [5] MYOF/custom_ui/hello_wmw/fieldos_client.js  (Zero-Dependency Browser SDK)
+         │  • Calls fieldos.plug() on boot, injects X-Fieldkit-Token CSRF header automatically, streams NDJSON
          ▼
   [6] MYOF/custom_ui/hello_wmw/index.html  ("Where's My Windshield?")
             • Reads plug.cartridges -> auto-hides buttons for disabled cartridges!
-            • Calls arvos.specpulseWard() -> displays live PC Ward safe GGUF cap!
+            • Calls fieldos.specpulseWard() -> displays live PC Ward safe GGUF cap!
             • Sends chat & @tools -> streams tokens live from Local GGUF or BYOK API!
 ```
 
@@ -115,9 +115,9 @@ Think of **`MYOF/` (`Hello-WMW`)** as the working X-ray diagram of Fieldkit LLM.
 
 Want to build your own studio from scratch just by copying code straight off GitHub? Copy these **4 minimal files** into a fresh folder — every block below is 100% Python Standard Library / Vanilla HTML and tested clean.
 
-### Block 1 — `avs/project_meta.py` (Your Fork Identity & Cartridge Switches)
+### Block 1 — `fieldkit/project_meta.py` (Your Fork Identity & Cartridge Switches)
 ```python
-"""avs/project_meta.py — Minimal Fork Identity & Cartridge Switches (MIT)."""
+"""fieldkit/project_meta.py — Minimal Fork Identity & Cartridge Switches (MIT)."""
 PROJECT_NAME = "My FieldOS Mainframe"
 PROJECT_SHORT = "MAM"
 UI_SHELL = "my_wmw"
@@ -143,7 +143,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from avs import kernel as avs_kernel, specpulse_ui as avs_specpulse, wmw_socket as avs_socket
+from fieldkit import kernel as avs_kernel, specpulse_ui as avs_specpulse, wmw_socket as avs_socket
 
 ROOT = Path(__file__).resolve().parent
 TOKEN = secrets.token_urlsafe(24)
@@ -290,30 +290,30 @@ You don't have to fork all of Fieldkit LLM to use its best parts. Everything is 
 
 | Pillar | What It Owns | Fork / Copy These Files | Best For Builders Who Want... |
 | :--- | :--- | :--- | :--- |
-| 🔵 **1. FieldOS (`v1.2.0`)**<br>*Backend Engine & Agent OS* | Agent kernel, progressive `toolbox.*`, Polyglot Workbench (`45/45` parity + `vault.mjs`), Lazy-GBNF, Policy & Strongbox, Explorer & 11-Host Cloud Vault, Plugin SDK, `16` routers | `avs/kernel.py`, `avs/toolbox.py`, `avs/workbench.py`, `avs/inference_boost.py`, `avs/policy.py`, `avs/strongbox.py`, `avs/cloud_files.py`, `avs/platform_bridge.py`, `avs/routers/` | The raw backend brain, local tool execution, and OpenAI/NDJSON streaming — with **your own** CLI, Discord/Telegram bot, or React/Tauri frontend. |
-| 🟠 **2. Windshield (`v1.1.0`)**<br>*Frontend Cockpit, Themes & Mods* | Zero-CDN Inline SVG UI (`avs/ui/icons.js`), Theme Engine 2.0 (`13` skins + Window Shapes + SVG sanitizer), Custom Modes, 2000s Encarta Manual, `arvos_client.js`, `GET /api/wmw/plug` | `ui_studio.html`, `avs/ui/*`, `avs/theme_kit.py`, `avs/mode_kit.py`, `avs/wmw_socket.py`, `custom_themes/`, `custom_modes/` (or starter `MYOF/custom_ui/hello_wmw/`) | Windshield's sleek frontend, themes, and modding ecosystem — wired to **your own backend runtime** (FastAPI, Node.js, Go, Rust, Ollama, vLLM). |
-| 🟢 **3. SpecPulse (`v2.0.0`)**<br>*Ultimate PC Safeguard & Hardware Monitor* | Living SVG hardware telemetry, Vulkan/GPU diagnostics, MoE GGUF inspection, benchmarks, AND **PC Ward** (Hard OOM Circuit Breaker, split-GGUF shard sum, `mmproj` margin, 2 GB OS RAM & disk safety floors) | `avs/hardware_monitor.py`, `avs/vram_guard.py`, `avs/specpulse_ui.py`, `avs/routers/specpulse_routes.py` | A drop-in hardware safeguard & live monitor so **no model download or load ever freezes or wrecks the host PC** — runnable 100% standalone! |
+| 🔵 **1. FieldOS (`v1.2.0`)**<br>*Backend Engine & Agent OS* | Agent kernel, progressive `toolbox.*`, Polyglot Workbench (`45/45` parity + `vault.mjs`), Lazy-GBNF, Policy & Strongbox, Explorer & 11-Host Cloud Vault, Plugin SDK, `16` routers | `fieldkit/kernel.py`, `fieldkit/toolbox.py`, `fieldkit/workbench.py`, `fieldkit/inference_boost.py`, `fieldkit/policy.py`, `fieldkit/strongbox.py`, `fieldkit/cloud_files.py`, `fieldkit/platform_bridge.py`, `fieldkit/routers/` | The raw backend brain, local tool execution, and OpenAI/NDJSON streaming — with **your own** CLI, Discord/Telegram bot, or React/Tauri frontend. |
+| 🟠 **2. Windshield (`v1.1.0`)**<br>*Frontend Cockpit, Themes & Mods* | Zero-CDN Inline SVG UI (`fieldkit/ui/icons.js`), Theme Engine 2.0 (`13` skins + Window Shapes + SVG sanitizer), Custom Modes, 2000s Encarta Manual, `fieldos_client.js`, `GET /api/wmw/plug` | `ui_studio.html`, `fieldkit/ui/*`, `fieldkit/theme_kit.py`, `fieldkit/mode_kit.py`, `fieldkit/wmw_socket.py`, `custom_themes/`, `custom_modes/` (or starter `MYOF/custom_ui/hello_wmw/`) | Windshield's sleek frontend, themes, and modding ecosystem — wired to **your own backend runtime** (FastAPI, Node.js, Go, Rust, Ollama, vLLM). |
+| 🟢 **3. SpecPulse (`v2.0.0`)**<br>*Ultimate PC Safeguard & Hardware Monitor* | Living SVG hardware telemetry, Vulkan/GPU diagnostics, MoE GGUF inspection, benchmarks, AND **PC Ward** (Hard OOM Circuit Breaker, split-GGUF shard sum, `mmproj` margin, 2 GB OS RAM & disk safety floors) | `fieldkit/hardware_monitor.py`, `fieldkit/vram_guard.py`, `fieldkit/specpulse_ui.py`, `fieldkit/routers/specpulse_routes.py` | A drop-in hardware safeguard & live monitor so **no model download or load ever freezes or wrecks the host PC** — runnable 100% standalone! |
 ---
 
 ### 🧩 The 5 Optional Plug-In Cartridges (Snap In or Strip Out with Zero Core Breakage)
 
-Toggle any cartridge `True` / `False` inside **`avs/project_meta.py` (`CARTRIDGES`)** — or delete its files completely. `GET /api/wmw/plug` advertises active cartridges live and `Hello-WMW` automatically hides disabled buttons with zero broken imports:
+Toggle any cartridge `True` / `False` inside **`fieldkit/project_meta.py` (`CARTRIDGES`)** — or delete its files completely. `GET /api/wmw/plug` advertises active cartridges live and `Hello-WMW` automatically hides disabled buttons with zero broken imports:
 
 | Cartridge | Signal | What It Groups Together | Exact Files Owned |
 | :--- | :---: | :--- | :--- |
-| **🎭 `PersonaCore`** | 🟠 | Custom Modes (`assistant` / `roleplay` / `custom_modes/`), **Ruffle** opt-in homeostatic 4-drive mood/vibe engine, User Profile Card, Partner Evolution & Memory Graph | `avs/persona_core.py`, `avs/mode_kit.py`, `avs/vibe_state.py`, `avs/memory_graph.py`, `custom_modes/` |
-| **📂 `CrateShelf`** | 🟣 | Modular File Explorer, local PC & vault roots, inline text/code editor, HTTP `206` media streaming, `11`-host ephemeral & 2-way cloud vault (`S3`, `WebDAV`, `Gofile`), and DLNA/Roku server | `avs/cloud_files.py`, `avs/platform_bridge.py` (+ `avs/file_hosts.py`, `avs/dlna_server.py`, `avs/webdav.py`, `avs/routers/explorer_routes.py`, `avs/routers/file_hosts.py` in Full AVS) |
-| **🌍 `World Eye`** | 🟢 | Standalone offline 3D Vector Earth (UTC solar terminator, city lights), opt-in lazy 2D Leaflet map, `adsb.fi v3` keyless flight route/airline/owner/photo enrichment, military radar & NASA EONET hazards | `avs/world_feeds.py`, `avs/world_eye_ui.py` (+ `avs/routers/world_routes.py`, `avs/ui/world_pulse.js` in Full AVS) |
-| **🎨 `MediaKiln`** | 🟠 | Vulkan `sd-cli` Image Gen + Offline Tag Forger + `.safetensors`/LoRA checkpoints, `7` local Music/Audio engines (ACE-Step, MusicGen, Stable Audio) & Kokoro-ONNX + Faster-Whisper offline voice *(Full AVS)* | `avs/media_kiln.py`, `avs/routers/media_kiln_routes.py`, `avs/kiln/`, `avs/unified_bundle.py`, `avs/ui/media.js` |
-| **🔌 `BridgeRack`** | 🔵 | External integrations: MCP `2026-07-28` Bridge (Script Shield), Telegram Read-Only Mirror, AT Protocol / Bluesky & Coder Forge *(Full AVS)* | `avs/mcp_bridge.py`, `avs/routers/mcp_routes.py`, `avs/bridges.py`, `avs/coder.py`, `avs/ui/telegram.js` |
+| **🎭 `PersonaCore`** | 🟠 | Custom Modes (`assistant` / `roleplay` / `custom_modes/`), **Ruffle** opt-in homeostatic 4-drive mood/vibe engine, User Profile Card, Partner Evolution & Memory Graph | `fieldkit/persona_core.py`, `fieldkit/mode_kit.py`, `fieldkit/vibe_state.py`, `fieldkit/memory_graph.py`, `custom_modes/` |
+| **📂 `CrateShelf`** | 🟣 | Modular File Explorer, local PC & vault roots, inline text/code editor, HTTP `206` media streaming, `11`-host ephemeral & 2-way cloud vault (`S3`, `WebDAV`, `Gofile`), and DLNA/Roku server | `fieldkit/cloud_files.py`, `fieldkit/platform_bridge.py` (+ `fieldkit/file_hosts.py`, `fieldkit/dlna_server.py`, `fieldkit/webdav.py`, `fieldkit/routers/explorer_routes.py`, `fieldkit/routers/file_hosts.py` in Full Fieldkit LLM) |
+| **🌍 `World Eye`** | 🟢 | Standalone offline 3D Vector Earth (UTC solar terminator, city lights), opt-in lazy 2D Leaflet map, `adsb.fi v3` keyless flight route/airline/owner/photo enrichment, military radar & NASA EONET hazards | `fieldkit/world_feeds.py`, `fieldkit/world_eye_ui.py` (+ `fieldkit/routers/world_routes.py`, `fieldkit/ui/world_pulse.js` in Full Fieldkit LLM) |
+| **🎨 `MediaKiln`** | 🟠 | Vulkan `sd-cli` Image Gen + Offline Tag Forger + `.safetensors`/LoRA checkpoints, `7` local Music/Audio engines (ACE-Step, MusicGen, Stable Audio) & Kokoro-ONNX + Faster-Whisper offline voice *(Full Fieldkit LLM)* | `fieldkit/media_kiln.py`, `fieldkit/routers/media_kiln_routes.py`, `fieldkit/kiln/`, `fieldkit/unified_bundle.py`, `fieldkit/ui/media.js` |
+| **🔌 `BridgeRack`** | 🔵 | External integrations: MCP `2026-07-28` Bridge (Script Shield), Telegram Read-Only Mirror, AT Protocol / Bluesky & Coder Forge *(Full Fieldkit LLM)* | `fieldkit/mcp_bridge.py`, `fieldkit/routers/mcp_routes.py`, `fieldkit/bridges.py`, `fieldkit/coder.py`, `fieldkit/ui/telegram.js` |
 
 ---
 
 ### 🔌 Recipe A — How to Make *Your Own* Runtime Invoke **Windshield** (Frontend, Themes & Mods)
-Want to write your own backend in **Python, Node.js, Go, or Rust** and reuse **Windshield** (or `Hello-WMW`) for chat, themes, modes, and mods? Serve `ui_studio.html` (or `custom_ui/hello_wmw/index.html`) + `/avs_ui/*` and implement these **7 lightweight HTTP endpoints** matching the **FieldOS Industrial WMW Socket (`avs/wmw_socket.py`)**:
+Want to write your own backend in **Python, Node.js, Go, or Rust** and reuse **Windshield** (or `Hello-WMW`) for chat, themes, modes, and mods? Serve `ui_studio.html` (or `custom_ui/hello_wmw/index.html`) + `/fk_ui/*` and implement these **7 lightweight HTTP endpoints** matching the **FieldOS Industrial WMW Socket (`fieldkit/wmw_socket.py`)**:
 
 1. **`GET /api/wmw/plug`** — Return JSON listing your runtime's `capabilities` booleans (`themes`, `local_gguf`, `specpulse`, etc.) and `endpoints` map so the UI hides unsupported panels automatically.
-2. **`GET /api/auth/token`** — Return `{"token": "<session_secret>"}` (Windshield injects `X-AVS-Token` automatically on every `POST`).
+2. **`GET /api/auth/token`** — Return `{"token": "<session_secret>"}` (Windshield injects `X-Fieldkit-Token` automatically on every `POST`).
 3. **`GET /status`** — Return `{"ok": true, "current_model": "...", "models": [...], "brain_mode": "..."}`.
 4. **`POST /chat_stream`** — Accept `{"session_id": "...", "message": "..."}` and stream newline-delimited JSON (**NDJSON**) events:
    ```json
@@ -321,8 +321,8 @@ Want to write your own backend in **Python, Node.js, Go, or Rust** and reuse **W
    {"type": "token", "text": "Hello "}
    {"type": "done", "reply": "Hello world!"}
    ```
-5. **`GET /api/themes`** (and optional `POST /api/themes/export`) — Serve your `custom_themes/*/theme.json` CSS token skins (`--bg`, `--sidebar`, `--panel`, `--accent`, `--accent-soft`, `--text`, `--border`) — or import `avs.theme_kit.ThemeManager` directly in Python!
-6. **`GET /api/modes`** — Serve your persona/mode list (`avs.mode_kit` or custom JSON).
+5. **`GET /api/themes`** (and optional `POST /api/themes/export`) — Serve your `custom_themes/*/theme.json` CSS token skins (`--bg`, `--sidebar`, `--panel`, `--accent`, `--accent-soft`, `--text`, `--border`) — or import `fieldkit.theme_kit.ThemeManager` directly in Python!
+6. **`GET /api/modes`** — Serve your persona/mode list (`fieldkit.mode_kit` or custom JSON).
 7. **`POST /select_model` & `POST /unload_model`** — Switch or release models in your custom engine.
 
 ---
@@ -331,7 +331,7 @@ Want to write your own backend in **Python, Node.js, Go, or Rust** and reuse **W
 * **Over HTTP (Any Language):** Boot `assistant_server.py` (or `MYOF/myof_runtime.py`) in headless mode (`AVS_HEADLESS=1`) and call standard OpenAI **`POST /v1/chat/completions`**, streaming **`POST /chat_stream`**, or **`GET /api/wmw/plug`** from your own app or bot.
 * **Directly in Python (`0` UI required):**
   ```python
-  from avs import kernel, policy
+  from fieldkit import kernel, policy
   toolbox = kernel.build_live_toolbox(backend=my_backend, policy_gate=policy.PolicyEngine().evaluate)
   print(toolbox.help())                  # Progressive branch cheatsheet
   print(toolbox.files.read("notes.md"))  # Policy-gated execution
@@ -342,12 +342,12 @@ Want to write your own backend in **Python, Node.js, Go, or Rust** and reuse **W
 ### 🟢 Recipe C — How to Invoke **SpecPulse `v2.0.0`** as Your Ultimate PC Safeguard
 * **100% Standalone Server (`0` FastAPI / `0` LLM deps):**
   ```bash
-  python -m avs.specpulse_ui --port 8090 --open
+  python -m fieldkit.specpulse_ui --port 8090 --open
   ```
   Opens the Living SVG hardware monitor at `/specpulse` AND exposes the live **PC Ward Safeguard API** at **`GET /api/specpulse/ward?size_gb=14.0&n_ctx=8192&kv_quant=q8_0`**.
 * **Directly Inside Any Python App or Custom LLM Loader:**
   ```python
-  from avs import specpulse_ui
+  from fieldkit import specpulse_ui
 
   ward = specpulse_ui.check_pc_ward(
       model_path="models/my-big-model-00001-of-00003.gguf",  # Auto-sums ALL split shards!
@@ -364,7 +364,7 @@ Want to write your own backend in **Python, Node.js, Go, or Rust** and reuse **W
 ---
 
 ### 🌍 Recipe D — Keeping **World Eye `v2.0.0`** as an Optional Standalone Plugin
-Need live 3D Vector Earth + keyless `adsb.fi v3` flight route/airline enrichment + NASA EONET hazards? Lift just `avs/world_feeds.py` + `avs/world_eye_ui.py` and run `python -m avs.world_eye_ui --port 8091 --open` (or mount `avs/routers/world_routes.py`). Don't need OSINT? Leave it out — the 3 core pillars (**FieldOS · Windshield · SpecPulse**) have zero dependency on it!
+Need live 3D Vector Earth + keyless `adsb.fi v3` flight route/airline enrichment + NASA EONET hazards? Lift just `fieldkit/world_feeds.py` + `fieldkit/world_eye_ui.py` and run `python -m fieldkit.world_eye_ui --port 8091 --open` (or mount `fieldkit/routers/world_routes.py`). Don't need OSINT? Leave it out — the 3 core pillars (**FieldOS · Windshield · SpecPulse**) have zero dependency on it!
 ---
 
 ## 5. Shipping Your Own Fork on GitHub (Zero-to-Hero Beginner Walkthrough)
@@ -376,7 +376,7 @@ Unzip **`Fieldkit_MYOF_MiniMainframe_v2.9.0.zip`** (or copy `MYOF/`), open a ter
 ```bash
 python scripts/myof_wizard.py
 ```
-Answer 6 quick prompts (*Studio Name, Short Code, your `GitHubUsername/RepoName`, custom shell name, accent color, support email*). The wizard stamps `avs/project_meta.py`, creates `custom_ui/<your_shell>/`, updates `bootstrapper_sample/fork_origin.json`, and builds your dotfile-free `manifest.json`.
+Answer 6 quick prompts (*Studio Name, Short Code, your `GitHubUsername/RepoName`, custom shell name, accent color, support email*). The wizard stamps `fieldkit/project_meta.py`, creates `custom_ui/<your_shell>/`, updates `bootstrapper_sample/fork_origin.json`, and builds your dotfile-free `manifest.json`.
 
 ### Step 2 — Run the "Fork Dyno" Self-Checker & Pack Your Bootstrapper
 ```bash
@@ -389,7 +389,7 @@ Wait for **`=== FORK_DYNO_OK ===`** and grab your fresh **`dist/<SHORT>_Bootstra
 1. **Create Your Free GitHub Repo:** Sign in at [github.com](https://github.com) → click **`+` → New repository** → give it the exact name you entered in Step 1 → choose **Public** and **MIT License** → click **Create repository**.
 2. **Upload Your Fork to `main` (Pick Either Method):**
    * **Easiest (Web Browser Drag-and-Drop):** Click **Add file → Upload files** on your new repo, drag your fork files in (skipping `.venv/`, `models/`, `dist/`, and `myof_vault.json`), and click **Commit changes** to `main`. Because `build_manifest.py` never tracks hidden dotfiles, web uploads stay 100% SHA-256 valid!
-   * **Pro (GitHub Desktop or Git CLI):** Clone your repo, paste your files, commit, and push to `main`. To pull future upstream Fieldkit LLM improvements later, click **Sync fork** on GitHub (or run `git pull upstream main`) — your `custom_ui/`, `custom_tools/`, `custom_themes/`, and `avs/project_meta.py` stay untouched.
+   * **Pro (GitHub Desktop or Git CLI):** Clone your repo, paste your files, commit, and push to `main`. To pull future upstream Fieldkit LLM improvements later, click **Sync fork** on GitHub (or run `git pull upstream main`) — your `custom_ui/`, `custom_tools/`, `custom_themes/`, and `fieldkit/project_meta.py` stay untouched.
 3. **Publish Your Permanent `Bootstrapper` Release:**
    * Click **Releases → Draft a new release** → tag **`Bootstrapper`** → attach **`dist/<SHORT>_Bootstrapper.zip`** → click **Publish release**.
    * **How the Permanent Bootstrapper Works:** When anyone downloads your `Bootstrapper` ZIP and runs `Launch.bat` or `./Launch.sh`, `bootstrapper.py` (or full AVS `manager.py`, matching Fieldkit LLM's [**`releases/tag/Bootstrapper`**](https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper)) checks `<your_repo>/main/manifest.json`, verifies every SHA-256 checksum + Python AST syntax, atomically updates runtime and bootstrapper files (`--post-self-update`), and boots your studio. You **never** need users to re-download the launcher when you push updates!
@@ -399,7 +399,7 @@ Wait for **`=== FORK_DYNO_OK ===`** and grab your fresh **`dist/<SHORT>_Bootstra
 - Sharing a custom plugin (`custom_tools/*.py`), theme (`custom_themes/*/`), or custom WMW? Include a 3-line install note and run `python scripts/verify_my_fork.py` so anyone can drop it in with zero friction.
 
 ### Step 5 — Optional Supply-Chain Hardening & GitHub Actions CI
-- **Signed Releases (`OTA_SIGNING_PUBKEY_B64`):** Paste a base64 Ed25519 public key into `avs/project_meta.py` and sign `manifest.json` → `manifest.sig`.
+- **Signed Releases (`OTA_SIGNING_PUBKEY_B64`):** Paste a base64 Ed25519 public key into `fieldkit/project_meta.py` and sign `manifest.json` → `manifest.sig`.
 - **Zero-Secret Bug Intake (`BUG_REPORT_RELAY_URL`):** Point to your own Cloudflare Worker (`deploy/bug_report_worker.js`) or leave blank to auto-open pre-filled GitHub Issues.
 - **GitHub Actions CI (`.github/workflows/verify.yml`):**
   ```yaml
@@ -424,11 +424,11 @@ Paste any of these straight into Fieldkit LLM, Gemini, Claude, ChatGPT, or an of
 1. **Build a Custom Plugin:**
    > *"Read `MYOF/AGENTS.md` and `AOCC.md`, then create a new `@pomodoro` timer plugin in `custom_tools/pomodoro.py` using only Python stdlib and verify it with `python scripts/verify_my_fork.py`."*
 2. **Design a Brand-New Custom WMW UI:**
-   > *"Read `avs/wmw_socket.py` and `custom_ui/hello_wmw/arvos_client.js`, then redesign `custom_ui/hello_wmw/index.html` into a minimalist studio with dark glass cards while keeping `/api/wmw/plug`, Brain & Models, SpecPulse, and World Eye working."*
+   > *"Read `fieldkit/wmw_socket.py` and `custom_ui/hello_wmw/fieldos_client.js`, then redesign `custom_ui/hello_wmw/index.html` into a minimalist studio with dark glass cards while keeping `/api/wmw/plug`, Brain & Models, SpecPulse, and World Eye working."*
 3. **Create a Custom Theme Pack:**
-   > *"Read `avs/theme_kit.py` and `custom_themes/README.md`, then generate a `custom_themes/arctic_slate/theme.json` + `theme.css` pack with high WCAG contrast and zero external URLs."*
-4. **Add a New Modular Backend Router (Full AVS):**
-   > *"Read `AGENTS.md` and `avs/power10_guard.py`, then build a new Power-of-10 compliant router `avs/routers/notes_routes.py`, mount it in `avs/routers/__init__.py`, and verify `python tests/test_backend_wiring.py` passes with 0 cycles."*
+   > *"Read `fieldkit/theme_kit.py` and `custom_themes/README.md`, then generate a `custom_themes/arctic_slate/theme.json` + `theme.css` pack with high WCAG contrast and zero external URLs."*
+4. **Add a New Modular Backend Router (Full Fieldkit LLM):**
+   > *"Read `AGENTS.md` and `fieldkit/power10_guard.py`, then build a new Power-of-10 compliant router `fieldkit/routers/notes_routes.py`, mount it in `fieldkit/routers/__init__.py`, and verify `python tests/test_backend_wiring.py` passes with 0 cycles."*
 
 ---
 
@@ -436,18 +436,18 @@ Paste any of these straight into Fieldkit LLM, Gemini, Claude, ChatGPT, or an of
 
 Run either flagship module completely standalone anywhere with zero LLM or FastAPI dependencies:
 ```bash
-python -m avs.specpulse_ui --port 8090 --open    # Living SVG Hardware Monitor & Vulkan Diagnostics
-python -m avs.world_eye_ui --port 8091 --open    # 3D Vector Earth OSINT & Keyless Aviation Radar
+python -m fieldkit.specpulse_ui --port 8090 --open    # Living SVG Hardware Monitor & Vulkan Diagnostics
+python -m fieldkit.world_eye_ui --port 8091 --open    # 3D Vector Earth OSINT & Keyless Aviation Radar
 ```
 Use **`Hello-WMW`** or **`GET /api/system/layer_health`** to isolate faults independently across **`runtime` · `arvos` · `windshield` · `specpulse`**:
 - **🟣 Runtime Offline:** Run `Launch.sh --boot-check-only` or inspect `error_audit.log`.
 - **🔵 FieldOS Fault:** Inspect `layers.arvos.issues` / `custom_tools_errors` or run `python tests/test_backend_wiring.py`.
 - **🟠 Windshield / WMW Fault:** Confirms the backend is 100% healthy and the issue is strictly inside a UI/theme asset.
-- **🟢 SpecPulse / World Eye Fault:** Run `python -m avs.specpulse_ui --self-test` or `python -m avs.world_eye_ui --self-test`.
+- **🟢 SpecPulse / World Eye Fault:** Run `python -m fieldkit.specpulse_ui --self-test` or `python -m fieldkit.world_eye_ui --self-test`.
 
 ---
 
 ## 8. Licensing & Liability Separation
 
 - **Source Code (`*.py`, `*.js`, `*.css`, `*.html`, `Launch.*`, JSON configs/schemas, `AOCC.md`, `AGENTS.md`, `llms.txt`):** **[MIT License](LICENSE)** — free to hack, mod, fork, and ship commercially or privately, provided **"AS IS"** without warranty or liability.
-- **Personal Brand Artwork & Manuals (`aethervault_logo.svg`, `release_emblem.svg`, `AetherVault_Studio_Manual.pdf`, `README.md`, `MYOF_MANUAL.md`):** **[CC BY 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** — credit **Enzeru (`EnZeeeRu`)**; non-commercial use only. Swap in your own branding when shipping your fork.
+- **Personal Brand Artwork & Manuals (`fieldkit_logo.svg`, `release_emblem.svg`, `Fieldkit_LLM_Manual.pdf`, `README.md`, `MYOF_MANUAL.md`):** **[CC BY 4.0](https://creativecommons.org/licenses/by-nc/4.0/)** — credit **Enzeru (`EnZeeeRu`)**; non-commercial use only. Swap in your own branding when shipping your fork.

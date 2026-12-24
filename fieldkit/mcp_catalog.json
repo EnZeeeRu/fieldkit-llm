@@ -1,0 +1,45 @@
+{
+  "schema": "fieldkit_mcp_catalog_v1",
+  "version": "12.0.0",
+  "offline_first": true,
+  "categories": [
+    {
+      "id": "local_files_knowledge",
+      "label": "Local Files & Knowledge",
+      "connectors": [
+        {"id": "filesystem", "name": "Filesystem (Scoped)", "transport": "stdio", "auth": "none", "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "${FIELDKIT_ROOT}/vault_files"], "role": "Read/search/write local vault folders"},
+        {"id": "obsidian", "name": "Obsidian / Markdown Vault", "transport": "stdio", "auth": "none", "command": "npx", "args": ["-y", "mcp-obsidian", "${FIELDKIT_ROOT}/memory_vault"], "role": "Query markdown lore notes and links"},
+        {"id": "sqlite", "name": "SQLite Local DB", "transport": "stdio", "auth": "none", "command": "uvx", "args": ["mcp-server-sqlite", "--db-path", "${FIELDKIT_ROOT}/memory_core.db"], "role": "Inspect local SQLite tables"}
+      ]
+    },
+    {
+      "id": "dev_networking",
+      "label": "Developer & Networking",
+      "connectors": [
+        {"id": "git", "name": "Git (Local)", "transport": "stdio", "auth": "none", "command": "uvx", "args": ["mcp-server-git"], "role": "Local git status, diff, and history"},
+        {"id": "github", "name": "GitHub", "transport": "http", "auth": "oauth2_cimd", "endpoint_url": "https://api.githubcopilot.com/mcp/", "role": "Repos, issues, pull requests"},
+        {"id": "postgres", "name": "PostgreSQL", "transport": "stdio", "auth": "guided_token", "command": "npx", "args": ["-y", "@modelcontextprotocol/server-postgres"], "role": "Read-only SQL querying"},
+        {"id": "ngrok", "name": "ngrok Diagnostics", "transport": "http", "auth": "guided_token", "endpoint_url": "https://mcp.ngrok.com/mcp", "role": "Tunnel & endpoint inspection"}
+      ]
+    },
+    {
+      "id": "cloud_docs",
+      "label": "Cloud Docs & Productivity",
+      "connectors": [
+        {"id": "gdrive", "name": "Google Drive", "transport": "http", "auth": "oauth2_cimd", "endpoint_url": "https://mcp.google.com/drive", "role": "Read/search cloud files"},
+        {"id": "gcalendar", "name": "Google Calendar", "transport": "http", "auth": "oauth2_cimd", "endpoint_url": "https://mcp.google.com/calendar", "role": "Read schedules & events"},
+        {"id": "notion", "name": "Notion", "transport": "http", "auth": "oauth2_cimd", "endpoint_url": "https://mcp.notion.com/mcp", "role": "Workspace notes & databases"},
+        {"id": "slack", "name": "Slack", "transport": "http", "auth": "oauth2_cimd", "endpoint_url": "https://mcp.slack.com/mcp", "role": "Channels & message search"},
+        {"id": "linear", "name": "Linear", "transport": "http", "auth": "oauth2_cimd", "endpoint_url": "https://mcp.linear.app/mcp", "role": "Issues & roadmap items"}
+      ]
+    },
+    {
+      "id": "web_extraction",
+      "label": "Web & Extraction",
+      "connectors": [
+        {"id": "fetch", "name": "Fetch Webpage", "transport": "stdio", "auth": "none", "command": "uvx", "args": ["mcp-server-fetch"], "role": "Clean markdown webpage fetch"},
+        {"id": "playwright", "name": "Playwright Browser", "transport": "stdio", "auth": "none", "command": "npx", "args": ["-y", "@playwright/mcp@latest"], "role": "Controlled browser extraction"}
+      ]
+    }
+  ]
+}

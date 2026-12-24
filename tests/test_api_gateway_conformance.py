@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from avs import api_gateway, inference_boost, llama_sidecar, security
-from avs.routers import inference_routes
+from fieldkit import api_gateway, inference_boost, llama_sidecar, security
+from fieldkit.routers import inference_routes
 
 
 def test_security_v1_cors_and_bearer() -> None:
@@ -129,6 +129,7 @@ def test_inference_router_lan_and_v1_routes() -> None:
             "get_server_port": lambda: 8000,
             "list_local_models": lambda: ["demo.gguf"],
             "unload_local_model": lambda: {"ok": True},
+            "base_dir": Path(td),
             "get_system_ram_info": lambda: {"total_gb": 32, "free_gb": 18},
         }
         router = inference_routes.build_router(ctx)
@@ -158,13 +159,35 @@ def test_inference_router_lan_and_v1_routes() -> None:
         unl = route_map[("POST", "/v1/fieldkit/unload")]()
         assert unl["ok"]
 
+        # LINK-05 LAN Sync roundtrip + strict secret exclusion
+        (Path(td) / "workspace_config.json").write_text('{"ai_name":"RelayTest"}', encoding="utf-8")
+        (Path(td) / "api_keys_vault.json").write_text('{"openai":"sk-SECRET"}', encoding="utf-8")
+        sman = route_map[("GET", "/v1/fieldkit/sync/manifest")]()
+        assert sman["ok"] and any(f["path"] == "workspace_config.json" for f in sman["files"])
+        assert all("api_keys_vault" not in f["path"] for f in sman["files"])
+        spull = route_map[("POST", "/v1/fieldkit/sync/pull")]({"paths": ["workspace_config.json", "api_keys_vault.json"]})
+        assert spull["ok"] and spull["count"] == 1 and "api_keys_vault.json" in spull["skipped"]
+        spush = route_map[("POST", "/v1/fieldkit/sync/push")]({"items": spull["items"]})
+        assert spush["ok"] and spush["applied_count"] == 1 and spush["backup_stamp"]
+
+
+def test_reasoning_guard_and_usd_budget() -> None:
+    from fieldkit import provider_adapter as pa
+    assert pa.is_reasoning_model("o3-mini") and pa.is_reasoning_model("gpt-5")
+    body = {"model": "o3-mini", "max_tokens": 512, "temperature": 0.7, "top_p": 0.9}
+    pa.apply_reasoning_param_guard(body, "o3-mini", provider="openai_compat")
+    assert body["max_completion_tokens"] == 512 and "max_tokens" not in body and "temperature" not in body
+    assert pa.check_byok_usd_budget(4.5, soft_cap_usd=4.0, hard_cap_usd=10.0)["level"] == "soft_warn"
+    assert pa.check_byok_usd_budget(10.5, soft_cap_usd=4.0, hard_cap_usd=10.0)["ok"] is False
+
 
 def main() -> int:
     test_security_v1_cors_and_bearer()
     test_kobold_samplers_and_completions_protocol()
     test_small_llm_truncated_json_and_sidecar()
     test_inference_router_lan_and_v1_routes()
-    print("[PASS] API_GATEWAY_CONFORMANCE_OK (v1 CORS/Bearer, Kobold samplers, /v1/completions, /v1/embeddings, tokencount, rig_status/unload, JSON auto-repair)")
+    test_reasoning_guard_and_usd_budget()
+    print("[PASS] API_GATEWAY_CONFORMANCE_OK (v1 CORS/Bearer, Kobold samplers, /v1/completions, /v1/embeddings, tokencount, rig_status/unload, LINK-05 sync, CORE-03 reasoning, JSON auto-repair)")
     return 0
 
 

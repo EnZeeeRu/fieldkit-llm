@@ -40,9 +40,9 @@ jobs:
         run: |
           python3 scripts/release_check.py
           bash Launch.sh --boot-check-only
-          python3 -m avs.specpulse_ui --self-test
-          python3 -m avs.world_eye_ui --self-test
-          python3 -m avs.rpc_contracts audit
+          python3 -m fieldkit.specpulse_ui --self-test
+          python3 -m fieldkit.world_eye_ui --self-test
+          python3 -m fieldkit.rpc_contracts audit
 
       - name: Build and verify Bootstrapper & MYOF ZIPs
         id: build_zips
@@ -52,10 +52,10 @@ jobs:
           from pathlib import Path
 
           sys.path.insert(0, ".")
-          from avs import project_meta
+          from fieldkit import project_meta
 
-          avs_ver = project_meta.AVS_RUNTIME_VERSION
-          codename = project_meta.AVS_RUNTIME_CODENAME
+          avs_ver = project_meta.FIELDKIT_RUNTIME_VERSION
+          codename = project_meta.FIELDKIT_RUNTIME_CODENAME
           fieldos_ver = project_meta.ARVOS_VERSION
           windshield_ver = project_meta.WINDSHIELD_VERSION
 
@@ -189,7 +189,7 @@ jobs:
             --notes "Standalone **Make-Your-Own-Fork (MYOF) Mini-Mainframe v${MYOF_VER}** starter kit (${MYOF_COUNT} files) synced to **Fieldkit LLM v${AVS_VER} — ${CODENAME}** (\`FieldOS v${FIELDOS_VER}\` · \`Windshield v${WINDSHIELD_VER}\` · \`SpecPulse v2.0.0\`).
 
           ### Highlights
-          - Byte-identical parity across all shared \`avs/\` modules (\`kernel.py\`, \`model_polish.py\`, \`world_feeds.py\`, \`power10_guard.py\`, \`policy.py\`, \`wmw_socket.py\`, \`specpulse_ui.py\`, \`world_eye_ui.py\`, and more).
+          - Byte-identical parity across all shared \`fieldkit/\` modules (\`kernel.py\`, \`model_polish.py\`, \`world_feeds.py\`, \`power10_guard.py\`, \`policy.py\`, \`wmw_socket.py\`, \`specpulse_ui.py\`, \`world_eye_ui.py\`, and more).
           - Upgraded \`custom_ui/hello_wmw\` reference shell with inline SVG iconography and zero-CDN boot purity.
           - Includes \`scripts/myof_wizard.py\`, \`scripts/build_manifest.py\`, \`scripts/pack_bootstrapper.py\`, and \`scripts/verify_my_fork.py\` (\`FORK_DYNO_OK\`).
 

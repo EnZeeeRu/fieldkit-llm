@@ -17,10 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from avs import kernel as avs_kernel
-from avs import power10_guard as avs_p10
-from avs import wmw_socket as avs_wmw_socket
-from avs import workbench as avs_workbench
+from fieldkit import kernel as avs_kernel
+from fieldkit import power10_guard as avs_p10
+from fieldkit import wmw_socket as avs_wmw_socket
+from fieldkit import workbench as avs_workbench
 
 
 def _extract_set_literal(src: str, varname: str) -> set:
@@ -31,7 +31,7 @@ def _extract_set_literal(src: str, varname: str) -> set:
 
 def check_zero_import_cycles() -> int:
     adj = {}
-    avs_py = sorted((ROOT / "avs").rglob("*.py"))
+    avs_py = sorted((ROOT / "fieldkit").rglob("*.py"))
     for pf in avs_py:
         rel = pf.relative_to(ROOT).as_posix()
         mod_name = rel[:-3].replace("/", ".").removesuffix(".__init__")
@@ -39,14 +39,14 @@ def check_zero_import_cycles() -> int:
         deps = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom) and node.module:
-                if node.module == "avs":
+                if node.module == "fieldkit":
                     for a in node.names:
-                        deps.add(f"avs.{a.name}")
-                elif node.module.startswith("avs."):
+                        deps.add(f"fieldkit.{a.name}")
+                elif node.module.startswith("fieldkit."):
                     deps.add(node.module)
             elif isinstance(node, ast.Import):
                 for a in node.names:
-                    if a.name.startswith("avs."):
+                    if a.name.startswith("fieldkit."):
                         deps.add(a.name)
         adj[mod_name] = sorted(d for d in deps if d != mod_name)
 
@@ -62,13 +62,13 @@ def check_zero_import_cycles() -> int:
     for m in sorted(adj):
         if m not in visited:
             _dfs(m)
-    assert not cycles, f"Circular imports detected in avs/: {cycles}"
+    assert not cycles, f"Circular imports detected in fieldkit/: {cycles}"
     return len(adj)
 
 
 def check_guarded_third_party_imports() -> int:
     stdlib = set(getattr(sys, "stdlib_module_names", set()))
-    avs_py = sorted((ROOT / "avs").rglob("*.py"))
+    avs_py = sorted((ROOT / "fieldkit").rglob("*.py"))
     bad = []
     for pf in avs_py:
         rel = pf.relative_to(ROOT).as_posix()
@@ -77,20 +77,20 @@ def check_guarded_third_party_imports() -> int:
             if isinstance(node, ast.Import):
                 for a in node.names:
                     top = a.name.split(".")[0]
-                    if top not in stdlib and top != "avs":
+                    if top not in stdlib and top != "fieldkit":
                         bad.append(f"{rel}:{node.lineno} import {a.name}")
             elif isinstance(node, ast.ImportFrom) and node.module:
                 top = node.module.split(".")[0]
-                if top not in stdlib and top != "avs":
+                if top not in stdlib and top != "fieldkit":
                     bad.append(f"{rel}:{node.lineno} from {node.module}")
-    assert not bad, f"Unguarded top-level third-party imports in avs/: {bad}"
+    assert not bad, f"Unguarded top-level third-party imports in fieldkit/: {bad}"
     return len(avs_py)
 
 
 def check_routes_and_router_ctx() -> tuple[int, int]:
     srv_txt = (ROOT / "assistant_server.py").read_text(encoding="utf-8")
     route_map = {}
-    for pf in [ROOT / "assistant_server.py"] + sorted((ROOT / "avs/routers").glob("*.py")):
+    for pf in [ROOT / "assistant_server.py"] + sorted((ROOT / "fieldkit/routers").glob("*.py")):
         rel = pf.relative_to(ROOT).as_posix()
         for i, line in enumerate(pf.read_text(encoding="utf-8").splitlines(), 1):
             m = re.match(r'\s*@(?:app|router)\.(get|post|put|delete|patch)\(\s*["\']([^"\']+)["\']', line)
@@ -103,7 +103,7 @@ def check_routes_and_router_ctx() -> tuple[int, int]:
     assert m_ctx, "mount_all_routers ctx dict not found"
     passed = set(re.findall(r'"([a-zA-Z0-9_]+)"\s*:', m_ctx.group(1)))
     consumed, router_count = set(), 0
-    for rp in sorted((ROOT / "avs/routers").glob("*.py")):
+    for rp in sorted((ROOT / "fieldkit/routers").glob("*.py")):
         if rp.name == "__init__.py":
             continue
         router_count += 1
@@ -116,7 +116,7 @@ def check_routes_and_router_ctx() -> tuple[int, int]:
     unused = sorted(passed - consumed)
     assert not unused, f"assistant_server.py passes unused router ctx keys: {unused}"
     inline_cnt = sum(1 for locs in route_map.values() if any(x.startswith('assistant_server.py:') for x in locs))
-    assert inline_cnt <= 180, f'Monolith inline route ceiling exceeded ({inline_cnt} > 180): add new routes in avs/routers/!'
+    assert inline_cnt <= 180, f'Monolith inline route ceiling exceeded ({inline_cnt} > 180): add new routes in fieldkit/routers/!'
     return len(route_map), router_count
 
 
@@ -142,7 +142,7 @@ def check_arvos_three_way_parity() -> int:
                         shim_symbols.add(tgt.id)
 
     total, miss_live, miss_shim = 0, [], []
-    for bname, (_, mspecs) in avs_kernel.ARVOS_BRANCH_SPECS.items():
+    for bname, (_, mspecs) in avs_kernel.FIELDOS_BRANCH_SPECS.items():
         for m in mspecs:
             total += 1
             if m.backend_attr not in live_methods:
@@ -150,7 +150,7 @@ def check_arvos_three_way_parity() -> int:
             if m.backend_attr not in shim_symbols:
                 miss_shim.append(f"{bname}.{m.name}->{m.backend_attr}")
     assert not miss_live, f"Missing on _LiveInProcessVault: {miss_live}"
-    assert not miss_shim, f"Missing on avs/workbench.py subprocess shim: {miss_shim}"
+    assert not miss_shim, f"Missing on fieldkit/workbench.py subprocess shim: {miss_shim}"
 
     myof_rt = ROOT / "MYOF/myof_runtime.py"
     if myof_rt.is_file():
@@ -160,7 +160,7 @@ def check_arvos_three_way_parity() -> int:
         bridge = mod._MiniBackendBridge()
         miss_myof = []
         for bname in ("files", "search", "memory", "manager", "system"):
-            for m in avs_kernel.ARVOS_BRANCH_SPECS[bname][1]:
+            for m in avs_kernel.FIELDOS_BRANCH_SPECS[bname][1]:
                 if not hasattr(bridge, m.backend_attr):
                     miss_myof.append(f"{bname}.{m.name}->{m.backend_attr}")
         assert not miss_myof, f"Missing on MYOF/_MiniBackendBridge: {miss_myof}"
@@ -168,7 +168,7 @@ def check_arvos_three_way_parity() -> int:
 
 
 def check_ota_strongbox_and_myof_sync() -> None:
-    upd_s = (ROOT / "avs/updater.py").read_text(encoding="utf-8")
+    upd_s = (ROOT / "fieldkit/updater.py").read_text(encoding="utf-8")
     mgr_s = (ROOT / "manager.py").read_text(encoding="utf-8")
     u_set = _extract_set_literal(upd_s, "OTA_ROOT_FILES")
     m_set = _extract_set_literal(mgr_s, "OTA_ROOT_FILES")
@@ -180,29 +180,29 @@ def check_ota_strongbox_and_myof_sync() -> None:
 
     assert avs_wmw_socket.run_self_test() == "WMW_SOCKET_SELFTEST_OK"
 
-    myof_avs = ROOT / "MYOF/avs"
+    myof_avs = ROOT / "MYOF/fieldkit"
     if myof_avs.is_dir():
         drift = []
         for p in sorted(myof_avs.rglob("*.py")):
             rel = p.relative_to(ROOT / "MYOF").as_posix()
-            if rel == "avs/project_meta.py":
+            if rel == "fieldkit/project_meta.py":
                 continue
             rp = ROOT / rel
             if not rp.is_file() or p.read_bytes() != rp.read_bytes():
                 drift.append(rel)
-        assert not drift, f"MYOF/avs/* drifted from root avs/*: {drift}"
+        assert not drift, f"MYOF/fieldkit/* drifted from root fieldkit/*: {drift}"
 
 
 
 def check_wmw_socket_contract() -> int:
     """
     Layer 1 Fork-Protection Lock:
-    Verifies EVERY route in `avs.wmw_socket.CANONICAL_ENDPOINTS` (26 endpoints) is registered
-    with its exact HTTP method across `assistant_server.py` + `avs/routers/*.py`, and that
+    Verifies EVERY route in `fieldkit.wmw_socket.CANONICAL_ENDPOINTS` (26 endpoints) is registered
+    with its exact HTTP method across `assistant_server.py` + `fieldkit/routers/*.py`, and that
     `build_wmw_plug_manifest()` exposes the required 3-Pillar + 5-Cartridge contract keys.
     """
     registered = set()
-    for pf in [ROOT / "assistant_server.py"] + sorted((ROOT / "avs/routers").glob("*.py")):
+    for pf in [ROOT / "assistant_server.py"] + sorted((ROOT / "fieldkit/routers").glob("*.py")):
         for line in pf.read_text(encoding="utf-8").splitlines():
             m = re.match(r'\s*@(?:app|router)\.(get|post|put|delete|patch)\(\s*["\']([^"\']+)["\']', line)
             if m:
@@ -223,9 +223,9 @@ def check_wmw_socket_contract() -> int:
 
 
 def check_frontend_fetch_verb_parity() -> int:
-    """Verifies static `/api/*` fetch() HTTP verbs in ui_studio.html & avs/ui/*.js match registered FastAPI routes."""
+    """Verifies static `/api/*` fetch() HTTP verbs in ui_studio.html & fieldkit/ui/*.js match registered FastAPI routes."""
     backend_routes: dict[str, set[str]] = {}
-    for pf in [ROOT / "assistant_server.py"] + sorted((ROOT / "avs/routers").glob("*.py")):
+    for pf in [ROOT / "assistant_server.py"] + sorted((ROOT / "fieldkit/routers").glob("*.py")):
         for line in pf.read_text(encoding="utf-8").splitlines():
             m = re.match(r'\s*@(?:app|router)\.(get|post|put|delete|patch)\(\s*["\']([^"\']+)["\']', line)
             if m:
@@ -244,7 +244,7 @@ def check_frontend_fetch_verb_parity() -> int:
         return None
 
     checked, mismatches = 0, []
-    for uf in [ROOT / "ui_studio.html"] + sorted((ROOT / "avs/ui").glob("*.js")):
+    for uf in [ROOT / "ui_studio.html"] + sorted((ROOT / "fieldkit/ui").glob("*.js")):
         txt = uf.read_text(encoding="utf-8")
         for m in re.finditer(r"fetch\(\s*([`\"'])(/api/[^`\"'\n]+)\1\s*(?:,\s*([\s\S]{0,300}?))?\)", txt):
             url, arg2 = m.group(2), (m.group(3) or "").strip()
@@ -266,12 +266,12 @@ def check_frontend_fetch_verb_parity() -> int:
 
 
 def check_openapi_contract_nonbreaking() -> int:
-    """Layer 2 Fork-Protection Lock: verifies every path+method in avs/schemas/openapi_contract.json still exists (append-only)."""
-    cp = ROOT / "avs" / "schemas" / "openapi_contract.json"
-    assert cp.is_file(), "Missing avs/schemas/openapi_contract.json!"
+    """Layer 2 Fork-Protection Lock: verifies every path+method in fieldkit/schemas/openapi_contract.json still exists (append-only)."""
+    cp = ROOT / "fieldkit" / "schemas" / "openapi_contract.json"
+    assert cp.is_file(), "Missing fieldkit/schemas/openapi_contract.json!"
     doc = json.loads(cp.read_text(encoding="utf-8"))
     registered = set()
-    for pf in [ROOT / "assistant_server.py"] + sorted((ROOT / "avs/routers").glob("*.py")):
+    for pf in [ROOT / "assistant_server.py"] + sorted((ROOT / "fieldkit/routers").glob("*.py")):
         for line in pf.read_text(encoding="utf-8").splitlines():
             m = re.match(r'\s*@(?:app|router)\.(get|post|put|delete|patch)\(\s*["\']([^"\']+)["\']', line)
             if m:

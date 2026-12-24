@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from avs import project_meta as avs_meta
+from fieldkit import project_meta as avs_meta
 
 SKIP_DIRS = {".git", ".github", ".venv", "__pycache__", ".temp_cache", "models", "vault_files", "stock_vault", "workspaces", "dist"}
 SKIP_FILES = {"manifest.json", "myof_config.json", "myof_vault.json", "myof_memory.json", "error_audit.log", ".gitignore", ".gitattributes"}

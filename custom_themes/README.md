@@ -7,8 +7,8 @@ Drop a `<my_theme>.json` file **or** a `<my_theme>/` folder (`theme.json` + opti
 1. Copy `_template_theme/` to `custom_themes/my_theme/` and customize `theme.json` + optional `theme.css`.
 2. Validate schema, WCAG AA contrast (`>= 4.5:1`), and Zero-Telemetry CSS compliance offline:
    ```bash
-   python -m avs.theme_kit test custom_themes/my_theme
-   python -m avs.script_shield scan custom_themes/my_theme/theme.css
+   python -m fieldkit.theme_kit test custom_themes/my_theme
+   python -m fieldkit.script_shield scan custom_themes/my_theme/theme.css
    ```
 3. Pick your theme in Studio's topbar dropdown (or click **🔄 Rescan** in Theme Studio).
 

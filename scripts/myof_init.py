@@ -110,7 +110,7 @@ def scaffold_fork(
     enabled_c = set(cartridges) if cartridges is not None else {"persona_core", "crate_shelf", "world_eye"}
     short = _make_short(name)
     _stamp_project_meta(
-        dest / "avs" / "project_meta.py",
+        dest / "fieldkit" / "project_meta.py",
         name=name,
         short=short,
         repo_slug=repo_slug,

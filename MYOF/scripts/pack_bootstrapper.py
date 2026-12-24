@@ -3,7 +3,7 @@
 scripts/pack_bootstrapper.py — 1-Command Permanent Fork Bootstrapper ZIP Packer (MIT License).
 100% Python Standard Library.
 
-Stamps `bootstrapper_sample/fork_origin.json` from `avs/project_meta.py` and packs a
+Stamps `bootstrapper_sample/fork_origin.json` from `fieldkit/project_meta.py` and packs a
 ready-to-publish `dist/<PROJECT_SHORT>_Bootstrapper.zip` (Launch.bat CRLF, Launch.sh LF 0755,
 bootstrapper.py, fork_origin.json) for your fork's GitHub `releases/tag/Bootstrapper`!
 """
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from avs import project_meta as avs_meta
+from fieldkit import project_meta as avs_meta
 
 
 def pack_fork_bootstrapper(base_dir: Path = ROOT, out_dir: Path | None = None) -> Path:

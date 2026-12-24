@@ -35,14 +35,14 @@ IS_WINDOWS = platform.system() == "Windows"
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from avs import project_meta as avs_meta
+from fieldkit import project_meta as avs_meta
 
 PROTECTED_FORK_PATHS = (
     "myof_manager.py",
     "myof_runtime.py",
     "Launch.bat",
     "Launch.sh",
-    "avs/project_meta.py",
+    "fieldkit/project_meta.py",
     "custom_ui/",
     "custom_tools/",
     "custom_themes/",
@@ -145,7 +145,7 @@ def update_from_own_fork_repo(repo_slug: str = "") -> Dict[str, object]:
     """
     slug = (repo_slug or avs_meta.get_github_repo()).strip().strip("/")
     if not slug or "/" not in slug or slug.startswith("YourHandle/"):
-        return {"ok": False, "updated": 0, "summary": f"Edit GITHUB_REPO in avs/project_meta.py first (currently '{slug}')."}
+        return {"ok": False, "updated": 0, "summary": f"Edit GITHUB_REPO in fieldkit/project_meta.py first (currently '{slug}')."}
     raw_base = f"https://raw.githubusercontent.com/{slug}/main"
     try:
         req_m = urllib.request.Request(f"{raw_base}/manifest.json", headers={"User-Agent": "MYOF-Manager/2.3"})
@@ -195,52 +195,52 @@ CARTRIDGE_DEFS: Dict[str, Dict[str, object]] = {
     "persona_core": {
         "name": "PersonaCore (Modes, Ruffle Vibe & Memory Graph)",
         "tier": "mini",
-        "files": ["avs/persona_core.py", "avs/mode_kit.py", "avs/vibe_state.py", "avs/memory_graph.py"],
+        "files": ["fieldkit/persona_core.py", "fieldkit/mode_kit.py", "fieldkit/vibe_state.py", "fieldkit/memory_graph.py"],
         "desc": "Custom Modes (assistant/roleplay/custom_modes/), Ruffle homeostatic vibe & memory mind-map.",
     },
     "crate_shelf": {
         "name": "CrateShelf (Modular File Explorer & Vault Cloud)",
         "tier": "mini",
-        "files": ["avs/cloud_files.py", "avs/platform_bridge.py"],
+        "files": ["fieldkit/cloud_files.py", "fieldkit/platform_bridge.py"],
         "desc": "Local vault file explorer, inline text editor & cross-platform file helpers.",
     },
     "world_eye": {
         "name": "World Eye v2.0.0 (3D Vector Earth & OSINT Radar)",
         "tier": "mini",
-        "files": ["avs/world_feeds.py", "avs/world_eye_ui.py"],
+        "files": ["fieldkit/world_feeds.py", "fieldkit/world_eye_ui.py"],
         "desc": "Keyless adsb.fi v3 flight enrichment, military radar, NASA EONET hazards & 3D globe.",
     },
     "windshield_full": {
         "name": "Full Windshield UI (Flagship Cockpit + 13 Themes)",
         "tier": "full_avs",
-        "files": ["ui_studio.html", "avs/ui/", "avs/themes/"],
+        "files": ["ui_studio.html", "fieldkit/ui/", "fieldkit/themes/"],
         "desc": "Pulls flagship Windshield UI & Theme Engine 2.0 assets (hydrates Full AVS if needed).",
     },
     "media_kiln": {
         "name": "MediaKiln (KilnStudio Vulkan sd-cli, 7 Music Engines & Voice)",
         "tier": "full_avs",
-        "files": ["avs/media_kiln.py", "avs/routers/media_kiln_routes.py", "avs/kiln/", "avs/unified_bundle.py", "avs/ui/media.js"],
+        "files": ["fieldkit/media_kiln.py", "fieldkit/routers/media_kiln_routes.py", "fieldkit/kiln/", "fieldkit/unified_bundle.py", "fieldkit/ui/media.js"],
         "desc": "KilnStudio .safetensors/GGUF + LoRA image gen, Tag Forger, local music & Kokoro/Whisper voice (Full AVS).",
     },
     "bridge_rack": {
         "name": "BridgeRack (MCP 2026, Telegram, Bluesky & Coder Forge)",
         "tier": "full_avs",
-        "files": ["avs/mcp_bridge.py", "avs/routers/mcp_routes.py", "avs/bridges.py", "avs/coder.py", "avs/ui/telegram.js"],
+        "files": ["fieldkit/mcp_bridge.py", "fieldkit/routers/mcp_routes.py", "fieldkit/bridges.py", "fieldkit/coder.py", "fieldkit/ui/telegram.js"],
         "desc": "External MCP servers, Telegram Mirror, Bluesky bridge & Coder Forge (Full AVS).",
     },
 }
 
 
 def read_current_cartridges() -> Dict[str, bool]:
-    """Reads live CARTRIDGES toggles from avs/project_meta.py combined with on-disk presence."""
-    pm_p = ROOT_DIR / "avs" / "project_meta.py"
+    """Reads live CARTRIDGES toggles from fieldkit/project_meta.py combined with on-disk presence."""
+    pm_p = ROOT_DIR / "fieldkit" / "project_meta.py"
     flags: Dict[str, bool] = {
-        "persona_core": (ROOT_DIR / "avs/persona_core.py").is_file(),
-        "crate_shelf": (ROOT_DIR / "avs/cloud_files.py").is_file(),
-        "world_eye": (ROOT_DIR / "avs/world_feeds.py").is_file(),
+        "persona_core": (ROOT_DIR / "fieldkit/persona_core.py").is_file(),
+        "crate_shelf": (ROOT_DIR / "fieldkit/cloud_files.py").is_file(),
+        "world_eye": (ROOT_DIR / "fieldkit/world_feeds.py").is_file(),
         "windshield_full": (ROOT_DIR / "ui_studio.html").is_file(),
         "media_kiln": False,
-        "bridge_rack": (ROOT_DIR / "avs/mcp_bridge.py").is_file(),
+        "bridge_rack": (ROOT_DIR / "fieldkit/mcp_bridge.py").is_file(),
     }
     if pm_p.is_file():
         src = pm_p.read_text(encoding="utf-8")
@@ -252,8 +252,8 @@ def read_current_cartridges() -> Dict[str, bool]:
 
 
 def write_cartridges_to_project_meta(selection: Dict[str, bool]) -> None:
-    """Stamps the user's ticked CARTRIDGES cleanly into avs/project_meta.py (AST-verified)."""
-    pm_p = ROOT_DIR / "avs" / "project_meta.py"
+    """Stamps the user's ticked CARTRIDGES cleanly into fieldkit/project_meta.py (AST-verified)."""
+    pm_p = ROOT_DIR / "fieldkit" / "project_meta.py"
     if not pm_p.is_file():
         return
     src = pm_p.read_text(encoding="utf-8")
@@ -261,7 +261,7 @@ def write_cartridges_to_project_meta(selection: Dict[str, bool]) -> None:
         if cid in selection:
             val_s = "True" if bool(selection[cid]) else "False"
             src = re.sub(rf'("{cid}"\s*:\s*)(?:True|False)', rf"\g<1>{val_s}", src, count=1)
-    ast.parse(src, filename="avs/project_meta.py")
+    ast.parse(src, filename="fieldkit/project_meta.py")
     pm_p.write_text(src, encoding="utf-8", newline="\n")
 
 
@@ -292,7 +292,7 @@ def _pull_selected_files(needed: List[str], *, repo_slug: str = "", local_zip: s
                 if member.endswith("/"):
                     continue
                 parts = member.split("/", 1)
-                rel = parts[1] if (len(parts) > 1 and not member.startswith("avs/")) else member
+                rel = parts[1] if (len(parts) > 1 and not member.startswith("fieldkit/")) else member
                 if rel.startswith("MYOF/"):
                     rel = rel[5:]
                 if any(rel == n or (n.endswith("/") and rel.startswith(n)) for n in needed):
@@ -566,11 +566,11 @@ def main(argv: list[str] | None = None) -> int:
         hydrate_full_avs_runtime(local_zip=ns.from_zip, install_deps=not ns.skip_pip)
         return 0
     if ns.worldeye_only:
-        from avs import world_eye_ui
+        from fieldkit import world_eye_ui
         world_eye_ui.run_standalone_world_eye(host=ns.host, port=ns.port if ns.port != 8000 else 8091, open_browser=not ns.no_browser)
         return 0
     if ns.specpulse_only:
-        from avs import specpulse_ui
+        from fieldkit import specpulse_ui
         specpulse_ui.run_standalone_specpulse(host=ns.host, port=ns.port if ns.port != 8000 else 8090, open_browser=not ns.no_browser)
         return 0
 

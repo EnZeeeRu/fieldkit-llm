@@ -1,0 +1,75 @@
+/* fieldkit/ui/responsive.css — Windshield v2.0 Mobile & Tablet Ergonomics (UI-02 / UI-05) */
+/* Single responsive companion sheet; keeps studio.css @media (max-width: 960px) count strictly at 1 */
+
+html, body {
+  min-block-size: 100dvh;
+}
+
+#chat-box,
+.fk-scroll-region {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+.fk-reading-column {
+  max-inline-size: var(--fk-reading-max, 780px);
+  margin-inline: auto;
+  inline-size: 100%;
+}
+
+.fk-context-headroom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.7rem;
+  color: #cbd5e1;
+}
+
+.fk-lore-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--fk-hairline, var(--border));
+  background: color-mix(in srgb, var(--accent, #ff6a00) 10%, transparent);
+  color: var(--accent-soft, #ff9b42);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  button,
+  .small-btn,
+  .gear-pill,
+  select,
+  input[type="text"],
+  input[type="password"],
+  input[type="number"] {
+    min-block-size: 40px;
+  }
+
+  .fk-modal-card,
+  .modal-box,
+  .modal-content {
+    inline-size: min(100dvw - 16px, 560px) !important;
+    max-block-size: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 16px 16px 10px 10px;
+  }
+
+  #chat-box {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .fk-topbar-label-hide-xs {
+    display: none;
+  }
+  .fk-context-headroom {
+    flex-wrap: wrap;
+  }
+}

@@ -5,7 +5,7 @@ scripts/verify_my_fork.py — "Fork Dyno" 6-Gate Self-Checker for MYOF Forks (MI
 
 Run this before pushing to GitHub — or tell your local AI coder to run it after every edit:
   [1/6] Python AST syntax + zero unsafe `shell=True` across all fork `.py` files
-  [2/6] `avs/project_meta.py` identity & active custom WMW shell (`wmw.json`, `index.html`, `arvos_client.js`)
+  [2/6] `fieldkit/project_meta.py` identity & active custom WMW shell (`wmw.json`, `index.html`, `fieldos_client.js`)
   [3/6] Drop-in `custom_tools/*.py` loader & callable `run()` verification
   [4/6] `bootstrapper_sample/` integrity & CRLF/LF line-ending check
   [5/6] `manifest.json` dotfile-free & SHA-256 checksum verification (if generated)
@@ -25,8 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from avs import project_meta as avs_meta
-from avs import wmw_socket as avs_wmw_socket
+from fieldkit import project_meta as avs_meta
+from fieldkit import wmw_socket as avs_wmw_socket
 
 
 def verify_fork(base_dir: Path = ROOT, strict_repo: bool = False) -> str:
@@ -53,7 +53,7 @@ def verify_fork(base_dir: Path = ROOT, strict_repo: bool = False) -> str:
     if sh.get("is_custom"):
         assert (sh_dir / "wmw.json").is_file(), f"Missing {sh_dir}/wmw.json"
         json.loads((sh_dir / "wmw.json").read_text(encoding="utf-8"))
-        assert (sh_dir / "arvos_client.js").is_file(), f"Missing {sh_dir}/arvos_client.js"
+        assert (sh_dir / "fieldos_client.js").is_file(), f"Missing {sh_dir}/fieldos_client.js"
     print(f"[PASS 2/6] Fork identity '{pub['project_name']}' ({pub['github_repo']}) & shell 'custom_ui/{sh['id']}' verified.")
 
     # [3/6] Custom tools
@@ -65,7 +65,7 @@ def verify_fork(base_dir: Path = ROOT, strict_repo: bool = False) -> str:
 
     # [4/6] Sample bootstrapper + Industrial Plug self-test
     assert avs_wmw_socket.run_self_test() == "WMW_SOCKET_SELFTEST_OK"
-    from avs import power10_guard as _p10, vram_guard as _vg
+    from fieldkit import power10_guard as _p10, vram_guard as _vg
     assert _p10.run_self_test() == "POWER10_GUARD_OK"
     assert _vg.run_self_test() == "VRAM_GUARD_SELFTEST_OK"
     bs_dir = root / "bootstrapper_sample"

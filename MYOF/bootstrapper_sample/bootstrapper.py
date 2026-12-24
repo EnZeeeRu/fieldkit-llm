@@ -5,7 +5,7 @@ bootstrapper.py — Permanent Self-Updating Sample Bootstrapper for MYOF Forks (
 
 Ship just 4 tiny files (`Launch.bat`, `Launch.sh`, `bootstrapper.py`, `fork_origin.json`) on your
 fork's GitHub `releases/tag/Bootstrapper` page. When a user double-clicks `Launch.bat` / `./Launch.sh`:
-  1. Reads your fork's `github_repo` from `avs/project_meta.py` (or `fork_origin.json`).
+  1. Reads your fork's `github_repo` from `fieldkit/project_meta.py` (or `fork_origin.json`).
   2. Checks `https://raw.githubusercontent.com/<github_repo>/main/manifest.json`.
   3. Verifies SHA-256 checksums + Python AST syntax on every changed file BEFORE touching disk.
   4. Atomically hydrates/updates your fork (including `bootstrapper.py` itself, with seamless `--post-self-update` re-exec!).
@@ -49,7 +49,7 @@ def read_fork_origin() -> Dict[str, str]:
                         origin[k] = str(data[k]).strip()
         except Exception:
             pass
-    pm_p = ROOT_DIR / "avs" / "project_meta.py"
+    pm_p = ROOT_DIR / "fieldkit" / "project_meta.py"
     if pm_p.is_file():
         try:
             src = pm_p.read_text(encoding="utf-8")

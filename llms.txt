@@ -17,8 +17,8 @@
 - [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md): Deep technical reference for Python/polyglot plugins, hooks, modes, themes, and RPC schemas.
 
 ## Key Machine-Readable Contracts & Gates
-- [avs/wmw_socket.py](avs/wmw_socket.py): FieldOS Industrial WMW Socket v1.0.0 (`GET /api/wmw/plug`) capability, endpoint, stream, and CSS token schema.
-- [avs/project_meta.py](avs/project_meta.py): 1-file fork identity & independent module version registry.
-- [avs/power10_guard.py](avs/power10_guard.py): NASA/JPL Power-of-10 static safety auditor for modular Granite modules.
-- [avs/schemas/rpc_contracts.json](avs/schemas/rpc_contracts.json): Single source of truth for all 84 `/workbench/rpc` methods and 22 error codes.
+- [fieldkit/wmw_socket.py](fieldkit/wmw_socket.py): FieldOS Industrial WMW Socket v1.0.0 (`GET /api/wmw/plug`) capability, endpoint, stream, and CSS token schema.
+- [fieldkit/project_meta.py](fieldkit/project_meta.py): 1-file fork identity & independent module version registry.
+- [fieldkit/power10_guard.py](fieldkit/power10_guard.py): NASA/JPL Power-of-10 static safety auditor for modular Granite modules.
+- [fieldkit/schemas/rpc_contracts.json](fieldkit/schemas/rpc_contracts.json): Single source of truth for all 84 `/workbench/rpc` methods and 22 error codes.
 - [tests/test_backend_wiring.py](tests/test_backend_wiring.py): Permanent backend modularity, cycle-free DAG, 16-router `ctx`, and 3-way FieldOS parity gate.

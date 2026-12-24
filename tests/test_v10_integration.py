@@ -5,11 +5,11 @@ File-Hosts, World Pulse OSINT, Bug Reporter & Dirty-Upgrade Torture Suite.
 
 Runs cleanly with 100% Python stdlib (no external test runner required) or via pytest.
 Covers 8 end-to-end verification pillars:
-  1. ArVOS Kernel + Policy S1 -> S2 Compositional Exfiltration Block (native + legacy_compat door).
+  1. FieldOS Kernel + Policy S1 -> S2 Compositional Exfiltration Block (native toolbox.*).
   2. Hard Secret Upload Denylist & SSRF Guard across FileHostsManager + PolicyEngine.
   3. stock_vault/file_hosts.db Strongbox AES-256-GCM Seal/Unseal & WAL-Flush Round-Trip.
-  4. World Pulse OSINT (avs/world_feeds.py + world_routes.py) TTL Cache, Offline Fallback & SSRF.
-  5. Opt-In Bug Reporter (avs/error_hub.py + avs/project_meta.py) Secret Scrubbing & Relay SSRF.
+  4. World Pulse OSINT (fieldkit/world_feeds.py + world_routes.py) TTL Cache, Offline Fallback & SSRF.
+  5. Opt-In Bug Reporter (fieldkit/error_hub.py + fieldkit/project_meta.py) Secret Scrubbing & Relay SSRF.
   6. Cascading ArVOS Master Presets (5 stock incl. Nemotron Bolt & Gemma 4 E4B) + Experimental Reset.
   7. Telegram vs. Main Web Chat Session Isolation & /world Command + Browser Launch Debloat.
   8. Dirty Upgrade Fixture (v9.1.0 Compass -> v10.0.0 Ether) preserving legacy chats/memories/config.
@@ -31,7 +31,7 @@ if str(ROOT) not in sys.path:
 
 
 def _check_1_s1_s2_compositional_exfil() -> Dict[str, Any]:
-    from avs import kernel, legacy_compat, policy
+    from fieldkit import kernel, policy
 
     with tempfile.TemporaryDirectory(prefix="avs_v10_s1s2_") as td:
         root = Path(td)
@@ -70,20 +70,11 @@ def _check_1_s1_s2_compositional_exfil() -> Dict[str, Any]:
         except PermissionError as exc:
             assert "Compositional exfiltration guard" in str(exc)
 
-        # Test C: Deprecated legacy_compat vault.* door has ZERO bypass seam!
-        legacy_compat.reset_deprecation_notices()
-        door = legacy_compat.wrap_legacy_vault(tb)
-        try:
-            door.cloud_share(str(doc), host="gofile")
-            raise AssertionError("DeprecatedVaultDoor bypassed S1->S2 taint guard!")
-        except PermissionError as exc:
-            assert "Compositional exfiltration guard" in str(exc)
-
     return {"ok": True, "pillar": "s1_s2_compositional_exfil"}
 
 
 def _check_2_secret_denylist_and_ssrf() -> Dict[str, Any]:
-    from avs import file_hosts, policy, security
+    from fieldkit import file_hosts, policy, security
 
     with tempfile.TemporaryDirectory(prefix="avs_v10_sec_") as td:
         root = Path(td)
@@ -123,7 +114,7 @@ def _check_2_secret_denylist_and_ssrf() -> Dict[str, Any]:
 
 
 def _check_3_file_hosts_strongbox_roundtrip() -> Dict[str, Any]:
-    from avs import file_hosts, strongbox
+    from fieldkit import file_hosts, strongbox
 
     with tempfile.TemporaryDirectory(prefix="avs_v10_sb_") as td:
         root = Path(td)
@@ -159,7 +150,7 @@ def _check_3_file_hosts_strongbox_roundtrip() -> Dict[str, Any]:
 
 
 def _check_4_world_pulse_offline_and_cache() -> Dict[str, Any]:
-    from avs import world_feeds
+    from fieldkit import world_feeds
 
     hits: List[str] = []
     offline = {"on": False}
@@ -190,7 +181,7 @@ def _check_4_world_pulse_offline_and_cache() -> Dict[str, Any]:
 
 
 def _check_5_bug_reporter_scrubber_and_fork_meta() -> Dict[str, Any]:
-    from avs import error_hub, project_meta
+    from fieldkit import error_hub, project_meta
 
     meta = project_meta.get_public_project_meta()
     assert meta["os_name"] == "FieldOS" and meta["ui_name"] == "Windshield"
@@ -201,14 +192,14 @@ def _check_5_bug_reporter_scrubber_and_fork_meta() -> Dict[str, Any]:
         canary_sk = "sk-proj-CanaryLeakNeverEmit99887766"
         canary_gh = "ghp_CanaryGitHubToken1234567890abcdef"
         log_p.write_text(
-            f"[2026-12-05 17:00:00] [ERR-19] [tkt=AVS-TKT-20261205-BEEF01] [cid=12345678-1234-1234-1234-1234567890ab] [plugin] Broken script token={canary_sk} gh={canary_gh}\n",
+            f"[2026-12-05 17:00:00] [ERR-19] [tkt=FK-TKT-20261205-BEEF01] [cid=12345678-1234-1234-1234-1234567890ab] [plugin] Broken script token={canary_sk} gh={canary_gh}\n",
             encoding="utf-8",
         )
         rep = error_hub.dispatch_bug_report(
             log_p,
             category="broken_script",
             target_component="custom_tools/council.py",
-            ticket_id="AVS-TKT-20261205-BEEF01",
+            ticket_id="FK-TKT-20261205-BEEF01",
             user_note=f"Failed with key {canary_sk}",
             delivery="auto",
             relay_url="",
@@ -225,7 +216,7 @@ def _check_5_bug_reporter_scrubber_and_fork_meta() -> Dict[str, Any]:
 
 
 def _check_6_master_presets_and_experimental_reset() -> Dict[str, Any]:
-    from avs import workspace_rag
+    from fieldkit import workspace_rag
 
     with tempfile.TemporaryDirectory(prefix="avs_v10_pre_") as td:
         mgr = workspace_rag.WorkspaceRAGManager(Path(td), code_dir=ROOT)
@@ -274,26 +265,26 @@ def _check_7_telegram_isolation_and_browser_debloat() -> Dict[str, Any]:
     assert "Phone / LAN:" in mgr_txt and "World Pulse (OSINT)" in mgr_txt
     assert "Auto-provisioning .venv before launch" in mgr_txt
     assert "Open Standalone App Window" not in mgr_txt
-    from avs import updater as _upd_v10
+    from fieldkit import updater as _upd_v10
     assert _upd_v10._parse_semver_key("10.0.0") > _upd_v10._parse_semver_key("9.1.0")
     assert not _upd_v10.is_remote_version_newer("10.0.0", "9.1.0")
-    from avs import tool_sdk as _tsdk_v10, theme_kit as _tk_v10
+    from fieldkit import tool_sdk as _tsdk_v10, theme_kit as _tk_v10
     _pr_v10 = _tsdk_v10.PluginRuntimeManager(ROOT / "custom_tools", ROOT)
     _r_all = _pr_v10.build_prompt_toolbox_roster(max_items=12, allowed_tools=None)
     _r_fil = _pr_v10.build_prompt_toolbox_roster(max_items=12, allowed_tools=["consult_council"])
     assert isinstance(_r_all, str) and isinstance(_r_fil, str)
     with tempfile.TemporaryDirectory() as _tk_td:
-        _tm_v10 = _tk_v10.ThemeManager(ROOT / "avs" / "themes", Path(_tk_td))
+        _tm_v10 = _tk_v10.ThemeManager(ROOT / "fieldkit" / "themes", Path(_tk_td))
         _tr_v10 = _tm_v10.export_custom_theme(name="HF2 Test", colors={"bg":"#0b0f19","sidebar":"#111827","panel":"#1e293b","accent":"#38bdf8","accent_soft":"#7dd3fc","text":"#f8fafc","border":"#334155"}, preview_text_color="#f8fafc", preview_border="#38bdf8")
         assert _tr_v10.get("ok") is True
     # V101 regression checks: Explorer 2.0 root_id resolution, 44/44 ArVOS parity, Nemotron preset filename
-    from avs.routers import file_hosts as _fhr_v101
+    from fieldkit.routers import file_hosts as _fhr_v101
     with tempfile.TemporaryDirectory() as _r_td:
         _r_base = Path(_r_td); (_r_base / "priority_pdfs").mkdir(); _pdf_f = _r_base / "priority_pdfs" / "demo.pdf"; _pdf_f.write_text("ok", encoding="utf-8")
         _fp_res, _fp_err = _fhr_v101._resolve_allowed_local_file({"base_dir": _r_base, "get_cloud_roots": lambda: [{"id": "vault_files", "path": str(_r_base / "vault_files")}, {"id": "priority_pdfs", "path": str(_r_base / "priority_pdfs")}]}, "demo.pdf", root_id="priority_pdfs")
         assert _fp_res is not None and _fp_res.name == "demo.pdf" and not _fp_err
     assert "def fs_tree(" in srv_txt and "_tg_arvos_dash = build_arvos_dashboard_for_turn(" in srv_txt
-    assert json.loads((ROOT / "avs/presets/pc_operator.json").read_text(encoding="utf-8"))["model"] == "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf"
+    assert json.loads((ROOT / "fieldkit/presets/pc_operator.json").read_text(encoding="utf-8"))["model"] == "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf"
     # V101.1 regression checks: OWASP SVG sanitizer, Theme Engine 2.0 shapes, Modpack custom_ui + include_defaults, Preset sampling alias
     _c_svg, _w_svg = _tk_v10.sanitize_svg_markup('<svg onload="alert(1)"><script>x()</script><foreignObject><div/></foreignObject><rect width="4" height="4"/></svg>')
     assert "<script" not in _c_svg and "onload=" not in _c_svg and "foreignObject" not in _c_svg and "<rect" in _c_svg and _w_svg
@@ -302,7 +293,7 @@ def _check_7_telegram_isolation_and_browser_debloat() -> Dict[str, Any]:
         _tm2 = _tk_v10.ThemeManager(ROOT, Path(_tm2_td))
         assert _tm2.themes["vaporwave"]["window_shape"] == "neon_chamfer" and _tm2.themes["vaporwave"]["svg_backdrop"].startswith("data:image/svg+xml")
         assert _tm2.themes["frutiger_aero"]["window_shape"] == "glossy_aero" and _tm2.themes["retro_90s"]["window_shape"] == "sharp_bevel"
-    from avs import workspace_rag as _wr_v1011, modpack as _mp_v1011
+    from fieldkit import workspace_rag as _wr_v1011, modpack as _mp_v1011
     with tempfile.TemporaryDirectory() as _p2_td:
         _wrm2 = _wr_v1011.WorkspaceRAGManager(Path(_p2_td), code_dir=ROOT)
         _np2 = _wrm2._normalize_preset_payload({"id": "g4_rp_test", "name": "G4 RP", "sampling": {"temperature": 1.0, "top_p": 0.95, "top_k": 64}, "fallback_models": ["gemma-4-E4B-it-Q4_K_M.gguf"], "enable_thinking": False, "assistant_roleplay_balance": 90})
@@ -310,7 +301,7 @@ def _check_7_telegram_isolation_and_browser_debloat() -> Dict[str, Any]:
         _mp_r = _mp_v1011.export_modpack_bytes(ROOT, name="WMW Test", custom_uis=["_template_wmw"], include_defaults=True)
         assert _mp_r["ok"] and any("custom_ui/_template_wmw/index.html" in f for f in _mp_r["files"])
     # V101.3 regression checks: Hugging Face Everything Box gallery, ecosystems, multi-ecosystem ArVOS polish & media inventory
-    from avs import kernel as _krn_v1013, model_gallery as _mg_v1013, model_polish as _mpol_v1013
+    from fieldkit import kernel as _krn_v1013, model_gallery as _mg_v1013, model_polish as _mpol_v1013
     assert _mg_v1013.run_self_test() == "MODEL_GALLERY_SELFTEST_OK"
     assert _mpol_v1013.classify_model_family("gemma-4-26B-A4B-it-qat-Q4_K_M.gguf") == "gemma4"
     assert _mpol_v1013.classify_model_family("NVIDIA-Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf") == "nemotron_bolt"
@@ -318,38 +309,38 @@ def _check_7_telegram_isolation_and_browser_debloat() -> Dict[str, Any]:
     assert _mpol_v1013.classify_model_family("Devstral-Small-2505-Q4_K_M.gguf") == "code_model"
     assert "Media Studio:" in _krn_v1013.build_dashboard(media_summary="image=[sdxl.safetensors] loras=1 | music=[Ace-Step1.5]")
     # V101.4 regression checks: Pure-Python QR fallback, HUD rail controls, Ctrl+K fix, mobile z-index order, specialist traversal guard
-    from avs import strongbox as _sb_v1014
+    from fieldkit import strongbox as _sb_v1014
     _qr_m = _sb_v1014._pure_python_qr_matrix("otpauth://totp/AVS:Test?secret=JBSWY3DPEHPK3PXP&issuer=AVS")
     assert len(_qr_m) >= 21 and "<svg" in _sb_v1014._matrix_to_qr_svg(_qr_m)
     _ui_1014 = (ROOT / "ui_studio.html").read_text(encoding="utf-8")
-    _css_1014 = (ROOT / "avs/ui/studio.css").read_text(encoding="utf-8")
-    _ux_1014 = (ROOT / "avs/ui/v10_ux.js").read_text(encoding="utf-8")
+    _css_1014 = (ROOT / "fieldkit/ui/studio.css").read_text(encoding="utf-8")
+    _ux_1014 = (ROOT / "fieldkit/ui/v10_ux.js").read_text(encoding="utf-8")
     assert "hud-scroll-left-btn" in _ui_1014 and "hud-scroll-right-btn" in _ui_1014 and "hud-scroll-track" in _ui_1014
     assert "createNewSession" not in _ux_1014 and "scrollUpperHudRail" in _ux_1014
     assert "z-index: 950;" not in _css_1014 and "z-index: 42;" in _css_1014
     assert "Invalid Hugging Face repo_id" in srv_txt and "audio_arr = audio_arr.T" in srv_txt
     # V101.5 streamlined UX & dotfile-free manifest checks
-    assert "runQuickStarterPrompt" in (ROOT / "avs/ui/composer.js").read_text(encoding="utf-8")
-    assert "Lamppost Studio" not in (ROOT / "avs/ui/composer.js").read_text(encoding="utf-8")
+    assert "runQuickStarterPrompt" in (ROOT / "fieldkit/ui/composer.js").read_text(encoding="utf-8")
+    assert "Lamppost Studio" not in (ROOT / "fieldkit/ui/composer.js").read_text(encoding="utf-8")
     assert "avs-sidebar-tools-popover" in _ui_1014 and "AI Speed &amp; Behavior" in _ui_1014
     # V112.0 checks: independent module versions (AVS Runtime 11.2.4 / FieldOS 1.2.0 / Windshield 1.1.0), zero-CDN SVG UI & MYOF_MANUAL.md
-    from avs import project_meta as _pm_v1020
+    from fieldkit import project_meta as _pm_v1020
     _mv = _pm_v1020.get_module_versions()
-    assert _mv["avs_runtime"] == _pm_v1020.AVS_RUNTIME_VERSION and _mv["arvos"] == _pm_v1020.ARVOS_VERSION and _mv["windshield"] == _pm_v1020.WINDSHIELD_VERSION and _mv["specpulse"] == _pm_v1020.SPECPULSE_VERSION
+    assert _mv["avs_runtime"] == _pm_v1020.FIELDKIT_RUNTIME_VERSION and _mv["arvos"] == _pm_v1020.ARVOS_VERSION and _mv["windshield"] == _pm_v1020.WINDSHIELD_VERSION and _mv["specpulse"] == _pm_v1020.SPECPULSE_VERSION
     assert (ROOT / "MYOF_MANUAL.md").is_file() and json.loads((ROOT / "manifest.json").read_text(encoding="utf-8")).get("modules", {}).get("arvos") == "1.2.0"
     assert "FieldOS v1.2.0" in _pm_v1020.format_runtime_banner(ROOT) and "Windshield v1.1.0" in _pm_v1020.format_runtime_banner(ROOT) and "SpecPulse v2.0.0" in _pm_v1020.format_runtime_banner(ROOT) and "/api/system/layer_health" in srv_txt
-    assert "unpkg.com/leaflet" not in _ui_1014 and "/avs_ui/icons.js" in _ui_1014
-    assert "google.com/s2/favicons" not in (ROOT / "avs/ui/search.js").read_text(encoding="utf-8")
-    assert "google.com/s2/favicons" not in (ROOT / "avs/web_explorer.py").read_text(encoding="utf-8")
+    assert "unpkg.com/leaflet" not in _ui_1014 and "/fk_ui/icons.js" in _ui_1014
+    assert "google.com/s2/favicons" not in (ROOT / "fieldkit/ui/search.js").read_text(encoding="utf-8")
+    assert "google.com/s2/favicons" not in (ROOT / "fieldkit/web_explorer.py").read_text(encoding="utf-8")
     assert "Basic Bootstrapper Guide" in (ROOT / "MYOF_MANUAL.md").read_text(encoding="utf-8")
     # Secret ★ 5/4 Bop-It Pterodactyl Easter Egg & Toolbox checks (0 tokens added to default help!)
-    from avs import kernel as _krn_bop
+    from fieldkit import kernel as _krn_bop
     assert "Hack it." not in _krn_bop.format_progressive_help("")
     _bop_help = _krn_bop.format_progressive_help("bopit")
     assert "Hack it." in _bop_help and "Mod it." in _bop_help and "Fork it!" in _bop_help and "MMM" in _bop_help
     assert "/bopit" in srv_txt and "toast-achievement-bonus" in _ui_1014
     # V102.3 Industrial WMW Plug contract check
-    from avs import wmw_socket as _ws_v1023
+    from fieldkit import wmw_socket as _ws_v1023
     assert _ws_v1023.run_self_test() == "WMW_SOCKET_SELFTEST_OK"
     assert "/api/wmw/plug" in srv_txt and "Shipping Your Own Fork on GitHub" in (ROOT / "MYOF_MANUAL.md").read_text(encoding="utf-8")
 
@@ -357,7 +348,7 @@ def _check_7_telegram_isolation_and_browser_debloat() -> Dict[str, Any]:
 
 
 def _check_8_dirty_upgrade_v91_to_v10() -> Dict[str, Any]:
-    from avs import chat_store, file_hosts, legacy_compat, sqlite_wal, workspace_rag
+    from fieldkit import chat_store, file_hosts, sqlite_wal, workspace_rag
 
     with tempfile.TemporaryDirectory(prefix="avs_v10_upg_") as td:
         root = Path(td)
@@ -388,10 +379,6 @@ def _check_8_dirty_upgrade_v91_to_v10() -> Dict[str, Any]:
         assert (root / "stock_vault" / "file_hosts.db").is_file()
         assert len(ws_mgr.list_presets()) >= 5
         assert fh_mgr.list_drops(status="active") == []
-
-        # Verify legacy flat preset dict upgrades cleanly
-        up_p = legacy_compat.upgrade_legacy_preset_dict({"id": "v9_rp", "base_engine": "roleplay", "temperature": 0.95})
-        assert up_p["policy_profile"] == "chill" and up_p["sampler"]["temperature"] == 0.95
 
         # Verify v9.1 SQLite rows are 100% preserved & web filter excludes telegram_12345
         with sqlite_wal.open_wal_connection(db_p) as conn:

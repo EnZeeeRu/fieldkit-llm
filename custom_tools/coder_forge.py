@@ -13,7 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict
 
-from avs.tool_sdk import avs_tool, get_toolbox
+from fieldkit.tool_sdk import fieldkit_tool, get_toolbox
 
 PLUGIN_META = {
     "title": "Coder & Behavioral Sandbox (Forge)",
@@ -38,7 +38,7 @@ CONFIG_SCHEMA = [
 ]
 
 
-@avs_tool(
+@fieldkit_tool(
     name="forge_sandbox_run",
     description="Execute Python code safely inside AVS's strictly contained Behavioral Sandbox (secret-stripped env, blocks network/shell/external writes).",
     trust_tier="safe_auto",
@@ -48,7 +48,7 @@ CONFIG_SCHEMA = [
     tag="coder",
 )
 def forge_sandbox_run(code: str = "", timeout: float = 8.0, toolbox: Any = None, vault: Any = None) -> Dict[str, Any]:
-    from avs import sandbox_lab
+    from fieldkit import sandbox_lab
     clean = str(code or "").strip()
     if not clean:
         return {"ok": False, "error": "Provide Python code to execute in the contained sandbox."}
@@ -68,7 +68,7 @@ def forge_sandbox_run(code: str = "", timeout: float = 8.0, toolbox: Any = None,
     return {"ok": bool(res.get("ok")), "summary": summary, "sandbox": res}
 
 
-@avs_tool(
+@fieldkit_tool(
     name="forge_create_tool",
     description="Create, Script-Shield-scan, sandbox-verify, and hot-load a new reusable plugin inside custom_tools/<name>.py.",
     trust_tier="safe_auto",
@@ -88,7 +88,7 @@ def forge_create_tool(name: str = "", code: str = "", test_code: str = "", toolb
     return {"ok": False, "error": "Live vault runtime not available to register plugin."}
 
 
-@avs_tool(
+@fieldkit_tool(
     name="forge_detonate_audit",
     description="Analyze a script file or Python snippet with Static FieldOS Script Shield + Contained Behavioral Detonation + optional BYOK VirusTotal hash lookup.",
     trust_tier="safe_auto",
@@ -98,7 +98,7 @@ def forge_create_tool(name: str = "", code: str = "", test_code: str = "", toolb
     tag="detonate",
 )
 def forge_detonate_audit(target: str = "", virustotal: bool = False, toolbox: Any = None, vault: Any = None) -> Dict[str, Any]:
-    from avs import sandbox_lab
+    from fieldkit import sandbox_lab
     raw = str(target or "").strip()
     if not raw:
         return {"ok": False, "error": "Provide a relative script path (e.g. custom_tools/my_script.py) or Python snippet to analyze."}

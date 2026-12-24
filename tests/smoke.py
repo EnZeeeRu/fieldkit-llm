@@ -18,8 +18,8 @@ sys.path.insert(0, str(ROOT))
 def main() -> int:
     print("=== Fieldkit LLM Automated Smoke Suite ===")
 
-    # 1. Compile & AST-parse every Python file in root and avs/
-    py_files = [ROOT / "manager.py", ROOT / "assistant_server.py"] + sorted((ROOT / "avs").rglob("*.py"))
+    # 1. Compile & AST-parse every Python file in root and fieldkit/
+    py_files = [ROOT / "manager.py", ROOT / "assistant_server.py"] + sorted((ROOT / "fieldkit").rglob("*.py"))
     for pf in py_files:
         assert pf.exists(), f"Missing required Python file: {pf}"
         py_compile.compile(str(pf), doraise=True)
@@ -163,9 +163,9 @@ def main() -> int:
     assert '"PASSED sandbox test" in msg, "message": msg' not in _srv_src_chk, "/api/custom_tools/create must check PASSED Aries Script Shield!"
     assert "def sandbox_analyze(" in _srv_src_chk and 'elif act == "sandbox_analyze":' in _srv_src_chk, "Subprocess RPC shim parity missing!"
     assert "def report_error(" in _srv_src_chk and 'elif act == "report_error":' in _srv_src_chk, "Unified error RPC parity missing!"
-    assert '"on_error"' in (ROOT / "avs" / "tool_sdk.py").read_text(encoding="utf-8"), "on_error lifecycle hook not registered in avs/tool_sdk.py!"
-    assert "ai_instructions" in (ROOT / "avs" / "tool_sdk.py").read_text(encoding="utf-8"), "ai_instructions support missing in avs/tool_sdk.py!"
-    assert "TOOL_INSTRUCTION_INJECTION_RULES" in (ROOT / "avs" / "script_shield.py").read_text(encoding="utf-8"), "Prompt-injection scan missing for tool ai_instructions!"
+    assert '"on_error"' in (ROOT / "fieldkit" / "tool_sdk.py").read_text(encoding="utf-8"), "on_error lifecycle hook not registered in fieldkit/tool_sdk.py!"
+    assert "ai_instructions" in (ROOT / "fieldkit" / "tool_sdk.py").read_text(encoding="utf-8"), "ai_instructions support missing in fieldkit/tool_sdk.py!"
+    assert "TOOL_INSTRUCTION_INJECTION_RULES" in (ROOT / "fieldkit" / "script_shield.py").read_text(encoding="utf-8"), "Prompt-injection scan missing for tool ai_instructions!"
     # Permanent 100% Built-In vault.* Discovery Coverage Guard
     _lv_m = re.search(r"class _LiveInProcessVault:(.*?)(?=\ndef execute_workbench_code)", _srv_src_chk, flags=re.S)
     _wh_m = re.search(r"WORKBENCH_HELP_TOPICS\s*=\s*\{(.*?)\n\}", _srv_src_chk, flags=re.S)
@@ -185,7 +185,7 @@ def main() -> int:
             if isinstance(_tn, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 assert _tn.name not in _seen_top, f"Duplicate top-level definition '{_tn.name}' in {_pf.name} (L{_seen_top[_tn.name]} and L{_tn.lineno})!"
                 _seen_top[_tn.name] = _tn.lineno
-    _route_sources = [ROOT / "assistant_server.py"] + sorted((ROOT / "avs" / "routers").glob("*.py"))
+    _route_sources = [ROOT / "assistant_server.py"] + sorted((ROOT / "fieldkit" / "routers").glob("*.py"))
     _seen_routes = {}
     for _rpf in _route_sources:
         _rast = ast.parse(_rpf.read_text(encoding="utf-8"), filename=str(_rpf))
@@ -218,9 +218,9 @@ def main() -> int:
             assert dep not in txt, f"Deprecated reference '{dep}' found in {chk_f.name}"
     print("[PASS 2/7] Zero deprecated files or stale references found.")
 
-    # 3. Import & unit-test every modular avs/ component
+    # 3. Import & unit-test every modular fieldkit/ component
     import xml.etree.ElementTree as ET
-    from avs import (
+    from fieldkit import (
         bridges,
         cloud_files,
         cloud_sync,
@@ -299,6 +299,12 @@ def main() -> int:
     es_loc = language_tools.load_locale_pack(ROOT / "locales", "es")
     assert en_loc.get("meta", {}).get("code") == "en" and es_loc.get("meta", {}).get("code") == "es"
     assert en_loc.get("ui", {}).get("btn_send") and es_loc.get("ui", {}).get("btn_send")
+    _i18n_keys = set(re.findall(r'data-i18n(?:-[a-z]+)?=["\']([a-zA-Z0-9_.-]+)["\']', ui_src if "ui_src" in locals() else (ROOT / "ui_studio.html").read_text(encoding="utf-8")))
+    _en_ui = en_loc.get("ui", {})
+    _es_ui = es_loc.get("ui", {})
+    _miss_en = sorted(k for k in _i18n_keys if k not in _en_ui)
+    _miss_es = sorted(k for k in _i18n_keys if k not in _es_ui)
+    assert not _miss_en and not _miss_es, f"Missing data-i18n keys: en={_miss_en}, es={_miss_es}"
 
     # Visual manual assets (10 EN + 10 ES + valid XML SVGs) & logo SVG
     assert len(manual_assets.get_manual_sections("en")) == 16
@@ -306,11 +312,11 @@ def main() -> int:
     for sec in manual_assets.get_manual_sections("en"):
         if sec.get("svg"):
             ET.fromstring(sec["svg"])
-    ET.fromstring((ROOT / "aethervault_logo.svg").read_text(encoding="utf-8"))
+    ET.fromstring((ROOT / "fieldkit_logo.svg").read_text(encoding="utf-8"))
     ET.fromstring((ROOT / "release_emblem.svg").read_text(encoding="utf-8"))
     assert cloud_sync.parse_gdrive_or_doc_url("https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQr/edit") == ("gdoc", "1AbCdEfGhIjKlMnOpQr")
     assert cloud_sync.parse_gdrive_or_doc_url("https://drive.google.com/file/d/1XyZ9876543210AbCd/view") == ("gdrive", "1XyZ9876543210AbCd")
-    assert (ROOT / "AetherVault_Studio_Manual.pdf").read_bytes().startswith(b"%PDF-")
+    assert (ROOT / "Fieldkit_LLM_Manual.pdf").read_bytes().startswith(b"%PDF-")
     assert cloud_files.parse_byte_range("bytes=0-99", 1000) == (0, 99)
     assert cloud_files.parse_byte_range("bytes=500-", 1000) == (500, 999)
     assert cloud_files.classify_ext(".mp4") == "video" and cloud_files.classify_ext(".webp") == "image"
@@ -318,7 +324,7 @@ def main() -> int:
     assert "<deviceType>urn:schemas-upnp-org:device:MediaServer:1</deviceType>" in dlna_test.build_device_xml()
     assert "BrowseResponse" in dlna_test.handle_soap_action("Browse", "<ObjectID>0</ObjectID>", "http://127.0.0.1:8000")
     assert "INSPECT: json" in introspect.inspect_target("json")
-    assert "avs" in fs_ops.tree(str(ROOT), depth=1)
+    assert "fieldkit" in fs_ops.tree(str(ROOT), depth=1)
     assert security.is_valid_host_header("127.0.0.1:8000") and security.is_valid_host_header("localhost:8000")
     assert not security.is_valid_host_header("evil-rebind.com:8000")
     assert not security.is_safe_public_url("http://127.0.0.1:8000/status")[0]
@@ -335,10 +341,10 @@ def main() -> int:
     assert _bolt_h["temperature"] == 1.0 and _bolt_h["top_p"] == 0.95
     assert "google" in web_explorer.SUPPORTED_ENGINES and "yahoo" in web_explorer.SUPPORTED_ENGINES and "bing" in web_explorer.SUPPORTED_ENGINES
     assert updater.is_remote_version_newer("7.1", "7.2") and not updater.is_remote_version_newer("7.1", "7.1")
-    assert updater.is_managed_ota_path("avs/updater.py") and updater.is_managed_ota_path("DEVELOPER_GUIDE.md") and updater.is_managed_ota_path("deploy/Dockerfile") and updater.is_managed_ota_path("custom_tools/council.py") and not updater.is_managed_ota_path("memory_core.db") and not updater.is_managed_ota_path("custom_tools/my_plugin.py")
+    assert updater.is_managed_ota_path("fieldkit/updater.py") and updater.is_managed_ota_path("DEVELOPER_GUIDE.md") and updater.is_managed_ota_path("deploy/Dockerfile") and updater.is_managed_ota_path("custom_tools/council.py") and not updater.is_managed_ota_path("memory_core.db") and not updater.is_managed_ota_path("custom_tools/my_plugin.py")
     assert "Quick Web Summary" in web_explorer.build_extractive_overview("test", [{"index": 1, "title": "Demo", "snippet": "Snippet"}])
     for ui_asset in ("studio.css", "media.js", "composer.js", "cloud.js", "telegram.js", "search.js", "plugins.js", "rpc_contracts.js", "v9_cockpit.js", "error_tickets.js", "v9_workspace_mcp.js", "v9_tree_split.js", "v9_lang_proofread.js"):
-        assert (ROOT / "avs" / "ui" / ui_asset).exists(), f"Missing modular UI asset: avs/ui/{ui_asset}"
+        assert (ROOT / "fieldkit" / "ui" / ui_asset).exists(), f"Missing modular UI asset: fieldkit/ui/{ui_asset}"
     # v8.0.0 Aries module functional checks (tool_sdk, rack_ops, webdav, vibe_state, specpulse_ui, vram_guard)
     assert updater.is_remote_version_newer("7.15.3", "8.0.0") and not updater.is_remote_version_newer("8.0.0", "8.0.0-beta.1")
     assert updater.is_remote_version_newer("11.2.4", "12.0.0-beta.1") and updater.is_remote_version_newer("12.0.0-beta.1", "12.0.0")
@@ -351,12 +357,12 @@ def main() -> int:
     _rt_smk = tool_sdk.PluginRuntimeManager(ROOT / "custom_tools", ROOT); _rt_smk.reload()
     assert (_rt_smk.resolve_command("parliament") or {}).get("tool") == "consult_council" and (_rt_smk.resolve_command("courier") or {}).get("tool") == "ftp_drop_control"
     assert _rt_smk.matches_user_intent("Can you convene parliament on this?") and "consult_council" in _rt_smk.build_prompt_toolbox_roster()
-    from avs import theme_kit as _tk_smk
+    from fieldkit import theme_kit as _tk_smk
     _tm_smk = _tk_smk.ThemeManager(ROOT, ROOT)
     assert len(_tm_smk.themes) >= 12 and "retro_2000s" in _tm_smk.themes and not _tm_smk.errors
     assert _tk_smk.verify_theme_target(ROOT / "custom_themes" / "_template_theme").get("ok") is True
     assert (ROOT / "AOCC.md").exists() and "Any Owl Can Code" in (ROOT / "AOCC.md").read_text(encoding="utf-8")
-    from avs import mode_kit as _mk_smk
+    from fieldkit import mode_kit as _mk_smk
     _mm_smk = _mk_smk.ModeManager(ROOT, ROOT)
     assert len(_mm_smk.modes) >= 4 and "worldbuilder" in _mm_smk.modes and not _mm_smk.errors
     assert _mk_smk.verify_mode_file(ROOT / "custom_modes" / "_template_mode.json").get("ok") is True
@@ -370,13 +376,13 @@ def main() -> int:
     _hw_chk = tool_sdk.verify_plugin_file(ROOT / "custom_tools" / "_hello_world.py", timeout_sec=15.0)
     assert _hw_chk.get("ok") and _hw_chk.get("tag") == "hello" and _hw_chk.get("codename") == "Hello"
     assert hasattr(_rt_smk, "sync_if_changed") and hasattr(_tm_smk, "sync_if_changed") and hasattr(_mm_smk, "sync_if_changed")
-    from avs import script_shield as _ss_smk, modpack as _mp_smk
+    from fieldkit import script_shield as _ss_smk, modpack as _mp_smk
     assert _ss_smk.is_verified_official_whitelist(ROOT / "custom_tools" / "council.py", (ROOT / "custom_tools" / "council.py").read_bytes(), ROOT) is True
     assert _ss_smk.scan_asset_file(ROOT / "custom_tools" / "_polyglot_demo.js", "tool", base_dir=ROOT).get("ok") is True
     assert tool_sdk.parse_polyglot_header(ROOT / "custom_tools" / "_polyglot_demo.js").get("tag") == "nodeowl"
     assert rack_ops.is_aries_privileged_mutation("/api/byok/credentials", "POST") and rack_ops.is_aries_privileged_mutation("/api/shield/update_db", "POST")
     assert hasattr(_mp_smk, "inspect_modpack_bytes") and _mp_smk.run_self_test() == "MODPACK_SELFTEST_OK"
-    from avs import strongbox as _sb_smk
+    from fieldkit import strongbox as _sb_smk
     assert rack_ops.is_aries_privileged_mutation("/api/strongbox/setup", "POST") and rack_ops.is_aries_privileged_mutation("/api/strongbox/lock", "POST") and rack_ops.is_aries_privileged_mutation("/api/strongbox/panic", "POST")
     assert hasattr(_sb_smk, "atomic_write_fsync") and hasattr(_sb_smk, "zero_buffer") and hasattr(_sb_smk, "extract_blob_nonce")
     assert "workspaces" in _sb_smk.CORE_SENSITIVE_DIRS and "stock_vault/mcp_trust.json" in _sb_smk.CORE_SENSITIVE_FILES
@@ -394,43 +400,42 @@ def main() -> int:
     _du_spec = _ilu_int.spec_from_file_location("_avs_dirty_upg", str(ROOT / "tests" / "test_dirty_upgrade.py"))
     _du_mod = _ilu_int.module_from_spec(_du_spec); _du_spec.loader.exec_module(_du_mod)
     assert _du_mod.run_dirty_upgrade_suite().get("ok") is True
-    from avs import updater as _upd_smk
+    from fieldkit import updater as _upd_smk
     assert _upd_smk.run_self_test() == "UPDATER_SELFTEST_OK"
-    from avs import job_queue as _jq_smk
+    from fieldkit import job_queue as _jq_smk
     assert _jq_smk.run_self_test() == "JOB_QUEUE_SELFTEST_OK"
     assert rack_ops.is_aries_privileged_mutation("/api/jobs/enqueue", "POST")
-    from avs import conversation_tree as _ct_smk
+    from fieldkit import conversation_tree as _ct_smk
     assert _ct_smk.run_self_test() == "CONVERSATION_TREE_SELFTEST_OK"
     assert rack_ops.is_aries_privileged_mutation("/api/chat/split_eval", "POST")
     assert vram_guard.run_self_test() == "VRAM_GUARD_SELFTEST_OK"
-    from avs import workspace_rag as _wr_smk
+    from fieldkit import workspace_rag as _wr_smk
     assert _wr_smk.run_self_test() == "WORKSPACE_RAG_SELFTEST_OK"
-    from avs import kernel as _krn_smk, policy as _pol_smk, legacy_compat as _lc_smk
+    from fieldkit import kernel as _krn_smk, policy as _pol_smk
     assert _krn_smk.UI_NAME == "Windshield" and _krn_smk.OS_NAME == "FieldOS"
     assert _krn_smk.run_self_test() == "KERNEL_SELFTEST_OK"
     assert _pol_smk.run_self_test() == "POLICY_SELFTEST_OK"
-    assert _lc_smk.run_self_test() == "LEGACY_COMPAT_SELFTEST_OK"
     for _mp_f in ("everyday_companion.json", "roleplay_lore.json", "pc_operator.json", "cloud_research.json", "legacy_low_spec.json"):
-        assert (ROOT / "avs" / "presets" / _mp_f).is_file(), f"Missing stock ArVOS Master Preset: {_mp_f}"
+        assert (ROOT / "fieldkit" / "presets" / _mp_f).is_file(), f"Missing stock ArVOS Master Preset: {_mp_f}"
     assert "build_arvos_dashboard_for_turn(" in _srv_src_chk and "build_turn_policy_engine(" in _srv_src_chk
-    from avs import project_meta as _pm_smk
+    from fieldkit import project_meta as _pm_smk
     assert _pm_smk.run_self_test() == "PROJECT_META_SELFTEST_OK"
     assert (ROOT / "deploy" / "bug_report_worker.js").is_file(), "Missing deploy/bug_report_worker.js!"
-    from avs import file_hosts as _fh_smk
+    from fieldkit import file_hosts as _fh_smk
     assert _fh_smk.run_self_test() == "FILE_HOSTS_SELFTEST_OK"
     assert "stock_vault/file_hosts.db" in _sb_smk.CORE_SENSITIVE_FILES
     assert "file_host_upload" in _jq_smk.VALID_JOB_TYPES and "file_host_download" in _jq_smk.VALID_JOB_TYPES
-    assert (ROOT / "avs" / "routers" / "file_hosts.py").is_file(), "Missing avs/routers/file_hosts.py!"
+    assert (ROOT / "fieldkit" / "routers" / "file_hosts.py").is_file(), "Missing fieldkit/routers/file_hosts.py!"
     assert "_tg_send_or_share_large_file(" in _srv_src_chk and "FILE_HOSTS = avs_file_hosts.FileHostsManager(" in _srv_src_chk
-    from avs import world_feeds as _wf_smk
+    from fieldkit import world_feeds as _wf_smk
     assert _wf_smk.run_self_test() == "WORLD_FEEDS_SELFTEST_OK"
-    assert (ROOT / "avs" / "routers" / "world_routes.py").is_file(), "Missing avs/routers/world_routes.py!"
-    assert (ROOT / "avs" / "routers" / "specpulse_routes.py").is_file(), "Missing avs/routers/specpulse_routes.py!"
-    from avs import project_meta as _pm_smk
-    assert f'APP_VERSION = "{_pm_smk.AVS_RUNTIME_VERSION}"' in _srv_src_chk and f'APP_CODENAME = "{_pm_smk.AVS_RUNTIME_CODENAME}"' in _srv_src_chk
+    assert (ROOT / "fieldkit" / "routers" / "world_routes.py").is_file(), "Missing fieldkit/routers/world_routes.py!"
+    assert (ROOT / "fieldkit" / "routers" / "specpulse_routes.py").is_file(), "Missing fieldkit/routers/specpulse_routes.py!"
+    from fieldkit import project_meta as _pm_smk
+    assert f'APP_VERSION = "{_pm_smk.FIELDKIT_RUNTIME_VERSION}"' in _srv_src_chk and f'APP_CODENAME = "{_pm_smk.FIELDKIT_RUNTIME_CODENAME}"' in _srv_src_chk
     assert "stock_vault/file_hosts.db" in _srv_src_chk and "low_t == \"/world\"" in _srv_src_chk
-    assert "unsloth/gemma-4-E4B-it-GGUF" in (ROOT / "avs" / "model_gallery.py").read_text(encoding="utf-8") and "MODEL_BAG = avs_model_gallery.CURATED_LLM_MODELS" in _srv_src_chk
-    for _wmw_f in ("custom_ui/README.md", "custom_ui/_template_wmw/index.html", "custom_ui/_template_wmw/wmw.json", "custom_ui/_template_wmw/arvos_client.js"):
+    assert "unsloth/gemma-4-E4B-it-GGUF" in (ROOT / "fieldkit" / "model_gallery.py").read_text(encoding="utf-8") and "MODEL_BAG = avs_model_gallery.CURATED_LLM_MODELS" in _srv_src_chk
+    for _wmw_f in ("custom_ui/README.md", "custom_ui/_template_wmw/index.html", "custom_ui/_template_wmw/wmw.json", "custom_ui/_template_wmw/fieldos_client.js"):
         assert (ROOT / _wmw_f).is_file(), f"Missing Custom WMW SDK file: {_wmw_f}"
     assert "serve_stock_windshield_ui" in _srv_src_chk and "serve_custom_ui_asset" in _srv_src_chk
     for _doc_f in ("MYOF_MANUAL.md", "SECURITY.md", "ARCHITECTURE.md", "AGENTS.md", "DEVELOPER_GUIDE.md", "AOCC.md"):
@@ -440,68 +445,68 @@ def main() -> int:
     assert "Fieldkit LLM Core Emblem" in _emblem_txt and "<text" not in _emblem_txt, "release_emblem.svg must be valid timeless core emblem"
     assert "Source-Owner Credits" in (ROOT / "README.md").read_text(encoding="utf-8")
     assert "about-source-credits-card" in (ROOT / "ui_studio.html").read_text(encoding="utf-8")
-    for _v1011_f in ("avs/ui/v10_ux.js", "avs/ui/v10_hf_gallery.js", "avs/model_gallery.py", "avs/themes/vaporwave.css", "avs/themes/frutiger_aero.css"):
+    for _v1011_f in ("fieldkit/ui/v10_ux.js", "fieldkit/ui/v10_hf_gallery.js", "fieldkit/model_gallery.py", "fieldkit/themes/vaporwave.css", "fieldkit/themes/frutiger_aero.css"):
         assert (ROOT / _v1011_f).is_file(), f"Missing v10.1.1 asset: {_v1011_f}"
     _man_ota_chk = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8")).get("files", {})
-    from avs import updater as _upd_ota_chk
+    from fieldkit import updater as _upd_ota_chk
     import manager as _mgr_ota_chk
     _bad_u = [f for f in _man_ota_chk if not _upd_ota_chk.is_managed_ota_path(f)]
     _bad_m = [f for f in _man_ota_chk if not _mgr_ota_chk.is_managed_ota_path(f)]
     assert not _bad_u and not _bad_m, f"Manifest files rejected by OTA allowlist! updater={_bad_u}, manager={_bad_m}"
     _dot_in_man = [f for f in _man_ota_chk if f.startswith(".") or "/." in f]
     assert not _dot_in_man, f"Hidden repo dotfiles should not be tracked in manifest.json: {_dot_in_man}"
-    assert (ROOT / "avs" / "schemas" / "openapi_contract.json").is_file(), "Missing avs/schemas/openapi_contract.json!"
-    assert (ROOT / "scripts" / "release_check.py").is_file() and (ROOT / "DEVCHAT.md").is_file() and (ROOT / "FIELDKIT_LLM_MANIFESTO.md").is_file() and (ROOT / "WHY_WE_REBRANDED.md").is_file() and (ROOT / "avs" / "themes" / "fieldkit_slate.json").is_file(), "Missing Phase 4 release_check.py or DEVCHAT.md!"
-    if (ROOT / "MYOF" / "avs").is_dir():
-        for _myof_shared in ("avs/power10_guard.py", "avs/model_gallery.py", "avs/wmw_socket.py", "avs/routers/__init__.py"):
+    assert (ROOT / "fieldkit" / "schemas" / "openapi_contract.json").is_file(), "Missing fieldkit/schemas/openapi_contract.json!"
+    assert (ROOT / "scripts" / "release_check.py").is_file() and (ROOT / "DEVCHAT.md").is_file() and (ROOT / "FIELDKIT_LLM_MANIFESTO.md").is_file() and (ROOT / "WHY_WE_REBRANDED.md").is_file() and (ROOT / "fieldkit" / "themes" / "fieldkit_slate.json").is_file(), "Missing Phase 4 release_check.py or DEVCHAT.md!"
+    if (ROOT / "MYOF" / "fieldkit").is_dir():
+        for _myof_shared in ("fieldkit/power10_guard.py", "fieldkit/model_gallery.py", "fieldkit/wmw_socket.py", "fieldkit/routers/__init__.py"):
             assert (ROOT / _myof_shared).read_bytes() == (ROOT / "MYOF" / _myof_shared).read_bytes(), f"MYOF parity drift in {_myof_shared}!"
 
     assert rack_ops.is_aries_privileged_mutation("/api/workspaces/create", "POST") and rack_ops.is_aries_privileged_mutation("/api/presets/save", "POST")
     assert rack_ops.is_aries_privileged_mutation("/api/kiln/generate", "POST") and rack_ops.is_aries_privileged_mutation("/api/bundle/install", "POST")
     assert not rack_ops.is_aries_privileged_mutation("/api/kiln/status", "GET") and not rack_ops.is_aries_privileged_mutation("/api/bundle/character_card", "GET")
-    from avs import unified_bundle as _ub_smk
+    from fieldkit import unified_bundle as _ub_smk
     assert _ub_smk.run_self_test() == "UNIFIED_BUNDLE_SELFTEST_OK"
-    from avs import file_undo as _fu_smk
+    from fieldkit import file_undo as _fu_smk
     assert _fu_smk.run_self_test() == "FILE_UNDO_SELFTEST_OK"
-    from avs import inference_boost as _ib_smk, llama_sidecar as _ls_smk
+    from fieldkit import inference_boost as _ib_smk, llama_sidecar as _ls_smk
     assert _ib_smk.run_self_test() == "INFERENCE_BOOST_SELFTEST_OK"
     assert _ls_smk.run_self_test() == "LLAMA_SIDECAR_SELFTEST_OK"
-    assert (ROOT / "avs" / "ui" / "settings_core.js").is_file() and (ROOT / "avs" / "ui" / "responsive.css").is_file()
-    assert (ROOT / "avs" / "ui" / "icons.js").is_file(), "Missing avs/ui/icons.js!"
-    assert (ROOT / "scripts" / "myof_init.py").is_file() and (ROOT / "avs" / "schemas" / "tools.json").is_file()
-    assert (ROOT / "avs" / "ui" / "artifacts.js").is_file(), "Missing avs/ui/artifacts.js!"
+    assert (ROOT / "fieldkit" / "ui" / "settings_core.js").is_file() and (ROOT / "fieldkit" / "ui" / "responsive.css").is_file()
+    assert (ROOT / "fieldkit" / "ui" / "icons.js").is_file(), "Missing fieldkit/ui/icons.js!"
+    assert (ROOT / "scripts" / "myof_init.py").is_file() and (ROOT / "fieldkit" / "schemas" / "tools.json").is_file()
+    assert (ROOT / "fieldkit" / "ui" / "artifacts.js").is_file(), "Missing fieldkit/ui/artifacts.js!"
     assert "fieldos_action_to_workbench_code(" in _srv_src_chk and "run_polyglot_workbench(" in _srv_src_chk
     assert "API_VAULT_PATH.write_text(" not in _srv_src_chk and "CONFIG_PATH.write_text(" not in _srv_src_chk, "Non-atomic vault/config write detected!"
     assert "if token != expected:" not in _srv_src_chk and "if tok_hdr != avs_security.BOOT_SESSION_TOKEN:" not in _srv_src_chk, "Non-constant-time token check detected!"
-    from avs import mcp_bridge as _mcp_smk
+    from fieldkit import mcp_bridge as _mcp_smk
     assert not _mcp_smk.MCPClientBridge.validate_mcp_endpoint_url("https://169.254.169.254/latest/meta-data/")[0]
     assert _mcp_smk.run_self_test() == "MCP_BRIDGE_SELFTEST_OK"
     assert rack_ops.is_aries_privileged_mutation("/api/mcp/tools/call", "POST")
-    from avs import portable_paths as _pp_smk
+    from fieldkit import portable_paths as _pp_smk
     assert _pp_smk.run_self_test() == "PORTABLE_PATHS_SELFTEST_OK"
     assert hardware_monitor.run_self_test() == "HARDWARE_MONITOR_SELFTEST_OK"
-    from avs import chat_store as _cs_smk
+    from fieldkit import chat_store as _cs_smk
     assert _cs_smk.run_self_test() == "CHAT_STORE_SELFTEST_OK"
-    from avs import vt_cache as _vtc_smk
+    from fieldkit import vt_cache as _vtc_smk
     assert _vtc_smk.run_self_test() == "VT_CACHE_SELFTEST_OK"
-    from avs import provider_adapter as _pa_smk
+    from fieldkit import provider_adapter as _pa_smk
     assert _pa_smk.run_self_test() == "PROVIDER_ADAPTER_SELFTEST_OK"
-    from avs import rpc_contracts as _rc_smk
+    from fieldkit import rpc_contracts as _rc_smk
     assert _rc_smk.run_self_test() == "RPC_CONTRACTS_SELFTEST_OK"
     _rc_audit = _rc_smk.run_parity_audit(ROOT)
     assert _rc_audit["ok"] and _rc_audit["rpc_method_count"] >= 63 and _rc_audit["error_code_count"] == 22, f"RPC parity audit failed: {_rc_audit}"
-    from avs import process_guard as _pg_smk
+    from fieldkit import process_guard as _pg_smk
     assert _pg_smk.run_self_test() == "PROCESS_GUARD_SELFTEST_OK"
     _pe_stdin = tool_sdk.build_sanitized_polyglot_env(ROOT, "stdin_chk", '{"k":"v"}')
     assert "AVS_TOOL_ARGS" not in _pe_stdin and _pe_stdin.get("AVS_PAYLOAD_TRANSPORT") == "stdin"
-    from avs import error_hub as _eh_smk
+    from fieldkit import error_hub as _eh_smk
     assert _eh_smk.SUPPORT_TICKET_EMAIL == "enzeeeru@proton.me"
     assert _eh_smk.run_self_test() == "ERROR_HUB_SELFTEST_OK"
     assert rack_ops.is_aries_privileged_mutation("/api/errors/ticket_bundle", "POST")
     with _eh_smk.correlation_scope() as _smk_cid:
         _pe = tool_sdk.build_sanitized_polyglot_env(ROOT, "smoke_tool", "{}")
         assert _pe.get("AVS_CORRELATION_ID") == _smk_cid
-    from avs import sqlite_wal as _wal_smk
+    from fieldkit import sqlite_wal as _wal_smk
     import tempfile as _wal_tf
     assert _wal_smk.check_sqlite_wal_version("3.51.3")["safe"] is True
     assert _wal_smk.check_sqlite_wal_version("3.52.1")["safe"] is True
@@ -520,7 +525,7 @@ def main() -> int:
         assert _wal_smk.get_wal_health(_wdb)["active_connections"] == 0
         _wt = _wal_smk.run_wal_torture_test(_wdb, duration_sec=1.5, num_writers=6, num_readers=12, checkpoint_interval_sec=0.7)
         assert _wt["ok"] and _wt["error_count"] == 0 and _wt["final_wal_bytes"] == 0 and _wt["active_connections_after"] == 0, f"WAL smoke stress failed: {_wt}"
-    from avs import sandbox_lab as _sl_smk
+    from fieldkit import sandbox_lab as _sl_smk
     # AVS-856-03: Aries Script Shield red-team bypass fixtures + Strongbox-verified SHA-256 tamper quarantine
     _rt_smk = _sl_smk.run_red_team_fixtures(ROOT)
     assert _rt_smk["ok"] and _rt_smk["clean_plugin_ok"], f"AVS-856-03 red-team suite failed: {_rt_smk}"
@@ -552,7 +557,7 @@ def main() -> int:
     assert _sp_svg_m and ET.fromstring(_sp_svg_m.group(1)) is not None
     _vg_plan = vram_guard.build_stepped_offload_plan(model_size_gb=7.0, total_vram_gb=8.0, used_vram_mb=900, n_ctx=4096)
     assert _vg_plan["tight_vram"] is True and 0 < _vg_plan["attempts"][0][0] < 32 and _vg_plan["attempts"][-1][0] == 0
-    print("[PASS 3/7] All 23 modular avs/ components (incl. Aries SDK, Rack, WebDAV, Vibe, SpecPulse 2.0 & VRAM Guard), UI assets, SVGs & PDF verified.")
+    print("[PASS 3/7] All 23 modular fieldkit/ components (incl. Aries SDK, Rack, WebDAV, Vibe, SpecPulse 2.0 & VRAM Guard), UI assets, SVGs & PDF verified.")
 
     # 4. Verify isolated subprocess Workbench execution + Safe Auto gate
     wb_ok = workbench.run_workbench_subprocess("print(6 * 7)", ROOT / ".temp_cache", port=8000, token="smoke", timeout_sec=10, trust_level="safe_auto")
@@ -575,7 +580,7 @@ def main() -> int:
     lf_sample = b"print('ok')\n"
     crlf_sample = b"print('ok')\r\n"
     lf_blob_sha = manager._git_blob_sha1(lf_sample)
-    assert manager._matches_git_blob_sha(crlf_sample, lf_blob_sha, "avs/test.py")
+    assert manager._matches_git_blob_sha(crlf_sample, lf_blob_sha, "fieldkit/test.py")
     assert manager._verify_python_bytes(b"x = 1 + 2\n", "ok.py")[0]
     assert not manager._verify_python_bytes(b"def broken(:\n", "bad.py")[0]
     assert not (ROOT / ".gitattributes").exists() or (ROOT / ".gitattributes").is_file()
@@ -731,15 +736,15 @@ def main() -> int:
                     errs.append(f"{label} L{tl}: 'try' missing catch/finally")
         assert not errs, f"JS syntax errors in {label}: " + "; ".join(errs[:6])
 
-    for _jf in sorted((ROOT / "avs" / "ui").glob("*.js")):
+    for _jf in sorted((ROOT / "fieldkit" / "ui").glob("*.js")):
         _validate_js_strict(_jf.name, _jf.read_text(encoding="utf-8"))
     for _si, _sc in enumerate(re.findall(r"<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script>", ui_txt), 1):
         _validate_js_strict(f"ui_studio.html#<script#{_si}>", _sc)
-    _css_chk = (ROOT / "avs" / "ui" / "studio.css").read_text(encoding="utf-8")
+    _css_chk = (ROOT / "fieldkit" / "ui" / "studio.css").read_text(encoding="utf-8")
     assert len(re.findall(r"@media\s*\(\s*max-width\s*:\s*960px\s*\)", _css_chk)) == 1, "Duplicate @media (max-width: 960px) in studio.css!"
     assert len(re.findall(r"@media\s*\(\s*max-width\s*:\s*960px\s*\)", ui_txt)) == 1, "Duplicate @media (max-width: 960px) in ui_studio.html!"
-    assert "/avs_ui/v9_cockpit.js" in ui_txt and "/avs_ui/error_tickets.js" in ui_txt, "Missing v9 modular cockpit script tags in ui_studio.html!"
-    _all_ui_bundle = ui_txt + "\n" + "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "avs" / "ui").glob("*.js")))
+    assert "/fk_ui/v9_cockpit.js" in ui_txt and "/fk_ui/error_tickets.js" in ui_txt, "Missing v9 modular cockpit script tags in ui_studio.html!"
+    _all_ui_bundle = ui_txt + "\n" + "\n".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "fieldkit" / "ui").glob("*.js")))
     for _b2_ep in ("/api/strongbox/panic", "/api_vault/probe", "/api/shield/vt_status", "/api/shield/vt_drain", "/api/errors/ticket_bundle", "enzeeeru@proton.me", "/api/vram/preflight", "/api/jobs", "/api/jobs/recover", "updateLiveTokenContextMeter", "/api/workspaces", "/api/presets", "/api/mcp/status", "/api/mcp/servers/stdio/inspect", "/api/mcp/tools/call", "/api/mcp/audit", "/api/chat/tree/", "/api/chat/split_eval", "/chat/message/update", "/api/rpc/contracts", "/api/lang/proofread", "/api/lang/locales", "/api/lang/template", "/api/lang/dictionary/add", "AVS_RPC_CONTRACTS", "/api/errors/send_report", "updateTopbarJobsPill", "refreshChatTreeState", "forkFromMessageUI", "switchSiblingTurnUI", "inlineEditMessageUI", "openFileHostShareModal", "refreshFileHostsSettingsUI", "browseRemoteMountUI", "openActiveDropsViewUI", "openWorldPulseView", "pauseWorldPulseView", "toggleWorldPulseMode", "askAiToBriefWorldRegion", "applyMasterPresetTopbarUI", "resetMasterPresetTopbarUI", "updateProminentLanChipUI"):
         assert _b2_ep in _all_ui_bundle, f"Pass B2 UI missing required endpoint/email wiring: {_b2_ep}"
     _html_no_sc = re.sub(r"<script[\s\S]*?</script>", "", ui_txt, flags=re.I)
@@ -747,7 +752,7 @@ def main() -> int:
     for _eid in re.findall(r'\bid=["\']([^"\']+)["\']', _html_no_sc):
         assert _eid not in _id_seen, f"Duplicate static HTML id='{_eid}' in ui_studio.html!"
         _id_seen.add(_eid)
-    print("[PASS 6/7] ui_studio.html DOM, all avs/ui/*.js & inline JS Strict Syntax Gate verified.")
+    print("[PASS 6/7] ui_studio.html DOM, all fieldkit/ui/*.js & inline JS Strict Syntax Gate verified.")
 
     # 7. Verify manifest.json SHA-256 checksums for every file present on disk
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
@@ -773,7 +778,7 @@ def main() -> int:
 
 def _log_smoke_failure(exc: BaseException) -> None:
     try:
-        from avs import error_hub as _eh_f
+        from fieldkit import error_hub as _eh_f
         cid = _eh_f.get_correlation_id(create_if_missing=True)
         tkt = _eh_f.generate_ticket_id(cid, code="ERR-18", source="smoke_test")
         line = _eh_f.format_unified_log_line(

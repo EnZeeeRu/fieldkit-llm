@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from avs import persona_core
-from avs.routers import theme_routes
+from fieldkit import persona_core
+from fieldkit.routers import theme_routes
 
 
 def test_ccv2_ccv3_png_and_json_roundtrip() -> None:
