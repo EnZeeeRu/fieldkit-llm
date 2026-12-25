@@ -1,5 +1,5 @@
 """
-fieldkit/project_meta.py — Single-File Project, Module Versions & Fork Identity (AVS / ArVOS / Windshield).
+fieldkit/project_meta.py — Single-File Project, Module Versions & Fork Identity (Fieldkit LLM / FieldOS / Windshield).
 100% Python Standard Library.
 
 FORKING UNDER THE MIT LICENSE (MYOF — Make Your Own Fork):
@@ -28,7 +28,7 @@ UI_NAME = "Hello-WMW"
 UI_FULL_NAME = "Windshield (WMW Visualizer — Where's My Windshield)"
 
 # --- Independent Module Version Numbers (within AVS Runtime) ---
-FIELDKIT_RUNTIME_VERSION = "12.1.2"
+FIELDKIT_RUNTIME_VERSION = "12.2.0"
 FIELDKIT_RUNTIME_CODENAME = "Relay"
 ARVOS_VERSION = "1.2.0"
 WINDSHIELD_VERSION = "1.1.0"

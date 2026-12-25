@@ -1,12 +1,12 @@
 <div align="center">
   <img src="fieldkit_logo.svg" alt="Fieldkit LLM Logo" width="126" />&nbsp;&nbsp;<img src="release_emblem.svg" alt="Fieldkit LLM Core Emblem" width="126" />
 
-  <h1>Fieldkit LLM v12.1.2 — Relay (FieldOS · Windshield · Hardware Monitor · World Eye · MYOF)</h1>
+  <h1>Fieldkit LLM v12.2.0 — Relay (FieldOS · Windshield · Hardware Monitor · World Eye · MYOF)</h1>
   <p><strong>100% Portable, Zero-Telemetry Local AI Workstation, Polyglot Workbench, Vault Cloud &amp; DLNA Media Server, and Modular Fork Factory</strong></p>
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases">
-      <img src="https://img.shields.io/badge/Release-v12.1.2%20Relay-ff6a00?style=for-the-badge&logo=github" alt="Release v12.1.2 Relay" />
+      <img src="https://img.shields.io/badge/Release-v12.2.0%20Relay-ff6a00?style=for-the-badge&logo=github" alt="Release v12.2.0 Relay" />
     </a>
     <img src="https://img.shields.io/badge/Python-3.10%2B-38bdf8?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=for-the-badge" alt="Windows | macOS | Linux" />
@@ -16,7 +16,7 @@
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper">
-      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v12.1.2%20(3--File%20Launcher)-ff6a00?style=for-the-badge" alt="Download Bootstrapper v12.1.2" />
+      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v12.2.0%20(3--File%20Launcher)-ff6a00?style=for-the-badge" alt="Download Bootstrapper v12.2.0" />
     </a>
     &nbsp;
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF">
@@ -64,6 +64,13 @@
 </div>
 
 ---
+
+### `v12.2.0 — Relay` (Full-Stack Audit, Smart API Visibility, Broken Wiring Fixes, Safe JSON & Accessibility Overhaul)
+
+* **Smart API Waterfall & Failsafe Fixes (`fieldkit/provider_adapter.py`, `assistant_server.py`):** Gated `usage_callback()` behind `http_ok` across all 4 streaming adapters (`OpenAICompatAdapter`, `AnthropicAdapter`, `GeminiNativeAdapter`, `OllamaAdapter`) so failed HTTP requests no longer bill fake prompt tokens or overwrite live telemetry. Logged real HTTP status tags and error messages (up to 160 chars instead of 45) via `set_step()` on every hop, silent `tools=None` retry, and local failsafe fallback. Updated `last_debug["model"]` / `gpu_active` and the capability manifest after Smart API, sidecar, or local failsafe selection (eliminating bogus `Model: None`), removed the duplicate hardcoded `VULKAN GPU (-1 layers)` load log, logged real `step_mmap`, and switched `/api_vault/test_models` to `normalize_provider_base_url()`.
+* **Broken Frontend Wiring Fixed (`fieldkit/ui/v9_workspace_mcp.js`, `fieldkit/ui/chat_core.js`, `fieldkit/kiln/ui_kiln.html`, `fieldkit/kiln/kiln_dispatch.py`):** Implemented the missing `saveMcpInboundScopeUI()`, `copyMcpClientSnippetUI()`, and `refreshMcpInboundStatusUI()` handlers for the Inbound `/mcp` 3-Tier Scope Switch card; fixed Double-Esc calling `/stop` (404) → `/stop_generation`; fixed KilnStudio ZIP export (`/api/kiln/export/zip`), added missing `txt_url` with single `img.stat()` caching, cleared stale inspector metadata on delete, stopped checkbox selection from re-fetching the entire gallery, and escaped all 20 `JSON.stringify` inline `onclick` attributes.
+* **107 Unguarded `.json()` Calls Hardened (`fieldkit/ui/*.js`):** Guarded remaining raw `.json()` calls across 16 modular UI scripts via `window.fkSafeJson()` so non-JSON 403/423/500 responses never trigger unhandled promise rejections.
+* **De-Obfuscation, Performance & Accessibility (`assistant_server.py`, `fieldkit/routers/plugin_routes.py`, `fieldkit/ui/loaders.css`, `ui_studio.html`):** Cleaned remaining user-facing `Wings`, `Aries`, `AetherVault`, `ArVOS`, and `Lazy GBNF` strings (decoupling `plugin_routes.py`'s `Fieldkit Script Shield` check safely), deduplicated `list_local_models()` and `get_local_lan_ip()` calls in `/status`, added keyboard `:focus-visible` outlines and light-theme inline contrast overrides (`uefi_light` / `daylight_studio`), and clarified topbar labels/tooltips (`Controls`, `Master Preset`, `Isolated Workspace`).
 
 ### `v12.1.2 — Relay` (Gauntlet Smoke Suite Fix, Traceback Tail & Backend Codename Cleanup)
 

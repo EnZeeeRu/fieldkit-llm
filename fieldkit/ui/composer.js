@@ -1,5 +1,6 @@
 /* fieldkit/ui/composer.js — Brave Leo Floating Composer, Custom /Skills, Unified +/📎 Menu & View Switcher */
 (function () {
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   window.customSkillsList = [];
   window.activeMainView = "chat";
 
@@ -99,7 +100,7 @@
   window.loadAndRenderSkillsMenu = async function () {
     try {
       const res = await fetch("/api/skills");
-      const data = await res.json();
+      const data = await _safeJson(res);
       if (data.ok && Array.isArray(data.skills)) window.customSkillsList = data.skills;
     } catch (e) {}
     const box = document.getElementById("leo-skills-scroll");
@@ -186,7 +187,7 @@
       <div class="avs-sleeper-hero">
         <div class="avs-sleeper-brand-row">
           <img src="/logo.svg" class="avs-sleeper-logo" alt="Fieldkit LLM">
-          <span class="avs-sleeper-badge" id="avs-welcome-ver-badge">Fieldkit LLM v12.1.2 Relay · FieldOS v1.2.0</span>
+          <span class="avs-sleeper-badge" id="avs-welcome-ver-badge">Fieldkit LLM v12.2.0 Relay · FieldOS v1.2.0</span>
           <button type="button" class="avs-sleeper-dismiss" onclick="this.closest('.avs-welcome-stage').remove()" title="Dismiss welcome stage" aria-label="Dismiss welcome stage">✕</button>
         </div>
         <h2 class="avs-sleeper-title">Good to see you. What are we building with ${escapeHtml(aiName)}?</h2>
@@ -330,7 +331,7 @@ window.reloadKilnPaneUI = async function () {
 async function _probeFreeVramGb() {
   try {
     const r = await fetch("/api/specpulse/telemetry", { cache: "no-store" });
-    const d = await r.json();
+    const d = await _safeJson(r);
     const g = (d && d.gpu) || {};
     if (g.vram_total_gb > 0 && g.vram_used_gb != null) {
       return { free: Math.max(0, Number(g.vram_total_gb) - Number(g.vram_used_gb)), total: Number(g.vram_total_gb) };
@@ -372,7 +373,7 @@ window.freeLlmVramForKiln = async function () {
 (async function syncMediaKilnCartridgeNav() {
   try {
     const r = await fetch("/api/wmw/plug", { cache: "no-store" });
-    const plug = await r.json();
+    const plug = await _safeJson(r);
     const mkEnabled = Boolean(plug && plug.cartridges && plug.cartridges.media_kiln && plug.cartridges.media_kiln.enabled);
     const navBtn = document.getElementById("nav-btn-kiln");
     if (navBtn && plug && plug.cartridges) {

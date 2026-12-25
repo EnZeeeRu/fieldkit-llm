@@ -2,6 +2,8 @@
 (function () {
   "use strict";
 
+
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   function escHtml(val) {
     return String(val == null ? "" : val)
       .replace(/&/g, "&amp;")
@@ -138,7 +140,7 @@
   window.panicStrongboxNow = async function () {
     try {
       const r = await fetch("/api/strongbox/panic", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") {
         window.showToast(d.ok ? "🚨 Strongbox PANIC LOCK engaged — RAM keys zeroed & vault sealed." : ("⚠️ " + (d.error || "Panic lock failed")));
       }
@@ -175,7 +177,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!out) return;
       const pillCls = d.ok ? "avs-pill-green" : "avs-pill-red";
       const rem = (d.remediation || d.fix || d.hint) ? ("<div style='margin-top:4px;color:#fde68a;'>💡 " + escHtml(d.remediation || d.fix || d.hint) + "</div>") : "";
@@ -192,7 +194,7 @@
     if (!bar) return;
     try {
       const r = await fetch("/api/shield/vt_status");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const q = Number(d.queued_count || 0);
       const c = Number(d.cached_count || 0);
       const m = Number(d.malicious_count || 0);
@@ -209,7 +211,7 @@
     if (bar) bar.innerHTML = "<span class='avs-pill-amber'>⏳ Draining offline VirusTotal hash queue...</span>";
     try {
       const r = await fetch("/api/shield/vt_drain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ max_items: 6 }) });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") {
         window.showToast(d.ok ? ("⚡ Drained " + (d.drained || 0) + " VT hash(es) (" + (d.remaining || 0) + " remaining)") : ("⚠️ " + (d.error || "Drain skipped")));
       }
@@ -236,7 +238,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       const cls = d.status === "green" ? "avs-pill-green" : (d.status === "red" ? "avs-pill-red" : "avs-pill-amber");
       const icon = d.status === "green" ? "🟢" : (d.status === "red" ? "🔴" : "🟡");
       const recs = (d.recommendations || []).map(function (x) { return "<div style='color:#fde68a;font-size:0.71rem;'>• " + escHtml(x) + "</div>"; }).join("");
@@ -265,7 +267,7 @@
     const topPill = byId("bg-jobs-pill");
     try {
       const r = await fetch("/api/jobs?limit=30");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const jobs = d.jobs || [];
       let running = 0, queued = 0, done = 0;
       jobs.forEach(function (j) {
@@ -297,7 +299,7 @@
   window.recoverBackgroundJobsUI = async function () {
     try {
       const r = await fetch("/api/jobs/recover", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") {
         window.showToast(d.ok ? ("🛟 Recovered " + (d.recovered_count || 0) + " interrupted job(s)") : ("⚠️ " + (d.error || "Recovery failed")));
       }
@@ -328,7 +330,7 @@
     const expBtn = byId("avs-exp-policy-reset-btn");
     try {
       const r = await fetch("/api/presets");
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (sel && Array.isArray(d.presets)) {
         const cur = String(d.active_preset || "everyday_companion");
         sel.innerHTML = d.presets.map(function (p) {
@@ -348,7 +350,7 @@
     if (!presetId) return;
     try {
       const r = await fetch("/api/presets/" + encodeURIComponent(presetId) + "/apply", { method: "POST" });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") {
         window.showToast(d.ok ? ("🎛️ Applied FieldOS Preset: " + ((d.preset && d.preset.name) || presetId)) : ("⚠️ " + (d.error || "Preset apply failed")));
       }
@@ -369,7 +371,7 @@
         body: JSON.stringify({ reset: true }),
       });
       const r = await fetch("/api/presets/" + encodeURIComponent(pid) + "/reset", { method: "POST" });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") {
         window.showToast(d.ok ? "↩️ Reset to curated stock FieldOS Preset & Balanced policy." : ("⚠️ " + (d.error || "Reset failed")));
       }
@@ -524,7 +526,7 @@
     if (!jobId) return;
     try {
       const r = await fetch("/api/jobs/" + encodeURIComponent(jobId) + "/run", { method: "POST" });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") window.showToast(d.ok ? ("▶ Job executed: " + jobId) : ("⚠️ " + (d.error || "Run failed")));
       window.refreshBackgroundJobsUI();
     } catch (_) {}
@@ -534,7 +536,7 @@
     if (!jobId) return;
     try {
       const r = await fetch("/api/jobs/" + encodeURIComponent(jobId) + "/cancel", { method: "POST" });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") window.showToast(d.ok ? ("🛑 Job cancelled: " + jobId) : ("⚠️ " + (d.error || "Cancel failed")));
       window.refreshBackgroundJobsUI();
     } catch (_) {}

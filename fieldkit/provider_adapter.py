@@ -436,6 +436,7 @@ class OpenAICompatAdapter(BaseProviderAdapter):
         rep_p_toks = 0
         rep_c_toks = 0
         resp_headers: Dict[str, str] = {}
+        http_ok = False
         splitter = _ReasoningTagSplitter()
         resp = None
 
@@ -459,6 +460,7 @@ class OpenAICompatAdapter(BaseProviderAdapter):
                 raise RuntimeError(_format_http_error(resp))
 
             resp_headers = dict(resp.headers)
+            http_ok = True
             for raw_line in resp.iter_lines(chunk_size=1, decode_unicode=True):
                 if self._is_aborted(ev, stop_check):
                     break
@@ -513,7 +515,7 @@ class OpenAICompatAdapter(BaseProviderAdapter):
                     resp.close()
                 except Exception:
                     pass
-            if callable(usage_callback):
+            if http_ok and callable(usage_callback):
                 final_p = rep_p_toks if rep_p_toks > 0 else max(1, prompt_chars // 4)
                 final_c = rep_c_toks if rep_c_toks > 0 else max(1, reply_chars // 4)
                 try:
@@ -628,6 +630,7 @@ class AnthropicAdapter(BaseProviderAdapter):
         rep_p_toks = 0
         rep_c_toks = 0
         resp_headers: Dict[str, str] = {}
+        http_ok = False
         resp = None
         tc_index = -1
 
@@ -638,6 +641,7 @@ class AnthropicAdapter(BaseProviderAdapter):
                 raise RuntimeError(_format_http_error(resp))
 
             resp_headers = dict(resp.headers)
+            http_ok = True
             for raw_line in resp.iter_lines(chunk_size=1, decode_unicode=True):
                 if self._is_aborted(ev, stop_check):
                     break
@@ -712,7 +716,7 @@ class AnthropicAdapter(BaseProviderAdapter):
                     resp.close()
                 except Exception:
                     pass
-            if callable(usage_callback):
+            if http_ok and callable(usage_callback):
                 final_p = rep_p_toks if rep_p_toks > 0 else max(1, prompt_chars // 4)
                 final_c = rep_c_toks if rep_c_toks > 0 else max(1, reply_chars // 4)
                 try:
@@ -792,6 +796,7 @@ class GeminiNativeAdapter(BaseProviderAdapter):
         rep_p_toks = 0
         rep_c_toks = 0
         resp_headers: Dict[str, str] = {}
+        http_ok = False
         resp = None
 
         try:
@@ -800,6 +805,7 @@ class GeminiNativeAdapter(BaseProviderAdapter):
             if resp.status_code != 200:
                 raise RuntimeError(_format_http_error(resp))
             resp_headers = dict(resp.headers)
+            http_ok = True
             for raw_line in resp.iter_lines(chunk_size=1, decode_unicode=True):
                 if self._is_aborted(ev, stop_check):
                     break
@@ -864,7 +870,7 @@ class GeminiNativeAdapter(BaseProviderAdapter):
                     resp.close()
                 except Exception:
                     pass
-            if callable(usage_callback):
+            if http_ok and callable(usage_callback):
                 final_p = rep_p_toks if rep_p_toks > 0 else max(1, prompt_chars // 4)
                 final_c = rep_c_toks if rep_c_toks > 0 else max(1, reply_chars // 4)
                 try:
@@ -939,6 +945,7 @@ class OllamaAdapter(BaseProviderAdapter):
         rep_p_toks = 0
         rep_c_toks = 0
         resp_headers: Dict[str, str] = {}
+        http_ok = False
         splitter = _ReasoningTagSplitter()
         resp = None
 
@@ -948,6 +955,7 @@ class OllamaAdapter(BaseProviderAdapter):
             if resp.status_code != 200:
                 raise RuntimeError(_format_http_error(resp))
             resp_headers = dict(resp.headers)
+            http_ok = True
             for raw_line in resp.iter_lines(chunk_size=1, decode_unicode=True):
                 if self._is_aborted(ev, stop_check):
                     break
@@ -990,7 +998,7 @@ class OllamaAdapter(BaseProviderAdapter):
                     resp.close()
                 except Exception:
                     pass
-            if callable(usage_callback):
+            if http_ok and callable(usage_callback):
                 final_p = rep_p_toks if rep_p_toks > 0 else max(1, prompt_chars // 4)
                 final_c = rep_c_toks if rep_c_toks > 0 else max(1, reply_chars // 4)
                 try:

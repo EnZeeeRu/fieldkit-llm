@@ -1,5 +1,6 @@
 /* fieldkit/ui/lan_server.js — Desktop LAN Model Server, SillyTavern Pairing, Dual PFP & Messenger Chat Controls (v11.2.5) */
 (function () {
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   'use strict';
 
   function _byId(id) { return document.getElementById(id); }
@@ -67,7 +68,7 @@
         if (pe) pe.textContent = 'LAN Server status unavailable (HTTP ' + res.status + ').';
         return;
       }
-      var data = await res.json();
+      var data = await _safeJson(res);
       if (data && data.ok) renderLanServerCard(data);
       else if (data && data.error) {
         var pe2 = _byId('lan-srv-probe-out');
@@ -92,7 +93,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      var data = await res.json();
+      var data = await _safeJson(res);
       if (data && data.ok) {
         renderLanServerCard(data);
         if (window.workspaceConfig) {
@@ -133,7 +134,7 @@
       var tok = (_byId('lan-srv-reveal-val') || {}).value || '';
       if (tok) hdrs['Authorization'] = 'Bearer ' + tok;
       var res = await fetch('/v1/fieldkit/rig_status', { headers: hdrs });
-      var data = await res.json();
+      var data = await _safeJson(res);
       if (out) {
         if (data && data.ok) {
           out.textContent = 'OK | Engine: ' + data.local_engine_mode + ' | Loaded: ' + (data.active_model || 'Idle') + ' | Models: ' + ((data.available_models || []).length);
@@ -192,11 +193,11 @@
       if (tok) hdrs['Authorization'] = 'Bearer ' + tok;
       if (direction === 'manifest') {
         var r = await fetch(rigUrl + '/v1/fieldkit/sync/manifest', { headers: hdrs });
-        var d = await r.json();
+        var d = await _safeJson(r);
         if (out) out.textContent = d && d.ok ? ('Sync manifest ready: ' + d.file_count + ' file(s), 0 secrets.') : ('Sync error HTTP ' + r.status);
       } else {
         var rp = await fetch(rigUrl + '/v1/fieldkit/sync/pull', { method: 'POST', headers: hdrs, body: JSON.stringify({}) });
-        var dp = await rp.json();
+        var dp = await _safeJson(rp);
         if (out) out.textContent = dp && dp.ok ? ('Pulled ' + dp.count + ' file(s) (' + Math.round((dp.total_bytes || 0) / 1024) + ' KB).') : ('Sync pull HTTP ' + rp.status);
       }
     } catch (e) {
@@ -306,7 +307,7 @@
             use_original: Boolean(useOriginal)
           })
         });
-        var data = await res.json();
+        var data = await _safeJson(res);
         if (data && data.ok && data.config) {
           window.workspaceConfig = data.config;
           window.applyGraniteVisualPreferences(data.config);
@@ -327,7 +328,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_avatar_url: '' })
       });
-      var data = await res.json();
+      var data = await _safeJson(res);
       if (data && data.config) {
         window.workspaceConfig = data.config;
         window.applyGraniteVisualPreferences(data.config);

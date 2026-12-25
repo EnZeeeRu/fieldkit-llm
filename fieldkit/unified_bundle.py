@@ -249,7 +249,7 @@ def export_unified_bundle_bytes(
     base_dir: Path,
     cfg: Dict[str, Any],
     *,
-    name: str = "AetherVault Unified Pack",
+    name: str = "Fieldkit Unified Pack",
     author: str = "Local Creator",
     description: str = "",
     mod_spec: Optional[Dict[str, Any]] = None,
@@ -289,7 +289,7 @@ def export_unified_bundle_bytes(
             return {"ok": False, "error": "Select at least one section (Mods, PersonaCore, or MediaKiln Catalog) to export."}
         manifest = {
             "schema": UNIFIED_BUNDLE_SCHEMA,
-            "name": str(name or "AetherVault Unified Pack")[:80],
+            "name": str(name or "Fieldkit Unified Pack")[:80],
             "author": str(author or "Local Creator")[:60],
             "description": str(description or "")[:300],
             "created_at": int(time.time()),

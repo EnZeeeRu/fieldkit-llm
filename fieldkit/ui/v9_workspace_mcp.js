@@ -2,13 +2,15 @@
 (function () {
   "use strict";
 
+
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   const _esc = function (v) { return window.AvsDom ? window.AvsDom.escHtml(v) : String(v == null ? "" : v); };
   let _lastStdioGatePayload = null;
 
   window.refreshWorkspacesUI = async function () {
     try {
       const r = await fetch("/api/workspaces");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const wsList = d.workspaces || [];
       const active = d.active_workspace || "default";
       ["quick-workspace-select", "avs-ws-target-select", "avs-preset-workspace"].forEach(function (selId) {
@@ -57,7 +59,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ workspace_id: wid, name: name, description: desc }),
     });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === "function") window.showToast(d.ok ? ("✅ Created workspace " + d.workspace_id) : ("⚠️ " + (d.error || "Failed")));
     window.refreshWorkspacesUI();
   };
@@ -77,7 +79,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ doc_name: docName, content: content }),
     });
-    const d = await r.json();
+    const d = await _safeJson(r);
     const out = document.getElementById("avs-ws-rag-output");
     if (out) {
       out.style.display = "block";
@@ -94,7 +96,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query: query, top_k: 5 }),
     });
-    const d = await r.json();
+    const d = await _safeJson(r);
     const out = document.getElementById("avs-ws-rag-output");
     if (!out) return;
     out.style.display = "block";
@@ -112,7 +114,7 @@
   window.refreshModelPresetsUI = async function () {
     try {
       const r = await fetch("/api/presets");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const listEl = document.getElementById("avs-presets-list");
       if (!listEl) return;
       const items = d.presets || [];
@@ -145,14 +147,14 @@
       system_prompt: document.getElementById("avs-preset-sysprompt") ? document.getElementById("avs-preset-sysprompt").value : "",
     };
     const r = await fetch("/api/presets/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === "function") window.showToast(d.ok ? ("💾 Saved preset " + d.preset_id) : ("⚠️ " + (d.error || "Save failed")));
     window.refreshModelPresetsUI();
   };
 
   window.applyModelPresetUI = async function (pid) {
     const r = await fetch("/api/presets/" + encodeURIComponent(pid) + "/apply", { method: "POST" });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === "function") window.showToast(d.ok ? ("⚡ Applied preset " + pid) : ("⚠️ " + (d.error || "Failed")));
     if (typeof window.refreshStatus === "function") window.refreshStatus();
     window.refreshWorkspacesUI();
@@ -160,7 +162,7 @@
 
   window.exportModelPresetUI = async function (pid) {
     const r = await fetch("/api/presets/" + encodeURIComponent(pid) + "/export");
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (d.ok && d.json_text && navigator.clipboard) {
       await navigator.clipboard.writeText(d.json_text);
       if (typeof window.showToast === "function") window.showToast("📋 Secret-stripped preset JSON copied.");
@@ -170,7 +172,7 @@
   window.importModelPresetUI = async function () {
     const txt = document.getElementById("avs-preset-import-json") ? document.getElementById("avs-preset-import-json").value.trim() : "";
     const r = await fetch("/api/presets/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ json_text: txt }) });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === "function") window.showToast(d.ok ? ("📥 Imported preset " + d.preset_id) : ("⚠️ " + (d.error || "Import failed")));
     window.refreshModelPresetsUI();
   };
@@ -182,9 +184,10 @@
 
   /* Hardened MCP 2026-07-28 Client Bridge */
   window.refreshMcpClientBridgeUI = async function () {
+    if (typeof window.refreshMcpInboundStatusUI === 'function') window.refreshMcpInboundStatusUI();
     try {
       const r = await fetch("/api/mcp/status");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const sList = document.getElementById("avs-mcp-servers-list");
       const tList = document.getElementById("avs-mcp-pinned-tools-list");
       const servers = d.servers || [];
@@ -211,7 +214,7 @@
   window.discoverMcpToolsUI = async function (serverId) {
     const out = document.getElementById("avs-mcp-bridge-out");
     const r = await fetch("/api/mcp/servers/" + encodeURIComponent(serverId) + "/discover", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (out) { out.style.display = "block"; out.textContent = JSON.stringify(d, null, 2); }
     window.refreshMcpClientBridgeUI();
   };
@@ -223,7 +226,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ qualified_name: qualifiedName, arguments: {} }),
     });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (out) { out.style.display = "block"; out.textContent = JSON.stringify(d, null, 2); }
   };
 
@@ -236,7 +239,7 @@
       allow_private_lan: document.getElementById("avs-mcp-http-lan") ? document.getElementById("avs-mcp-http-lan").checked : false,
     };
     const r = await fetch("/api/mcp/servers/http", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (out) { out.style.display = "block"; out.textContent = JSON.stringify(d, null, 2); }
     window.refreshMcpClientBridgeUI();
   };
@@ -250,7 +253,7 @@
       args: (document.getElementById("avs-mcp-stdio-args") ? document.getElementById("avs-mcp-stdio-args").value.trim() : "").split(/\s+/).filter(Boolean),
     };
     const r = await fetch("/api/mcp/servers/stdio/inspect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    const d = await r.json();
+    const d = await _safeJson(r);
     _lastStdioGatePayload = d.ok ? payload : null;
     if (btn) btn.disabled = !d.ok;
     if (prev) {
@@ -269,7 +272,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(Object.assign({ approved: true }, _lastStdioGatePayload)),
     });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (out) { out.style.display = "block"; out.textContent = JSON.stringify(d, null, 2); }
     window.refreshMcpClientBridgeUI();
   };
@@ -277,14 +280,88 @@
   window.loadMcpAuditFramesUI = async function () {
     const out = document.getElementById("avs-mcp-bridge-out");
     const r = await fetch("/api/mcp/audit?limit=30");
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (out) { out.style.display = "block"; out.textContent = JSON.stringify(d.frames || [], null, 2); }
   };
 
   window.generateMcpOauthPkceUI = async function () {
     const out = document.getElementById("avs-mcp-bridge-out");
     const r = await fetch("/api/mcp/oauth/pkce", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (out) { out.style.display = "block"; out.textContent = JSON.stringify(d, null, 2); }
+  };
+
+  function _renderMcpInboundCard(d) {
+    const sel = document.getElementById("mcp-inb-scope-select");
+    const chk = document.getElementById("mcp-inb-paused");
+    const pill = document.getElementById("mcp-inb-status-pill");
+    const line = document.getElementById("mcp-inb-tools-line");
+    const tier = (d && d.scope_tier) || "read_only";
+    const paused = Boolean(d && d.paused);
+    const lblMap = { read_only: "Read-Only", workspace_write: "Workspace Write", full_operator: "Full Operator" };
+    if (sel) sel.value = tier;
+    if (chk) chk.checked = paused;
+    if (pill) {
+      pill.textContent = paused ? "Paused" : (lblMap[tier] || tier);
+      pill.style.borderColor = paused ? "#f59e0b" : (tier === "full_operator" ? "#ef4444" : (tier === "workspace_write" ? "#38bdf8" : "#10b981"));
+    }
+    if (line) {
+      const tools = Array.isArray(d && d.tools) ? d.tools : [];
+      line.textContent = paused
+        ? "Inbound /mcp is paused — external clients receive HTTP 503 until resumed."
+        : (tools.length + " tool(s) exposed on " + ((d && d.endpoint) || (window.location.origin + "/mcp")));
+    }
+  }
+
+  window.refreshMcpInboundStatusUI = async function () {
+    try {
+      const r = await fetch("/api/mcp/inbound/status");
+      const d = await _safeJson(r);
+      if (d && d.ok) _renderMcpInboundCard(d);
+    } catch (_) {}
+  };
+
+  window.saveMcpInboundScopeUI = async function () {
+    const sel = document.getElementById("mcp-inb-scope-select");
+    const chk = document.getElementById("mcp-inb-paused");
+    const payload = {
+      scope_tier: sel ? sel.value : "read_only",
+      paused: Boolean(chk && chk.checked),
+    };
+    try {
+      const r = await fetch("/api/mcp/inbound/scope", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const d = await _safeJson(r);
+      if (d && d.ok) {
+        _renderMcpInboundCard(d);
+        if (typeof window.showToast === "function") window.showToast("Updated inbound /mcp access policy.");
+      } else if (typeof window.showToast === "function") {
+        window.showToast("Could not update /mcp policy: " + ((d && d.error) || "Unknown error"));
+      }
+    } catch (e) {
+      if (typeof window.showToast === "function") window.showToast("Failed to update /mcp policy: " + e);
+    }
+  };
+
+  window.copyMcpClientSnippetUI = async function () {
+    const tokEl = document.getElementById("cfg-mcp-token");
+    const urlEl = document.getElementById("cfg-mcp-url");
+    const tok = (tokEl && tokEl.value.trim()) || "<YOUR_MCP_AUTH_TOKEN>";
+    const url = (urlEl && urlEl.value.trim()) || (window.location.origin + "/mcp");
+    const cfg = { mcpServers: { fieldkit: { url: url, headers: { Authorization: "Bearer " + tok } } } };
+    const text = JSON.stringify(cfg, null, 2);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        if (typeof window.showToast === "function") window.showToast("Copied MCP client JSON snippet.");
+        return;
+      }
+    } catch (_) {}
+    const out = document.getElementById("avs-mcp-bridge-out");
+    if (out) { out.style.display = "block"; out.textContent = text; }
+    if (typeof window.showToast === "function") window.showToast("Snippet displayed below (clipboard unavailable).");
   };
 })();

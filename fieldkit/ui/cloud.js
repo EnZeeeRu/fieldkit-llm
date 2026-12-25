@@ -1,5 +1,6 @@
 /* fieldkit/ui/cloud.js — Modular Computer & Vault Multimedia Explorer Controller (v7.15 Lamppost) */
 (function () {
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   window.cloudState = {
     rootId: "vault_files",
     relPath: "",
@@ -129,7 +130,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ dlna_enabled: dlnaEn, cloud_enabled: cloudEn }),
       });
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (d && d.ok) {
         window.cloudState.dlna = d.dlna || { enabled: dlnaEn };
         window.cloudState.cloudEnabled = Boolean(d.cloud_enabled);
@@ -148,7 +149,7 @@
     let picked = "";
     try {
       const br = await fetch("/workspace/browse_folder");
-      const bd = await br.json();
+      const bd = await _safeJson(br);
       if (bd.ok && bd.path) picked = bd.path;
     } catch (e) {}
     if (!picked) picked = prompt("Enter a PC folder path to mount into Explorer & DLNA (e.g. D:/Movies or C:/Users/You/Pictures):");
@@ -159,7 +160,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ path: picked.trim(), cloud: true, dlna: true }),
       });
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (!d.ok) return alert(d.error || "Could not add folder");
       await window.refreshCloudView();
     } catch (e) {
@@ -390,7 +391,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ root_id: window.cloudState.rootId, rel_path: window.cloudState.relPath, name: name.trim() }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!d.ok && typeof showToast === "function") showToast("⚠️ " + (d.error || "Could not create folder"));
       await window.loadCloudDir(window.cloudState.rootId, window.cloudState.relPath);
     } catch (e) {
@@ -407,7 +408,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ root_id: rootId, rel_path: relPath, new_name: nextName.trim() }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!d.ok) {
         alert(d.error || "Rename failed");
       } else if (typeof showToast === "function") {
@@ -427,7 +428,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ root_id: rootId, rel_path: relPath }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!d.ok && typeof showToast === "function") showToast("⚠️ " + (d.error || "Delete failed"));
       await window.loadCloudDir(window.cloudState.rootId, window.cloudState.relPath);
     } catch (e) {
@@ -442,7 +443,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ root_id: rootId, rel_path: relPath, mode }),
       });
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (!d.ok) throw new Error(d.error || "Failed");
       window.lastPdfStateHash = "";
       if (typeof refreshStatus === "function") await refreshStatus();
@@ -503,7 +504,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ root_id: rootId, rel_path: relPath, kind }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (d && d.ok) {
         if (d.config) window.workspaceConfig = Object.assign({}, window.workspaceConfig || {}, d.config);
         const cfg = window.workspaceConfig || {};
@@ -527,7 +528,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ root_id: rootId, rel_path: relPath || "" }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof showToast === "function") showToast(d.ok ? `📂 ${d.message}` : `⚠️ ${d.error || "Failed"}`);
     } catch (e) {
       if (typeof showToast === "function") showToast("⚠️ Reveal failed: " + e);

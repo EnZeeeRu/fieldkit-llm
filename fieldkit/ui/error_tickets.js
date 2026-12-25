@@ -2,6 +2,8 @@
 (function () {
   "use strict";
 
+
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   let _projectName = "Fieldkit LLM";
   let _supportEmail = "enzeeeru@proton.me";
   let _githubIssuesUrl = "https://github.com/EnZeeeRu/fieldkit-llm/issues/new";
@@ -26,7 +28,7 @@
         target_component: targetComponent || "",
       }),
     });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (d.support_email) _supportEmail = d.support_email;
     if (d.github_issue_url) _githubIssuesUrl = d.github_issue_url;
     if (typeof d.relay_configured === "boolean") _relayConfigured = d.relay_configured;
@@ -73,7 +75,7 @@
     const pill = document.getElementById("avs-ticket-status-pill");
     try {
       const r = await fetch("/api/errors/recent?limit=25");
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (d.support_email) _supportEmail = d.support_email;
       if (d.github_issues_url) _githubIssuesUrl = d.github_issues_url;
       _relayConfigured = Boolean(d.relay_configured);
@@ -166,7 +168,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Object.assign({ delivery: deliveryMode || "auto" }, inp)),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (pre && d.bundle_text) {
         pre.style.display = "block";
         pre.textContent = d.bundle_text;

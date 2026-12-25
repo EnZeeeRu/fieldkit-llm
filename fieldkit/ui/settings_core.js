@@ -2,6 +2,8 @@
 (function () {
   "use strict";
 
+
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   const _esc = function (v) { return window.AvsDom ? window.AvsDom.escHtml(v) : String(v == null ? "" : v); };
 
   window.refreshInferenceEngineUI = async function () {
@@ -12,7 +14,7 @@
     const slotsEl = document.getElementById("adv-kv-slots-summary");
     try {
       const r = await fetch("/api/inference/status", { cache: "no-store" });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!d || !d.ok) return;
       if (sel) sel.value = d.local_engine_mode || "embedded_python";
       if (kvChk) kvChk.checked = Boolean(d.llama_sidecar_kv_cache);
@@ -52,7 +54,7 @@
           action: action || "",
         }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") {
         window.showToast(d.ok ? ("⚡ Inference Engine: " + (d.local_engine_mode || "updated")) : ("⚠️ " + (d.error || "Update failed")));
       }
@@ -71,7 +73,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!out) return;
       if (!d || !d.ok) {
         out.textContent = "ℹ️ " + ((d && d.error) || "No local GGUF selected.");
@@ -97,7 +99,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "clear" }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") {
         window.showToast(d.ok ? ("🧹 Cleared " + (d.removed || 0) + " disk KV slot(s).") : ("⚠️ " + (d.error || "Failed")));
       }

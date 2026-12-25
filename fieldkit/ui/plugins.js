@@ -1,5 +1,6 @@
 /* fieldkit/ui/plugins.js — Fieldkit LLM: Plugins Tab, Tier 1 Config Popup & Opt-In Vibe Inspector */
 (function () {
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   let _pluginsCache = {};
   let _activeConfigPlugin = null;
   let _installedModelsCache = [];
@@ -14,7 +15,7 @@
     try {
       const r = await fetch('/status');
       if (r.ok) {
-        const d = await r.json();
+        const d = await _safeJson(r);
         _installedModelsCache = Array.isArray(d.models) ? d.models : [];
       }
     } catch (e) {}
@@ -28,7 +29,7 @@
     try {
       const url = rescan ? '/api/custom_tools?reload=1' : '/api/custom_tools';
       const r = await fetch(url);
-      const data = await r.json();
+      const data = await _safeJson(r);
       _pluginsCache = (data && data.plugins) || {};
       const counts = (data && data.counts) || {};
       if (pillEl) {
@@ -118,7 +119,7 @@
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({enabled: !!enabled})
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (d && d.ok) {
         if (typeof showToast === 'function') showToast((enabled ? '✅ Enabled ' : '⏸️ Disabled ') + pname, 'info');
         window.loadCustomPluginsTab(false);
@@ -131,7 +132,7 @@
     if (outEl) { outEl.style.display = 'block'; outEl.style.color = '#bae6fd'; outEl.textContent = '🧪 Running isolated sandbox test...'; }
     try {
       const r = await fetch('/api/custom_tools/' + encodeURIComponent(pname) + '/test', {method: 'POST'});
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (outEl) {
         outEl.style.color = d.ok ? '#a7f3d0' : '#fca5a5';
         outEl.textContent = d.ok ? ('✅ ' + (d.output || 'Passed')) : ('❌ ' + (d.error || 'Failed'));
@@ -162,7 +163,7 @@
     modal.style.display = 'flex';
     try {
       const r = await fetch('/api/custom_tools/' + encodeURIComponent(pname) + '/config');
-      const d = await r.json();
+      const d = await _safeJson(r);
       const schema = (d && d.schema) || p.config_schema || [];
       const vals = (d && d.values) || {};
       if (statusEl) statusEl.textContent = schema.length ? 'Non-secret settings save to custom_tools_config.json; secrets save masked in api_keys_vault.json.' : 'No configurable fields declared.';
@@ -233,7 +234,7 @@
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({values: payload})
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (d && d.ok) {
         if (statusEl) statusEl.textContent = '✅ Saved configuration cleanly!';
         if (typeof showToast === 'function') showToast('✅ Saved settings for ' + _activeConfigPlugin, 'success');
@@ -255,7 +256,7 @@
     try {
       const r = await fetch('/api/vibe/state');
       if (!r.ok) return;
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (cb) cb.checked = !!d.enabled;
       const drv = (d.state && d.state.drives) || {};
       if (barsEl) {
@@ -288,7 +289,7 @@
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({enabled: !!enabled})
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (d && d.ok) {
         if (typeof showToast === 'function') showToast(enabled ? '♈ Roleplay Vibe Module ON (Roleplay-only, auto-decaying)' : '♈ Roleplay Vibe Module OFF', 'info');
         window.refreshVibeInspector();
@@ -299,7 +300,7 @@
   window.resetVibeStateNow = async function () {
     try {
       const r = await fetch('/api/vibe/reset', {method: 'POST'});
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (d && d.ok) {
         if (typeof showToast === 'function') showToast('↺ Vibe drives reset to calm baseline.', 'info');
         window.refreshVibeInspector();
@@ -360,7 +361,7 @@ window.saveToolsetForgePlugin = async function () {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name: name, code: code }),
   });
-  const d = await r.json();
+  const d = await _safeJson(r);
   if (out) out.textContent = d.ok ? ("✅ Saved & Hot-Reloaded " + d.file) : ("❌ " + (d.error || "Save failed"));
   if (d.ok && typeof window.loadCustomPluginsTab === "function") window.loadCustomPluginsTab(true);
 };

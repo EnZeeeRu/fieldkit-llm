@@ -2,6 +2,8 @@
 (function () {
   "use strict";
 
+
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   const _esc = function (v) { return window.AvsDom ? window.AvsDom.escHtml(v) : String(v == null ? "" : v); };
   let _activeLang = "html";
   let _activeCode = "";
@@ -105,7 +107,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ filename: fname, content: _activeCode, kind: kind }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") {
         window.showToast(d.ok ? ("💾 " + (d.message || "Saved!")) : ("⚠️ " + (d.error || "Save failed")));
       }
@@ -120,7 +122,7 @@
     if (!bead) return;
     try {
       const r = await fetch("/api/undo/timeline?limit=25");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const active = (d.items || []).filter(function (x) { return !x.rolled_back; });
       bead.style.display = active.length ? "inline-flex" : "none";
       const ico = (typeof window.fkIcon === "function") ? window.fkIcon("undo", "avs-svg-ico-sm") : "";
@@ -136,7 +138,7 @@
     body.innerHTML = "<div style='color:#94a3b8;font-size:0.78rem;'>Loading file action timeline...</div>";
     try {
       const r = await fetch("/api/undo/timeline?limit=25");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const items = d.items || [];
       if (!items.length) {
         body.innerHTML = "<div style='color:#a7f3d0;font-size:0.78rem;'>✅ No tracked file modifications yet in this session.</div>";
@@ -171,7 +173,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ entry_id: entryId }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") {
         window.showToast(d.ok ? ("↩️ " + (d.message || "File restored!")) : ("⚠️ " + (d.error || "Rollback failed")));
       }

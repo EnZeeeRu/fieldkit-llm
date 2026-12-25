@@ -1,5 +1,6 @@
 /* fieldkit/ui/search.js — Multi-Engine Search (Google/DDG/Bing/Yahoo/Brave/Wiki), AI Overview, Safe Mini-Browser, Inline Source Chips & Config Search */
 (function () {
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   window.webSearchState = {
     query: "",
     mode: "web",
@@ -37,7 +38,7 @@
     if (diagBox) { diagBox.style.display = "block"; diagBox.innerText = "⏳ Upgrading 'ddgs' metasearch library in portable .venv..."; }
     try {
       const res = await fetch("/api/web_search/upgrade_ddgs", { method: "POST" });
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (diagBox) {
         diagBox.innerHTML = d.ok
           ? `✅ <b style="color:#a7f3d0;">${escapeHtml(d.message)}</b> <button class="small-btn" style="margin-left:8px;" onclick="triggerBackendRestart()">⚡ Restart Backend Now</button>`
@@ -91,7 +92,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: q, mode, engine, ai_overview: wantAi, max_results: 12 }),
       });
-      const d = await res.json();
+      const d = await _safeJson(res);
 
       if (diagBox && (d.needs_ddgs_upgrade || (!d.ok && d.error) || (d.diagnostics && d.diagnostics.length && !d.results.length))) {
         diagBox.style.display = "flex";
@@ -229,7 +230,7 @@
     modal.style.display = "flex";
     try {
       const r = await fetch(`/api/source_preview?kind=${encodeURIComponent(kind)}&path=${encodeURIComponent(path)}`);
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (d.ok) {
         bodyEl.innerHTML = `<pre style="max-height:68vh;overflow:auto;background:#07080d;padding:12px;border-radius:8px;color:#e5e7eb;font-size:0.78rem;white-space:pre-wrap;">${escapeHtml(d.content || "")}</pre>`;
       } else {
@@ -313,7 +314,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url }),
       });
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (!d.ok) {
         if (statusEl) statusEl.innerText = `⚠️ ${d.error || "Could not fetch page"} — click ↗️ Open in Default Browser.`;
         if (frame) {
@@ -590,7 +591,7 @@
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url, filename: title || "", set_as: setAs || "" }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (d.ok) {
         if (typeof showToast === "function") showToast(`✅ ${d.message}`);
         if (setAs && typeof refreshStatus === "function") refreshStatus();

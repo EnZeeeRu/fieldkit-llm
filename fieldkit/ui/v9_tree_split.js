@@ -2,6 +2,8 @@
 (function () {
   "use strict";
 
+
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   const _esc = function (v) { return window.AvsDom ? window.AvsDom.escHtml(v) : String(v == null ? "" : v); };
 
   window.refreshBranchTreeUI = async function (sessionId) {
@@ -11,7 +13,7 @@
     const info = document.getElementById("avs-branch-info");
     try {
       const r = await fetch("/api/chat/tree/" + encodeURIComponent(sid));
-      const d = await r.json();
+      const d = await _safeJson(r);
       const branches = d.branches || [];
       if (bar) bar.style.display = branches.length > 1 ? "flex" : "none";
       if (sel) {
@@ -27,7 +29,7 @@
     if (!sessionId || !branchId) return;
     try {
       const r = await fetch("/api/chat/tree/" + encodeURIComponent(sessionId) + "/branch/" + encodeURIComponent(branchId));
-      const d = await r.json();
+      const d = await _safeJson(r);
       const box = document.getElementById("chat-box");
       if (!box || !Array.isArray(d.messages)) return;
       box.innerHTML = "";
@@ -45,7 +47,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message_id: Number(messageId), content: String(newContent || "") }),
     });
-    return await r.json();
+    return await _safeJson(r);
   };
 
   window.openSplitChatModal = function () {
@@ -97,7 +99,7 @@
           right: _readSplitSide("right"),
         }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!out) return;
       if (!d.ok) {
         out.innerHTML = "<span class='avs-pill-red'>⚠️ " + _esc(d.error || "Split compare failed") + "</span>";
@@ -124,7 +126,7 @@
     pre.textContent = "Loading /api/rpc/contracts...";
     try {
       const r = await fetch("/api/rpc/contracts");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const localCount = window.AVS_RPC_CONTRACTS ? Object.keys(window.AVS_RPC_CONTRACTS.methods || {}).length : 0;
       pre.textContent = "Schema v" + (d.schema_version || "1.0.0")
         + " | Server RPCs: " + Object.keys(d.methods || {}).length
@@ -150,7 +152,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fork_from_message_id: Number(messageId), label: String(label || "").trim(), role: role || "" }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (typeof window.showToast === "function") {
         window.showToast(d.ok ? ("⑂ Created branch " + (d.branch_id || "")) : ("⚠️ " + (d.error || "Fork failed")));
       }
@@ -166,7 +168,7 @@
     if (!targetMessageId) return;
     try {
       const r = await fetch("/api/chat/tree/" + encodeURIComponent(sid));
-      const d = await r.json();
+      const d = await _safeJson(r);
       const branches = d.branches || [];
       const hit = branches.find(function (b) {
         return Number(b.head_message_id) === Number(targetMessageId) || (Array.isArray(b.message_ids) && b.message_ids.indexOf(Number(targetMessageId)) >= 0);

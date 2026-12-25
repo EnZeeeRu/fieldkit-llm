@@ -125,7 +125,7 @@
     if (now - _lastEscTs <= 800) {
       _lastEscTs = 0;
       if (typeof window.stopGeneration === "function") window.stopGeneration();
-      try { fetch("/stop", { method: "POST" }); } catch (_e) {}
+      try { fetch("/stop_generation", { method: "POST", keepalive: true }); } catch (_e) {}
       if (typeof window.showStudioToast === "function") window.showStudioToast("Double-Esc kill-switch triggered — generation stopped.", "warn");
     } else {
       _lastEscTs = now;

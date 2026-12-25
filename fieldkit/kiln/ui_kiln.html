@@ -106,6 +106,8 @@
     .check-inline input { width: auto; }
   </style>
 <script>
+function escJsonAttr(v) { return JSON.stringify(v).replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function toastRes(r, fb) { toast((r && (r.message || r.error || r.detail)) || fb || 'Done.'); }
 (function(){
   const _origFetch = window.fetch.bind(window);
   let _avsTok = "";
@@ -155,8 +157,8 @@ if (new URLSearchParams(window.location.search).get("embed") === "1") {
     <div class="brand">
       <div class="dot" id="statusDot"></div>
       <div>
-        <h1>KILN<span>STUDIO</span> <small class="muted" style="font-weight:600;">v0.3.4 <span style='color:var(--ok);'>AVS MediaKiln</span></small></h1>
-        <div class="sub">Local Diffusion Mainframe · AVS PC Ward · Saved Pullable Catalog · Offline Tag Forger</div>
+        <h1>KILN<span>STUDIO</span> <small class="muted" style="font-weight:600;">v0.3.4 <span style='color:var(--ok);'>Fieldkit Media Studio</span></small></h1>
+        <div class="sub">Local Diffusion Mainframe · PC Ward · Saved Pullable Catalog · Offline Tag Forger</div>
       </div>
     </div>
     <div class="row-wrap">
@@ -564,10 +566,10 @@ async function saveSettings() {
   pollStatus();
 }
 
-async function installSd() { toast((await apiPost("/api/kiln/install-sd")).message); }
-async function installLlama() { toast((await apiPost("/api/kiln/install-llama")).message); }
-async function cancelTransfer() { toast((await apiPost("/api/kiln/transfer/cancel")).message); }
-async function pullForgerLlm(repo, filename) { toast((await apiPost("/api/kiln/forger/pull-llm", { repo, filename })).message); }
+async function installSd() { toastRes(await apiPost("/api/kiln/install-sd")); }
+async function installLlama() { toastRes(await apiPost("/api/kiln/install-llama")); }
+async function cancelTransfer() { toastRes(await apiPost("/api/kiln/transfer/cancel")); }
+async function pullForgerLlm(repo, filename) { toastRes(await apiPost("/api/kiln/forger/pull-llm", { repo, filename })); }
 
 async function scanHf() {
   const repo = document.getElementById("hfRepoInput").value.trim();
@@ -575,7 +577,7 @@ async function scanHf() {
   const box = document.getElementById("scanResults");
   box.innerHTML = `<div class="muted">Scanning Hugging Face repo...</div>`;
   const d = await apiPost("/api/kiln/hf/scan", { repo });
-  if (!d.ok) {
+  if (!d || d.ok === false) {
     box.innerHTML = `<div class="muted" style="color:#fecdd3;">${escapeHtml(d.message)}</div>`;
     return;
   }
@@ -588,8 +590,8 @@ async function scanHf() {
         <div class="row-wrap" style="justify-content:space-between; margin-top:6px;">
           <span class="muted">${f.size_gb} GB</span>
           <div class="row">
-            <button class="btn sm" onclick='saveToCatalog(${JSON.stringify(d.repo_id)}, ${JSON.stringify(f.file)}, ${JSON.stringify(f.suggested_alias)}, ${f.size_gb})'>+ Save to List</button>
-            <button class="btn ok sm" onclick='pullHf(${JSON.stringify(d.repo_id)}, ${JSON.stringify(f.file)}, ${JSON.stringify(f.suggested_alias)})'>Pull Now</button>
+            <button class="btn sm" onclick='saveToCatalog(${escJsonAttr(d.repo_id)}, ${escJsonAttr(f.file)}, ${escJsonAttr(f.suggested_alias)}, ${f.size_gb})'>+ Save to List</button>
+            <button class="btn ok sm" onclick='pullHf(${escJsonAttr(d.repo_id)}, ${escJsonAttr(f.file)}, ${escJsonAttr(f.suggested_alias)})'>Pull Now</button>
           </div>
         </div>
       </div>`).join("");
@@ -602,7 +604,7 @@ async function scanHf() {
       <div class="item-box">
         <div class="row" style="justify-content:space-between;">
           <span class="mono">${escapeHtml(tf.file)} (${tf.size_kb} KB)</span>
-          <button class="btn forge sm" onclick='pullTagFile(${JSON.stringify(d.repo_id)}, ${JSON.stringify(tf.file)})'>Pull Tags</button>
+          <button class="btn forge sm" onclick='pullTagFile(${escJsonAttr(d.repo_id)}, ${escJsonAttr(tf.file)})'>Pull Tags</button>
         </div>
       </div>`).join("");
   }
@@ -612,23 +614,23 @@ async function scanHf() {
 async function saveToCatalog(repo, filename, alias, size_gb) {
   const spoiler = document.getElementById("pullSpoilerChk").checked;
   const tag_dialect = document.getElementById("pullDialectSel").value;
-  toast((await apiPost("/api/kiln/catalog/save", { repo, filename, alias, size_gb, spoiler, tag_dialect })).message);
+  toastRes(await apiPost("/api/kiln/catalog/save", { repo, filename, alias, size_gb, spoiler, tag_dialect }));
   pollStatus();
 }
 
 async function removeFromCatalog(alias) {
-  toast((await apiPost("/api/kiln/catalog/remove", { alias })).message);
+  toastRes(await apiPost("/api/kiln/catalog/remove", { alias }));
   pollStatus();
 }
 
 async function pullHf(repo, filename, alias, spoilerOverride, dialectOverride) {
   const spoiler = (spoilerOverride !== undefined) ? spoilerOverride : document.getElementById("pullSpoilerChk").checked;
   const tag_dialect = dialectOverride || document.getElementById("pullDialectSel").value;
-  toast((await apiPost("/api/kiln/hf/pull", { repo, filename, alias, spoiler, tag_dialect })).message);
+  toastRes(await apiPost("/api/kiln/hf/pull", { repo, filename, alias, spoiler, tag_dialect }));
 }
 
 async function pullTagFile(repo, filename) {
-  toast((await apiPost("/api/kiln/hf/pull-tags", { repo, filename })).message);
+  toastRes(await apiPost("/api/kiln/hf/pull-tags", { repo, filename }));
 }
 
 async function importCatalogFile(evt) {
@@ -655,10 +657,10 @@ async function addLocalModel() {
   pollStatus();
 }
 
-async function selectModel(alias) { toast((await apiPost("/api/kiln/models/select", { alias })).message); pollStatus(); }
-async function toggleSpoiler(alias) { toast((await apiPost("/api/kiln/models/spoiler", { alias })).message); pollStatus(); }
-async function quantizeModel(alias) { toast((await apiPost("/api/kiln/models/quantize", { alias, quant_type: "q8_0" })).message); }
-async function uninstallModel(alias) { toast((await apiPost("/api/kiln/models/uninstall", { alias })).message); pollStatus(); }
+async function selectModel(alias) { toastRes(await apiPost("/api/kiln/models/select", { alias })); pollStatus(); }
+async function toggleSpoiler(alias) { toastRes(await apiPost("/api/kiln/models/spoiler", { alias })); pollStatus(); }
+async function quantizeModel(alias) { toastRes(await apiPost("/api/kiln/models/quantize", { alias, quant_type: "q8_0" })); }
+async function uninstallModel(alias) { toastRes(await apiPost("/api/kiln/models/uninstall", { alias })); pollStatus(); }
 
 async function runTagForger(append, dryRun) {
   const desc = document.getElementById("forgerInput").value.trim();
@@ -768,7 +770,7 @@ async function submitRender() {
   pollStatus();
 }
 
-async function cancelRender() { toast((await apiPost("/api/kiln/cancel")).message); }
+async function cancelRender() { toastRes(await apiPost("/api/kiln/cancel")); }
 
 function showInCanvas(item) {
   ACTIVE_IMG = item;
@@ -822,7 +824,8 @@ function remixActive() {
 
 async function deleteActiveImg() {
   if (!ACTIVE_IMG) return;
-  toast((await apiPost("/api/kiln/gallery/delete", { filename: ACTIVE_IMG.filename })).message);
+  const delRes = await apiPost("/api/kiln/gallery/delete", { filename: ACTIVE_IMG.filename });
+  toast(delRes.message || delRes.error || delRes.detail || "Deleted.");
   SELECTED_FILES.delete(ACTIVE_IMG.filename);
   ACTIVE_IMG = null;
   document.getElementById("canvasImg").style.display = "none";
@@ -830,6 +833,9 @@ async function deleteActiveImg() {
   document.getElementById("btnDlPng").style.display = "none";
   document.getElementById("btnDlTxt").style.display = "none";
   document.getElementById("btnDelImg").style.display = "none";
+  ["inspPrompt", "inspNeg", "inspParams", "canvasMeta"].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = "—"; });
+  const sb = document.getElementById("spoilerBadge"); if (sb) sb.style.display = "none";
+  for (const id of ["btnCopyPrompt", "btnCopyNeg", "btnCopyRecipe", "btnRemix"]) { const el = document.getElementById(id); if (el) el.disabled = true; }
   refreshGallery();
 }
 
@@ -837,8 +843,9 @@ function toggleSelectFile(fname, evt) {
   evt.stopPropagation();
   if (SELECTED_FILES.has(fname)) SELECTED_FILES.delete(fname);
   else SELECTED_FILES.add(fname);
+  const card = evt.target && evt.target.closest ? evt.target.closest(".hist-card") : null;
+  if (card) card.classList.toggle("selected", SELECTED_FILES.has(fname));
   updateExportSelBtn();
-  refreshGallery();
 }
 
 function updateExportSelBtn() {
@@ -850,7 +857,7 @@ function updateExportSelBtn() {
 function exportSelectedZip() {
   if (!SELECTED_FILES.size) return;
   const q = encodeURIComponent(Array.from(SELECTED_FILES).join(","));
-  window.location.href = `/api/export/zip?files=${q}`;
+  window.location.href = `/api/kiln/export/zip?files=${q}`;
 }
 
 async function refreshGallery() {
@@ -868,7 +875,7 @@ async function refreshGallery() {
       const sel = SELECTED_FILES.has(it.filename);
       return `
         <div class="hist-card ${sel ? 'selected' : ''}" onclick="showInCanvas(window._galleryItems[${idx}])">
-          <input type="checkbox" class="hist-chk" ${sel ? 'checked' : ''} onclick='toggleSelectFile(${JSON.stringify(it.filename)}, event)' />
+          <input type="checkbox" class="hist-chk" ${sel ? 'checked' : ''} onclick='toggleSelectFile(${escJsonAttr(it.filename)}, event)' />
           <img class="hist-thumb ${it.spoiler ? 'spoiler-blur' : ''}" src="${it.url}?t=${it.mtime}" loading="lazy" />
           <div class="hist-cap" title="${escapeHtml(it.prompt || it.filename)}">${escapeHtml(it.prompt || it.filename)}</div>
         </div>`;
@@ -901,10 +908,10 @@ function renderVault(vault) {
       </div>
       <div class="mono muted" style="margin:3px 0 6px;">${escapeHtml(m.filename)}</div>
       <div class="row-wrap">
-        ${m.active ? '' : `<button class="btn primary sm" onclick='selectModel(${JSON.stringify(m.alias)})'>Use</button>`}
-        <button class="btn sm" onclick='toggleSpoiler(${JSON.stringify(m.alias)})'>Spoiler: ${m.spoiler ? 'ON' : 'OFF'}</button>
-        ${m.filename.toLowerCase().endsWith('.gguf') ? '' : `<button class="btn sm" onclick='quantizeModel(${JSON.stringify(m.alias)})'>-> Q8 GGUF</button>`}
-        <button class="btn danger sm" onclick='uninstallModel(${JSON.stringify(m.alias)})'>Free Disk</button>
+        ${m.active ? '' : `<button class="btn primary sm" onclick='selectModel(${escJsonAttr(m.alias)})'>Use</button>`}
+        <button class="btn sm" onclick='toggleSpoiler(${escJsonAttr(m.alias)})'>Spoiler: ${m.spoiler ? 'ON' : 'OFF'}</button>
+        ${m.filename.toLowerCase().endsWith('.gguf') ? '' : `<button class="btn sm" onclick='quantizeModel(${escJsonAttr(m.alias)})'>-> Q8 GGUF</button>`}
+        <button class="btn danger sm" onclick='uninstallModel(${escJsonAttr(m.alias)})'>Free Disk</button>
       </div>
     </div>`).join("") : `<div class="muted">No local weights downloaded yet. Switch to Saved List or HF Scanner.</div>`;
 
@@ -917,8 +924,8 @@ function renderVault(vault) {
       </div>
       <div class="mono muted" style="margin:2px 0 6px;">${escapeHtml(c.repo_id)} / ${escapeHtml(c.filename)}</div>
       <div class="row-wrap">
-        <button class="btn ok sm" onclick='pullHf(${JSON.stringify(c.repo_id)}, ${JSON.stringify(c.filename)}, ${JSON.stringify(c.alias)}, ${Boolean(c.spoiler)}, ${JSON.stringify(c.tag_dialect || "natural")})'>${c.installed ? 'Re-Pull' : 'Pull Model'}</button>
-        <button class="btn danger sm" onclick='removeFromCatalog(${JSON.stringify(c.alias)})'>Remove</button>
+        <button class="btn ok sm" onclick='pullHf(${escJsonAttr(c.repo_id)}, ${escJsonAttr(c.filename)}, ${escJsonAttr(c.alias)}, ${Boolean(c.spoiler)}, ${escJsonAttr(c.tag_dialect || "natural")})'>${c.installed ? 'Re-Pull' : 'Pull Model'}</button>
+        <button class="btn danger sm" onclick='removeFromCatalog(${escJsonAttr(c.alias)})'>Remove</button>
       </div>
     </div>`).join("") : `<div class="muted">No saved models yet. Scan a Hugging Face repo and hit "+ Save to List".</div>`;
 }
@@ -1052,7 +1059,7 @@ async function pollStatus() {
       document.getElementById("hInput").max = hw.max_res || 1024;
       document.getElementById("stepsInput").max = hw.max_steps || 36;
       document.getElementById("suggestedLlmBtns").innerHTML = (d.suggested_llms || []).map((item) =>
-        `<button class="btn sm" onclick='pullForgerLlm(${JSON.stringify(item.repo_id)}, ${JSON.stringify(item.filename)})'>Pull ${escapeHtml(item.label.split("(")[0].trim())}</button>`
+        `<button class="btn sm" onclick='pullForgerLlm(${escJsonAttr(item.repo_id)}, ${escJsonAttr(item.filename)})'>Pull ${escapeHtml(item.label.split("(")[0].trim())}</button>`
       ).join("");
     }
 

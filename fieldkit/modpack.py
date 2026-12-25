@@ -197,7 +197,7 @@ SHIPPED_DEFAULT_TOOLS = {"README.md", "_hello_world.py", "_template_tool.py", "_
 
 def export_modpack_bytes(
     base_dir: Path,
-    name: str = "AetherVault Mod Pack",
+    name: str = "Fieldkit Mod Pack",
     author: str = "Local Creator",
     description: str = "Shareable AetherVault Studio modular pack (.avspack.zip)",
     tools: Optional[List[str]] = None,
@@ -307,7 +307,7 @@ def export_modpack_bytes(
 
         pack_meta = {
             "format": "avspack-v1",
-            "name": str(name or "AetherVault Mod Pack").strip()[:64],
+            "name": str(name or "Fieldkit Mod Pack").strip()[:64],
             "author": str(author or "Local Creator").strip()[:64],
             "description": str(description or "").strip()[:240],
             "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),

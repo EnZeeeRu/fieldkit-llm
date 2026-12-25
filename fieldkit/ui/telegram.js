@@ -1,5 +1,6 @@
 /* fieldkit/ui/telegram.js — Separated Telegram Mirror (+ Fork to Web Chat), Live Status, Guided 3-Step Setup & Stickers (v7.15 Lamppost) */
 (function () {
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   window.activeTgMirrorSession = "";
   window.tgStickersConfig = { enabled: true, cooldown_turns: 3, stickers: [] };
 
@@ -28,7 +29,7 @@
     if (forceFresh || !Array.isArray(window.latestAllSessions) || !window.latestAllSessions.length) {
       try {
         const sr = await fetch("/status");
-        latestStatus = await sr.json();
+        latestStatus = await _safeJson(sr);
         if (latestStatus && Array.isArray(latestStatus.sessions)) {
           window.latestAllSessions = latestStatus.sessions;
         }
@@ -72,7 +73,7 @@
     feedEl.innerHTML = '<div style="color:#9ca3af;padding:12px;">⏳ Loading Telegram conversation...</div>';
     try {
       const res = await fetch(`/session/${encodeURIComponent(active)}`);
-      const data = await res.json();
+      const data = await _safeJson(res);
       const msgs = data.messages || [];
       feedEl.innerHTML = msgs.map(m => {
         const isU = m.role === "user";
@@ -102,7 +103,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ session_id: sid }),
       });
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (d && d.ok && d.session_id) {
         if (typeof window.switchMainView === "function") window.switchMainView("chat");
         if (typeof loadSession === "function") await loadSession(d.session_id);
@@ -125,7 +126,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ bot_token: tok }),
       });
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (box) {
         box.innerHTML = d.ok
           ? `✅ <b style="color:#a7f3d0;">${_esc(d.message)}</b> — Now click <b>🎯 Detect My Chat ID</b> or save settings!`
@@ -146,7 +147,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ bot_token: tok }),
       });
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (d.chat_id) {
         const inp = document.getElementById("cfg-tg-chatid");
         if (inp) inp.value = d.chat_id;
@@ -163,7 +164,7 @@
       if (tries > 25) { clearInterval(poller); return; }
       try {
         const sr = await fetch("/status");
-        const sd = await sr.json();
+        const sd = await _safeJson(sr);
         if (sd.telegram_detected_chat_id) {
           clearInterval(poller);
           const inp = document.getElementById("cfg-tg-chatid");
@@ -177,7 +178,7 @@
   window.loadTelegramStickersUI = async function () {
     try {
       const res = await fetch("/api/telegram/stickers");
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (d.ok && d.config) {
         window.tgStickersConfig = d.config;
         const en = document.getElementById("cfg-tg-stickers-enabled");
@@ -218,7 +219,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(window.tgStickersConfig),
       });
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (d.ok && d.config) { window.tgStickersConfig = d.config; renderStickerRows(); }
     } catch (e) {}
   };
@@ -235,7 +236,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pack, bot_token: tok }),
       });
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (d.ok) {
         window.tgStickersConfig = d.config;
         renderStickerRows();

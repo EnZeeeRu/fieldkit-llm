@@ -44,8 +44,8 @@ def _verify_staged_plugin(tmp_test: Path, ext: str, safe: str, base_dir: Path, r
     sh_rep = avs_script_shield.scan_asset_file(tmp_test, asset_kind="tool", base_dir=base_dir)
     if sh_rep.get("risk_level") == "CRITICAL":
         f_lines = "; ".join(f"L{x['line']}: {x['message']}" for x in (sh_rep.get("findings") or [])[:4])
-        record_err("script_shield", f"Blocked {safe}{ext}: {f_lines}", code="ERR-21", title="Aries Script Shield Blocked CRITICAL Script", fix="Inspect the flagged lines before saving or trusting.")
-        return {"ok": False, "error": f"Blocked by Aries Script Shield (CRITICAL risk — 0 live files touched): {f_lines}", "shield": sh_rep}
+        record_err("script_shield", f"Blocked {safe}{ext}: {f_lines}", code="ERR-21", title="Fieldkit Script Shield Blocked CRITICAL Script", fix="Inspect the flagged lines before saving or trusting.")
+        return {"ok": False, "error": f"Blocked by Fieldkit Script Shield (CRITICAL risk — 0 live files touched): {f_lines}", "shield": sh_rep}
     if ext == ".py":
         ver = avs_tool_sdk.verify_plugin_file(tmp_test, timeout_sec=20.0)
     else:
@@ -138,14 +138,14 @@ def build_router(ctx: Dict[str, Any]) -> Any:
         if not argv:
             return {"ok": False, "file": target.name, "error": f"Interpreter not found on PATH for '{target.name}'."}
         if sh_rep.get("quarantined"):
-            return {"ok": False, "file": target.name, "error": f"Quarantined by Aries Script Shield ({sh_rep.get('risk_level')} risk)."}
+            return {"ok": False, "file": target.name, "error": f"Quarantined by Fieldkit Script Shield ({sh_rep.get('risk_level')} risk)."}
         return {"ok": True, "file": target.name, "output": f"PASS (Polyglot {hdr.get('interpreter') or target.suffix.lstrip('.')}) · Tag: @{hdr.get('tag') or target.stem} · Shield: {sh_rep.get('risk_level')}"}
 
     @router.post("/api/custom_tools/create")
     def api_create_custom_tool(payload: dict) -> Dict[str, Any]:
         p = payload or {}
         msg = create_verify(str(p.get("name") or ""), str(p.get("code") or ""), str(p.get("test_code") or ""))
-        ok_flag = ("PASSED Aries Script Shield" in msg) or ("PASSED sandbox test" in msg)
+        ok_flag = ("PASSED Fieldkit Script Shield" in msg) or ("PASSED Aries Script Shield" in msg) or ("PASSED sandbox test" in msg)
         return {"ok": ok_flag, "message": msg, "plugins": get_rt().manifest}
 
     @router.post("/api/custom_tools/{plugin_name}/shield")

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>Fieldkit LLM v12.1.2 Relay — Portable Local AI & OSWorld Workspace</title>
+<title>Fieldkit LLM v12.2.0 Relay — Portable Local AI & OSWorld Workspace</title>
 <link rel="stylesheet" href="/fk_ui/tokens.css">
 <link rel="stylesheet" href="/fk_ui/studio.css">
   <link rel="stylesheet" href="/fk_ui/responsive.css">
@@ -1599,7 +1599,7 @@
       <div class="avatar-circle avs-tidy-avatar" id="sidebar-avatar" onclick="openStudioModal('tab-theme')" title="Click to change or crop Companion Portrait"><img src="/logo.svg" alt="Fieldkit LLM"></div>
       <div style="overflow:hidden; min-width:0;">
         <div id="sidebar-ai-name" style="font-weight:700; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">Aether</div>
-        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">Fieldkit LLM v12.1.2 · Relay</div>
+        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">Fieldkit LLM v12.2.0 · Relay</div>
       </div>
     </div>
     <div style="display:flex; gap:4px; align-items:center;">
@@ -1710,7 +1710,7 @@
         <span class="gear-pill" id="live-step-pill" style="display:none; background:color-mix(in srgb, var(--accent) 24%, transparent); color:var(--accent-soft); border-color:var(--accent-soft);">Working...</span>
         <button class="topbar-chip" id="bg-jobs-pill" onclick="openBackgroundJobsDrawer()" style="display:none; border-color:#38bdf8; color:#bae6fd;" title="Crash-Resilient SQLite Background Jobs Queue"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-settings"/></svg><span>Jobs</span></button>
         <span class="gear-pill" id="update-avail-pill" onclick="openStudioModal('tab-terminal'); checkForGithubUpdates(true);" style="display:none; cursor:pointer; background:rgba(245,158,11,0.22); border-color:#f59e0b; color:#fde68a;" title="Newer update available on GitHub"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sparkles"/></svg> Update</span>
-        <select class="topbar-select hud-select" id="avs-master-preset-select" onchange="applyMasterPresetTopbarUI(this.value)" title="FieldOS Master Preset (cascades mode, policy, branches, model &amp; samplers)"><option value="everyday_companion">Everyday Companion</option></select>
+        <select class="topbar-select hud-select" id="avs-master-preset-select" onchange="applyMasterPresetTopbarUI(this.value)" title="Master Preset (configures mode, safety policy, tools, model &amp; samplers)"><option value="everyday_companion">Everyday Companion</option></select>
         <button class="topbar-chip" id="avs-exp-policy-reset-btn" onclick="resetMasterPresetTopbarUI()" style="display:none;border-color:#f59e0b;color:#fde68a;" title="Experimental Custom policy active — click to 1-click Reset back to curated defaults"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg><span>Reset</span></button>
         <select class="topbar-select hud-select" id="quick-mode-select" onchange="setWorkspaceMode(this.value)" title="Switch Workspace Mode (Stock &amp; custom_modes/)">
           <option value="assistant">Assistant</option>
@@ -1718,7 +1718,7 @@
           <option value="worldbuilder">Worldbuilder</option>
           <option value="architect">Code &amp; Modder</option>
         </select>
-        <select class="topbar-select hud-select" id="quick-workspace-select" onchange="switchActiveWorkspaceUI(this.value)" title="Switch Isolated Per-Workspace RAG Store">
+        <select class="topbar-select hud-select" id="quick-workspace-select" onchange="switchActiveWorkspaceUI(this.value)" title="Switch Isolated Workspace (separate chats &amp; knowledge)">
           <option value="default">Default</option>
         </select>
         <button class="topbar-chip" id="top-speed-pill" onclick="openStudioModal('tab-advanced')" title="Speed Preset &amp; Guardrails Toggle Wall"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-gauge"/></svg><span>Balanced</span></button>
@@ -1757,7 +1757,7 @@
       <button class="topbar-chip hud-cmd-btn hide-on-mobile" id="hud-cmd-palette-btn" onclick="if(window.openCommandPalette) openCommandPalette()" title="Spotlight Command Palette (Ctrl+K)">⌘K</button>
       <button class="topbar-chip hud-drawer-btn hide-on-mobile" id="desktop-drawer-toggle-btn" onclick="toggleDesktopStudioDrawer()" title="Show or hide Right Studio Controls (Ctrl+\)">
         <svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-sidebar-right"/></svg>
-        <span class="hud-drawer-lbl">HUD</span>
+        <span class="hud-drawer-lbl">Controls</span>
       </button>
       <button class="mobile-nav-btn" onclick="toggleMobileSidebar('control-sidebar')" aria-label="Studio Controls"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-sliders"/></svg></button>
     </div>
@@ -2158,7 +2158,7 @@
   <div id="steam-client-footer">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
       <span id="footer-daemon-status" style="display:inline-flex;align-items:center;gap:6px;"><span class="avs-status-dot"></span><span>Background Daemon Ready</span></span>
-      <span id="footer-client-info" class="hide-on-mobile">FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · Fieldkit LLM v12.1.2 Relay</span>
+      <span id="footer-client-info" class="hide-on-mobile">FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · Fieldkit LLM v12.2.0 Relay</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button onclick="openStudioModal('tab-advanced')" title="Speed, Guardrails &amp; Standalone Client Settings"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-zap"/></svg><span>Client &amp; Speed</span></button>
@@ -2169,7 +2169,7 @@
   </div>
 </div>
 
-<!-- LIVE ARTIFACT PREVIEW DRAWER (v12.1.2 Sandboxed Preview + Raw + Vault Save) -->
+<!-- LIVE ARTIFACT PREVIEW DRAWER (v12.2.0 Sandboxed Preview + Raw + Vault Save) -->
 <div id="artifact-drawer">
   <div class="brand-header" style="background:var(--panel);flex-wrap:wrap;gap:6px;">
     <strong id="artifact-title" style="font-size:0.84rem; color:var(--accent-soft); display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sparkles"/></svg> Live Artifact Preview</strong>
@@ -2187,7 +2187,7 @@
   <pre id="artifact-raw-pre"></pre>
 </div>
 
-<!-- ACTION TIMELINE & FILE ROLLBACK DRAWER (v12.1.2) -->
+<!-- ACTION TIMELINE & FILE ROLLBACK DRAWER (v12.2.0) -->
 <div id="avs-undo-drawer" class="modal-backdrop" style="display:none;z-index:565;" onclick="if(event.target===this) closeUndoTimelineDrawerUI();">
   <div class="modal-content" style="max-width:740px;max-height:82vh;display:flex;flex-direction:column;">
     <div class="card-header" style="margin-bottom:8px;">
@@ -2448,7 +2448,7 @@
 <div class="modal-backdrop" id="studio-modal">
   <div class="modal-window">
     <div class="modal-top">
-      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="Fieldkit LLM"> Fieldkit LLM v12.1.2 Relay — Settings &amp; Studio</strong>
+      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="Fieldkit LLM"> Fieldkit LLM v12.2.0 Relay — Settings &amp; Studio</strong>
       <div style="display:flex; align-items:center; gap:8px;"><span class="gear-pill" id="modal-hb-pill" style="font-size:0.7rem;" title="Live Server &amp; Download Status"><span class="hb-dot" id="modal-hb-dot"></span><span id="modal-hb-text">Alive</span></span><button class="secondary small-btn" onclick="closeStudioModal()">✕ Close</button></div>
     </div>
 
@@ -4302,7 +4302,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#f59e0b;">
           <div class="card-header">
             <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-cloud"/></svg> Cloud Lore Vault Sync (Nextcloud / WebDAV, Google Drive &amp; Mirror)</h3>
-            <span class="gear-pill" style="border-color:var(--accent); color:var(--accent-soft);">v12.1.2 Relay</span>
+            <span class="gear-pill" style="border-color:var(--accent); color:var(--accent-soft);">v12.2.0 Relay</span>
           </div>
           <p style="font-size:0.74rem; color:#9ca3af; margin:4px 0 8px 0;">
             Swap &amp; sync <code>.pdf</code>, <code>.md</code>, and <code>.txt</code> lore files into <code>/priority_pdfs</code> from anywhere—complements Telegram direct file drops (send any file to your bot, or use <code>/files</code>, <code>/getfile</code>, <code>/sync</code>, <code>/pullurl</code>).
@@ -4499,7 +4499,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#10b981;">
           <div class="card-header">
             <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> GitHub Version Checker &amp; Full Update Center (EnZeeeRu/fieldkit-llm)</h3>
-            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v12.1.2 Relay</span>
+            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v12.2.0 Relay</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
             Compare your installed version &amp; files against GitHub Releases and <code>main</code> (zero API token required, ETag 304 cached), then run either a fast <b>Smart Delta Update</b> or a <b>Full Update Download</b> (verified via SHA-256 + Python AST syntax gate before touching live files — your memories, DB, models, API keys, stickers &amp; custom tools stay 100% untouched!).
@@ -4550,7 +4550,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
               <button class="secondary small-btn" onclick="document.getElementById('web-term-out').textContent=''">Clear</button>
             </div>
           </div>
-          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">Fieldkit LLM v12.1.2 Relay Web Terminal Ready. Type /help for commands.</pre>
+          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">Fieldkit LLM v12.2.0 Relay Web Terminal Ready. Type /help for commands.</pre>
           <div style="display:flex; gap:6px; margin-top:8px;">
             <input id="web-term-input" placeholder="Enter command (e.g. /help, /status, /specs, /py print(2+2), /update)..." style="flex:1; font-family:Consolas,monospace; font-size:0.8rem;" onkeydown="if(event.key==='Enter') runWebTerminalCmd()">
             <button class="small-btn" onclick="runWebTerminalCmd()">Run</button>
@@ -4571,7 +4571,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
       <div class="tab-pane" id="tab-commands">
         <div class="card" style="margin-bottom:12px; border-color:var(--accent);">
           <div class="card-header">
-            <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-keyboard"/></svg> Fieldkit LLM v12.1.2 Relay — Commands &amp; Shortcuts Cheat Sheet</h3>
+            <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-keyboard"/></svg> Fieldkit LLM v12.2.0 Relay — Commands &amp; Shortcuts Cheat Sheet</h3>
             <span class="gear-pill" id="cmd-count-pill">Ready</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
@@ -4746,9 +4746,9 @@ print("Sandbox working dir:", os.getcwd())</textarea>
           <div style="display:flex; align-items:center; gap:10px;">
             <img src="/logo.svg" style="width:40px; height:40px; flex-shrink:0;" alt="Fieldkit LLM">
             <div>
-              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em; display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-book"/></svg><span class="avs-i18n-lbl">Fieldkit LLM v12.1.2 Relay — Interactive Visual Encyclopedia</span></h3>
+              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em; display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-book"/></svg><span class="avs-i18n-lbl">Fieldkit LLM v12.2.0 Relay — Interactive Visual Encyclopedia</span></h3>
               <div data-i18n="manual_subtitle" style="font-size:0.74rem; color:#cbd5e1; margin-top:2px;">
-                5-Color Signal Map, clickable schematic, live Industrial WMW Plug inspector, AI Co-Pilot recipes &amp; illustrated PDF.
+                5-Color Signal Map, clickable schematic, live UI Extensions Connector inspector, AI Co-Pilot recipes &amp; illustrated PDF.
               </div>
             </div>
           </div>
@@ -4863,7 +4863,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <img src="/logo.svg" id="about-studio-logo" onclick="tapAriesEmblemEgg()" style="width:78px; height:78px; cursor:pointer; transition:transform 0.18s ease; filter:drop-shadow(0 0 14px rgba(255,106,0,0.62));" alt="Fieldkit LLM Logo">
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
               <span style="font-size:0.66rem; letter-spacing:1.6px; text-transform:uppercase; color:#fde68a; font-weight:700;">The FieldkitLLM Project · Creator &amp; Maintainer: Enzeru (AKA EnZeeeRu)</span>
-              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">Fieldkit LLM v12.1.2</h2>
+              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">Fieldkit LLM v12.2.0</h2>
               <span class="gear-pill" style="border-color:#ff6a00; color:#fff7ed; background:rgba(255,106,0,0.22); font-size:0.72rem; letter-spacing:0.9px;">CODENAME: RELAY · FieldOS v1.2.0 + WINDSHIELD v1.1.0</span>
             </div>
             <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(255,106,0,0.58));" alt="Fieldkit LLM Release Emblem - Relay">
@@ -4921,7 +4921,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <text x="574" y="81" text-anchor="middle" fill="#9ca3af" font-size="7" font-family="Segoe UI,sans-serif">FieldOS &amp; SVG</text>
             <!-- Node 7: Relay Beta (Current) -->
             <circle cx="680" cy="40" r="16" fill="#2b1204" stroke="#ff6a00" stroke-width="2.6"/>
-            <text x="680" y="43.5" text-anchor="middle" fill="#fff7ed" font-size="7.6" font-weight="800" font-family="Segoe UI,sans-serif">12.1.2</text>
+            <text x="680" y="43.5" text-anchor="middle" fill="#fff7ed" font-size="7.6" font-weight="800" font-family="Segoe UI,sans-serif">12.2.0</text>
             <text x="680" y="70" text-anchor="middle" fill="#ff9b42" font-size="9.0" font-weight="800" font-family="Segoe UI,sans-serif">Relay</text>
             <text x="680" y="82" text-anchor="middle" fill="#fed7aa" font-size="7.0" font-family="Segoe UI,sans-serif">LAN · PC2 · Shield v2</text>
           </svg>
@@ -6714,7 +6714,7 @@ async function _refreshEncartaPlugStrip() {
     const m = plug.modules || {};
     const routers = (plug.extra && Array.isArray(plug.extra.mounted_routers)) ? plug.extra.mounted_routers.length : 16;
     const capsOn = Object.values(plug.capabilities || {}).filter(Boolean).length;
-    el.innerHTML = `<span><b>UI Extensions Connector v${escapeHtml(plug.socket_version || '1.0.0')}</b> · Fieldkit v${escapeHtml(m.avs_runtime || '12.1.2')} · FieldOS v${escapeHtml(m.arvos || '1.2.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
+    el.innerHTML = `<span><b>UI Extensions Connector v${escapeHtml(plug.socket_version || '1.0.0')}</b> · Fieldkit v${escapeHtml(m.avs_runtime || '12.2.0')} · FieldOS v${escapeHtml(m.arvos || '1.2.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
   } catch (_) {}
 }
 
@@ -7015,7 +7015,7 @@ async function copyUnifiedBugReport() {
     const errD = await errR.json();
     const capD = await capR.json();
     const report = [
-      `Fieldkit LLM v${capD.version || '12.1.2'} ${capD.codename || 'Relay'} — Diagnostic Snapshot`,
+      `Fieldkit LLM v${capD.version || '12.2.0'} ${capD.codename || 'Relay'} — Diagnostic Snapshot`,
       `Help Topics: ${capD.workbench_help_topic_count || 0} | Enabled Plugin Tools: ${(capD.enabled_plugin_tools || []).length} (${capD.guided_plugin_tools || 0} guided) | Error Codes: ${errD.codes_registered || 22}`,
       `Last Issue: ${errD.last_issue ? ('[' + errD.last_issue.code + (errD.last_issue.correlation_id ? ' | cid=' + errD.last_issue.correlation_id : '') + '] ' + errD.last_issue.title + ' — ' + (errD.last_issue.detail || errD.last_issue.message)) : 'None'}`,
       '--- error_audit.log (last 30 lines) ---',
@@ -7195,12 +7195,12 @@ async function refreshStatus() {
     // 4. Global Floating Download HUD Bar & Completion Popup (Visible Over Modals & On Mobile!)
     const gdlHud = document.getElementById('global-dl-hud');
     // Warn clearly if user updated files on disk without restarting the running Python server!
-    if (data.version && data.version !== '12.1.2' && !window._avsVersionMismatchNotified) {
+    if (data.version && data.version !== '12.2.0' && !window._avsVersionMismatchNotified) {
       window._avsVersionMismatchNotified = true;
       upsertPersistentToast(
         'server_restart_needed',
         'toast-error',
-        `Server Restart Needed (Running v${escapeHtml(data.version)} vs UI v12.1.2)`,
+        `Server Restart Needed (Running v${escapeHtml(data.version)} vs UI v12.2.0)`,
         `You updated Fieldkit LLM files while the older Python server was still running! Click <b>Safe Save &amp; Shut Down</b> and re-open <code>Launch.bat</code> so the new backend loads.`,
         false
       );
@@ -7819,6 +7819,7 @@ async function openStudioModal(tabId) {
   const mcpTokEl = document.getElementById('cfg-mcp-token');
   if (mcpTokEl) mcpTokEl.value = cfg.mcp_auth_token || '';
   if (typeof refreshMcpSnippet === 'function') refreshMcpSnippet();
+  if (typeof window.refreshMcpInboundStatusUI === 'function') window.refreshMcpInboundStatusUI();
 
   // Populate Predetermined Error Registry
   const errList = document.getElementById('err-registry-list');
@@ -8376,7 +8377,7 @@ async function pullQuickCloudUrl() {
 
 async function sendBlueskyTestPost() {
   const box = document.getElementById('bsky-status-box');
-  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from Fieldkit LLM v12.1.2 Relay!');
+  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from Fieldkit LLM v12.2.0 Relay!');
   if (!txt || !txt.trim()) return;
   if (box) { box.style.display = 'block'; box.innerHTML = '⏳ Posting to Bluesky...'; }
   try {

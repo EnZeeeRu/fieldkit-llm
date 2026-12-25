@@ -153,7 +153,7 @@ except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnecti
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "12.1.2"
+APP_VERSION = "12.2.0"
 APP_CODENAME = "Relay"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from fieldkit import platform_bridge as avs_platform
@@ -7367,8 +7367,7 @@ def load_local_model(filename: str, keep_resident: bool = None):
     dual_ok = _can_keep_dual_resident(model_path) if keep_resident is None else bool(keep_resident)
     STATE["loading_model"] = True
     STATE["gpu_offload"] = bool(llama_supports_gpu_offload())
-    accel = "VULKAN GPU (-1 layers)" if STATE["gpu_offload"] else "CPU Multi-Thread"
-    set_step(f"Loading {model_path.name} ({accel})...")
+    accel = "Vulkan GPU" if STATE["gpu_offload"] else "CPU Multi-Thread"
     try:
         with LLM_LOCK:
             if not dual_ok:
@@ -7507,7 +7506,7 @@ def load_local_model(filename: str, keep_resident: bool = None):
             WORKSPACE_CFG["last_loaded_model"] = model_path.name
             save_workspace_config(WORKSPACE_CFG)
             kv_tag = "VRAM" if (chosen_ngl != 0 and chosen_kqv) else "RAM"
-            STATE["last_load_accel"] = f"{accel} (KV:{kv_tag} · mmap={use_mmap_flag})"
+            STATE["last_load_accel"] = f"{accel} (KV:{kv_tag} · mmap={step_mmap})"
             print(f"[MODEL LOADER] Loaded {model_path.name} in {time.time() - t0:.1f}s ({STATE['last_load_accel']})", flush=True)
             if not dual_ok:
                 _trigger_standby_warm_for_other_pin(model_path.name)
@@ -8889,40 +8888,48 @@ def dispatch_brain_stream(messages: list, max_tokens: int = 1024, temperature: f
                             yield chunk
                     except Exception as tool_http_err:
                         if tools and not emitted_any and ("HTTP 400" in str(tool_http_err) or "tool" in str(tool_http_err).lower()):
+                            set_step(f"Smart API [{slot_title}] rejected tool schema; retrying plain text...")
                             for chunk in _stream_single_openai_compatible(slot, api_key, messages, max_tokens, temperature, top_p, stop or [], tools=None, tool_choice=None):
                                 emitted_any = True
                                 yield chunk
                         else:
                             raise
+                    STATE["last_debug"]["model"] = slot_title
                     if hop_notes:
                         STATE["last_api_hop_notice"] = " -> ".join(hop_notes) + f" -> Connected to {slot_title}"
                         API_LIVE_TELEMETRY["last_hop_reason"] = STATE["last_api_hop_notice"]
                     return
                 except Exception as api_err:
-                    err_s = str(api_err)
+                    err_s = " ".join(str(api_err).split())
                     ra_m = re.search(r"\[retry-after=(\d+)\]", err_s)
                     if ra_m:
                         cd_sec = max(5, min(300, int(ra_m.group(1))))
                     else:
                         cd_sec = 90 if ("429" in err_s or "402" in err_s or "quota" in err_s.lower()) else 30
                     API_COOLDOWNS[fp] = time.time() + cd_sec
-                    hop_notes.append(f"{slot.get('label', 'Slot')} Key#{k_idx+1} dry ({err_s[:45]})")
-                    print(f"[SMART API HOP] {hop_notes[-1]} -> trying next key/provider...", flush=True)
+                    _err_tag = "rate-limited" if ("429" in err_s or "402" in err_s or "quota" in err_s.lower()) else ("auth failed" if ("401" in err_s or "403" in err_s) else ("model not found" if "404" in err_s else "error"))
+                    hop_msg = f"{slot.get('label', 'Slot')} Key#{k_idx+1} {_err_tag}: {err_s[:160]}"
+                    hop_notes.append(hop_msg)
+                    set_step(f"Smart API skip — {hop_msg}")
+                    print(f"[SMART API HOP] {hop_msg} -> trying next key/provider...", flush=True)
                     if emitted_any:
                         return
 
         # All API slots failed / ran dry
         STATE["active_api_label"] = ""
-        all_dry_msg = "⚠️ All Smart API slots ran dry/rate-limited -> Falling back to Local GGUF Safety Net!"
+        all_dry_msg = "All Smart API slots failed or were rate-limited -> Falling back to local GGUF failsafe."
         STATE["last_api_hop_notice"] = all_dry_msg
         API_LIVE_TELEMETRY["last_hop_reason"] = all_dry_msg
+        set_step(all_dry_msg)
+        print(f"[SMART API FALLBACK] {all_dry_msg}", flush=True)
         if b_mode == "smart_api" and not list_local_models():
             raise RuntimeError("All configured Smart API slots are dry/rate-limited and no local .gguf failsafe model is downloaded in /models.")
 
-    # Optional Native C++ llama-server Sidecar Engine (AVS-1110-07 + AVS-1110-08 Lazy GBNF)
+    # Optional Native C++ llama-server Sidecar Engine (AVS-1110-07 + Strict Tool Formatting)
     if str(WORKSPACE_CFG.get("local_engine_mode") or "embedded_python").strip().lower() == "native_sidecar":
         if LLAMA_SIDECAR.health(timeout=0.6).get("online"):
-            STATE["active_api_label"] = "⚡ Native llama-server Sidecar"
+            STATE["active_api_label"] = "Native llama-server Sidecar"
+            STATE["last_debug"]["model"] = STATE["active_api_label"]
             for _sc_chunk in LLAMA_SIDECAR.stream_chat_completion(
                 messages=messages,
                 max_tokens=max_tokens,
@@ -8946,8 +8953,11 @@ def dispatch_brain_stream(messages: list, max_tokens: int = 1024, temperature: f
         failsafe_name = pick_lightweight_failsafe_model()
         if not failsafe_name:
             raise RuntimeError("No local .gguf model found in /models (and no active cloud API slot succeeded).")
-        set_step(f"🛡️ Local Failsafe Booting '{failsafe_name}'...")
+        set_step(f"Local failsafe loading '{failsafe_name}'...")
         load_local_model(failsafe_name)
+    if STATE.get("current_model"):
+        STATE["last_debug"]["model"] = STATE["current_model"]
+        STATE["last_debug"]["gpu_active"] = bool(STATE.get("gpu_offload"))
     if STATE["llm"] is None:
         raise RuntimeError("Local GGUF failsafe model could not be loaded into memory.")
 
@@ -9661,7 +9671,7 @@ def telegram_polling_worker():
                         _tg_api_post(token, "sendMessage", {"chat_id": chat_id, "text": "🔒 Strongbox locked — all keys & memories sealed on disk."}, timeout=10)
                         continue
                     if not STRONGBOX.is_telegram_chat_authorized(chat_id):
-                        _tg_api_post(token, "sendMessage", {"chat_id": chat_id, "text": "🔒 AetherVault Strongbox is locked. Unlock in Studio Web UI or send: /unlock <username> <password> [2FA] (auto-deleted)."}, timeout=10)
+                        _tg_api_post(token, "sendMessage", {"chat_id": chat_id, "text": "🔒 Fieldkit Strongbox is locked. Unlock in Studio Web UI or send: /unlock <username> <password> [2FA] (auto-deleted)."}, timeout=10)
                         continue
                 if text.startswith("__ARGO_CB__:"):
                     _, mid_s, argo_cmd = text.split(":", 2)
@@ -10478,11 +10488,14 @@ def get_status():
         sessions = [{"id": r["id"], "title": r["title"], "updated_at": r["updated_at"]} for r in c.fetchall()]
 
     file_info = list_priority_files_info()
+    _lan_ip = get_local_lan_ip()
+    _models_now = list_local_models()
+    auto_detect_default_mode_models()
     return {
         "config": WORKSPACE_CFG,
-        "lan_ip": get_local_lan_ip(),
-        "lan_url": f"http://{get_local_lan_ip()}:{SERVER_PORT}",
-        "models": (auto_detect_default_mode_models() and list_local_models()),
+        "lan_ip": _lan_ip,
+        "lan_url": f"http://{_lan_ip}:{SERVER_PORT}",
+        "models": _models_now,
         "model_bag": MODEL_BAG,
         "specialist_bag": SPECIALIST_MODEL_BAG,
         "voice_profiles": VOICE_PROFILES,
@@ -10529,7 +10542,7 @@ def get_status():
         "plugins_counts": _get_plugin_runtime().summary_counts(),
         "vibe_state_enabled": bool(WORKSPACE_CFG.get("vibe_state_enabled", False)),
         "rack": avs_rack.build_rack_status_summary(
-            SERVER_PORT, get_local_lan_ip(),
+            SERVER_PORT, _lan_ip,
             bool(DLNA_SERVER.running) if "DLNA_SERVER" in globals() else False,
             bool((WORKSPACE_CFG.get("vault_cloud") or {}).get("dlna_drop_only", False)),
             bool((WORKSPACE_CFG.get("vault_cloud") or {}).get("webdav_enabled", False)),
@@ -10538,7 +10551,7 @@ def get_status():
         "vault_cloud": {
             "enabled": bool((WORKSPACE_CFG.get("vault_cloud") or {}).get("enabled", True)),
             "roots": _get_effective_cloud_roots(is_local_client=True),
-            "m3u_url": f"http://{get_local_lan_ip()}:{SERVER_PORT}/cloud/playlist.m3u",
+            "m3u_url": f"http://{_lan_ip}:{SERVER_PORT}/cloud/playlist.m3u",
         },
         "custom_skills": load_custom_skills(),
         "telegram_queue": TELEGRAM_QUEUE_STATE,
@@ -12094,7 +12107,7 @@ def api_export_modpack(payload: dict):
     p = payload or {}
     res = avs_modpack.export_modpack_bytes(
         BASE_DIR,
-        name=str(p.get("name") or "AetherVault Mod Pack"),
+        name=str(p.get("name") or "Fieldkit Mod Pack"),
         author=str(p.get("author") or WORKSPACE_CFG.get("user_name") or "Local Creator"),
         description=str(p.get("description") or ""),
         tools=list(p.get("tools") or []),
@@ -12699,7 +12712,7 @@ def api_spotify_test():
         info["user"] = me.get("display_name") or me.get("id") or "Authenticated User"
         info["product"] = me.get("product") or "unknown"
         if info["product"] != "premium":
-            info["warnings"].append("Account is not Spotify Premium — Web API remote playback (start/pause) may return 403, so AetherVault will automatically use Windows track URIs & hardware media keys.")
+            info["warnings"].append("Account is not Spotify Premium — Web API remote playback (start/pause) may return 403, so Fieldkit will automatically use Windows track URIs & hardware media keys.")
     except Exception as e:
         info["warnings"].append(f"Profile check returned: {str(e)[:140]} (Check Spotify Dashboard -> User Management allowlist if you see 403).")
     try:
@@ -12751,7 +12764,7 @@ def get_workspace_transfer_status():
 def export_workspace_zip(include_keys: int = 0, scope: str = "full", sections: str = ""):
     stamp = time.strftime("%Y%m%d_%H%M%S")
     safe_ai = re.sub(r"[^a-zA-Z0-9_-]", "_", WORKSPACE_CFG.get("ai_name", "Aether"))
-    zip_path = BACKUPS_DIR / f"AetherVault_{safe_ai}_{stamp}.zip"
+    zip_path = BACKUPS_DIR / f"Fieldkit_{safe_ai}_{stamp}.zip"
     t0 = time.time()
     _set_transfer_state(
         active=True, op="export_zip", status="running", phase="Scanning workspace files...",
@@ -14155,7 +14168,7 @@ async def chat_stream(request: Request, payload: dict):
             else:
                 is_gauntlet_req, gauntlet_active = (False, False) if at_handled else is_tool_gauntlet_query(user_msg)
             if is_gauntlet_req:
-                g_mode_lbl = "Wings Full Active Gauntlet (21 checks)" if gauntlet_active else "Wings Full-Stack Self-Check (17 checks)"
+                g_mode_lbl = "Full Active Gauntlet (21 checks)" if gauntlet_active else "Full-Stack Self-Check (17 checks)"
                 yield emit_step(f"🧪 Launching Context-Safe Step-by-Step {g_mode_lbl}...")
                 gauntlet_scorecard = ""
                 for gevt in run_tool_gauntlet_generator(include_active=gauntlet_active):
@@ -14184,7 +14197,7 @@ async def chat_stream(request: Request, payload: dict):
                 _osw_live = bool(WORKSPACE_CFG.get("osworld_enabled", True) and (HAS_PYAUTOGUI or os.name == "nt"))
                 dynamic_turn_context += (
                     "[LIVE WORKSPACE CAPABILITIES & OSWORLD PC CONTROL MANIFEST]:\n"
-                    f"- Identity: You are {ai_name}, running locally inside {avs_project_meta.PROJECT_NAME} on {user_name}'s PC (Active Model: {STATE['current_model']}).\n"
+                    f"- Identity: You are {ai_name}, running locally inside {avs_project_meta.PROJECT_NAME} on {user_name}'s PC (Active Model: {STATE.get('active_api_label') or STATE.get('current_model') or 'Standby'}).\n"
                     f"- Two-Gear Adaptive Engine: Gear 1 (Reflex Fast-Path) handles everyday chat in ~500 chars; Gear 2 (Deep Mode) wakes up full Lore RAG, cross-chat .txt logs, and Workbench/FieldOS tools.\n"
                     f"- OSWorld Desktop GUI & PC Control: {'ENABLED' if _osw_live else 'DISABLED (headless/no GUI display or toggled off)'}. When enabled, you can take live desktop screenshots ([[OSWORLD:screenshot|]]), list open windows ([[OSWORLD:list_windows|]]), launch apps ([[OSWORLD:open_app|notepad]]), click coordinates ([[OSWORLD:click|x,y]]), type text ([[OSWORLD:type|...]]), and press hotkeys ([[OSWORLD:hotkey|ctrl+s]]).\n"
                     f"- Local PC & Google Drive Access: ENABLED across {len(STATE['allowed_pc_roots'])} root directories ({', '.join(STATE['allowed_pc_roots'][:3])}) via [[FILES:query]] or `vault.files(...)` / `toolbox.files.*`.\n"
@@ -14243,7 +14256,7 @@ async def chat_stream(request: Request, payload: dict):
 
             if any(k in low_msg for k in ("your own code", "your source code", "your own files", "inspect yourself", "error log", "error_audit.log", "temp cache", "assistant_server.py")):
                 scmd = "errors" if "error" in low_msg else "tree"
-                yield emit_step(f"🔍 Self-File Inspector executing '{scmd}' on AetherVault workspace...")
+                yield emit_step(f"🔍 Self-File Inspector executing '{scmd}' on Fieldkit workspace...")
                 self_out = execute_self_inspection_tool(scmd, user_msg)
                 dynamic_turn_context += f"[SYSTEM TOOL EXECUTED — SELF-FILE INSPECTOR]:\n{self_out}\n"
 
@@ -15205,7 +15218,7 @@ STATE.setdefault("error_history", [])
 
 UNIVERSAL_CAPABILITY_LOCK = (
     "[BUILT-IN CAPABILITIES & TOOL TAGS (ALWAYS AVAILABLE REGARDLESS OF MODEL OR PERSONA)]:\n"
-    f"- You run locally inside Fieldkit LLM v{APP_VERSION} with session-scoped %TEMP% dynamic caching, Cross-Chat Recall, Unified Error Audit (ERR-01..22), Knowledge Tree (/priority_pdfs), Local PC/Drive & Guarded FS access, Live Web Search, Spotify, Image/Music Managers, OSWorld Desktop control, Coder Studio, Behavioral Sandbox, Strongbox Security, and Aries Custom Plugins.\n"
+    f"- You run locally inside Fieldkit LLM v{APP_VERSION} with session-scoped %TEMP% dynamic caching, Cross-Chat Recall, Unified Error Audit (ERR-01..22), Knowledge Tree (/priority_pdfs), Local PC/Drive & Guarded FS access, Live Web Search, Spotify, Image/Music Managers, OSWorld Desktop control, Coder Studio, Behavioral Sandbox, Strongbox Security, and Custom Plugins.\n"
     "- Live Python Workbench (` ```workbench `): Call `vault.help('topic')` for the complete 100% API reference (topics: web, weather, files, fs, pc, spotify, memory, knowledge, sessions, studio, media, language, coder, sandbox, modding, plugins, cloud, security, diagnostics, gauntlet) and `vault.toolbox.schema('tool')` for any plugin's full schema + on-demand instructions.\n"
     "- Optional Tool Tags you can emit anytime: [[CHATS:list|]] | [[CHATS:search|topic]] | [[CHATS:read|session]] | "
     "[[SELF:tree|]] | [[SELF:errors|]] | [[SELF:search|term]] | [[SELF:read|file:1-60]] | "
@@ -17358,7 +17371,7 @@ def api_vault_save_slot(payload: dict):
     provider = (payload.get("provider") or "custom").strip()
     tpl = API_PROVIDER_TEMPLATES.get(provider, API_PROVIDER_TEMPLATES["custom"])
     label = (payload.get("label") or tpl["name"]).strip()
-    base_url = normalize_openai_base_url(payload.get("base_url") or tpl["base_url"])
+    base_url = avs_provider_adapter.normalize_provider_base_url(payload.get("base_url") or tpl["base_url"], provider=provider)
     model = (payload.get("model") or tpl["default_model"]).strip()
     auth_type = (payload.get("auth_type") or tpl.get("auth_type", "bearer")).strip().lower()
     raw_keys = payload.get("keys") or []
@@ -17455,7 +17468,7 @@ def api_vault_test_and_fetch_models(payload: dict):
     """Tests a custom API key & endpoint live and fetches available model IDs from GET /v1/models."""
     provider = (payload.get("provider") or "custom").strip()
     tpl = API_PROVIDER_TEMPLATES.get(provider, API_PROVIDER_TEMPLATES["custom"])
-    base_url = normalize_openai_base_url(payload.get("base_url") or tpl["base_url"])
+    base_url = avs_provider_adapter.normalize_provider_base_url(payload.get("base_url") or tpl["base_url"], provider=provider)
     api_key = (payload.get("api_key") or "").strip()
     auth_type = (payload.get("auth_type") or tpl.get("auth_type", "bearer")).strip().lower()
 

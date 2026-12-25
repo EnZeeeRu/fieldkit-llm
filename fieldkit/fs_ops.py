@@ -49,7 +49,7 @@ def _is_protected_target(p: Path, base_dir: Path, protected_core: set) -> Option
     if p == Path.home().resolve() or p == base_dir.resolve():
         return f"Refusing destructive operation on protected root '{p}'."
     if p.parent == base_dir.resolve() and p.name in protected_core:
-        return f"Protected AetherVault core file '{p.name}' cannot be modified directly."
+        return f"Protected Fieldkit core file '{p.name}' cannot be modified directly."
     parts_low = [part.lower() for part in p.parts]
     if len(parts_low) <= 2 and any(x in PROTECTED_ROOT_NAMES for x in parts_low):
         return f"Refusing operation on critical OS directory '{p}'."

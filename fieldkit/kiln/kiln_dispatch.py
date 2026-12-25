@@ -57,11 +57,13 @@ def list_kiln_gallery(output_dir: Path = OUTPUT_DIR) -> List[Dict[str, Any]]:
                 meta = json.loads(mp.read_text(encoding="utf-8"))
             except Exception:
                 meta = {}
+        _st = img.stat()
         items.append({
             "filename": img.name,
             "url": f"/api/kiln/outputs/{img.name}",
-            "size_kb": round(img.stat().st_size / 1024, 1),
-            "mtime": int(img.stat().st_mtime),
+            "txt_url": f"/api/kiln/export/prompt?file={img.name}",
+            "size_kb": round(_st.st_size / 1024, 1),
+            "mtime": int(_st.st_mtime),
             "model": meta.get("model", "local"),
             "prompt": meta.get("prompt", ""),
             "negative": meta.get("negative", ""),

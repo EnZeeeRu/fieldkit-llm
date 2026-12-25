@@ -1,5 +1,6 @@
 /* fieldkit/ui/persona_studio.js — PersonaCore v2.0 Studio (Multi-Persona Cards, SillyTavern CCv2/v3 Import/Export, Automated Lorebook & Author's Note) */
 (function () {
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   'use strict';
 
   function _byId(id) { return document.getElementById(id); }
@@ -50,7 +51,7 @@
   window.refreshPersonaCoreStudioUI = async function () {
     try {
       var res = await fetch('/api/persona/cards');
-      var data = await res.json();
+      var data = await _safeJson(res);
       if (!data || !data.ok) return;
       window._fkPersonaCards = data.cards || [];
       window._fkActivePersonaId = data.active_persona_id || '';
@@ -89,7 +90,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      var data = await res.json();
+      var data = await _safeJson(res);
       if (data && data.ok) {
         if (data.config) window.workspaceConfig = data.config;
         await window.refreshPersonaCoreStudioUI();
@@ -105,7 +106,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: personaId })
       });
-      var data = await res.json();
+      var data = await _safeJson(res);
       if (data && data.ok && data.config) {
         window.workspaceConfig = data.config;
         if (typeof window.applyThemeObject === 'function') {
@@ -122,7 +123,7 @@
     if (!confirm('Delete saved PersonaCore card "' + personaId + '"?')) return;
     try {
       var res = await fetch('/api/persona/cards/' + encodeURIComponent(personaId), { method: 'DELETE' });
-      var data = await res.json();
+      var data = await _safeJson(res);
       if (data && data.ok) await window.refreshPersonaCoreStudioUI();
     } catch (_e) {}
   };
@@ -140,7 +141,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ filename: file.name, data_base64: ev.target.result, activate: true })
         });
-        var data = await res.json();
+        var data = await _safeJson(res);
         if (data && data.ok) {
           if (data.config) {
             window.workspaceConfig = data.config;
@@ -171,7 +172,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ author_note: note, depth: depth, save_to_persona: true })
       });
-      var data = await res.json();
+      var data = await _safeJson(res);
       if (data && data.ok && typeof window.showStudioToast === 'function') {
         window.showStudioToast('Author\'s Note saved (depth ' + data.depth + ', KV-prefix safe).', 'ok');
       }
@@ -267,7 +268,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ persona_id: window._fkEditingLorePersonaId || window._fkActivePersonaId, text: q })
       });
-      var data = await res.json();
+      var data = await _safeJson(res);
       if (out && data && data.ok) {
         var names = (data.triggered || []).map(function (t) { return t.title; });
         out.textContent = 'Triggered (' + names.length + ' | ~' + data.used_tokens_est + '/' + data.budget_tokens + ' tok): ' + (names.join(', ') || 'None');

@@ -358,3 +358,65 @@ progress.fk-spinner-progress:indeterminate {
 .avs-welcome-stage {
   max-width: 820px;
 }
+
+/* ---------- Accessibility: Crisp Keyboard Focus Rings (MWG) ---------- */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-soft, #ff9b42);
+  outline-offset: 2px;
+}
+#user-input:focus-visible {
+  outline: none;
+}
+
+/* ---------- Light-Theme Readability Guard (Daylight / Frutiger Aero / UEFI Light) ---------- */
+body[data-hud-style="uefi_light"] [style*="color:#cbd5e1"],
+body[data-hud-style="uefi_light"] [style*="color:#9ca3af"],
+body[data-hud-style="uefi_light"] [style*="color:#94a3b8"],
+body[data-hud-style="uefi_light"] [style*="color:#d1d5db"],
+body[data-theme-fx="daylight_studio"] [style*="color:#cbd5e1"],
+body[data-theme-fx="daylight_studio"] [style*="color:#9ca3af"],
+body[data-theme-fx="daylight_studio"] [style*="color:#94a3b8"],
+body[data-theme-fx="daylight_studio"] [style*="color:#d1d5db"] {
+  color: #334155 !important;
+}
+body[data-hud-style="uefi_light"] [style*="color:#fde68a"],
+body[data-theme-fx="daylight_studio"] [style*="color:#fde68a"] {
+  color: #92400e !important;
+}
+body[data-hud-style="uefi_light"] [style*="color:#bae6fd"],
+body[data-hud-style="uefi_light"] [style*="color:#7dd3fc"],
+body[data-theme-fx="daylight_studio"] [style*="color:#bae6fd"],
+body[data-theme-fx="daylight_studio"] [style*="color:#7dd3fc"] {
+  color: #075985 !important;
+}
+body[data-hud-style="uefi_light"] [style*="color:#fca5a5"],
+body[data-theme-fx="daylight_studio"] [style*="color:#fca5a5"] {
+  color: #991b1b !important;
+}
+body[data-hud-style="uefi_light"] [style*="color:#a7f3d0"],
+body[data-theme-fx="daylight_studio"] [style*="color:#a7f3d0"] {
+  color: #065f46 !important;
+}
+body[data-hud-style="uefi_light"] #top-status .topbar-chip,
+body[data-theme-fx="daylight_studio"] #top-status .topbar-chip {
+  color: #0f172a;
+}
+body[data-hud-style="uefi_light"] .msg-act-btn,
+body[data-theme-fx="daylight_studio"] .msg-act-btn {
+  color: #334155 !important;
+}
+body[data-hud-style="uefi_light"] .msg-act-btn:hover,
+body[data-theme-fx="daylight_studio"] .msg-act-btn:hover {
+  color: #0f172a !important;
+  background: rgba(15, 23, 42, 0.08);
+}
+body[data-hud-style="uefi_light"] .fk-loader-tile-desc,
+body[data-theme-fx="daylight_studio"] .fk-loader-tile-desc {
+  color: #475569;
+}
+

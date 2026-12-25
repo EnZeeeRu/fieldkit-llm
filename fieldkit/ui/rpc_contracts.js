@@ -81,7 +81,7 @@
     "ERR_VULKAN_LEGACY_APU": {
       "code": "ERR-13",
       "title": "Vulkan GPU Driver Incompatible (Auto-Switched to Safe CPU Mode)",
-      "message": "Your GPU/APU driver (e.g. legacy AMD Radeon R5/R7 or older integrated graphics) rejected Vulkan offload, so AetherVault automatically switched to Safe CPU Mode.",
+      "message": "Your GPU/APU driver (e.g. legacy AMD Radeon R5/R7 or older integrated graphics) rejected Vulkan offload, so Fieldkit automatically switched to Safe CPU Mode.",
       "fix": "In the Bootstrapper (manager.py), click 'Switch Engine (Vulkan GPU vs Safe CPU)' -> Safe CPU Build, set Governor to 'Laptop 2015 (Fast)', and refer to Section 4 of the Built-In Manual."
     },
     "ERR_HARDWARE_BELOW_SPEC": {

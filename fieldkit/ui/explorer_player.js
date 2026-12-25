@@ -1,5 +1,6 @@
 /* fieldkit/ui/explorer_player.js — Modular Multimedia Player, Docked Audio Bar, Video Studio & Doc/Code Editor (v7.15 Lamppost) */
 (function () {
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   window.explorerMediaState = {
     audioQueue: [],
     audioIndex: -1,
@@ -223,7 +224,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ root_id: ed.rootId, rel_path: ed.relPath, content: ta.value }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (d.ok) {
         if (st) st.innerHTML = `<span style="color:#a7f3d0;">✅ ${_esc(d.message || "Saved!")}</span>`;
         if (typeof showToast === "function") showToast("💾 " + (d.message || "File saved!"));

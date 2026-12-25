@@ -1,6 +1,6 @@
 {
   "schema": "fieldkit_mcp_catalog_v1",
-  "version": "12.1.2",
+  "version": "12.2.0",
   "offline_first": true,
   "categories": [
     {

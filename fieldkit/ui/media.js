@@ -1,5 +1,6 @@
 /* fieldkit/ui/media.js — Full-Res Media Lightbox, Multi-File Staging Tray, Drag-Drop & Lossless Cropper */
 (function () {
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   window.pendingAttachments = [];
 
   function syncLegacyPendingAttachment() {
@@ -95,7 +96,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ filename: item.name, data_base64: reader.result }),
         });
-        const data = await res.json();
+        const data = await _safeJson(res);
         item.text = data.text || `[Attached: ${item.name}]`;
         if (data.media_url) item.mediaUrl = data.media_url;
         if (data.width) item.width = data.width;
@@ -139,7 +140,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ filename: fileName, data_base64: b64 }),
       });
-      const pd = await pr.json();
+      const pd = await _safeJson(pr);
       item.text = pd.text || item.text;
       if (pd.media_url) item.mediaUrl = pd.media_url;
       if (pd.width) item.width = pd.width;
@@ -282,7 +283,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ asset_type: type, filename: st.filename, data_base64: st.dataUrl, use_original: true }),
       });
-      return await res.json();
+      return await _safeJson(res);
     });
     if (data && data.ok) {
       if (indEl) indEl.innerHTML = `✨ <b style="color:#a7f3d0;">Applied Original (Lossless): ${escapeHtml(st.filename)}!</b>`;
@@ -518,7 +519,7 @@
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ url: rawU, filename: st.filename, set_as: "" }),
             });
-            const dd = await dr.json();
+            const dd = await _safeJson(dr);
             if (!dd || !dd.ok || !dd.stream_url) {
               throw new Error((dd && dd.error) || "Could not download remote image.");
             }
@@ -588,7 +589,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const data = await _safeJson(res);
       if (!data || !data.ok) throw new Error((data && data.detail) || (data && data.error) || "Upload failed");
 
       window.workspaceConfig = Object.assign({}, window.workspaceConfig || {}, data.config || {});

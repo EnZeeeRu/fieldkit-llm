@@ -2,6 +2,8 @@
 (function () {
   "use strict";
 
+
+  function _safeJson(r) { return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; }); }
   const _esc = function (v) {
     return window.AvsDom ? window.AvsDom.escHtml(v) : String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
@@ -52,7 +54,7 @@
     _state.pinLoaded = true;
     try {
       const r = await fetch("/status");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const card = (d && d.user_profile_card) || {};
       if (card.latitude != null && card.longitude != null && !isNaN(Number(card.latitude)) && !isNaN(Number(card.longitude))) {
         _state.lat = Number(card.latitude);
@@ -707,7 +709,7 @@
 
     try {
       const cr = await fetch("/api/world/credits");
-      const cd = await cr.json();
+      const cd = await _safeJson(cr);
       if (cd && Array.isArray(cd.credits)) {
         _state.credits = cd.credits;
         _renderCreditsBar();
@@ -728,7 +730,7 @@
           force_refresh: forceRefresh ? "true" : "false",
         });
         const r = await fetch("/api/world/feed/" + encodeURIComponent(lid) + "?" + qs.toString());
-        const d = await r.json();
+        const d = await _safeJson(r);
         if (d.offline) offlineHit = true;
         _state.data[lid] = Array.isArray(d.items) ? d.items : [];
         totalItems += _state.data[lid].length;
@@ -772,7 +774,7 @@
           query: document.getElementById("wp-events-query") ? document.getElementById("wp-events-query").value.trim() : "",
         }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       summaryText = (d && d.summary) ? d.summary : "";
     } catch (_) {}
 
@@ -831,7 +833,7 @@
     try {
       const q = encodeURIComponent(ident) + (cs ? ("?callsign=" + encodeURIComponent(cs)) : "");
       const res = await fetch("/api/world/flight/" + q);
-      const d = await res.json();
+      const d = await _safeJson(res);
       if (!d || !d.ok) { hdr.textContent = "ℹ️ Live registry returned no extra route metadata."; return; }
       const parts = [];
       if (d.airline) parts.push("<b>Airline:</b> " + _esc(d.airline));

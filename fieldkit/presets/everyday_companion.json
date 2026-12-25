@@ -5,7 +5,7 @@
   "category": "master",
   "order": 1,
   "source": "stock",
-  "description": "Default balanced companion: fast 4K VRAM fit, Gear 1 Reflex, Memory Vault, Web Search & Media with zero-bloat ArVOS Dashboard.",
+  "description": "Default balanced companion: fast 4K VRAM fit, Gear 1 Reflex, Memory Vault, Web Search & Media with zero-bloat FieldOS Dashboard.",
   "workspace_id": "default",
   "workspace_mode": "assistant",
   "policy_profile": "balanced",
