@@ -7,6 +7,9 @@
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
     });
   };
+  const _safeJson = function (r) {
+    return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; });
+  };
 
   let _shareTarget = { rootId: "", relPath: "", name: "", size: 0 };
   let _cachedHosts = [];
@@ -70,7 +73,7 @@
     box.innerHTML = "<div style='font-size:0.74rem;color:#94a3b8;'>Loading 11 file hosting providers...</div>";
     try {
       const r = await fetch("/api/file_hosts/hosts");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const hosts = d.hosts || [];
       _cachedHosts = hosts;
       box.innerHTML = hosts.map(function (h) {
@@ -119,7 +122,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === "function") {
       window.showToast(d.ok ? ("💾 Saved " + host.name + " credentials to api_keys_vault.json") : ("⚠️ " + (d.error || "Save failed")));
     }
@@ -129,7 +132,7 @@
 
   window.clearFileHostCredsUI = async function (hostId) {
     const r = await fetch("/api/file_hosts/" + encodeURIComponent(hostId) + "/credentials", { method: "DELETE" });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === "function") window.showToast(d.ok ? ("🧹 Cleared credentials for " + hostId) : ("⚠️ " + (d.error || "Clear failed")));
     window.refreshFileHostsSettingsUI();
     window.refreshFileHostsMountsRail();
@@ -138,7 +141,7 @@
   window.probeFileHostUI = async function (hostId) {
     if (typeof window.showToast === "function") window.showToast("🔍 Probing " + hostId + " tier & capabilities...");
     const r = await fetch("/api/file_hosts/" + encodeURIComponent(hostId) + "/probe", { method: "POST" });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === "function") {
       window.showToast(d.ok ? ("✅ " + (d.detail || (hostId + " ready (" + d.tier + ")"))) : ("⚠️ " + (d.error || "Probe failed")));
     }
@@ -160,7 +163,7 @@
     sel.innerHTML = "<option value='auto'>⚡ Auto-Pick Best Host</option>";
     try {
       const r = await fetch("/api/file_hosts/hosts?file_size_bytes=" + encodeURIComponent(_shareTarget.size));
-      const d = await r.json();
+      const d = await _safeJson(r);
       const hosts = d.hosts || [];
       _cachedHosts = hosts;
       hosts.forEach(function (h) {
@@ -196,7 +199,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ root_id: rootId, path: relPath, host: hostId, expire: expire, password: password, guest: guest }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!resBox) return;
       if (d.ok && d.queued && d.job_id) {
         resBox.innerHTML = "<span class='avs-pill-amber'>⚙️ Queued large upload job <code>" + _esc(d.job_id) + "</code> — tracking progress...</span>";
@@ -204,7 +207,7 @@
           window.AvsVisibilityPoller.register("fh_upload_" + d.job_id, async function () {
             try {
               const jr = await fetch("/api/jobs/" + encodeURIComponent(d.job_id));
-              const jd = await jr.json();
+              const jd = await _safeJson(jr);
               const job = jd.job || {};
               if (job.status === "completed") {
                 window.AvsVisibilityPoller.unregister("fh_upload_" + d.job_id);
@@ -253,7 +256,7 @@
     if (!rail) return;
     try {
       const r = await fetch("/api/file_hosts/mounts");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const mounts = d.mounts || [];
       if (!mounts.length) {
         rail.innerHTML = "<div style='font-size:0.7rem;color:#94a3b8;padding:4px 2px;'>No remote mounts yet.<br><button class='secondary small-btn' style='margin-top:4px;width:100%;' onclick=\"openStudioModal('tab-integrations'); refreshFileHostsSettingsUI();\">➕ Connect S3 / WebDAV / Gofile</button></div>";
@@ -286,7 +289,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ folder_id: folderId || "" }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!box) return;
       if (!d.ok) {
         box.innerHTML = "<div class='issue-alert'>⚠️ " + _esc(d.error || "Browse failed") + "</div>";
@@ -321,7 +324,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ host: hostId, filename: fileName, url: url, dest_root: "vault_files" }),
     });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === "function") {
       window.showToast(d.ok ? ("✅ Pulled " + fileName + " into vault_files/") : ("⚠️ " + (d.error || "Pull failed")));
     }
@@ -333,7 +336,7 @@
     const badge = document.getElementById("fh-active-drops-count");
     try {
       const r = await fetch("/api/file_hosts/drops?status=active");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const drops = d.drops || [];
       if (badge) badge.innerText = String(drops.length);
       if (!box || box.getAttribute("data-fh-drops-view") !== "1") return;
@@ -377,7 +380,7 @@
 
   window.deleteActiveDropUI = async function (dropId) {
     const r = await fetch("/api/file_hosts/drops/" + encodeURIComponent(dropId) + "?remote=true", { method: "DELETE" });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === "function") {
       window.showToast(d.ok ? ("🗑️ Deleted drop " + dropId) : ("⚠️ " + (d.error || "Delete failed")));
     }

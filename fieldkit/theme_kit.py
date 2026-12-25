@@ -108,6 +108,37 @@ def _clean_color(val: Any, fallback: str) -> str:
     return fallback
 
 
+def _hex_luminance(val: str) -> float:
+    h = str(val or "").strip().lstrip("#")
+    if len(h) == 3:
+        h = "".join(ch * 2 for ch in h)
+    if len(h) < 6 or not re.fullmatch(r"[0-9a-fA-F]{6,8}", h):
+        return 0.0
+    rgb = [int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def contrast_ratio(fg: str, bg: str) -> float:
+    la, lb = _hex_luminance(fg), _hex_luminance(bg)
+    hi, lo = max(la, lb), min(la, lb)
+    return round((hi + 0.05) / (lo + 0.05), 2)
+
+
+def _resolve_theme_svg(raw: Dict[str, Any]) -> Tuple[str, str, List[str]]:
+    raw_svg_inline = str(raw.get("svg_backdrop_markup") or "").strip()
+    if raw_svg_inline:
+        clean_markup, warns = sanitize_svg_markup(raw_svg_inline)
+        uri, _ = svg_to_safe_data_uri(clean_markup) if clean_markup else ("", [])
+        return uri, clean_markup, warns
+    cand_u = str(raw.get("svg_backdrop") or "").strip()
+    if cand_u.startswith("data:image/svg+xml") and not re.search(
+        r"(?:<script|onload=|onclick=|onerror=|javascript:|foreignobject)", cand_u, re.I
+    ):
+        return cand_u, "", []
+    return "", "", []
+
+
 def _scope_selector_list(selector_str: str, prefix: str) -> str:
     parts = [p.strip() for p in selector_str.split(",") if p.strip()]
     out: List[str] = []
@@ -259,15 +290,7 @@ def normalize_theme_dict(raw: Dict[str, Any], fallback_id: str, source: str = "s
     for extra_k in ("font_ui", "font_body", "hud_accent", "hud_style"):
         if raw_toks.get(extra_k):
             _norm_tokens[extra_k] = _clean_token_val(raw_toks.get(extra_k), "")
-    _svg_uri = ""
-    _svg_warns: List[str] = []
-    raw_svg_inline = str(raw.get("svg_backdrop_markup") or "").strip()
-    if raw_svg_inline:
-        _svg_uri, _svg_warns = svg_to_safe_data_uri(raw_svg_inline)
-    elif str(raw.get("svg_backdrop") or "").strip().startswith("data:image/svg+xml"):
-        _cand_u = str(raw.get("svg_backdrop")).strip()
-        if not re.search(r"(?:<script|onload=|onclick=|onerror=|javascript:|foreignobject)", _cand_u, re.I):
-            _svg_uri = _cand_u
+    _svg_uri, _svg_markup, _svg_warns = _resolve_theme_svg(raw)
     return {
         "id": tid,
         "name": str(raw.get("name") or tid.replace("_", " ").title())[:64],
@@ -287,7 +310,10 @@ def normalize_theme_dict(raw: Dict[str, Any], fallback_id: str, source: str = "s
         "chat_layout": _clay,
         "tokens": _norm_tokens,
         "svg_backdrop": _svg_uri,
+        "svg_backdrop_markup": _svg_markup,
         "svg_warnings": _svg_warns,
+        "contrast_bg": contrast_ratio(colors["text"], colors["bg"]),
+        "contrast_panel": contrast_ratio(colors["text"], colors["panel"]),
         "colors": colors,
         "css": clean_css,
         "css_warnings": css_warnings,
@@ -427,7 +453,8 @@ class ThemeManager:
             "colors": norm_colors,
         }
         if svg_backdrop_markup and svg_backdrop_markup.strip():
-            clean_svg, _ = sanitize_svg_markup(svg_backdrop_markup)
+            clean_svg, svg_warns = sanitize_svg_markup(svg_backdrop_markup)
+            warns.extend(svg_warns)
             if clean_svg:
                 meta["svg_backdrop_markup"] = clean_svg
         if clean_css:
@@ -435,7 +462,15 @@ class ThemeManager:
             (dest_dir / "theme.css").write_text(clean_css + "\n", encoding="utf-8", newline="\n")
         (dest_dir / "theme.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         self.reload()
-        return {"ok": True, "id": tid, "theme": self.themes.get(tid), "warnings": warns, "path": str(dest_dir)}
+        return {
+            "ok": True,
+            "id": tid,
+            "theme": self.themes.get(tid),
+            "contrast_bg": contrast_ratio(norm_colors["text"], norm_colors["bg"]),
+            "contrast_panel": contrast_ratio(norm_colors["text"], norm_colors["panel"]),
+            "warnings": warns,
+            "path": str(dest_dir),
+        }
 
     def delete_custom_theme(self, theme_id: str) -> Dict[str, Any]:
         tid = sanitize_theme_id(theme_id)

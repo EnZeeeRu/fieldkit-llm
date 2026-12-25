@@ -8,6 +8,9 @@
       ? window.AvsDom.escHtml(s)
       : String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
+  function _safeJson(r) {
+    return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; });
+  }
 
   window.populateGroupedModelSelects = function (modelBag, specialistBag) {
     const bagSel = byId("bag-select");
@@ -65,7 +68,7 @@
     const countsEl = byId("avs-media-studio-counts");
     try {
       const r = await fetch("/api/hf/gallery");
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!d || !d.ok) return;
       const inv = d.installed_media || {};
       const imgs = inv.image_models || [];
@@ -125,7 +128,7 @@
     out.innerHTML = "<div style='font-size:0.74rem;color:#94a3b8;'>⏳ Searching Hugging Face Hub (" + escHtml(cat) + ")...</div>";
     try {
       const r = await fetch("/api/hf/search?q=" + encodeURIComponent(q) + "&category=" + encodeURIComponent(cat) + "&limit=18");
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!d || !d.ok) {
         out.innerHTML = "<div class='avs-pill-red'>⚠️ " + escHtml((d && d.error) || "Search failed") + "</div>";
         return;
@@ -162,7 +165,7 @@
     out.innerHTML = "<div style='font-size:0.73rem;color:#bae6fd;'>⏳ Inspecting downloadable weights in <code>" + escHtml(repoId) + "</code>...</div>";
     try {
       const r = await fetch("/api/hf/inspect?repo=" + encodeURIComponent(repoId));
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!d || !d.ok) {
         out.innerHTML = "<span class='avs-pill-red'>⚠️ " + escHtml((d && d.error) || "Inspect failed") + "</span>";
         return;
@@ -213,7 +216,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ repo_id: repoId, type: mtype || "image", filename: filename || "" }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!d.ok) {
         if (dlBox) dlBox.style.borderColor = "#ef4444";
         if (dlTitle) dlTitle.innerText = "⚠️ Download Could Not Start";
@@ -237,7 +240,7 @@
     const listEl = byId("kiln-catalog-list");
     try {
       const r = await fetch("/api/kiln/status");
-      const d = await r.json();
+      const d = await _safeJson(r);
       if (!d || !d.ok) return;
       if (sdB) {
         sdB.textContent = d.sd_cli_installed ? "Vulkan sd-cli: Ready" : "Vulkan sd-cli: Not Installed";
@@ -277,13 +280,13 @@
 
   window.installKilnLlamaEngineUI = async function () {
     const r = await fetch('/api/kiln/install-llama', { method: 'POST' });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === 'function') window.showToast(d && d.ok ? (d.message || 'Downloading CPU llama.cpp...') : ('⚠️ ' + ((d && d.message) || 'Install failed')));
   };
 
   window.installKilnVulkanEngineUI = async function () {
     const r = await fetch("/api/kiln/install_sd", { method: "POST" });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === "function") {
       window.showToast(d && d.ok ? "⬇️ Downloading latest Vulkan stable-diffusion.cpp engine..." : ("⚠️ " + ((d && d.error) || "Install failed")));
     }
@@ -305,7 +308,7 @@
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ repo_id: repoId, type: mtype || "image", filename: filename || "", size_gb: Number(sizeGb || 0) }),
     });
-    const d = await r.json();
+    const d = await _safeJson(r);
     if (typeof window.showToast === "function") {
       window.showToast(d && d.ok ? ("📌 Saved 0-MB bookmark '" + d.alias + "' to models/catalog.json!") : ("⚠️ " + ((d && d.error) || "Bookmark failed")));
     }

@@ -3,6 +3,9 @@
   "use strict";
 
   const _esc = function (v) { return window.AvsDom ? window.AvsDom.escHtml(v) : String(v == null ? "" : v); };
+  const _safeJson = function (r) {
+    return window.fkSafeJson ? window.fkSafeJson(r, { ok: false }) : r.json().catch(function () { return { ok: false, error: "Non-JSON response (HTTP " + (r ? r.status : 0) + ")" }; });
+  };
 
   window.closeProofreadPopover = function () {
     const pop = document.getElementById("avs-proofread-popover");
@@ -17,7 +20,7 @@
     if (!inp || !pop || !body) return;
     const text = inp.value.trim();
     if (!text) {
-      if (typeof window.showToast === "function") window.showToast("✍️ Type something in the composer first.");
+      if (typeof window.showToast === "function") window.showToast("Type something in the composer first.");
       return;
     }
     pop.style.display = "block";
@@ -29,14 +32,19 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: text }),
       });
-      const d = await r.json();
+      const d = await _safeJson(r);
+      if (!r.ok && d.ok === false) {
+        if (pill) { pill.className = "avs-pill-red"; pill.innerText = "Error"; }
+        body.innerHTML = "<span class='avs-pill-red'>Proofread error: " + _esc(d.error || ("HTTP " + r.status)) + "</span>";
+        return;
+      }
       const issues = d.issues || [];
       if (pill) {
         pill.className = issues.length ? "avs-pill-amber" : "avs-pill-green";
         pill.innerText = issues.length + " suggestion(s) · " + (d.language || "auto");
       }
       if (!issues.length) {
-        body.innerHTML = "<div style='font-size:0.75rem;color:#a7f3d0;margin-top:4px;'>✅ Looks clean — zero spelling, grammar, or style issues detected.</div>";
+        body.innerHTML = "<div style='font-size:0.75rem;color:#a7f3d0;margin-top:4px;'>Looks clean — zero spelling, grammar, or style issues detected.</div>";
         return;
       }
       body.innerHTML = issues.slice(0, 12).map(function (it) {
@@ -49,7 +57,7 @@
           + "</div></div>";
       }).join("");
     } catch (e) {
-      body.innerHTML = "<span class='avs-pill-red'>❌ Proofread error: " + _esc(e) + "</span>";
+      body.innerHTML = "<span class='avs-pill-red'>Proofread error: " + _esc(e) + "</span>";
     }
   };
 
@@ -60,7 +68,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ word: word }),
     });
-    if (typeof window.showToast === "function") window.showToast("📖 Added '" + word + "' to Lore Dictionary.");
+    if (typeof window.showToast === "function") window.showToast("Added '" + word + "' to Lore Dictionary.");
     window.runLanguageToolProofreadUI();
   };
 
@@ -71,13 +79,13 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ languagetool_url: val }),
     });
-    if (typeof window.showToast === "function") window.showToast(val ? "💾 Saved local LanguageTool URL." : "💾 Switched proofreader to 100% offline mode.");
+    if (typeof window.showToast === "function") window.showToast(val ? "Saved local LanguageTool URL." : "Switched proofreader to 100% offline mode.");
   };
 
   window.refreshAvailableLocalesUI = async function () {
     try {
       const r = await fetch("/api/lang/locales");
-      const d = await r.json();
+      const d = await _safeJson(r);
       const locs = d.locales || [];
       ["quick-lang-select", "cfg-ui-lang"].forEach(function (selId) {
         const sel = document.getElementById(selId);
@@ -89,14 +97,16 @@
           return "<option value='" + code + "'" + (loc.code === cur ? " selected" : "") + ">" + lbl + "</option>";
         }).join("");
       });
-      if (typeof window.showToast === "function") window.showToast("🌐 Loaded " + locs.length + " locale pack(s).");
+      if (typeof window.showToast === "function") window.showToast("Loaded " + locs.length + " locale pack(s).");
     } catch (_) {}
   };
 
   window.exportLocaleTemplateUI = async function () {
-    const r = await fetch("/api/lang/template");
-    const d = await r.json();
-    const txt = JSON.stringify(d.template || d, null, 2);
+    try {
+      const r = await fetch("/api/lang/template");
+      const d = await _safeJson(r);
+      if (!r.ok && d.ok === false) return;
+      const txt = JSON.stringify(d.template || d, null, 2);
     const blob = new Blob([txt], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -104,8 +114,9 @@
     a.download = "avs_locale_template.json";
     document.body.appendChild(a);
     a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (_) {}
   };
 
   window.savePortableBrowserPathUI = async function () {

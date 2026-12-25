@@ -79,7 +79,10 @@
     if (diagBox) diagBox.style.display = "none";
     if (ovCard) ovCard.style.display = wantAi ? "block" : "none";
     if (ovMeta) ovMeta.innerText = `⏳ Searching ${engine.toUpperCase()} (${mode})...`;
-    if (ovBody) ovBody.innerHTML = '<div style="display:flex;align-items:center;gap:8px;color:#cbd5e1;"><div class="dot-wave"><span></span><span></span><span></span></div><span>Fetching live search results &amp; synthesizing cited overview...</span></div>';
+    if (ovBody) {
+      const _ldr = window.FieldkitLoaders ? window.FieldkitLoaders.render(null, true) : '<span class="fk-loader" aria-hidden="true"><span class="fk-loader-beacon"></span></span>';
+      ovBody.innerHTML = `<div style="display:flex;align-items:center;gap:10px;color:#cbd5e1;">${_ldr}<span>Fetching live search results &amp; synthesizing cited overview...</span></div>`;
+    }
     if (listBox) listBox.innerHTML = `<div style="padding:14px;color:#9ca3af;font-size:0.8rem;">🔍 Querying <b>${escapeHtml(engine.toUpperCase())}</b> (${escapeHtml(mode)})...</div>`;
 
     try {

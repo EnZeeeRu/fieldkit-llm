@@ -153,7 +153,7 @@ except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnecti
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "12.1.0"
+APP_VERSION = "12.1.1"
 APP_CODENAME = "Relay"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from fieldkit import platform_bridge as avs_platform
@@ -496,6 +496,7 @@ DEFAULT_CONFIG = {
         "text": "#f1f5f9",
         "border": "#252a35"
     },
+    "loading_animation": "beacon_bar",
     "spotify": {
         "client_id": "",
         "client_secret": "",

@@ -39,7 +39,7 @@ Fieldkit LLM is organized into **3 Independent Forkable Core Pillars** (**🔵 F
 
 | Signal | Module | Responsibility |
 | :---: | :--- | :--- |
-| 🟣 | `fieldkit/project_meta.py` | **1-File Fork Identity & 6 Independent Versions:** `FIELDKIT_RUNTIME_VERSION (12.1.0 Relay)`, `ARVOS_VERSION (1.2.0)`, `WINDSHIELD_VERSION (1.1.0)`, `SPECPULSE_VERSION (2.0.0)`, `WORLD_EYE_VERSION (2.0.0)`, `WMW_SOCKET_VERSION (1.0.0)`. |
+| 🟣 | `fieldkit/project_meta.py` | **1-File Fork Identity & 6 Independent Versions:** `FIELDKIT_RUNTIME_VERSION (12.1.1 Relay)`, `ARVOS_VERSION (1.2.0)`, `WINDSHIELD_VERSION (1.1.0)`, `SPECPULSE_VERSION (2.0.0)`, `WORLD_EYE_VERSION (2.0.0)`, `WMW_SOCKET_VERSION (1.0.0)`. |
 | 🟣 | `fieldkit/wmw_socket.py` | **FieldOS Industrial WMW Socket (`v1.0.0`):** Standardized `GET /api/wmw/plug` capability, endpoint, NDJSON stream, CSS Theme Token & GitHub fork contract shared identically by Full AVS and MYOF Mini-Runtime. |
 | 🔴 | `fieldkit/power10_guard.py` | **NASA/JPL Power-of-10 Static Safety Auditor:** Enforces zero direct recursion, fixed loop bounds, concise functions, zero `eval`/`exec`/`shell=True`, and zero bare `except:` across all modular Granite files. |
 | 🔵 | `fieldkit/kernel.py`, `fieldkit/workbench.py` & `fieldkit/inference_boost.py` | **FieldOS Kernel (`v1.2.0`), Polyglot Workbench & Lazy-GBNF:** ~250-token KV-safe Dashboard, 7 shallow branches (`45/45` parity across `_LiveInProcessVault`, subprocess `vault.py` shim with REPL auto-print, and MYOF), polyglot execution (`Python`, `Node/JS/TS` via `vault.mjs`, `Bash`, `PowerShell`, `Ruby`, `PHP`, `Lua`, `Perl`), and 3-dialect Lazy-GBNF tool calling. |

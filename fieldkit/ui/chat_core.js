@@ -139,6 +139,124 @@
     }
   });
 
+  window.fkSafeJson = async function (res, fallbackObj) {
+    const fb = fallbackObj !== undefined ? fallbackObj : { ok: false };
+    try {
+      const text = await res.text();
+      if (!text || !text.trim()) {
+        return Object.assign({}, fb, { ok: Boolean(res && res.ok), status: res ? res.status : 0, error: res && res.ok ? "" : ("Empty HTTP " + (res ? res.status : 0) + " response") });
+      }
+      const parsed = JSON.parse(text);
+      if (parsed && typeof parsed === "object" && !res.ok && parsed.ok === undefined) {
+        parsed.ok = false;
+        parsed.error = parsed.error || parsed.detail || ("HTTP " + res.status);
+      }
+      return parsed;
+    } catch (_e) {
+      return Object.assign({}, fb, { ok: false, status: res ? res.status : 0, error: "Server returned non-JSON response (HTTP " + (res ? res.status : 0) + ")" });
+    }
+  };
+
+  const LOADER_STYLES = [
+    { id: "beacon_bar", label: "Horizon Beam", desc: "Smooth sweeping glow bar" },
+    { id: "orbital_ring", label: "Orbital Ring", desc: "Adaptive progress ring" },
+    { id: "pulse_dots", label: "Harmonic Dots", desc: "Three staggered dots" },
+    { id: "waveform", label: "Signal Equalizer", desc: "Oscillating audio bars" },
+    { id: "matrix_grid", label: "Telemetry Matrix", desc: "3x3 staggered dot grid" },
+    { id: "prism_shimmer", label: "Editorial Shimmer", desc: "Sleek content lines" },
+  ];
+
+  function _validLoaderId(id) {
+    const s = String(id || "").trim().toLowerCase();
+    return LOADER_STYLES.some(function (x) { return x.id === s; }) ? s : "beacon_bar";
+  }
+
+  function getActiveLoader() {
+    const cfg = window.workspaceConfig || {};
+    let saved = cfg.loading_animation || "";
+    if (!saved) {
+      try { saved = localStorage.getItem("fk_loading_animation") || ""; } catch (_e) {}
+    }
+    return _validLoaderId(saved || "beacon_bar");
+  }
+
+  function renderLoaderHtml(styleId, compact) {
+    const id = _validLoaderId(styleId || getActiveLoader());
+    const cls = "fk-loader" + (compact ? " fk-loader-compact" : "");
+    if (id === "orbital_ring") {
+      return '<span class="' + cls + '" data-loader="' + id + '"><progress class="fk-spinner-progress" aria-label="Loading"></progress></span>';
+    }
+    if (id === "pulse_dots") {
+      return '<span class="' + cls + '" data-loader="' + id + '" aria-hidden="true"><span class="fk-loader-dots"><span></span><span></span><span></span></span></span>';
+    }
+    if (id === "waveform") {
+      return '<span class="' + cls + '" data-loader="' + id + '" aria-hidden="true"><span class="fk-loader-wave"><span></span><span></span><span></span><span></span><span></span></span></span>';
+    }
+    if (id === "matrix_grid") {
+      return '<span class="' + cls + '" data-loader="' + id + '" aria-hidden="true"><span class="fk-loader-matrix"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></span>';
+    }
+    if (id === "prism_shimmer") {
+      return '<span class="' + cls + '" data-loader="' + id + '" aria-hidden="true"><span class="fk-loader-shimmer"><span></span><span></span><span></span></span></span>';
+    }
+    return '<span class="' + cls + '" data-loader="beacon_bar" aria-hidden="true"><span class="fk-loader-beacon"></span></span>';
+  }
+
+  function applyLoaderPreference(styleId) {
+    const active = _validLoaderId(styleId || getActiveLoader());
+    if (document.body) document.body.setAttribute("data-loader-style", active);
+    document.querySelectorAll(".fk-live-loader-slot").forEach(function (el) {
+      const compact = el.getAttribute("data-compact") === "1";
+      el.innerHTML = renderLoaderHtml(active, compact);
+    });
+    document.querySelectorAll(".fk-loader-tile").forEach(function (btn) {
+      const on = btn.getAttribute("data-loader-id") === active;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function renderLoaderPicker(containerId) {
+    const host = document.getElementById(containerId || "fk-loader-picker-grid");
+    if (!host) return;
+    const active = getActiveLoader();
+    host.innerHTML = LOADER_STYLES.map(function (st) {
+      const on = st.id === active;
+      return '<button type="button" class="fk-loader-tile' + (on ? " active" : "") + '" data-loader-id="' + _esc(st.id) + '" aria-pressed="' + (on ? "true" : "false") + '" onclick="window.FieldkitLoaders.select(\'' + _esc(st.id) + '\')">'
+        + '<span class="fk-loader-tile-stage">' + renderLoaderHtml(st.id, false) + '</span>'
+        + '<span class="fk-loader-tile-name">' + _esc(st.label) + '</span>'
+        + '<span class="fk-loader-tile-desc">' + _esc(st.desc) + '</span>'
+        + '</button>';
+    }).join("");
+  }
+
+  async function selectLoader(styleId) {
+    const active = _validLoaderId(styleId);
+    window.workspaceConfig = window.workspaceConfig || {};
+    window.workspaceConfig.loading_animation = active;
+    try { localStorage.setItem("fk_loading_animation", active); } catch (_e) {}
+    applyLoaderPreference(active);
+    try {
+      await fetch("/config/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ loading_animation: active }),
+      });
+    } catch (_e) {}
+    const meta = LOADER_STYLES.find(function (x) { return x.id === active; });
+    if (typeof window.showToast === "function") {
+      window.showToast("Loading animation set to " + (meta ? meta.label : active));
+    }
+  }
+
+  window.FieldkitLoaders = {
+    ANIMATIONS: LOADER_STYLES,
+    getActive: getActiveLoader,
+    render: renderLoaderHtml,
+    applyAll: applyLoaderPreference,
+    renderPicker: renderLoaderPicker,
+    select: selectLoader,
+  };
+
   window.FieldkitChatCore = {
     scheduleRafRender: scheduleRafRender,
     estimateTokens: estimateTokens,
@@ -152,4 +270,14 @@
     windowedSlice: windowedSlice,
     triggerCrush: triggerCrush,
   };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      applyLoaderPreference();
+      renderLoaderPicker("fk-loader-picker-grid");
+    });
+  } else {
+    applyLoaderPreference();
+    renderLoaderPicker("fk-loader-picker-grid");
+  }
 })();

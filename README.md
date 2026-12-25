@@ -1,12 +1,12 @@
 <div align="center">
   <img src="fieldkit_logo.svg" alt="Fieldkit LLM Logo" width="126" />&nbsp;&nbsp;<img src="release_emblem.svg" alt="Fieldkit LLM Core Emblem" width="126" />
 
-  <h1>Fieldkit LLM v12.1.0 — Relay (FieldOS · Windshield · SpecPulse · World Eye · MYOF)</h1>
+  <h1>Fieldkit LLM v12.1.1 — Relay (FieldOS · Windshield · Hardware Monitor · World Eye · MYOF)</h1>
   <p><strong>100% Portable, Zero-Telemetry Local AI Workstation, Polyglot Workbench, Vault Cloud &amp; DLNA Media Server, and Modular Fork Factory</strong></p>
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases">
-      <img src="https://img.shields.io/badge/Beta-v12.1.0--beta.1%20Relay-ff6a00?style=for-the-badge&logo=github" alt="Beta v12.1.0 Relay" />
+      <img src="https://img.shields.io/badge/Release-v12.1.1%20Relay-ff6a00?style=for-the-badge&logo=github" alt="Release v12.1.1 Relay" />
     </a>
     <img src="https://img.shields.io/badge/Python-3.10%2B-38bdf8?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=for-the-badge" alt="Windows | macOS | Linux" />
@@ -16,7 +16,7 @@
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper">
-      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v12.1.0--beta.1%20(3--File%20Launcher)-ff6a00?style=for-the-badge" alt="Download Bootstrapper v12.1.0" />
+      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v12.1.1%20(3--File%20Launcher)-ff6a00?style=for-the-badge" alt="Download Bootstrapper v12.1.1" />
     </a>
     &nbsp;
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF">
@@ -65,7 +65,12 @@
 
 ---
 
+### `v12.1.1 — Relay` (Plain-English Labels, Theme Factory Fixes, Dynamic Loaders & Modern UI Polish)
 
+* **Confusing Codename Cleanup (`ui_studio.html`, `locales/en.json`, `locales/es.json`, `README.md`):** Replaced internal jargon in visible UI labels and tooltips with plain-English names (`Web Search` instead of `Snoot`, `Run Self-Check` instead of `/wings` button label, `Low-VRAM Safe CPU VAE` instead of `Polaris-Safe`, `Strict Tool-Call Formatting` instead of `Lazy GBNF`, `UI Extensions` / `Files & Cloud` / `Hardware Monitor` descriptors), while preserving all underlying aliases (`/wings`, `/quill`, `aether_violet`). Fixed the duplicate `"FieldOS FieldOS"` label in the Manual modal.
+* **Theme Factory End-to-End Fixes (`fieldkit/theme_kit.py`, `MYOF/fieldkit/theme_kit.py`, `ui_studio.html`):** Added pure-stdlib WCAG relative luminance & `contrast_ratio()` helpers and returned `contrast_bg` / `contrast_panel` from `export_custom_theme()` (fixing the `undefined:1` readout), preserved sanitized `svg_backdrop_markup` on reload so re-saving a custom theme never wipes its SVG backdrop, replaced the brittle CSS live-preview regex with a brace-depth scoper supporting `@media` and `@keyframes`, collected SVG sanitizer warnings, added `THEME_PRESETS` fallback in `applyThemePreset()`, and reset deleted custom themes to `fieldkit_slate` (Carbon Orange).
+* **Selectable Dynamic Loading Animations (`fieldkit/ui/loaders.css`, `fieldkit/ui/chat_core.js`, `assistant_server.py`, `ui_studio.html`, `fieldkit/ui/search.js`):** Added 6 zero-CDN, GPU-composited (`opacity`/`transform`) animations with `prefers-reduced-motion` slowdowns and forced-colors support (`Horizon Beam` default, native `<progress>` `Orbital Ring` with `@property` + `mask-image` fallback, `Harmonic Dots`, `Signal Equalizer`, `Telemetry Matrix`, and `Editorial Shimmer`), plus a live interactive picker in **Settings -> Themes** persisted via `loading_animation`.
+* **Layout, Non-JSON Guards & Modern UI Polish (`fieldkit/ui/studio.css`, `fieldkit/ui/loaders.css`, `fieldkit/ui/chat_core.js`, `fieldkit/ui/v10_hf_gallery.js`, `fieldkit/ui/file_hosts.js`, `fieldkit/ui/v9_lang_proofread.js`):** Docked the Right Studio HUD cleanly beside the chat on `>=1180px` laptop/desktop widths (no longer overlapping welcome cards or composer at `1280px`/`1366px`), shortened and capped the topbar busy indicator (`Busy...`) so adjacent chips never clip, added composer `:focus-within` glow + smooth message entry transitions, upgraded the chat message action bar to uniform monochrome SVG icons, and guarded `.json()` calls with `window.fkSafeJson()` across gallery, file-host, and proofreader modules.
 
 ### `v12.1.0 — Relay` (Live QA Hotfix, LAN Sync Wiring, SpecPulse Fix & UI Polish)
 

@@ -1,4 +1,4 @@
-/* fieldkit/ui/icons.js — Fieldkit LLM v12.1.0 Inline SVG Sprite System, Domain Badges & Offline-First Lazy Map Loader */
+/* fieldkit/ui/icons.js — Fieldkit LLM v12.1.1 Inline SVG Sprite System, Domain Badges & Offline-First Lazy Map Loader */
 (function () {
   "use strict";
 

@@ -6,10 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="manifest" href="/manifest.webmanifest">
-<title>Fieldkit LLM v12.1.0 Relay — Portable Local AI & OSWorld Workspace</title>
+<title>Fieldkit LLM v12.1.1 Relay — Portable Local AI & OSWorld Workspace</title>
 <link rel="stylesheet" href="/fk_ui/tokens.css">
 <link rel="stylesheet" href="/fk_ui/studio.css">
   <link rel="stylesheet" href="/fk_ui/responsive.css">
+  <link rel="stylesheet" href="/fk_ui/loaders.css">
 <style>
   :root {
     --bg: #08090c;
@@ -1598,7 +1599,7 @@
       <div class="avatar-circle avs-tidy-avatar" id="sidebar-avatar" onclick="openStudioModal('tab-theme')" title="Click to change or crop Companion Portrait"><img src="/logo.svg" alt="Fieldkit LLM"></div>
       <div style="overflow:hidden; min-width:0;">
         <div id="sidebar-ai-name" style="font-weight:700; font-size:0.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2;">Aether</div>
-        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">Fieldkit LLM v12.1.0 · Relay</div>
+        <div style="font-size:0.68rem; color:var(--accent-soft); opacity:0.82; font-family:ui-monospace,Consolas,monospace;">Fieldkit LLM v12.1.1 · Relay</div>
       </div>
     </div>
     <div style="display:flex; gap:4px; align-items:center;">
@@ -2042,13 +2043,13 @@
       </div>
     </div>
     <div id="kiln-pane-state" class="kiln-pane-state">
-      <div id="kiln-pane-state-msg" style="font-size:0.9rem;font-weight:600;">Loading MediaKiln Studio...</div>
+      <div id="kiln-pane-state-msg" style="font-size:0.9rem;font-weight:600;">Loading Media Studio...</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-        <button type="button" class="small-btn" onclick="reloadKilnPaneUI()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> Reload MediaKiln Pane</button>
+        <button type="button" class="small-btn" onclick="reloadKilnPaneUI()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> Reload Media Studio</button>
         <button type="button" class="secondary small-btn" onclick="openStudioModal('tab-diagnostics')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-wrench"/></svg> Check Cartridge Status</button>
       </div>
     </div>
-    <iframe id="kiln-studio-iframe" class="kiln-studio-iframe" title="MediaKiln Studio" data-src="/kiln?embed=1" data-loaded="0" src="about:blank"></iframe>
+    <iframe id="kiln-studio-iframe" class="kiln-studio-iframe" title="Media Studio (MediaKiln)" data-src="/kiln?embed=1" data-loaded="0" src="about:blank"></iframe>
   </div>
 
 
@@ -2141,7 +2142,7 @@
           <button class="leo-icon-btn" id="leo-slash-btn" onclick="toggleLeoPopover('leo-skills-popover', event)" title="Quick Actions &amp; Custom /Skills (Brave Leo style)">/</button>
           <button class="leo-icon-btn" id="leo-attach-btn" onclick="toggleLeoPopover('leo-attach-popover', event)" title="Attach Media, Vault Cloud, Screenshot, Art &amp; Voice" aria-label="Attach"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-paperclip"/></svg></button>
           <button class="leo-icon-btn" onclick="document.getElementById('attach-input').click()" title="Quick Upload Files or Full-Res Images" aria-label="Upload"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-plus"/></svg></button>
-          <button class="leo-icon-btn" id="leo-search-btn" onclick="quickSearchFromComposer()" title="Online Search Mode · Snoot (AI Overview + Contained Mini-Browser)" aria-label="Online Search"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-search"/></svg></button>
+          <button class="leo-icon-btn" id="leo-search-btn" onclick="quickSearchFromComposer()" title="Online Search Mode (AI Overview + Contained Mini-Browser)" aria-label="Online Search"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-search"/></svg></button>
           <button class="leo-icon-btn" id="leo-proofread-btn" onclick="runLanguageToolProofreadUI()" title="LanguageTool-Style Multi-Language Proofreader (Spelling, Grammar &amp; Style · Lore-Safe)" aria-label="Proofread"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-edit"/></svg></button>
         </div>
         <div class="leo-right-actions">
@@ -2157,7 +2158,7 @@
   <div id="steam-client-footer">
     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
       <span id="footer-daemon-status" style="display:inline-flex;align-items:center;gap:6px;"><span class="avs-status-dot"></span><span>Background Daemon Ready</span></span>
-      <span id="footer-client-info" class="hide-on-mobile">FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · Fieldkit LLM v12.1.0 Relay</span>
+      <span id="footer-client-info" class="hide-on-mobile">FieldOS v1.2.0 · Windshield v1.1.0 · SpecPulse v2.0.0 · Fieldkit LLM v12.1.1 Relay</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
       <button onclick="openStudioModal('tab-advanced')" title="Speed, Guardrails &amp; Standalone Client Settings"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-zap"/></svg><span>Client &amp; Speed</span></button>
@@ -2168,7 +2169,7 @@
   </div>
 </div>
 
-<!-- LIVE ARTIFACT PREVIEW DRAWER (v12.1.0 Sandboxed Preview + Raw + Vault Save) -->
+<!-- LIVE ARTIFACT PREVIEW DRAWER (v12.1.1 Sandboxed Preview + Raw + Vault Save) -->
 <div id="artifact-drawer">
   <div class="brand-header" style="background:var(--panel);flex-wrap:wrap;gap:6px;">
     <strong id="artifact-title" style="font-size:0.84rem; color:var(--accent-soft); display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sparkles"/></svg> Live Artifact Preview</strong>
@@ -2186,7 +2187,7 @@
   <pre id="artifact-raw-pre"></pre>
 </div>
 
-<!-- ACTION TIMELINE & FILE ROLLBACK DRAWER (v12.1.0) -->
+<!-- ACTION TIMELINE & FILE ROLLBACK DRAWER (v12.1.1) -->
 <div id="avs-undo-drawer" class="modal-backdrop" style="display:none;z-index:565;" onclick="if(event.target===this) closeUndoTimelineDrawerUI();">
   <div class="modal-content" style="max-width:740px;max-height:82vh;display:flex;flex-direction:column;">
     <div class="card-header" style="margin-bottom:8px;">
@@ -2447,7 +2448,7 @@
 <div class="modal-backdrop" id="studio-modal">
   <div class="modal-window">
     <div class="modal-top">
-      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="Fieldkit LLM"> Fieldkit LLM v12.1.0 Relay — Settings &amp; Studio</strong>
+      <strong style="font-size:0.95rem; display:flex; align-items:center; gap:8px;"><img src="/logo.svg" style="width:24px; height:24px;" alt="Fieldkit LLM"> Fieldkit LLM v12.1.1 Relay — Settings &amp; Studio</strong>
       <div style="display:flex; align-items:center; gap:8px;"><span class="gear-pill" id="modal-hb-pill" style="font-size:0.7rem;" title="Live Server &amp; Download Status"><span class="hb-dot" id="modal-hb-dot"></span><span id="modal-hb-text">Alive</span></span><button class="secondary small-btn" onclick="closeStudioModal()">✕ Close</button></div>
     </div>
 
@@ -2543,13 +2544,13 @@
               <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
                 <span id="kiln-sd-badge" class="gear-pill" style="font-size:0.68rem;">Checking sd-cli...</span>
                 <span id="kiln-sidecar-badge" class="gear-pill" style="font-size:0.68rem;">Sidecar: --</span>
-                <button type="button" class="small-btn" style="background:#0284c7;color:#fff;" onclick="closeStudioModal(); switchMainView('kiln');">🔥 Open MediaKiln Studio</button>
+                <button type="button" class="small-btn" style="background:#0284c7;color:#fff;" onclick="closeStudioModal(); switchMainView('kiln');">Open Media Studio</button>
                 <button type="button" class="small-btn" onclick="installKilnVulkanEngineUI()" title="Download latest Vulkan stable-diffusion.cpp engine">⬇️ Vulkan sd-cli</button>
                 <button type="button" class="secondary small-btn" onclick="installKilnLlamaEngineUI()" title="Download CPU llama.cpp engine for Offline Tag Forger (0 MB VRAM)">⬇️ CPU llama.cpp</button>
               </div>
             </div>
             <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:0.71rem; color:#cbd5e1; margin-bottom:6px;">
-              <label style="cursor:pointer;"><input type="checkbox" id="kiln-cfg-vae-cpu" checked onchange="saveKilnSettingsUI()"> Polaris-Safe CPU VAE</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="kiln-cfg-vae-cpu" checked onchange="saveKilnSettingsUI()"> Low-VRAM Safe CPU VAE</label>
               <label style="cursor:pointer;"><input type="checkbox" id="kiln-cfg-hires" onchange="saveKilnSettingsUI()"> 2-Pass Hires Polish</label>
               <input id="kiln-cfg-url" value="http://127.0.0.1:7865" placeholder="http://127.0.0.1:7865" style="width:165px; padding:3px 7px; font-size:0.7rem;" onchange="saveKilnSettingsUI()" title="Optional standalone KilnStudio sidecar URL">
               <button type="button" class="secondary small-btn" style="padding:2px 8px; font-size:0.68rem;" onclick="refreshKilnStatusUI()">🔄 Refresh Kiln</button>
@@ -3036,12 +3037,12 @@
 
         <div class="card" id="appearance-special-themes" style="margin-top:10px; margin-bottom:10px;">
           <div class="card-header" style="flex-wrap:wrap; gap:6px;">
-            <h3>✨ Modular Theme Engine &amp; Translucent Desktop Window</h3>
+            <h3 style="display:inline-flex;align-items:center;gap:6px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-palette"/></svg> Themes &amp; Translucent Window</h3>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="secondary small-btn" id="theme-reset-aether-btn" style="border-color:#fbbf24;color:#fef3c7;" onclick="resetThemeToFieldkitSlateUI()" title="Emergency 1-click reset back to readable Fieldkit Slate defaults">🔄 Reset to Carbon Orange</button>
-              <button class="small-btn" onclick="toggleThemeStudioPanel()" title="Create, clone, live-preview &amp; save custom_themes/ packs visually">🎨 Theme Studio</button>
-              <button class="secondary small-btn" onclick="copyAoccPrompt('theme')" title="Copy AOCC (MIT) prompt to paste into any AI model">🦉 Copy AOCC AI Prompt</button>
-              <button class="secondary small-btn" onclick="loadDynamicThemes(true)" title="Rescan fieldkit/themes/ and custom_themes/">🔄 Rescan</button>
+              <button type="button" class="secondary small-btn" id="theme-reset-aether-btn" style="border-color:#fbbf24;color:#fef3c7;" onclick="resetThemeToFieldkitSlateUI()" title="Reset to readable Carbon Orange defaults"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> Reset to Carbon Orange</button>
+              <button class="small-btn" onclick="toggleThemeStudioPanel()" title="Create, clone, live-preview &amp; save custom_themes/ packs visually"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-sliders"/></svg> Theme Studio</button>
+              <button class="secondary small-btn" onclick="copyAoccPrompt('theme')" title="Copy Theme Creator AI prompt"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-copy"/></svg> Copy AI Prompt</button>
+              <button class="secondary small-btn" onclick="loadDynamicThemes(true)" title="Rescan fieldkit/themes/ and custom_themes/"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> Rescan</button>
             </div>
           </div>
           <div class="special-theme-grid" id="special-theme-grid">
@@ -3097,7 +3098,15 @@
           </div>
         </div>
 
-        <h3 style="margin-top:10px;">🎨 Live Color Palette Customizer</h3>
+        <div class="card" id="appearance-loader-picker" style="margin-top:10px; margin-bottom:10px;">
+          <div class="card-header" style="flex-wrap:wrap; gap:6px;">
+            <h3 style="display:inline-flex;align-items:center;gap:6px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-activity"/></svg> Loading &amp; Thinking Animation</h3>
+            <span style="font-size:0.7rem;color:#94a3b8;">Zero-CDN · Respects reduced-motion</span>
+          </div>
+          <div class="fk-loader-picker-grid" id="fk-loader-picker-grid"></div>
+        </div>
+
+        <h3 style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-palette"/></svg> Live Color Palette Customizer</h3>
         <div class="color-grid">
           <div class="color-item"><span>Background</span><input type="color" id="col-bg" onchange="previewCustomColors()"></div>
           <div class="color-item"><span>Sidebar</span><input type="color" id="col-sidebar" onchange="previewCustomColors()"></div>
@@ -3112,7 +3121,7 @@
         <!-- 🎨 VISUAL THEME STUDIO (v8.1.0 Modular Pack Creator / Editor — No Coding Needed!) -->
         <div class="card" id="theme-studio-panel" style="display:none; margin-top:12px; border-color:var(--accent);">
           <div class="card-header" style="flex-wrap:wrap; gap:6px;">
-            <h3>🎨 Theme Studio — Visual Pack Creator (<code>custom_themes/</code>)</h3>
+            <h3 style="display:inline-flex;align-items:center;gap:6px;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-palette"/></svg> Theme Studio — Visual Pack Creator (<code>custom_themes/</code>)</h3>
             <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
               <span class="gear-pill" id="ts-contrast-pill" style="font-size:0.68rem;">Contrast: --</span>
               <button class="secondary small-btn" onclick="toggleThemeStudioPanel(false)">✖ Close</button>
@@ -3125,8 +3134,8 @@
             <select id="ts-load-select" onchange="loadThemeIntoStudio(this.value)" style="flex:1; min-width:180px; font-size:0.75rem; padding:5px 8px;">
               <option value="">✨ Start New (or Clone / Edit Existing Theme...)</option>
             </select>
-            <button class="secondary small-btn" onclick="syncThemeStudioFromPickers()" title="Pull the 7 colors from the color pickers above">🎨 Pull Colors</button>
-            <button class="secondary small-btn" id="ts-delete-btn" onclick="deleteSelectedCustomTheme()" style="display:none; border-color:#ef4444; color:#fca5a5;">🗑️ Delete Custom</button>
+            <button class="secondary small-btn" onclick="syncThemeStudioFromPickers()" title="Pull the 7 colors from the color pickers above"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-palette"/></svg> Pull Colors</button>
+            <button class="secondary small-btn" id="ts-delete-btn" onclick="deleteSelectedCustomTheme()" style="display:none; border-color:#ef4444; color:#fca5a5;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-trash"/></svg> Delete Custom</button>
           </div>
           <div class="form-grid" style="margin-bottom:8px;">
             <div class="form-group" style="margin-bottom:0;">
@@ -3206,9 +3215,9 @@
             <textarea id="ts-css" rows="6" placeholder="Optional theme.css rules (selectors are auto-scoped to your theme; @import &amp; remote URLs are blocked)..." style="width:100%; margin-top:6px; font-family:Consolas,monospace; font-size:0.74rem;"></textarea>
           </details>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="small-btn" onclick="saveThemeStudioPack()" style="flex:1;">💾 Save &amp; Apply Theme Pack</button>
-            <button class="secondary small-btn" onclick="previewThemeStudioLive()">👁️ Live Preview</button>
-            <button class="secondary small-btn" onclick="copyAoccPrompt('theme')">🦉 Copy AOCC AI Prompt</button>
+            <button class="small-btn" onclick="saveThemeStudioPack()" style="flex:1;"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-save"/></svg> Save &amp; Apply Theme Pack</button>
+            <button class="secondary small-btn" onclick="previewThemeStudioLive()"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-eye"/></svg> Live Preview</button>
+            <button class="secondary small-btn" onclick="copyAoccPrompt('theme')"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-copy"/></svg> Copy AI Prompt</button>
           </div>
           <div id="ts-status-out" style="display:none; margin-top:7px; font-size:0.73rem; padding:6px 8px; border-radius:7px; background:var(--bg); border:1px solid var(--border);"></div>
         </div>
@@ -3226,7 +3235,7 @@
             <label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="ws-sec-chk" value="memories" checked> 🧠 Memories</label>
             <label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="ws-sec-chk" value="lore" checked> 📖 Lore &amp; Workspaces</label>
             <label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="ws-sec-chk" value="persona" checked> 🧬 Persona &amp; Assets</label>
-            <label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="ws-sec-chk" value="themes_modes" checked> 🎨 Themes, Modes &amp; WMW</label>
+            <label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="ws-sec-chk" value="themes_modes" checked> Themes, Modes &amp; UI Extensions</label>
             <label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="ws-sec-chk" value="plugins" checked> 🧩 Plugins</label>
             <label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="ws-sec-chk" value="presets" checked> 🎛️ Assistant Presets</label>
             <label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="ws-sec-chk" value="media" checked> 🖼️ Media &amp; Vault Files</label>
@@ -3730,7 +3739,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
       <div class="tab-pane" id="tab-advanced">
         <div class="card" id="adv-inference-boost-card" style="margin-bottom:12px; border-color:#34d399;">
           <div class="card-header" style="flex-wrap:wrap; gap:6px;">
-            <h3>🚀 Inference Engine, Disk KV Cache, Lazy GBNF &amp; MoE Offload</h3>
+            <h3>Inference Engine, Disk KV Cache, Strict Tool Formatting &amp; MoE Offload</h3>
             <span class="avs-pill-amber" id="adv-sidecar-status-pill">Embedded Python Active</span>
           </div>
           <div class="avs-engine-grid">
@@ -3743,7 +3752,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
             </div>
             <div style="display:flex;flex-direction:column;gap:5px;justify-content:center;font-size:0.74rem;">
               <label style="cursor:pointer;"><input type="checkbox" id="cfg-sidecar-kv-cache" checked onchange="saveInferenceEngineSettingsUI('')"> 💾 Persist Disk KV Prompt Slots (<code>temp_cache/kv_slots/</code>)</label>
-              <label style="cursor:pointer;"><input type="checkbox" id="cfg-lazy-gbnf-tools" onchange="saveInferenceEngineSettingsUI('')"> 🎯 Lazy GBNF Constrained Decoding (Tool Calls Only)</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="cfg-lazy-gbnf-tools" onchange="saveInferenceEngineSettingsUI('')"> Strict Tool-Call Formatting (Tool Calls Only)</label>
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center;">
@@ -4293,7 +4302,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#f59e0b;">
           <div class="card-header">
             <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-cloud"/></svg> Cloud Lore Vault Sync (Nextcloud / WebDAV, Google Drive &amp; Mirror)</h3>
-            <span class="gear-pill" style="border-color:var(--accent); color:var(--accent-soft);">v12.1.0 Relay</span>
+            <span class="gear-pill" style="border-color:var(--accent); color:var(--accent-soft);">v12.1.1 Relay</span>
           </div>
           <p style="font-size:0.74rem; color:#9ca3af; margin:4px 0 8px 0;">
             Swap &amp; sync <code>.pdf</code>, <code>.md</code>, and <code>.txt</code> lore files into <code>/priority_pdfs</code> from anywhere—complements Telegram direct file drops (send any file to your bot, or use <code>/files</code>, <code>/getfile</code>, <code>/sync</code>, <code>/pullurl</code>).
@@ -4490,7 +4499,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
         <div class="card" style="margin-bottom:12px; border-color:#10b981;">
           <div class="card-header">
             <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-refresh"/></svg> GitHub Version Checker &amp; Full Update Center (EnZeeeRu/fieldkit-llm)</h3>
-            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v12.1.0 Relay</span>
+            <span class="gear-pill" id="ota-version-pill" style="border-color:#10b981; color:#a7f3d0;">v12.1.1 Relay</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
             Compare your installed version &amp; files against GitHub Releases and <code>main</code> (zero API token required, ETag 304 cached), then run either a fast <b>Smart Delta Update</b> or a <b>Full Update Download</b> (verified via SHA-256 + Python AST syntax gate before touching live files — your memories, DB, models, API keys, stickers &amp; custom tools stay 100% untouched!).
@@ -4522,7 +4531,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
           <div id="rack-ops-summary" style="font-size:0.76rem; color:#cbd5e1; line-height:1.55; margin:4px 0 8px 0;">Loading rack health, DLNA Drop Folder &amp; WebDAV status...</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="secondary small-btn" onclick="refreshRackOpsCard()">🔄 Refresh Rack Status</button>
-            <button class="secondary small-btn" onclick="runWebTerminalCmd('/wings')" title="Run Wings Full-Stack Self-Check (tools, plugins, API, VRAM &amp; smoke.py)">🪽 /wings</button>
+            <button class="secondary small-btn" onclick="runWebTerminalCmd('/wings')" title="Run Full-Stack Self-Check (tools, plugins, API, VRAM &amp; smoke.py)"><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-flask"/></svg> Run Self-Check</button>
             <button class="secondary small-btn" onclick="runWebTerminalCmd('/rack')">/rack</button>
             <button class="secondary small-btn" onclick="runWebTerminalCmd('/dlna')">/dlna</button>
             <button class="secondary small-btn" onclick="runWebTerminalCmd('/webdav')">/webdav</button>
@@ -4541,7 +4550,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
               <button class="secondary small-btn" onclick="document.getElementById('web-term-out').textContent=''">Clear</button>
             </div>
           </div>
-          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">Fieldkit LLM v12.1.0 Relay Web Terminal Ready. Type /help for commands.</pre>
+          <pre id="web-term-out" class="debug-pre" style="height:260px; max-height:360px; resize:vertical; background:#05070b; color:#38bdf8; font-size:0.75rem; line-height:1.45;">Fieldkit LLM v12.1.1 Relay Web Terminal Ready. Type /help for commands.</pre>
           <div style="display:flex; gap:6px; margin-top:8px;">
             <input id="web-term-input" placeholder="Enter command (e.g. /help, /status, /specs, /py print(2+2), /update)..." style="flex:1; font-family:Consolas,monospace; font-size:0.8rem;" onkeydown="if(event.key==='Enter') runWebTerminalCmd()">
             <button class="small-btn" onclick="runWebTerminalCmd()">Run</button>
@@ -4562,7 +4571,7 @@ $env:OPENAI_BASE_URL="http://127.0.0.1:8000/v1"; $env:OPENAI_API_KEY="avs-local"
       <div class="tab-pane" id="tab-commands">
         <div class="card" style="margin-bottom:12px; border-color:var(--accent);">
           <div class="card-header">
-            <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-keyboard"/></svg> Fieldkit LLM v12.1.0 Relay — Commands &amp; Shortcuts Cheat Sheet</h3>
+            <h3><svg class="avs-svg-ico avs-svg-ico-sm" aria-hidden="true"><use href="#fk-ico-keyboard"/></svg> Fieldkit LLM v12.1.1 Relay — Commands &amp; Shortcuts Cheat Sheet</h3>
             <span class="gear-pill" id="cmd-count-pill">Ready</span>
           </div>
           <p style="font-size:0.75rem; color:#9ca3af; margin:4px 0 8px 0;">
@@ -4737,7 +4746,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
           <div style="display:flex; align-items:center; gap:10px;">
             <img src="/logo.svg" style="width:40px; height:40px; flex-shrink:0;" alt="Fieldkit LLM">
             <div>
-              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em; display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-book"/></svg><span class="avs-i18n-lbl">Fieldkit LLM v12.1.0 Relay — Interactive Visual Encyclopedia</span></h3>
+              <h3 data-i18n="manual_title" style="margin:0; font-size:1rem; letter-spacing:-0.015em; display:inline-flex; align-items:center; gap:6px;"><svg class="avs-svg-ico" aria-hidden="true"><use href="#fk-ico-book"/></svg><span class="avs-i18n-lbl">Fieldkit LLM v12.1.1 Relay — Interactive Visual Encyclopedia</span></h3>
               <div data-i18n="manual_subtitle" style="font-size:0.74rem; color:#cbd5e1; margin-top:2px;">
                 5-Color Signal Map, clickable schematic, live Industrial WMW Plug inspector, AI Co-Pilot recipes &amp; illustrated PDF.
               </div>
@@ -4782,7 +4791,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             </button>
           </div>
           <div class="encarta-plug-strip" id="encarta-plug-strip">
-            <span>🔌 Probing live FieldOS FieldOS UI Socket (<code>/api/wmw/plug</code>)...</span>
+            <span>🔌 Probing live UI Extensions Socket (<code>/api/wmw/plug</code>)...</span>
           </div>
         </div>
 
@@ -4812,7 +4821,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
           </div>
         </div>
 
-        <input id="manual-search-input" placeholder="🔍 Search encyclopedia (e.g. Relay, Granite, MYOF, World Eye, SpecPulse, plugins, Strongbox, ERR-04)..." style="width:100%; margin-bottom:10px;" oninput="filterManualSections(this.value)">
+        <input id="manual-search-input" placeholder="Search encyclopedia (e.g. Relay, Themes, Plugins, World Eye, Hardware Monitor, Vault, ERR-04)..." style="width:100%; margin-bottom:10px;" oninput="filterManualSections(this.value)">
 
         <div class="encarta-layout">
           <aside class="encarta-rail">
@@ -4854,7 +4863,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <img src="/logo.svg" id="about-studio-logo" onclick="tapAriesEmblemEgg()" style="width:78px; height:78px; cursor:pointer; transition:transform 0.18s ease; filter:drop-shadow(0 0 14px rgba(255,106,0,0.62));" alt="Fieldkit LLM Logo">
             <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
               <span style="font-size:0.66rem; letter-spacing:1.6px; text-transform:uppercase; color:#fde68a; font-weight:700;">The FieldkitLLM Project · Creator &amp; Maintainer: Enzeru (AKA EnZeeeRu)</span>
-              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">Fieldkit LLM v12.1.0</h2>
+              <h2 style="margin:0; color:#fff; font-size:1.32rem; letter-spacing:0.3px;">Fieldkit LLM v12.1.1</h2>
               <span class="gear-pill" style="border-color:#ff6a00; color:#fff7ed; background:rgba(255,106,0,0.22); font-size:0.72rem; letter-spacing:0.9px;">CODENAME: RELAY · FieldOS v1.2.0 + WINDSHIELD v1.1.0</span>
             </div>
             <img src="/emblem.svg" id="about-release-emblem" style="width:78px; height:78px; filter:drop-shadow(0 0 14px rgba(255,106,0,0.58));" alt="Fieldkit LLM Release Emblem - Relay">
@@ -4870,7 +4879,7 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <span>Independently built in Argentina by <b>Enzeru (AKA EnZeeeRu)</b> · <b>The FieldkitLLM Project</b>.</span>
           </div>
           <div id="about-tagline-subtitle" style="position:relative; z-index:1; font-size:0.74rem; color:#cbd5e1; margin-top:7px;">
-            FieldOS v1.2.0 Polyglot Workbench &amp; Lazy-GBNF • Windshield v1.1.0 Zero-CDN SVG UI • SpecPulse &amp; PC Ward v2.0 • 11-Host CrateShelf • World Eye OSINT • MYOF v2.9.0 • Encrypted Strongbox
+            FieldOS v1.2.0 Polyglot Workbench &amp; Strict Tool Formatting • Windshield v1.1.0 Zero-CDN SVG UI • Hardware Monitor (SpecPulse) v2.0 • 11-Host Files &amp; Cloud • World Eye Feeds &amp; Maps • MYOF v2.9.0 • Encrypted Vault
           </div>
         </div>
 
@@ -4912,8 +4921,8 @@ print("Sandbox working dir:", os.getcwd())</textarea>
             <text x="574" y="81" text-anchor="middle" fill="#9ca3af" font-size="7" font-family="Segoe UI,sans-serif">FieldOS &amp; SVG</text>
             <!-- Node 7: Relay Beta (Current) -->
             <circle cx="680" cy="40" r="16" fill="#2b1204" stroke="#ff6a00" stroke-width="2.6"/>
-            <text x="680" y="43.5" text-anchor="middle" fill="#fff7ed" font-size="8.2" font-weight="800" font-family="Segoe UI,sans-serif">12.1</text>
-            <text x="680" y="70" text-anchor="middle" fill="#ff9b42" font-size="9.0" font-weight="800" font-family="Segoe UI,sans-serif">Relay Beta ★</text>
+            <text x="680" y="43.5" text-anchor="middle" fill="#fff7ed" font-size="7.6" font-weight="800" font-family="Segoe UI,sans-serif">12.1.1</text>
+            <text x="680" y="70" text-anchor="middle" fill="#ff9b42" font-size="9.0" font-weight="800" font-family="Segoe UI,sans-serif">Relay</text>
             <text x="680" y="82" text-anchor="middle" fill="#fed7aa" font-size="7.0" font-family="Segoe UI,sans-serif">LAN · PC2 · Shield v2</text>
           </svg>
 
@@ -6265,13 +6274,21 @@ function applyThemeObject(colors, wallUrl, wallOpacity, avatarUrl, aiName, prese
   if (typeof window.applyGraniteVisualPreferences === 'function') {
     window.applyGraniteVisualPreferences(window.workspaceConfig || {});
   }
+  if (window.FieldkitLoaders && typeof window.FieldkitLoaders.applyAll === 'function') {
+    window.FieldkitLoaders.applyAll();
+  }
 }
 
 async function applyThemePreset(presetKey) {
-  if (!presetKey || !THEME_PRESETS[presetKey]) return;
+  const _regTheme = (window._avsThemesById || {})[presetKey];
+  const cols = THEME_PRESETS[presetKey] || (_regTheme && _regTheme.colors);
+  if (!presetKey || !cols) return;
+  THEME_PRESETS[presetKey] = Object.assign({}, cols);
   const _prevSt = window.AvsDom ? window.AvsDom.byId('avs-theme-studio-preview-css') : document.getElementById('avs-theme-studio-preview-css');
   if (_prevSt) _prevSt.remove();
-  const cols = THEME_PRESETS[presetKey];
+  window.workspaceConfig = window.workspaceConfig || {};
+  window.workspaceConfig.theme_preset = presetKey;
+  window.workspaceConfig.theme_colors = Object.assign({}, cols);
   applyThemeObject(cols, window.workspaceConfig.wallpaper_url, window.workspaceConfig.wallpaper_opacity, window.workspaceConfig.avatar_url, window.workspaceConfig.ai_name, presetKey);
   await runWithActivityFeedback('quick_theme', `Theme Preset (${presetKey})`, async () => {
     await fetch('/config/update', {
@@ -6697,7 +6714,7 @@ async function _refreshEncartaPlugStrip() {
     const m = plug.modules || {};
     const routers = (plug.extra && Array.isArray(plug.extra.mounted_routers)) ? plug.extra.mounted_routers.length : 16;
     const capsOn = Object.values(plug.capabilities || {}).filter(Boolean).length;
-    el.innerHTML = `<span><b>Industrial WMW Plug v${escapeHtml(plug.socket_version || '1.0.0')}</b> · Fieldkit v${escapeHtml(m.avs_runtime || '12.1.0')} · FieldOS v${escapeHtml(m.arvos || '1.2.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
+    el.innerHTML = `<span><b>UI Extensions Connector v${escapeHtml(plug.socket_version || '1.0.0')}</b> · Fieldkit v${escapeHtml(m.avs_runtime || '12.1.1')} · FieldOS v${escapeHtml(m.arvos || '1.2.0')} · SpecPulse v${escapeHtml(m.specpulse || '2.0.0')} · World Eye v${escapeHtml(m.world_eye || '2.0.0')}</span><span>${routers} Routers · ${capsOn} Live Pins · ${(plug.custom_tools || []).length} Custom Tools</span>`;
   } catch (_) {}
 }
 
@@ -6998,7 +7015,7 @@ async function copyUnifiedBugReport() {
     const errD = await errR.json();
     const capD = await capR.json();
     const report = [
-      `Fieldkit LLM v${capD.version || '12.1.0'} ${capD.codename || 'Relay'} — Diagnostic Snapshot`,
+      `Fieldkit LLM v${capD.version || '12.1.1'} ${capD.codename || 'Relay'} — Diagnostic Snapshot`,
       `Help Topics: ${capD.workbench_help_topic_count || 0} | Enabled Plugin Tools: ${(capD.enabled_plugin_tools || []).length} (${capD.guided_plugin_tools || 0} guided) | Error Codes: ${errD.codes_registered || 22}`,
       `Last Issue: ${errD.last_issue ? ('[' + errD.last_issue.code + (errD.last_issue.correlation_id ? ' | cid=' + errD.last_issue.correlation_id : '') + '] ' + errD.last_issue.title + ' — ' + (errD.last_issue.detail || errD.last_issue.message)) : 'None'}`,
       '--- error_audit.log (last 30 lines) ---',
@@ -7178,12 +7195,12 @@ async function refreshStatus() {
     // 4. Global Floating Download HUD Bar & Completion Popup (Visible Over Modals & On Mobile!)
     const gdlHud = document.getElementById('global-dl-hud');
     // Warn clearly if user updated files on disk without restarting the running Python server!
-    if (data.version && data.version !== '12.1.0' && !window._avsVersionMismatchNotified) {
+    if (data.version && data.version !== '12.1.1' && !window._avsVersionMismatchNotified) {
       window._avsVersionMismatchNotified = true;
       upsertPersistentToast(
         'server_restart_needed',
         'toast-error',
-        `Server Restart Needed (Running v${escapeHtml(data.version)} vs UI v12.1.0)`,
+        `Server Restart Needed (Running v${escapeHtml(data.version)} vs UI v12.1.1)`,
         `You updated Fieldkit LLM files while the older Python server was still running! Click <b>Safe Save &amp; Shut Down</b> and re-open <code>Launch.bat</code> so the new backend loads.`,
         false
       );
@@ -7713,7 +7730,7 @@ async function refreshStatus() {
   } catch (e) {
     clearTimeout(slowPollTimer);
     const hbTxt = document.getElementById("hb-text");
-    if (hbTxt) hbTxt.innerText = "⏳ Server Busy / Loading...";
+    if (hbTxt) { hbTxt.innerText = "Busy..."; hbTxt.parentElement && (hbTxt.parentElement.title = "Server busy or loading model..."); }
     console.error("Status poll error:", e);
   } finally {
     clearTimeout(abortTimer);
@@ -7766,6 +7783,7 @@ async function openStudioModal(tabId) {
   document.getElementById('col-text').value = cols.text || '#e5e7eb';
   document.getElementById('col-border').value = cols.border || '#2b2e3d';
   document.getElementById('cfg-wall-opacity').value = cfg.wallpaper_opacity || 0.15;
+  if (window.FieldkitLoaders) { window.FieldkitLoaders.renderPicker('fk-loader-picker-grid'); window.FieldkitLoaders.applyAll(cfg.loading_animation); }
 
   document.getElementById('cfg-osworld-enabled').checked = cfg.osworld_enabled !== false;
   const tg = cfg.telegram || {};
@@ -8358,7 +8376,7 @@ async function pullQuickCloudUrl() {
 
 async function sendBlueskyTestPost() {
   const box = document.getElementById('bsky-status-box');
-  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from Fieldkit LLM v12.1.0 Relay!');
+  const txt = prompt('Enter a Bluesky post (max 300 chars) to publish now:', 'Online from Fieldkit LLM v12.1.1 Relay!');
   if (!txt || !txt.trim()) return;
   if (box) { box.style.display = 'block'; box.innerHTML = '⏳ Posting to Bluesky...'; }
   try {
@@ -8535,7 +8553,7 @@ async function triggerImageGen() {
   const box = document.getElementById('chat-box');
   const thinkDiv = document.createElement('div');
   thinkDiv.className = 'msg assistant';
-  thinkDiv.innerHTML = `<div class="dot-wave"><span></span><span></span><span></span></div> <span>🏪 Calling Image Manager...</span>`;
+  thinkDiv.innerHTML = `${window.FieldkitLoaders ? window.FieldkitLoaders.render(null, true) : '<div class="dot-wave"><span></span><span></span><span></span></div>'} <span>Generating image...</span>`;
   box.appendChild(thinkDiv);
   box.scrollTop = box.scrollHeight;
 
@@ -8560,7 +8578,7 @@ async function triggerMusicGen() {
   const box = document.getElementById('chat-box');
   const thinkDiv = document.createElement('div');
   thinkDiv.className = 'msg assistant';
-  thinkDiv.innerHTML = `<div class="dot-wave"><span></span><span></span><span></span></div> <span>🏪 Calling Music Manager...</span>`;
+  thinkDiv.innerHTML = `${window.FieldkitLoaders ? window.FieldkitLoaders.render(null, true) : '<div class="dot-wave"><span></span><span></span><span></span></div>'} <span>Composing audio...</span>`;
   box.appendChild(thinkDiv);
   box.scrollTop = box.scrollHeight;
 
@@ -8806,7 +8824,7 @@ function buildThoughtDetailsWidget(summaryText, traceItems = [], startOpen = fal
     <summary>
       <span class="thought-sum-left">
         <span class="thought-chevron">▸</span>
-        <div class="dot-wave thought-wave" style="display:${showWave ? 'inline-flex' : 'none'};"><span></span><span></span><span></span></div>
+        <span class="fk-live-loader-slot thought-wave" data-compact="1" style="display:${showWave ? 'inline-flex' : 'none'};">${window.FieldkitLoaders ? window.FieldkitLoaders.render(null, true) : '<span class="dot-wave"><span></span><span></span><span></span></span>'}</span>
         <span class="thought-summary-label">${escapeHtml(summaryText)}</span>
       </span>
       <span class="thought-toggle-pill"><span class="lbl-show">▼ Show</span><span class="lbl-hide">▲ Collapse</span></span>
@@ -9006,7 +9024,7 @@ async function sendMessage() {
   replyTextDiv.style.whiteSpace = 'pre-wrap';
   const _initStreamOn = Boolean(window.workspaceConfig && window.workspaceConfig.stream_tokens === true);
   if (!_initStreamOn) {
-    replyTextDiv.innerHTML = `<div class="status-generating-card"><div class="dot-wave"><span></span><span></span><span></span></div><span class="status-live-msg">🧠 ${escapeHtml(aiName)} is thinking...</span></div>`;
+    replyTextDiv.innerHTML = `<div class="status-generating-card" role="status" aria-live="polite"><span class="fk-live-loader-slot">${window.FieldkitLoaders ? window.FieldkitLoaders.render(null, false) : '<span class="dot-wave"><span></span><span></span><span></span></span>'}</span><span class="status-live-msg">${escapeHtml(aiName)} is thinking...</span></div>`;
   }
   botBubble.appendChild(replyTextDiv);
 
@@ -9394,47 +9412,49 @@ async function downloadModel() {
 
 
 function buildBubbleActionsBar(role, rawText, msgId = null, msgMeta = null) {
+  const ico = (n) => window.fkIcon ? window.fkIcon(n, 'avs-svg-ico-sm') : '';
   const actBar = document.createElement('div');
   actBar.className = 'msg-actions';
 
   const cBtn = document.createElement('button');
   cBtn.className = 'msg-act-btn';
-  cBtn.innerText = 'Copy';
+  cBtn.innerHTML = `${ico('copy')}<span>Copy</span>`;
   cBtn.onclick = () => {
     if (navigator.clipboard) navigator.clipboard.writeText(rawText || '');
-    cBtn.innerText = '✅ Copied';
-    setTimeout(() => { cBtn.innerText = 'Copy'; }, 1200);
+    cBtn.innerHTML = `${ico('check')}<span>Copied</span>`;
+    setTimeout(() => { cBtn.innerHTML = `${ico('copy')}<span>Copy</span>`; }, 1200);
   };
   actBar.appendChild(cBtn);
 
   const trBtn = document.createElement('button');
   trBtn.className = 'msg-act-btn';
-  trBtn.innerText = (window.activeLocalePack && window.activeLocalePack.ui && window.activeLocalePack.ui.btn_translate) || '🌐 Translate';
+  const trLbl = String((window.activeLocalePack && window.activeLocalePack.ui && window.activeLocalePack.ui.btn_translate) || 'Translate').replace(/^[^A-Za-z0-9ÁÉÍÓÚáéíóúÑñ]+/, '').trim() || 'Translate';
+  trBtn.innerHTML = `${ico('globe')}<span>${escapeHtml(trLbl)}</span>`;
   trBtn.onclick = () => translateChatBubble(trBtn, rawText || '');
   actBar.appendChild(trBtn);
 
   if (role === 'assistant') {
     const rBtn = document.createElement('button');
     rBtn.className = 'msg-act-btn';
-    rBtn.innerText = 'Regenerate';
+    rBtn.innerHTML = `${ico('refresh')}<span>Regenerate</span>`;
     rBtn.onclick = () => regenerateLastReply();
     const sBtn = document.createElement('button');
     sBtn.className = 'msg-act-btn';
-    sBtn.innerText = 'Speak';
+    sBtn.innerHTML = `${ico('volume')}<span>Speak</span>`;
     sBtn.onclick = () => { const prev = ttsEnabled; ttsEnabled = true; speakCompanionReply(rawText); ttsEnabled = prev; };
     actBar.appendChild(rBtn);
     actBar.appendChild(sBtn);
   } else {
     const eBtn = document.createElement('button');
     eBtn.className = 'msg-act-btn';
-    eBtn.innerText = '✏️ Edit & Re-run';
+    eBtn.innerHTML = `${ico('edit')}<span>Edit &amp; Re-run</span>`;
     eBtn.onclick = () => editLastUserMessage(msgId, rawText);
     actBar.appendChild(eBtn);
   }
   if (msgId && typeof window.forkFromMessageUI === 'function') {
     const fBtn = document.createElement('button');
     fBtn.className = 'msg-act-btn';
-    fBtn.innerText = '⑂ Fork';
+    fBtn.innerHTML = `${ico('branch')}<span>Fork</span>`;
     fBtn.title = 'Create a parallel conversation branch from this turn';
     fBtn.onclick = () => window.forkFromMessageUI(msgId, role);
     actBar.appendChild(fBtn);
@@ -9442,7 +9462,7 @@ function buildBubbleActionsBar(role, rawText, msgId = null, msgMeta = null) {
   if (msgId && typeof window.inlineEditMessageUI === 'function') {
     const qeBtn = document.createElement('button');
     qeBtn.className = 'msg-act-btn';
-    qeBtn.innerText = 'Edit';
+    qeBtn.innerHTML = `${ico('edit')}<span>Edit</span>`;
     qeBtn.title = 'Edit this single turn in SQLite without deleting later turns';
     qeBtn.onclick = () => window.inlineEditMessageUI(msgId, rawText, actBar.parentElement);
     actBar.appendChild(qeBtn);
@@ -10875,7 +10895,7 @@ function closeSpecPulseModal() {
     { cmd: 'web',      icon: '🌐', badge: 'Live Web',   slash: '',            desc: 'Force live internet search & answer from real results', hint: 'query' },
     { cmd: 'weather',  icon: '🌦️', badge: 'Forecast',   slash: '',            desc: 'Live weather & 2-day forecast for your city or saved pin', hint: 'city' },
     { cmd: 'pc',       icon: '💻', badge: 'Telemetry',  slash: '',            desc: 'Inspect live PC specs, RAM, GPU, models & workspace status', hint: '' },
-    { cmd: 'gauntlet', icon: '🧪', badge: 'Self-Test',  slash: '/wings',      desc: 'Run step-by-step Tool Gauntlet (add "active" for full 21 checks)', hint: '' },
+    { cmd: 'gauntlet', icon: '🧪', badge: 'Self-Check', slash: '/wings',      desc: 'Run step-by-step tool & system self-check (add "active" for all 21 checks)', hint: '' },
     { cmd: 'screen',   icon: '🖥️', badge: 'OSWorld',    slash: '',            desc: 'Capture live desktop screenshot or list open windows', hint: '' },
     { cmd: 'spotify',  icon: '🎵', badge: 'Music',      slash: '',            desc: 'Control Spotify playback, queue, or inspect current track', hint: 'action' },
     { cmd: 'lore',     icon: '📖', badge: 'Knowledge',  slash: '',            desc: 'Search Priority PDFs & Lore vault chunks directly', hint: 'keywords' },
@@ -11390,6 +11410,8 @@ function closeSpecPulseModal() {
     setV('ts-css', t.css || '');
     setV('ts-window-shape', t.window_shape || 'editorial_pill');
     setV('ts-chat-layout', t.chat_layout || 'editorial');
+    setV('ts-svg-backdrop', t.svg_backdrop_markup || '');
+    const _stOut = document.getElementById('ts-status-out'); if (_stOut) _stOut.style.display = 'none';
     const c = t.colors || {};
     [['col-bg', 'bg'], ['col-sidebar', 'sidebar'], ['col-panel', 'panel'], ['col-accent', 'accent'], ['col-accent-soft', 'accent_soft'], ['col-text', 'text'], ['col-border', 'border']].forEach(([id, k]) => {
       const el = document.getElementById(id);
@@ -11445,19 +11467,46 @@ function closeSpecPulseModal() {
       document.head.appendChild(st);
     }
     const safeCss = rawCss.replace(/@import[^;\n]*;?/gi, '').replace(/url\(([^)]*)\)/gi, (m, g1) => /^\s*['"]?(?:https?:|\/\/|javascript:)/i.test(g1) ? 'none' : m);
-    st.textContent = safeCss.replace(/(^|[}\n])\s*([^{}@]+)\{/g, (m, p1, sel) => {
-      const scoped = sel.split(',').map(s => {
-        const sc = s.trim();
-        if (!sc) return '';
-        if (sc.startsWith('body[data-theme-fx=')) return sc;
-        if (sc === 'body' || sc === ':root' || sc === 'html') return `body[data-theme-fx="${prevId}"]`;
-        return `body[data-theme-fx="${prevId}"] ${sc}`;
-      }).filter(Boolean).join(', ');
-      return `${p1}${scoped} {`;
-    });
+    const pfx = `body[data-theme-fx="${prevId}"]`;
+    const scopeSel = sel => sel.split(',').map(s => {
+      const sc = s.trim();
+      if (!sc) return '';
+      if (sc.includes(pfx)) return sc;
+      if (sc === 'body' || sc === ':root' || sc === 'html') return pfx;
+      if (/^body[.:\[]/.test(sc)) return pfx + sc.slice(4);
+      return `${pfx} ${sc}`;
+    }).filter(Boolean).join(', ');
+    let out = '', buf = '', depth = 0, inAt = false;
+    for (let i = 0; i < safeCss.length; i++) {
+      const ch = safeCss[i];
+      if (ch === '{') {
+        const hdr = buf.trim(); buf = '';
+        if (depth === 0) {
+          if (hdr.startsWith('@')) { inAt = true; out += hdr + ' {\n'; }
+          else { out += scopeSel(hdr) + ' {\n'; }
+        } else if (inAt && depth === 1 && !/^(?:@|from\b|to\b|\d+%$)/i.test(hdr)) {
+          out += '  ' + scopeSel(hdr) + ' {\n';
+        } else { out += hdr + ' {\n'; }
+        depth++;
+      } else if (ch === '}') {
+        const b = buf.trim(); buf = '';
+        if (b) out += '  ' + b + '\n';
+        depth = Math.max(0, depth - 1);
+        if (inAt && depth === 0) inAt = false;
+        out += '}\n';
+      } else { buf += ch; }
+    }
+    if (buf.trim()) out += buf.trim();
+    st.textContent = out;
+    const svgRaw = ((document.getElementById('ts-svg-backdrop') || {}).value || '').trim();
+    const svgLayer = document.getElementById('avs-theme-svg-backdrop');
+    if (svgLayer && svgRaw && /<svg\b/i.test(svgRaw) && !/(?:<script|<!DOCTYPE|foreignObject|\bon\w+\s*=|https?:|javascript:)/i.test(svgRaw)) {
+      svgLayer.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svgRaw)}")`;
+      svgLayer.style.opacity = '1';
+    }
     document.body.setAttribute('data-theme-fx', prevId);
     window.updateThemeStudioContrast();
-    if (typeof showToast === 'function') showToast('👁️ Live preview active — click Save Pack to persist to custom_themes/.');
+    if (typeof showToast === 'function') showToast('Live preview active — click Save Pack to persist to custom_themes/.');
   };
   window.saveThemeStudioPack = async function() {
     const outEl = document.getElementById('ts-status-out');
@@ -11486,7 +11535,7 @@ function closeSpecPulseModal() {
           svg_backdrop_markup: ((document.getElementById('ts-svg-backdrop') || {}).value || '')
         })
       });
-      const d = await res.json();
+      const d = window.fkSafeJson ? await window.fkSafeJson(res, { ok: false }) : await res.json();
       if (d && d.ok) {
         const pSt = document.getElementById('avs-theme-studio-preview-css');
         if (pSt) pSt.remove();
@@ -11498,7 +11547,7 @@ function closeSpecPulseModal() {
         if (outEl) {
           outEl.style.display = 'block';
           outEl.style.color = '#a7f3d0';
-          outEl.textContent = `✅ Saved pack to custom_themes/${d.id}/ (Contrast bg=${d.contrast_bg}:1, panel=${d.contrast_panel}:1)${wNote}`;
+          outEl.textContent = `Saved pack to custom_themes/${d.id}/ (Contrast bg=${d.contrast_bg ?? '--'}:1, panel=${d.contrast_panel ?? '--'}:1)${wNote}`;
         }
       } else if (outEl) {
         outEl.style.display = 'block';
@@ -11514,13 +11563,13 @@ function closeSpecPulseModal() {
     if (!confirm(`Delete custom theme '${_tsEditingCustomId}' from custom_themes/?`)) return;
     try {
       const res = await fetch('/api/themes/' + encodeURIComponent(_tsEditingCustomId), { method: 'DELETE' });
-      const d = await res.json();
+      const d = window.fkSafeJson ? await window.fkSafeJson(res, { ok: false }) : await res.json();
       if (d && d.ok) {
         _tsEditingCustomId = '';
         await window.loadDynamicThemes(true);
         _populateThemeStudioSelect();
-        if (typeof applyThemePreset === 'function') applyThemePreset('obsidian_violet');
-        if (typeof showToast === 'function') showToast(`🗑️ Deleted custom theme '${d.deleted}'.`);
+        if (typeof applyThemePreset === 'function') await applyThemePreset('fieldkit_slate');
+        if (typeof showToast === 'function') showToast(`Deleted custom theme '${d.deleted}'.`);
       } else if (typeof showToast === 'function') {
         showToast('⚠️ ' + ((d && d.error) || 'Could not delete theme.'));
       }
@@ -12029,12 +12078,12 @@ function closeSpecPulseModal() {
         chips.push(`<label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="mp-chk-mode" value="${_escAt(m.id)}"> 🎛️ ${_escAt(m.name)}</label>`);
       });
       ((dU && dU.shells) || []).filter(s => s.source === 'custom' || (incDef && s.source === 'template')).forEach(s => {
-        chips.push(`<label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="mp-chk-ui" value="${_escAt(s.id)}"> 🪟 WMW: ${_escAt(s.name)}</label>`);
+        chips.push(`<label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="mp-chk-ui" value="${_escAt(s.id)}"> UI Shell: ${_escAt(s.name)}</label>`);
       });
       ((dPr && dPr.presets) || []).filter(pr => pr.source === 'custom').forEach(pr => {
         chips.push(`<label style="cursor:pointer;padding:3px 7px;border:1px solid var(--border);border-radius:6px;"><input type="checkbox" class="mp-chk-preset" value="${_escAt(pr.id)}"> ⚡ Preset: ${_escAt(pr.name)}</label>`);
       });
-      box.innerHTML = chips.length ? chips.join('') : '<span style="color:#9ca3af;">No custom tools, themes, modes, or WMW shells found yet — create one or tick "Include shipped defaults" above!</span>';
+      box.innerHTML = chips.length ? chips.join('') : '<span style="color:#9ca3af;">No custom tools, themes, modes, or UI extension shells found yet — create one or tick "Include shipped defaults" above!</span>';
     } catch (e) {}
   };
 
@@ -12051,14 +12100,16 @@ function closeSpecPulseModal() {
   };
 
   window.resetThemeToFieldkitSlateUI = async function() {
-    if (typeof applyThemePreset === 'function') applyThemePreset('fieldkit_slate');
+    const pSt = document.getElementById('avs-theme-studio-preview-css');
+    if (pSt) pSt.remove();
+    if (typeof applyThemePreset === 'function') await applyThemePreset('fieldkit_slate');
     try {
       await fetch('/config/update', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ active_theme: 'fieldkit_slate', theme_preset: 'fieldkit_slate', custom_colors: {} })
+        body: JSON.stringify({ active_theme: 'fieldkit_slate', theme_preset: 'fieldkit_slate', theme_colors: THEME_PRESETS.fieldkit_slate || {}, custom_colors: {} })
       });
     } catch (_) {}
-    if (typeof showToast === 'function') showToast('🔄 Reset theme cleanly to Fieldkit Slate defaults!');
+    if (typeof showToast === 'function') showToast('Reset theme cleanly to Carbon Orange defaults.');
   };
   window.resetThemeToAetherVioletUI = window.resetThemeToFieldkitSlateUI;
 

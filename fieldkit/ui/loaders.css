@@ -1,0 +1,360 @@
+/* fieldkit/ui/loaders.css — Dynamic Zero-CDN Loading Animations & Modern Studio Polish (v12.1.1 Relay) */
+/* Follows Modern Web Guidance: native <progress>, @property fallbacks, compositor-only opacity/transform, reduced-motion slowdowns */
+
+@property --fk-arc-start {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --fk-arc-end {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 158deg;
+}
+@property --fk-dash-anim {
+  syntax: "*";
+  inherits: false;
+  initial-value: , fk-progress-dash 2.8s ease-in-out infinite;
+}
+
+/* ---------- Core Loader Wrapper ---------- */
+.fk-loader {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  vertical-align: middle;
+  flex-shrink: 0;
+  color: var(--accent-soft, #ff9b42);
+}
+.fk-loader-compact {
+  transform: scale(0.84);
+  transform-origin: left center;
+}
+
+/* 1. Horizon Beam (beacon_bar) — Default Gemini/Claude-style smooth sweep */
+.fk-loader-beacon {
+  position: relative;
+  display: inline-block;
+  width: 68px;
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border, #252a35) 82%, transparent);
+}
+.fk-loader-beacon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 52%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--accent, #ff6a00), var(--accent-soft, #ff9b42), transparent);
+  transform: translateX(-110%);
+  animation: fk-beacon-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.fk-loader-compact .fk-loader-beacon {
+  width: 44px;
+  height: 4px;
+}
+@keyframes fk-beacon-sweep {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(220%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fk-loader-beacon::after { animation-duration: 5.5s; }
+}
+
+/* 2. Orbital Ring (orbital_ring) — Native <progress> indeterminate ring */
+progress.fk-spinner-progress:indeterminate::-webkit-progress-bar,
+progress.fk-spinner-progress:indeterminate::-webkit-progress-value,
+progress.fk-spinner-progress:indeterminate::-moz-progress-bar,
+progress.fk-spinner-progress:indeterminate::slider-fill {
+  display: none;
+  background: none;
+}
+progress.fk-spinner-progress:indeterminate {
+  --_from: calc(90deg + var(--fk-arc-start, 0deg));
+  --_to: calc(90deg + var(--fk-arc-end, 158deg));
+  --_size: 22px;
+  --_thick: 2.5px;
+  --_dur: 1.35s;
+  --_color: var(--accent-soft, #ff9b42);
+  --_track: color-mix(in srgb, var(--border, #252a35) 75%, transparent);
+  position: relative;
+  display: inline-block;
+  width: var(--_size);
+  height: var(--_size);
+  border-radius: 50%;
+  appearance: none;
+  background: conic-gradient(
+      from var(--_from),
+      var(--_color) calc(var(--_to) - var(--_from)),
+      transparent 0
+    ) var(--_track);
+  animation: fk-progress-spin var(--_dur) linear infinite var(--fk-dash-anim, );
+}
+.fk-loader-compact progress.fk-spinner-progress:indeterminate {
+  --_size: 16px;
+  --_thick: 2px;
+}
+@supports (background-clip: border-area) {
+  progress.fk-spinner-progress:indeterminate {
+    background-clip: border-area;
+    border: var(--_thick) solid transparent;
+    background-origin: border-box;
+  }
+}
+@supports not (background-clip: border-area) {
+  progress.fk-spinner-progress:indeterminate {
+    --_clip: calc(100% - var(--_thick));
+    -webkit-mask-image: radial-gradient(farthest-side, transparent var(--_clip), #000 var(--_clip));
+    mask-image: radial-gradient(farthest-side, transparent var(--_clip), #000 var(--_clip));
+    border: 0;
+  }
+}
+@media (forced-colors: active) {
+  progress.fk-spinner-progress:indeterminate {
+    forced-color-adjust: none;
+    --_color: CanvasText;
+    --_track: Canvas;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  progress.fk-spinner-progress:indeterminate {
+    --_dur: 6s;
+    --fk-dash-anim: ;
+    --fk-arc-end: 158deg;
+  }
+}
+@keyframes fk-progress-spin {
+  to { rotate: 1turn; }
+}
+@keyframes fk-progress-dash {
+  from { --fk-arc-start: 0deg; --fk-arc-end: 18deg; }
+  50% { --fk-arc-start: 100deg; --fk-arc-end: 345deg; }
+  to { --fk-arc-start: 360deg; --fk-arc-end: 378deg; }
+}
+
+/* 3. Harmonic Dots (pulse_dots) — Smooth GPU scale + opacity dots */
+.fk-loader-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 16px;
+}
+.fk-loader-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-soft, #ff9b42);
+  transform-origin: center;
+  animation: fk-dot-harmonic 1.35s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+.fk-loader-dots span:nth-child(2) { animation-delay: 0.18s; background: var(--accent, #ff6a00); }
+.fk-loader-dots span:nth-child(3) { animation-delay: 0.36s; }
+@keyframes fk-dot-harmonic {
+  0%, 72%, 100% { transform: translateY(0) scale(0.76); opacity: 0.38; }
+  36% { transform: translateY(-4px) scale(1.12); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fk-loader-dots span { animation-duration: 4.2s; }
+}
+
+/* 4. Signal Equalizer (waveform) — 5 oscillating bars via scaleY */
+.fk-loader-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 18px;
+}
+.fk-loader-wave span {
+  width: 3px;
+  height: 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent-soft, #ff9b42), var(--accent, #ff6a00));
+  transform-origin: center;
+  animation: fk-wave-bar 1.15s ease-in-out infinite;
+}
+.fk-loader-wave span:nth-child(2) { animation-delay: 0.12s; }
+.fk-loader-wave span:nth-child(3) { animation-delay: 0.24s; }
+.fk-loader-wave span:nth-child(4) { animation-delay: 0.36s; }
+.fk-loader-wave span:nth-child(5) { animation-delay: 0.48s; }
+@keyframes fk-wave-bar {
+  0%, 100% { transform: scaleY(0.32); opacity: 0.5; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fk-loader-wave span { animation-duration: 3.8s; }
+}
+
+/* 5. Telemetry Matrix (matrix_grid) — 3x3 phosphor dot matrix */
+.fk-loader-matrix {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 4.5px);
+  gap: 2.5px;
+}
+.fk-loader-matrix span {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 1.5px;
+  background: var(--accent-soft, #ff9b42);
+  animation: fk-matrix-glow 1.5s ease-in-out infinite;
+}
+.fk-loader-matrix span:nth-child(2),
+.fk-loader-matrix span:nth-child(4) { animation-delay: 0.16s; }
+.fk-loader-matrix span:nth-child(3),
+.fk-loader-matrix span:nth-child(5),
+.fk-loader-matrix span:nth-child(7) { animation-delay: 0.32s; background: var(--accent, #ff6a00); }
+.fk-loader-matrix span:nth-child(6),
+.fk-loader-matrix span:nth-child(8) { animation-delay: 0.48s; }
+.fk-loader-matrix span:nth-child(9) { animation-delay: 0.64s; }
+@keyframes fk-matrix-glow {
+  0%, 100% { transform: scale(0.68); opacity: 0.25; }
+  45% { transform: scale(1.08); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fk-loader-matrix span { animation-duration: 4.5s; }
+}
+
+/* 6. Editorial Shimmer (prism_shimmer) — Sleek content-line shimmer */
+.fk-loader-shimmer {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3.5px;
+  width: 64px;
+}
+.fk-loader-shimmer span {
+  position: relative;
+  display: block;
+  height: 3.5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border, #252a35) 85%, transparent);
+}
+.fk-loader-shimmer span:nth-child(2) { width: 78%; }
+.fk-loader-shimmer span:nth-child(3) { width: 52%; }
+.fk-loader-shimmer span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-soft, #ff9b42) 68%, #ffffff), transparent);
+  transform: translateX(-100%);
+  animation: fk-beacon-sweep 1.85s ease-in-out infinite;
+}
+.fk-loader-shimmer span:nth-child(2)::after { animation-delay: 0.16s; }
+.fk-loader-shimmer span:nth-child(3)::after { animation-delay: 0.32s; }
+@media (prefers-reduced-motion: reduce) {
+  .fk-loader-shimmer span::after { animation-duration: 6s; }
+}
+
+/* ---------- Settings Live Animation Picker Grid ---------- */
+.fk-loader-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.fk-loader-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 78px;
+  padding: 12px 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg, #08090c) 88%, #141720);
+  border: 1px solid var(--border, #252a35);
+  color: var(--text, #f1f5f9);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+.fk-loader-tile:hover {
+  border-color: color-mix(in srgb, var(--accent-soft, #ff9b42) 65%, var(--border, #252a35));
+  transform: translateY(-1px);
+}
+.fk-loader-tile.active {
+  border-color: var(--accent, #ff6a00);
+  background: color-mix(in srgb, var(--accent, #ff6a00) 14%, var(--panel, #141720));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent, #ff6a00) 40%, transparent);
+}
+.fk-loader-tile-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  width: 100%;
+}
+.fk-loader-tile-name {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.fk-loader-tile-desc {
+  font-size: 0.65rem;
+  color: #94a3b8;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* ---------- Modern Gemini / Claude Surface & Interaction Polish ---------- */
+#leo-composer {
+  border: 1px solid color-mix(in srgb, var(--border, #252a35) 88%, #ffffff) !important;
+  transition: border-color 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+#leo-composer:focus-within {
+  border-color: color-mix(in srgb, var(--accent, #ff6a00) 72%, var(--border, #252a35)) !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.36), 0 0 0 3px color-mix(in srgb, var(--accent, #ff6a00) 16%, transparent) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .msg-row {
+    animation: fk-msg-enter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes fk-msg-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.status-generating-card {
+  gap: 12px !important;
+  padding: 10px 14px !important;
+  border-radius: 12px !important;
+  background: color-mix(in srgb, var(--panel, #141720) 92%, var(--accent, #ff6a00) 8%) !important;
+  border: 1px solid color-mix(in srgb, var(--accent, #ff6a00) 38%, var(--border, #252a35)) !important;
+  color: var(--text, #f1f5f9) !important;
+  font-weight: 500 !important;
+}
+.msg-actions {
+  gap: 4px !important;
+  margin-top: 6px !important;
+}
+.msg-act-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px !important;
+  border-radius: 8px !important;
+  font-size: 0.72rem !important;
+  color: #cbd5e1 !important;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.msg-act-btn:hover {
+  background: color-mix(in srgb, var(--panel, #141720) 85%, #ffffff 10%);
+  border-color: var(--border, #252a35);
+  color: var(--text, #f1f5f9) !important;
+}
+#heartbeat-pill {
+  max-width: 118px;
+  overflow: hidden;
+}
+#hb-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.avs-welcome-stage {
+  max-width: 820px;
+}

@@ -28,7 +28,7 @@ UI_NAME = "Windshield"
 UI_FULL_NAME = "Windshield (WMW Visualizer — Where's My Windshield)"
 
 # --- Independent Module Version Numbers (within AVS Runtime) ---
-FIELDKIT_RUNTIME_VERSION = "12.1.0"
+FIELDKIT_RUNTIME_VERSION = "12.1.1"
 FIELDKIT_RUNTIME_CODENAME = "Relay"
 ARVOS_VERSION = "1.2.0"
 WINDSHIELD_VERSION = "1.1.0"

@@ -1613,8 +1613,13 @@ body[data-hud-style="uefi_glass"] .hud-drawer-btn.hud-drawer-open { color: #ffff
   border-bottom: 1px solid color-mix(in srgb, var(--accent-soft) 30%, var(--border));
 }
 
-/* Mid-width Desktop Overlay so Chat & HUD Never Crush */
-@media (min-width: 961px) and (max-width: 1460px) {
+/* Dock Right HUD cleanly alongside chat on laptops (>=1180px); overlay only on narrow viewports (961-1179px) */
+@media (min-width: 1180px) and (max-width: 1440px) {
+  #control-sidebar {
+    width: 312px !important;
+  }
+}
+@media (min-width: 961px) and (max-width: 1179px) {
   body:not(.studio-drawer-collapsed) #control-sidebar {
     position: fixed !important;
     top: 48px;
