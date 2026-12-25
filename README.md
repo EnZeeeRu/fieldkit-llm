@@ -1,12 +1,12 @@
 <div align="center">
   <img src="fieldkit_logo.svg" alt="Fieldkit LLM Logo" width="126" />&nbsp;&nbsp;<img src="release_emblem.svg" alt="Fieldkit LLM Core Emblem" width="126" />
 
-  <h1>Fieldkit LLM v12.1.1 — Relay (FieldOS · Windshield · Hardware Monitor · World Eye · MYOF)</h1>
+  <h1>Fieldkit LLM v12.1.2 — Relay (FieldOS · Windshield · Hardware Monitor · World Eye · MYOF)</h1>
   <p><strong>100% Portable, Zero-Telemetry Local AI Workstation, Polyglot Workbench, Vault Cloud &amp; DLNA Media Server, and Modular Fork Factory</strong></p>
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases">
-      <img src="https://img.shields.io/badge/Release-v12.1.1%20Relay-ff6a00?style=for-the-badge&logo=github" alt="Release v12.1.1 Relay" />
+      <img src="https://img.shields.io/badge/Release-v12.1.2%20Relay-ff6a00?style=for-the-badge&logo=github" alt="Release v12.1.2 Relay" />
     </a>
     <img src="https://img.shields.io/badge/Python-3.10%2B-38bdf8?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
     <img src="https://img.shields.io/badge/OS-Windows%20%7C%20macOS%20%7C%20Linux-64748b?style=for-the-badge" alt="Windows | macOS | Linux" />
@@ -16,7 +16,7 @@
 
   <p>
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/Bootstrapper">
-      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v12.1.1%20(3--File%20Launcher)-ff6a00?style=for-the-badge" alt="Download Bootstrapper v12.1.1" />
+      <img src="https://img.shields.io/badge/Download%20Bootstrapper%20v12.1.2%20(3--File%20Launcher)-ff6a00?style=for-the-badge" alt="Download Bootstrapper v12.1.2" />
     </a>
     &nbsp;
     <a href="https://github.com/EnZeeeRu/fieldkit-llm/releases/tag/MYOF">
@@ -64,6 +64,11 @@
 </div>
 
 ---
+
+### `v12.1.2 — Relay` (Gauntlet Smoke Suite Fix, Traceback Tail & Backend Codename Cleanup)
+
+* **Gauntlet `smoke_suite` Windows Fix (`tests/test_v9_integration.py`, `tests/test_dirty_upgrade.py`, `assistant_server.py`):** Expanded `shutil.ignore_patterns()` so isolated smoke copies never duplicate user media/PDF/asset/venv folders (`priority_pdfs`, `memory_vault`, `dlna_media`, `custom_assets`, `temp_cache`, `workspaces`, `presets`, `venv`, `*.safetensors`, etc.) into `%TEMP%` (fixing ~136s Windows stalls/failures), passed `PYTHONIOENCODING=utf-8` / `PYTHONUTF8=1` when running `tests/smoke.py`, and reported the last 2 error lines (actual exception + cause) instead of truncating the first 72 characters of `Traceback`.
+* **Backend Gauntlet & Manual Codename Cleanup (`assistant_server.py`, `fieldkit/manual_assets.py`):** Renamed internal gauntlet step IDs/labels and terminal help text (`custom_plugins` / `api_gateway` / `vram_gpu` instead of `Talons`, `Roost`, `Perch`, `Wings`, `Aries`) and replaced `Lazy-GBNF` / `WINGS` / `Perch` in the in-app manual & generated PDF.
 
 ### `v12.1.1 — Relay` (Plain-English Labels, Theme Factory Fixes, Dynamic Loaders & Modern UI Polish)
 

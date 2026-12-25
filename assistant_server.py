@@ -153,7 +153,7 @@ except Exception as _pag_err:  # ImportError, or Xlib XauthError/DisplayConnecti
 # =====================================================================
 # 1. PORTABLE PATHS, DIRECTORIES & PERSISTENT WORKSPACE CONFIG
 # =====================================================================
-APP_VERSION = "12.1.1"
+APP_VERSION = "12.1.2"
 APP_CODENAME = "Relay"
 SERVER_PORT = int(os.environ.get("AVS_PORT", "8000"))
 from fieldkit import platform_bridge as avs_platform
@@ -3380,28 +3380,35 @@ def _gauntlet_step_specs(include_active: bool = False) -> list:
         if not smoke_p.exists():
             return "SKIP", "tests/smoke.py not present in workspace"
         try:
+            _smoke_env = dict(os.environ)
+            _smoke_env["PYTHONIOENCODING"] = "utf-8"
+            _smoke_env["PYTHONUTF8"] = "1"
             proc = subprocess.run(
                 [sys.executable, str(smoke_p)],
                 cwd=str(CODE_DIR),
+                env=_smoke_env,
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=180,
             )
             lines_out = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
+            lines_err = [ln.strip() for ln in (proc.stderr or "").splitlines() if ln.strip()]
             if proc.returncode == 0:
                 pass_n = sum(1 for ln in lines_out if "[PASS" in ln)
                 return "PASS", f"tests/smoke.py exited 0 ({pass_n}/7 gates incl. SHA-256 manifest)"
-            err_tail = ((proc.stderr or "") + " " + (lines_out[-1] if lines_out else "")).strip()
-            return "FAIL", f"smoke.py exit {proc.returncode}: {err_tail[:72]}"
+            err_core = " | ".join(lines_err[-2:]) if lines_err else ""
+            out_core = lines_out[-1] if lines_out else ""
+            summary = err_core or out_core or "Unknown error"
+            return "FAIL", f"smoke.py exit {proc.returncode}: {summary[-240:]}"
         except subprocess.TimeoutExpired:
             return "WARN", "tests/smoke.py timed out (>180s)"
         except Exception as se:
             return "FAIL", f"{type(se).__name__}: {se}"
 
     steps.extend([
-        ("aries_plugins",      "🧩", "Talons: Custom Tools Sandbox Sweep",    26.0, _t_aries_plugins),
-        ("aries_gateway_rack", "🔌", "Roost: /v1 Gateway, API & Rack Health",  6.0, _t_aries_gateway_rack),
-        ("perch_vram_gpu",     "🚀", "Perch: Vulkan GPU & 3-Tier VRAM Guard",  5.0, _t_perch_vram_gpu),
-        ("smoke_suite",        "🧪", "Wings: tests/smoke.py Integrity Gate",  185.0, _t_smoke_suite),
+        ("custom_plugins",     "🧩", "Custom Tools Sandbox Sweep",            26.0, _t_aries_plugins),
+        ("api_gateway",        "🔌", "/v1 API Gateway & Server Health",        6.0, _t_aries_gateway_rack),
+        ("vram_gpu",           "🚀", "Vulkan GPU & 3-Tier VRAM Guard",         5.0, _t_perch_vram_gpu),
+        ("smoke_suite",        "🧪", "Integrity Smoke Suite (tests/smoke.py)", 185.0, _t_smoke_suite),
     ])
 
     if include_active:
@@ -10675,10 +10682,10 @@ def api_commands_cheatsheet():
             {"cmd": "/help", "desc": "Show all available terminal commands", "runnable": True},
             {"cmd": "/status", "desc": "Live active model, GPU/CPU status, RAM, mode & LAN URL", "runnable": True},
             {"cmd": "/specs", "desc": "Deep SpecPulse hardware inventory (64-bit VRAM, CPU, live GPU)", "runnable": True},
-            {"cmd": "/wings", "desc": "Wings Full-Stack Self-Check (17 tools, custom_tools/ plugins, /v1 API, Vulkan Perch & tests/smoke.py)", "runnable": True},
-            {"cmd": "/gpu", "desc": "Perch Vulkan DLL probe, AMD Shared-RAM fix, 3-Tier VRAM offload & Warm Standby status", "runnable": True},
+            {"cmd": "/wings", "desc": "Full-Stack Self-Check (17 tools, custom_tools/ plugins, /v1 API, GPU VRAM & tests/smoke.py)", "runnable": True},
+            {"cmd": "/gpu", "desc": "Vulkan DLL probe, AMD Shared-RAM fix, 3-Tier VRAM offload & Warm Standby status", "runnable": True},
             {"cmd": "/cooldown on", "desc": "Toggle Thermal Cool-Down After Every Turn (llama.close() right after each reply)", "runnable": False},
-            {"cmd": "/plugins", "desc": "List, reload, enable, or disable Aries custom_tools/ plugins", "runnable": True},
+            {"cmd": "/plugins", "desc": "List, reload, enable, or disable custom_tools/ plugins", "runnable": True},
             {"cmd": "/rack", "desc": "Headless Server-Rack status, /health probes, DLNA Drop & WebDAV summary", "runnable": True},
             {"cmd": "/dlna", "desc": "Control Roku/VLC DLNA server (/dlna on|off|drop)", "runnable": True},
             {"cmd": "/webdav", "desc": "Toggle mountable /webdav/dlna_media/ drive (/webdav on|off)", "runnable": True},
@@ -10889,7 +10896,7 @@ def api_terminal_exec(payload: dict):
             "  /update                   Pull latest v" + APP_VERSION + "+ files from GitHub (SHA-256 verified)\n"
             "  /tunnel                   Check remote tunnel status & mobile access guide\n"
             "  /wings [active|plugins|smoke] Full-stack self-check (tools, plugins, API, VRAM & smoke.py)\n"
-            "  /gpu                      Perch Vulkan DLL, AMD VRAM fix & 3-Tier Memory status\n"
+            "  /gpu                      Vulkan DLL, AMD VRAM fix & 3-Tier Memory status\n"
             "  /cooldown on|off          Unload & close VRAM right after every reply\n"
             "  /<codename> [args]        Execute any enabled custom tool by codename or tag (or /tool <name> [args])\n"
             "  /plugins [reload]         List, reload, or toggle Fieldkit custom_tools/ (shows @tag & /codename)\n"            "  /themes [reload]          List or rescan stock & custom_themes/ Theme Engine packs\n"            "  /modes [reload]           List or rescan stock & custom_modes/ workspace modes\n"

@@ -46,7 +46,7 @@ SVG_ARCHITECTURE = """<svg viewBox="0 0 720 205" width="100%" xmlns="http://www.
   <rect x="272" y="114" width="198" height="60" rx="6" fill="#0c1120" stroke="#1e3a5f"/>
   <text x="280" y="129" fill="#38bdf8" font-family="Consolas,monospace" font-size="8.6">fieldkit/ (16 Routers + 74 Modules):</text>
   <text x="280" y="143" fill="#cbd5e1" font-family="Consolas,monospace" font-size="8.0">routers/ (16) • ui/ (20 SVG) • 84 RPCs</text>
-  <text x="280" y="156" fill="#cbd5e1" font-family="Consolas,monospace" font-size="8.0">polyglot wb • lazy-gbnf • sidecar • kiln</text>
+  <text x="280" y="156" fill="#cbd5e1" font-family="Consolas,monospace" font-size="8.0">polyglot wb • strict-tools • sidecar • kiln</text>
   <text x="280" y="169" fill="#cbd5e1" font-family="Consolas,monospace" font-size="8.0">strongbox v2 • pc ward • world eye 2.0</text>
 
   <!-- Arrow 2->3 -->
@@ -591,7 +591,7 @@ MANUAL_SECTIONS_EN = [
             "- Drop any .py plugin into custom_tools/ using @fieldkit_tool(...) and optional Tier 1 CONFIG_SCHEMA.\n"
             "- Manage plugins in Settings -> Plugins & Custom Tools (enable/disable, sandbox Test, View Tools, and auto-generated Configure popup). Non-secret values save in custom_tools_config.json (backed up in .ZIP exports); secrets save masked in api_keys_vault.json.\n"
             "- Validate any plugin from CLI with: python -m fieldkit.tool_sdk test custom_tools/<plugin>.py (see DEVELOPER_GUIDE.md).\n"
-            "- Supports developer-defined PLUGIN_META['tag'] & PLUGIN_META['codename'] (and @fieldkit_tool(..., tag=...)): custom scripts automatically register in the Chat @ Command Palette (scrollable Custom Scripts submenu) and execute directly via /<codename> or /tool <name> in Chat & Web Terminal (e.g. council.py [@council | /parliament], ftp_drop.py [@courier | /courier], _template_tool.py [@feather | /feather]).\n- WINGS FULL-SPECTRUM SURGICAL SELF-CHECK (/wings or 'test yourself'): Deterministically runs 17 safe (or 21 active) isolated checks covering core Workbench tools, every active custom_tools/ plugin sandbox, /v1 Gateway + Rack health, Perch Vulkan/VRAM diagnostics, and tests/smoke.py (61/61 SHA-256).\n"
+            "- Supports developer-defined PLUGIN_META['tag'] & PLUGIN_META['codename'] (and @fieldkit_tool(..., tag=...)): custom scripts automatically register in the Chat @ Command Palette (scrollable Custom Scripts submenu) and execute directly via /<codename> or /tool <name> in Chat & Web Terminal (e.g. council.py [@council | /parliament], ftp_drop.py [@courier | /courier], _template_tool.py [@feather | /feather]).\n- FULL-STACK SELF-CHECK (/wings or 'test yourself'): Deterministically runs 17 safe (or 21 active) isolated checks covering core Workbench tools, every active custom_tools/ plugin sandbox, /v1 API Gateway health, GPU/VRAM diagnostics, and tests/smoke.py.\n"
             "MODULAR THEME ENGINE & LIFECYCLE HOOKS v1 (fieldkit/theme_kit.py, fieldkit/themes/, custom_themes/):\n"
             "- All 12 stock themes (including 90s Web Classic, 2000s Web 2.0 Portal & 2010s Flat/Holo) load dynamically from fieldkit/themes/, while user themes hot-load from custom_themes/ with Zero-Telemetry CSS sanitization, Export Look as Theme, and CLI validation (python -m fieldkit.theme_kit test).\n"
             "- Custom plugins can declare optional HOOKS (before_prompt_build, after_model_reply, on_tool_result) to extend AVS safely without modifying core files.\n"
@@ -694,7 +694,7 @@ MANUAL_SECTIONS_EN = [
         "body": (
             "Fieldkit LLM v11.2.4 Granite aligns every backend, UI, and MYOF module with the permanent offline-first, zero-telemetry Manifesto under NASA/JPL Power-of-10 safety gates:\n"
             "- 16 Modular FastAPI Routers (354 Locked OpenAPI Routes, 84 RPC Contracts, 122 Built-In Tools, 0 Cycles): 13 core routers plus 3 modular/cartridge routers (media_kiln_routes, lang_skills_routes, inference_routes), verified by scripts/release_check.py and tests/test_backend_wiring.py.\n"
-            "- FieldOS v1.2.0 — Polyglot Workbench & Small-LLM Parity: Fixed subprocess vault.py shim (_rpc_long, web(engine, max_results), generate_image, generate_music, callable vault.coder), added REPL auto-print for small 2B-9B models, shipped polyglot execution (Python, Node/JS/TS via zero-dep vault.mjs, Bash, PowerShell, Ruby, PHP, Lua, Perl), bridged 3-dialect Lazy-GBNF JSON tool calls into extract_inline_tool_calls(), and hardened model_polish.py to preserve fenced code and math.\n"
+            "- FieldOS v1.2.0 — Polyglot Workbench & Small-LLM Parity: Fixed subprocess vault.py shim (_rpc_long, web(engine, max_results), generate_image, generate_music, callable vault.coder), added REPL auto-print for small 2B-9B models, shipped polyglot execution (Python, Node/JS/TS via zero-dep vault.mjs, Bash, PowerShell, Ruby, PHP, Lua, Perl), bridged 3-dialect strict JSON tool calls into extract_inline_tool_calls(), and hardened model_polish.py to preserve fenced code and math.\n"
             "- Windshield v1.1.0 — Zero-CDN Inline SVG UI: Eliminated eager unpkg.com Leaflet loads and Google favicon tracking URLs (opt-in lazy Leaflet with automatic offline 3D Vector Earth fallback + deterministic local SVG domain badges); shipped inline SVG sprite (fieldkit/ui/icons.js) across chrome, composer, HUD, all 13 Settings tabs & Hello-WMW with SVG-safe locale switching and bottom-anchored toasts.\n"
             "- SpecPulse v2.0.0 (PC Ward) + World Eye v2.0.0 + MYOF Fork Factory v2.9.0: GGUF MoE/OOM/disk circuit breaker, offline 3D Vector Earth with UTC solar terminator & adsb.fi v3 enrichment, and self-contained 47-file MYOF starter with myof_wizard.py, verify_my_fork.py, pack_bootstrapper.py, and scripts/myof_init.py."
         ),
@@ -936,7 +936,7 @@ MANUAL_SECTIONS_ES = [
             "SDK DE PLUGINS ARIES Y PESTAÑA DE PLUGINS (fieldkit/tool_sdk.py):\n"
             "- Colocá cualquier archivo .py en custom_tools/ usando @fieldkit_tool(...) y CONFIG_SCHEMA para generar su ventana de configuración automática en Ajustes -> Plugins y Herramientas.\n"
             "- Los ajustes normales se guardan en custom_tools_config.json (incluidos en copias .ZIP) y los secretos se protegen en api_keys_vault.json.\n"
-            "- Soporta PLUGIN_META['tag'] y PLUGIN_META['codename'] (y @fieldkit_tool(..., tag=...)): cada script aparece en el menú @ del Chat (submenú deslizable de Scripts Personalizados) y se ejecuta directo con /<codename> o /tool <nombre> en Chat y Terminal Web (ej. council.py [@council | /parliament], ftp_drop.py [@courier | /courier], _template_tool.py [@feather | /feather]).\n- AUTO-CHEQUEO QUIRÚRGICO WINGS (/wings o 'test yourself'): Ejecuta 17 pruebas seguras (o 21 activas) cubriendo herramientas base, todos los plugins de custom_tools/, pasarela /v1, guardia VRAM Perch y tests/smoke.py.\n"
+            "- Soporta PLUGIN_META['tag'] y PLUGIN_META['codename'] (y @fieldkit_tool(..., tag=...)): cada script aparece en el menú @ del Chat (submenú deslizable de Scripts Personalizados) y se ejecuta directo con /<codename> o /tool <nombre> en Chat y Terminal Web (ej. council.py [@council | /parliament], ftp_drop.py [@courier | /courier], _template_tool.py [@feather | /feather]).\n- AUTO-CHEQUEO COMPLETO (/wings o 'test yourself'): Ejecuta 17 pruebas seguras (o 21 activas) cubriendo herramientas base, todos los plugins de custom_tools/, pasarela /v1, guardia VRAM GPU y tests/smoke.py.\n"
             "MOTOR DE TEMAS MODULAR Y HOOKS DE CICLO DE VIDA v1 (fieldkit/theme_kit.py, fieldkit/themes/, custom_themes/):\n"
             "- Los 12 temas base (incluyendo 90s Web Classic, 2000s Web 2.0 Portal y 2010s Flat/Holo) cargan desde fieldkit/themes/, y tus temas propios desde custom_themes/ con guardia CSS cero-telemetría, botón Exportar Tema y validador CLI (python -m fieldkit.theme_kit test).\n"
             "- Los plugins soportan HOOKS opcionales (before_prompt_build, after_model_reply, on_tool_result) para hackear y extender AVS sin tocar el núcleo.\n"
@@ -1037,7 +1037,7 @@ MANUAL_SECTIONS_ES = [
         "body": (
             "Fieldkit LLM v11.2.4 Granite consolida toda la plataforma bajo el manifiesto offline-first y sin telemetría sobre una arquitectura modular sin ciclos guiada por NASA/JPL Power-of-10:\n"
             "- 16 Routers Modulares FastAPI (354 rutas bloqueadas, 84 contratos RPC, 122 herramientas integradas, 0 ciclos): 13 routers core + 3 routers modulares/cartucho (media_kiln_routes, lang_skills_routes, inference_routes).\n"
-            "- FieldOS v1.2.0 — Workbench Políglota y Paridad para Modelos Pequeños (2B–9B): Correcciones en el shim vault.py (_rpc_long, web/image/music/coder, auto-print estilo REPL), ejecución políglota (Python, Node/JS/TS con puente vault.mjs, Bash, PowerShell, Ruby, PHP, Lua y Perl), puente Lazy-GBNF de 3 dialectos JSON hacia extract_inline_tool_calls() y pulidor model_polish.py seguro para código y matemática.\n"
+            "- FieldOS v1.2.0 — Workbench Políglota y Paridad para Modelos Pequeños (2B–9B): Correcciones en el shim vault.py (_rpc_long, web/image/music/coder, auto-print estilo REPL), ejecución políglota (Python, Node/JS/TS con puente vault.mjs, Bash, PowerShell, Ruby, PHP, Lua y Perl), puente estricto de 3 dialectos JSON hacia extract_inline_tool_calls() y pulidor model_polish.py seguro para código y matemática.\n"
             "- Windshield v1.1.0 — UI SVG sin CDN y Cero Telemetría: Se eliminaron cargas externas de unpkg/Google favicons (Leaflet ahora carga bajo demanda online con fallback automático al Globo 3D Vectorial offline + insignias SVG deterministas), sprite inline SVG (fieldkit/ui/icons.js) en toda la interfaz, etiquetas i18n seguras para SVG y notificaciones ancladas abajo.\n"
             "- SpecPulse v2.0.0 (PC Ward) + World Eye v2.0.0 + Fábrica MYOF v2.9.0: Protección OOM/MoE/disco, Globo 3D vectorial con terminador solar UTC, vuelos adsb.fi v3, alertas NASA EONET y kit MYOF de 47 archivos con Hello-WMW SVG, myof_wizard.py, verify_my_fork.py y pack_bootstrapper.py."
         ),
@@ -1331,7 +1331,7 @@ def get_manual_sections(lang: str = "en", *, base_dir=None, include_custom_wiki:
     return normalized
 
 
-def generate_manual_pdf(output_path, *, version: str = "12.1.1", codename: str = "Relay", lang: str = "en"):
+def generate_manual_pdf(output_path, *, version: str = "12.1.2", codename: str = "Relay", lang: str = "en"):
     """
     Generates a clean, printable `Fieldkit_LLM_Manual.pdf` directly from `MANUAL_SECTIONS_*`
     using ReportLab so the downloadable PDF and in-app Visual Manual stay 100% synchronized.
@@ -1378,7 +1378,7 @@ def generate_manual_pdf(output_path, *, version: str = "12.1.1", codename: str =
         Paragraph(_xml_esc(f"Fieldkit LLM v{version} {codename} — Official User Manual"), title_st),
         Paragraph(
             _xml_esc(
-                "100% Portable, Zero-Telemetry Local AI Workstation | FieldOS v1.2.0 Polyglot Workbench & Lazy-GBNF | "
+                "100% Portable, Zero-Telemetry Local AI Workstation | FieldOS v1.2.0 Polyglot Workbench & Strict Tool Calling | "
                 "Windshield v1.1.0 Zero-CDN SVG UI | SpecPulse & World Eye v2.0.0 | MYOF v2.9.0 | "
                 "Code: MIT | Manual & Brand Assets: CC BY-NC 4.0 | Support: enzeeeru@proton.me"
             ),
@@ -1413,7 +1413,7 @@ def generate_manual_pdf(output_path, *, version: str = "12.1.1", codename: str =
         d.add(Rect(0, 0, 490, 132, rx=8, ry=8, fillColor=colors.HexColor("#0b1120"), strokeColor=colors.HexColor("#475569"), strokeWidth=1))
         d.add(String(12, 117, f"v{version} {codename.upper()} :: FieldOS v1.2.0 POLYGLOT WORKBENCH, ZERO-CDN SVG UI & MYOF v2.9.0", fontName="Helvetica-Bold", fontSize=8.5, fillColor=colors.HexColor("#bae6fd")))
         cols = [
-            (10, "#0891b2", "FieldOS v1.2.0", ["Polyglot Workbench", "vault.py + vault.mjs", "Lazy-GBNF 3-Dialect", "MCP 2026-07-28"]),
+            (10, "#0891b2", "FieldOS v1.2.0", ["Polyglot Workbench", "vault.py + vault.mjs", "Strict JSON Tools", "MCP 2026-07-28"]),
             (130, "#059669", "WORKSPACES", ["Isolated RAG DBs", "0 Cross-WS Leaks", "Bundled Presets", "Strongbox Sealed"]),
             (250, "#7c3aed", "VRAM & TREES", ["GGUF MoE Fit Light", "Fork & <1/2> UI", "Split-Chat A/B", "SQLite Job Queue"]),
             (370, "#d97706", "WINDSHIELD 1.1", ["Zero-CDN SVG UI", "Offline 3D Earth", "FK-TKT-* Scrub", "MYOF v2.9.0 Fork"]),

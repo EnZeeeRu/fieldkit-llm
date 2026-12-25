@@ -51,7 +51,7 @@
     "tab_diagnostics": "Diagnóstico y Salud",
     "tab_manual": "Manual Visual",
     "tab_about": "Transparencia y Acerca de",
-    "manual_title": "Fieldkit LLM v12.1.1 Relay — Enciclopedia Visual Interactiva",
+    "manual_title": "Fieldkit LLM v12.1.2 Relay — Enciclopedia Visual Interactiva",
     "manual_subtitle": "Mapa de 5 Colores, esquema interactivo, Conector de Extensiones UI en vivo, recetas AI Co-Pilot y Wiki Comunitaria de Addons (custom_wiki/).",
     "manual_search_ph": "Buscar en la enciclopedia y wiki de addons (ej: Relay, Temas, Plugins, World Eye, Monitor Hardware, custom_wiki, ERR-04)...",
     "manual_open_pdf": "Abrir PDF",
@@ -75,7 +75,7 @@
     "run_smoke": "Ejecutar Auto-Test (Smoke)",
     "open_folder": "Abrir Carpeta del Espacio"
   },
-  "manual_title": "Fieldkit LLM v12.1.1 Relay — Enciclopedia Visual Interactiva",
+  "manual_title": "Fieldkit LLM v12.1.2 Relay — Enciclopedia Visual Interactiva",
   "manual_subtitle": "Mapa de 5 Colores, esquema interactivo, Conector de Extensiones UI en vivo, recetas AI Co-Pilot y Wiki Comunitaria de Addons (custom_wiki/).",
   "manual_search_ph": "Buscar en la enciclopedia y wiki de addons (ej: Relay, Temas, Plugins, World Eye, Monitor Hardware, custom_wiki, ERR-04)..."
 }

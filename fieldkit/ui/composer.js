@@ -186,7 +186,7 @@
       <div class="avs-sleeper-hero">
         <div class="avs-sleeper-brand-row">
           <img src="/logo.svg" class="avs-sleeper-logo" alt="Fieldkit LLM">
-          <span class="avs-sleeper-badge" id="avs-welcome-ver-badge">Fieldkit LLM v12.1.1 Relay · FieldOS v1.2.0</span>
+          <span class="avs-sleeper-badge" id="avs-welcome-ver-badge">Fieldkit LLM v12.1.2 Relay · FieldOS v1.2.0</span>
           <button type="button" class="avs-sleeper-dismiss" onclick="this.closest('.avs-welcome-stage').remove()" title="Dismiss welcome stage" aria-label="Dismiss welcome stage">✕</button>
         </div>
         <h2 class="avs-sleeper-title">Good to see you. What are we building with ${escapeHtml(aiName)}?</h2>

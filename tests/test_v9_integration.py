@@ -374,11 +374,13 @@ def run_integration_suite() -> Dict[str, Any]:
         ROOT,
         repo,
         ignore=shutil.ignore_patterns(
-            "__pycache__", ".temp_cache", ".git", ".venv", "*.zip", "*.gguf", "*.avsvault",
-            "models", "portable_browser", "workspace_backups", "stock_vault",
+            "__pycache__", ".temp_cache", "temp_cache", ".git", ".venv", ".venv*", "venv", "*.zip", "*.gguf", "*.avsvault", "*.fkvault",
+            "models", "portable_browser", "workspace_backups", "stock_vault", "workspaces", "presets",
+            "priority_pdfs", "memory_vault", "dlna_media", "custom_assets",
             "downloaded_media", "generated_images", "generated_audio", "vault_files", "chat_logs", "coded_projects",
             "memory_core.db*", "workspace_config.json", "api_keys_vault.json", "strongbox.json*",
             "user_profile_card.json", "error_audit.log", "vault.bak.*", ".spotify_oauth_cache*",
+            "*.safetensors", "*.ckpt", "*.onnx", "*.pt", "*.pth", "*.mp4", "*.mkv", "*.wav", "*.mp3", "*.log",
         ),
     )
     try:
